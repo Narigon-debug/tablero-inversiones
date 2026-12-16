@@ -1,99 +1,232 @@
 {
- "actualizado": "2026-12-16T20:41:54+00:00",
+ "actualizado": "2026-12-16T21:20:41+00:00",
  "fx": {
   "oficial": {
    "compra": 1595,
    "venta": 1645,
-   "fecha": "2026-12-16T17:05:00.000Z"
+   "fecha": "2026-12-16T18:05:00.000Z"
   },
   "blue": {
    "compra": 1680,
    "venta": 1700,
-   "fecha": "2026-12-16T20:05:00.000Z"
+   "fecha": "2026-12-16T21:05:00.000Z"
   },
   "mep": {
    "compra": 1648.5,
    "venta": 1653.6,
-   "fecha": "2026-12-16T20:05:00.000Z"
+   "fecha": "2026-12-16T21:05:00.000Z"
   },
   "ccl": {
    "compra": 1743.8,
    "venta": 1746.3,
-   "fecha": "2026-12-16T20:05:00.000Z"
+   "fecha": "2026-12-16T21:05:00.000Z"
   },
   "cripto": {
-   "compra": 1738.74,
-   "venta": 1742.73,
-   "fecha": "2026-12-16T20:05:00.000Z"
+   "compra": 1741.63,
+   "venta": 1744.59,
+   "fecha": "2026-12-16T21:05:00.000Z"
   },
   "tarjeta": {
    "compra": 2073.5,
    "venta": 2138.5,
-   "fecha": "2026-12-16T17:05:00.000Z"
+   "fecha": "2026-12-16T18:05:00.000Z"
   }
  },
  "assets": {
   "GOOGL": {
-   "precio": 8020.0,
+   "precio": 8030.0,
    "moneda": "ARS",
-   "var_dia": 0.69,
-   "compra": 8020.0,
+   "var_dia": 0.81,
+   "compra": 8025.0,
    "venta": 8035.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 9010.0,
+   "precio": 8995.0,
    "moneda": "ARS",
-   "var_dia": 2.67,
-   "compra": 9000.0,
-   "venta": 9015.0,
+   "var_dia": 2.5,
+   "compra": 8990.0,
+   "venta": 9000.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 266.09,
+   "precio": 266.29,
    "moneda": "USD",
-   "var_dia": 1.34,
+   "var_dia": 1.42,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 123.69,
+   "precio": 123.71,
    "moneda": "USD",
-   "var_dia": 3.75,
+   "var_dia": 3.77,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 43815.36,
+   "precio": 43809.69,
    "moneda": "USD",
-   "var_dia": -3.72,
+   "var_dia": -3.06,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 123.46,
+   "precio": 123.09,
    "moneda": "USD",
-   "var_dia": 2.57,
+   "var_dia": 2.92,
    "fuente": "Bitget"
   }
  },
  "noticias": [
   {
-   "fuente": "Infobae",
-   "titulo": "El Banco Central efectuó la mayor compra de dólares en dos meses y suma casi USD 17.000 millones en 2026",
-   "link": "https://www.infobae.com/economia/2026/12/16/el-banco-central-efectuo-la-mayor-compra-de-dolares-en-dos-meses-y-suma-casi-usd-17000-millones-en-2026/",
-   "fecha": "2026-12-16T20:32:11+00:00",
+   "fuente": "Yahoo Finance",
+   "titulo": "Nvidia Stock Faces Latest Ugly CEO Revelations",
+   "link": "https://finance.yahoo.com/m/f336fe9c-8f47-36b0-850c-5a225b8b595f/nvidia-stock-faces-latest.html?.tsrc=rss",
+   "fecha": "2026-12-16T21:17:56+00:00",
    "importante": true
   },
   {
    "fuente": "Infobae",
    "titulo": "Scott Bessent respaldó otra vez al Gobierno: “Milei es único, llegó con una agenda radical y mantuvo el rumbo”",
    "link": "https://www.infobae.com/economia/2026/12/16/scott-bessent-respaldo-otra-vez-al-gobierno-milei-es-unico-llego-con-una-agenda-radical-y-mantuvo-el-rumbo/",
-   "fecha": "2026-12-16T20:30:04+00:00",
+   "fecha": "2026-12-16T21:10:43+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "La Bolsa porteña operó en baja y cortó una racha de cinco alzas consecutivas",
+   "link": "https://www.infobae.com/economia/2026/12/16/la-bolsa-portena-sube-por-sexta-rueda-consecutiva-luego-del-respaldo-financiero-del-tesoro-de-eeuu-y-el-fmi/",
+   "fecha": "2026-12-16T21:08:34+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El presidente del BID defendió el rumbo económico de Milei pero aseguró que “el crecimiento aún no llegó”",
+   "link": "https://www.infobae.com/economia/2026/12/16/el-presidente-del-bid-defendio-el-rumbo-economico-de-milei-pero-aseguro-que-el-crecimiento-aun-no-llego/",
+   "fecha": "2026-12-16T21:06:31+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Alphabet’s AI Chip Business Could Send GOOGL Stock Back Above $400",
+   "link": "https://finance.yahoo.com/technology/ai/articles/alphabet-ai-chip-business-could-210544139.html?.tsrc=rss",
+   "fecha": "2026-12-16T21:05:44+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Alphabet Just Landed Its First On-Site Quantum Computer Customer. Here's Why That Matters for Investors in This Market Sell-Off.",
+   "link": "https://www.fool.com/investing/2026/12/16/alphabet-just-landed-its-first-on-site-quantum-computer-customer-here-s-why-that-matters-for-investors-in-this-market-sell-off/?.tsrc=rss",
+   "fecha": "2026-12-16T21:05:02+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Tech Stocks Rebounded After Two Losing Sessions. Markets Gained.",
+   "link": "https://www.ibtimes.com/us-markets-tech-rebound-micron-apple-memory-deal-3810984?.tsrc=rss",
+   "fecha": "2026-12-16T21:04:36+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "El dólar blue cortó racha de tres subas al hilo, aunque se mantuvo cerca de su récord",
+   "link": "https://www.ambito.com/finanzas/el-dolar-blue-corto-racha-tres-subas-al-hilo-aunque-se-mantuvo-cerca-su-record-n6356672",
+   "fecha": "2026-12-16T21:04:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Oracle Is Down 42% This Year Even After a 15% Rebound in the Past Week. What Will It Take to Get ORCL Stock Back to $125?",
+   "link": "https://247wallst.com/investing/2026/12/16/oracle-is-down-42-this-year-even-after-a-15-rebound-in-the-past-week-what-will-it-take-to-get-orcl-stock-back-to-125/?.tsrc=rss",
+   "fecha": "2026-12-16T20:57:47+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "‘The Robust Growth Continues in Q1 2027,’ Says Broadcom CEO Hock Tan. The Stock Just Rose 4%, Extending a 17% One-Week Rally",
+   "link": "https://247wallst.com/investing/2026/12/16/the-robust-growth-continues-in-q1-2027-says-broadcom-ceo-hock-tan-the-stock-just-rose-4-extending-a-17-one-week-rally/?.tsrc=rss",
+   "fecha": "2026-12-16T20:57:31+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "El BCRA acelera la compra de reservas y está a un paso de cumplir su meta máxima - La Nación",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPSDNoMXJPNWdWTlAyckZOWE5pTWU4WmtkNVhYTTQ5VTdyWXJSeGlLcWlnYVp3T0lSMkJ4aEw0VDNJVzJmTElvU0R2aWNjVzdCREstSnNGMjduYW11elhnZ0pwWXdFbF85aUJuWkt0bjNGMnJ1VURzS2Y4b09NYzh5QjVlWVZqdkZpMWpSd1I2Z3o2WFZNbDBIZUN6aGJxMTI4VmNVQlQ1RDBfd2w5eEVEOFo0SndzakRaVl9nWnI4YnpmZ19nRkhibkln?oc=5",
+   "fecha": "2026-12-16T20:54:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "‘Anthropic Is Going to Lead the Way,’ Says Citi’s Heath Terry. The Stock Just Climbed 4% as Piper Sandler Joins the Bulls With a $170 Target",
+   "link": "https://247wallst.com/investing/2026/12/16/anthropic-is-going-to-lead-the-way-says-citis-heath-terry-the-stock-just-climbed-4-as-piper-sandler-joins-the-bulls-with-a-170-target/?.tsrc=rss",
+   "fecha": "2026-12-16T20:51:04+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El Banco Central efectuó la mayor compra de dólares en dos meses y suma casi USD 17.000 millones en 2026",
+   "link": "https://www.infobae.com/economia/2026/12/16/el-banco-central-efectuo-la-mayor-compra-de-dolares-en-dos-meses-y-suma-casi-usd-17000-millones-en-2026/",
+   "fecha": "2026-12-16T20:45:52+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Anthropic Is in Talks to Borrow $17 Billion for Nvidia Chips. That’s Good News for Nvidia’s Cash Flow",
+   "link": "https://www.tikr.com/blog/anthropic-is-in-talks-to-borrow-17-billion-for-nvidia-chips-thats-good-news-for-nvidias-cash-flow?ref=yahoofinance&tlnk=yf-261216-qhrw8vc6&.tsrc=rss",
+   "fecha": "2026-12-16T20:45:30+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Lutnick points fingers as he prepares for Senate grilling on Thursday",
+   "link": "https://finance.yahoo.com/markets/article/lutnick-points-fingers-as-he-prepares-for-senate-grilling-on-thursday-204153957.html?.tsrc=rss",
+   "fecha": "2026-12-16T20:41:53+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Michael Burry Swapped His Last NVIDIA Puts for Long-Dated Calls. Today NVDA Stock Is Up 4%, Even as Burry Warns of an ‘Extended Bear Market’",
+   "link": "https://247wallst.com/investing/2026/12/16/michael-burry-swapped-his-last-nvidia-puts-for-long-dated-calls-today-nvda-stock-is-up-4-even-as-burry-warns-of-an-extended-bear-market/?.tsrc=rss",
+   "fecha": "2026-12-16T20:40:52+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "The unfolding Jensen Huang scandal: a timeline",
+   "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-ceo-jensen-huang-affair-170419585.html?.tsrc=rss",
+   "fecha": "2026-12-16T20:40:00+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Microsoft Was the One Stock Retirees Never Worried About. It Just Fell 23% in Six Weeks",
+   "link": "https://247wallst.com/investing/2026/12/16/microsoft-was-the-one-stock-retirees-never-worried-about-it-just-fell-23-in-six-weeks/?.tsrc=rss",
+   "fecha": "2026-12-16T20:37:48+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Northrop Grumman cae tras el retraso de cinco años del programa Sentinel",
+   "link": "https://es.investing.com/news/stock-market-news/northrop-grumman-cae-tras-el-retraso-de-cinco-anos-del-programa-sentinel-3968018",
+   "fecha": "2026-12-16T20:36:55+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Nueva York investiga qué sabía Nvidia sobre Jensen Huang - Diario El Día de La Plata",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOZjdXM2hqVmw3dUc1dEY4NWVoSDlQNm1EemlLTWFQMFFmc1ZlLUNwUk4wdWxLdmVGSTVKX210dk1QZmI5akJ6VG04b0ZuZGdVZWRMRmlTN0xIVzJSbTJ5NFowaExKN2U5V01mOUM2ZlNRR0M1U2phQXNWSVRuMnZmM3YwX1d6dUQtMG4wRTgxR3ZWS24yVmV1Zl9zeGV2RDRGYXNUbURmX1FNTlB6MmVlR01kTVNMX29MMXJyeU5md0NZVnBvcThXOA?oc=5",
+   "fecha": "2026-12-16T20:34:13+00:00",
+   "importante": true
   },
   {
    "fuente": "Yahoo Finance",
    "titulo": "Cantor Fitzgerald releases 'fact sheet' defending its deals ahead of Lutnick's testimony",
    "link": "https://finance.yahoo.com/markets/article/cantor-fitzgerald-releases-fact-sheet-defending-its-deals-ahead-of-lutnicks-testimony-202808988.html?.tsrc=rss",
    "fecha": "2026-12-16T20:28:08+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Los 10 temas del sector internet que BMO seguirá en 2027",
+   "link": "https://es.investing.com/news/stock-market-news/los-10-temas-del-sector-internet-que-bmo-seguira-en-2027-3968015",
+   "fecha": "2026-12-16T20:27:24+00:00",
    "importante": false
   },
   {
@@ -118,55 +251,6 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "Anthropic negocia una deuda de USD 17.000 millones para comprar chips de Nvidia - Infobae",
-   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNWkJTNjFvWG96eUd6cHJLUlI2MnpTZzAwdXo4NnhDb1hHdlZTYjFSc3NSRnFCSXVlcnFITG9pREVCeXJLTlZJN3Znb0lmb0FxSk5iZUI4d1BEU1ZlMVZIcENpVi1neXU5bEhITmdTSko4RC1USjhZRGlTRWc1Q3djcTV6MmxveDZNem5JOXV4R09fb1FPVzR5WFBnaDFqal9CT2dHZHhaNUNscjgtQ05MSWFvVnJXWV9WTzRHVNIB1wFBVV95cUxOS0VrR09xZG1XWktVOFp4WFRMMTVyTndMbVIwUWlCVENUYzZBcldHdjNUd2IxQm1vT0xYd2p1bmVXamxqek03b0Nscml4cHg0bmJNVWlaaU9FOVVEZXlrVE9YT0hlSUV0MWE3cE9hN1FDc2kzSGp1cnB6YThzZHUwYjRERW42SWptWHl0WnA4SWxGMmh1eDBoSFpOanBkR1Q2MnczdnBWQmY2bnJQeFFKY2d6bGpRbzJPQ1hubGpVTWlEdkxmT2NTQnBQWEVLWnZKVFVhMUk5aw?oc=5",
-   "fecha": "2026-12-16T20:20:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Strategy Slides 5% a Day After Hitting a 52-Week Low as Its Investor Relations Chief Admits, ‘We Did Over-Issue STRC’",
-   "link": "https://247wallst.com/investing/2026/12/16/strategy-slides-5-a-day-after-hitting-a-52-week-low-as-its-investor-relations-chief-admits-we-did-over-issue-strc/?.tsrc=rss",
-   "fecha": "2026-12-16T20:17:45+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia shareholders face their next big test on Dec. 17",
-   "link": "https://www.thestreet.com/investing/stocks/nvidia-shareholders-face-their-next-big-test-on-dec-17?.tsrc=rss",
-   "fecha": "2026-12-16T20:13:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Jim Cramer Just Called Nvidia and Micron “Bears Disguised as Bulls.” Their Dirt-Cheap Valuations Are the Tell.",
-   "link": "https://247wallst.com/investing/2026/12/16/jim-cramer-just-called-nvidia-and-micron-bears-disguised-as-bulls-their-dirt-cheap-valuations-are-the-tell/?.tsrc=rss",
-   "fecha": "2026-12-16T20:10:56+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Microsoft’s Satya Nadella Just Poked a Hole in Wall Street’s Trillion-Dollar AI Spending Spree",
-   "link": "https://247wallst.com/investing/2026/12/16/microsofts-satya-nadella-just-poked-a-hole-in-wall-streets-trillion-dollar-ai-spending-spree/?.tsrc=rss",
-   "fecha": "2026-12-16T20:10:21+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "India and the EU Sign “The Mother of All Deals”",
-   "link": "https://app.moby.co/home/news/news-india-and-the-eu-sign-the-mother-of-all-deals?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
-   "fecha": "2026-12-16T20:06:22+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Strategy Admits It Overissued STRC",
-   "link": "https://www.bankless.com/read/news/strategy-admits-it-overissued-strc?.tsrc=rss",
-   "fecha": "2026-12-16T20:01:19+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "La industria volvió a utilizar menos del 60% de su capacidad instalada en octubre, según el INDEC",
    "link": "https://www.ambito.com/economia/la-industria-volvio-utilizar-menos-del-60-su-capacidad-instalada-octubre-segun-el-indec-n6356660",
@@ -181,13 +265,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Bitcoin Price Threatens 2026 Lows As U.S. Dollar Jumps",
-   "link": "https://finance.yahoo.com/m/9df90e4e-e17e-3634-b3a5-9a4c3c04d551/bitcoin-price-threatens-2026.html?.tsrc=rss",
-   "fecha": "2026-12-16T19:59:42+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Infobae",
    "titulo": "Se agrava la crisis de una láctea de Santa Fe: fracasó la negociación que buscaba reactivar dos plantas paradas",
    "link": "https://www.infobae.com/economia/2026/12/16/se-agrava-la-crisis-de-una-lactea-de-santa-fe-fracaso-la-negociacion-que-buscaba-reactivar-dos-plantas-paradas/",
@@ -199,41 +276,6 @@
    "titulo": "Bancarios acordaron un aumento del 1,5% en noviembre: el sueldo inicial superará los $2,7 millones",
    "link": "https://www.ambito.com/economia/bancarios-acordaron-un-aumento-del-15-noviembre-el-sueldo-inicial-superara-los-27-millones-n6356657",
    "fecha": "2026-12-16T19:55:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "No China Truce Extension at G20 Summit. What Comes Next for Trade.",
-   "link": "https://finance.yahoo.com/m/46718452-119b-3eee-9e81-b7c39df7ee59/no-china-truce-extension-at.html?.tsrc=rss",
-   "fecha": "2026-12-16T19:54:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "S&P 500 Faces a Shocking Reality as 2026 Gains Shrink to Just 1%",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/p-500-faces-shocking-reality-195243100.html?.tsrc=rss",
-   "fecha": "2026-12-16T19:52:43+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Oracle Is Rising After Earnings. Is the Worst Over for a Stock Down 46% This Year?",
-   "link": "https://247wallst.com/investing/2026/12/16/oracle-is-rising-after-earnings-is-the-worst-over-for-a-stock-down-46-this-year/?.tsrc=rss",
-   "fecha": "2026-12-16T19:47:39+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "S&P Tech Is “Supposed to Grow 44%” in Earnings Next Year, per CNBC’s Closing Bell. Can Nvidia, Microsoft Deliver?",
-   "link": "https://www.tikr.com/blog/sp-tech-is-supposed-to-grow-44-in-earnings-next-year-per-cnbcs-closing-bell-can-nvidia-microsoft-deliver?ref=yahoofinance&tlnk=yf-261216-qm95qh9j&.tsrc=rss",
-   "fecha": "2026-12-16T19:47:34+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "This might be your last chance to buy a Vision Pro — one of Apple's biggest flops",
-   "link": "https://finance.yahoo.com/technology/article/this-might-be-your-last-chance-to-buy-a-vision-pro--one-of-apples-biggest-flops-194554208.html?.tsrc=rss",
-   "fecha": "2026-12-16T19:45:54+00:00",
    "importante": false
   },
   {
@@ -349,20 +391,6 @@
    "importante": false
   },
   {
-   "fuente": "Investing",
-   "titulo": "Opiniones Carlos Mauri y el Growth Operating",
-   "link": "https://es.investing.com/news/stock-market-news/opiniones-carlos-mauri-y-el-growth-operating-3967965",
-   "fecha": "2026-12-16T19:02:57+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Brett Icahn dimite de la empresa de su padre con 1.400 millones en deuda por vencer",
-   "link": "https://es.investing.com/news/stock-market-news/brett-icahn-dimite-de-la-empresa-de-su-padre-con-1400-millones-en-deuda-por-vencer-3967959",
-   "fecha": "2026-12-16T18:54:33+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "El dólar mayorista cayó por segunda jornada consecutiva y se ubicó por debajo de los $1.620",
    "link": "https://www.ambito.com/finanzas/el-dolar-sigue-calma-y-enero-el-ajuste-las-bandas-bajara-ritmo-el-dato-inflacion-n6356346",
@@ -384,24 +412,10 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "Bitcoin cae más que el resto de las criptomonedas por primera vez en tres años - CoinDesk",
-   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQktlaVNDRWptRHJaYjh1bWwyNndwVXRzVmRObVJna29sUWFwblFmdWpab295ZUk0OHlkUHhZZXNvcVBSXzRXUWFpWlRBa1NOT0xNemRQSnpQWFV0SW8xV21hRDVOQnJSM01veGJZOGdjS2pvaDNsNzMtTjl5Q0ZGcWFpRUxNeUNLdU00Mlh4M25FVjBWZGRUdV9vLWJBRVQtcGIyUzRMNWw5QzZNZUphTHhERjZTZHRrVzU0dU45eDc?oc=5",
-   "fecha": "2026-12-16T18:22:25+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Infobae",
    "titulo": "Para Luciano Laspina, la economía argentina \"encontró un piso\" y marcó el requisito clave para crecer en 2027",
    "link": "https://www.infobae.com/economia/2026/12/16/para-luciano-laspina-la-economia-argentina-encontro-un-piso-y-marco-el-requisito-clave-para-crecer-en-2027/",
    "fecha": "2026-12-16T18:09:32+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "La Bolsa porteña opera en baja y corta una racha de cinco alzas consecutivas",
-   "link": "https://www.infobae.com/economia/2026/12/16/la-bolsa-portena-sube-por-sexta-rueda-consecutiva-luego-del-respaldo-financiero-del-tesoro-de-eeuu-y-el-fmi/",
-   "fecha": "2026-12-16T18:08:31+00:00",
    "importante": false
   },
   {
@@ -454,11 +468,11 @@
    "importante": false
   },
   {
-   "fuente": "Infobae",
-   "titulo": "Crisis en los centros de diálisis de la provincia de Buenos Aires: deben $9.000 millones y peligra la continuidad de los tratamientos",
-   "link": "https://www.infobae.com/economia/2026/12/16/crisis-en-los-centros-de-dialisis-de-la-provincia-de-buenos-aires-deben-9000-millones-y-peligra-la-continuidad-de-los-tratamientos/",
-   "fecha": "2026-12-16T16:55:11+00:00",
-   "importante": false
+   "fuente": "Google News",
+   "titulo": "La fiscal general de Nueva York investiga qué sabía Nvidia de la relación entre Huang y la supuesta espía china - EL PAÍS",
+   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNQVZVaWdQenFlNmlQMENtSUFCbDV2TzVlbEltX3dscFZ1eXFHdGs5TmMwXzlvQ3U1Qk9mS2stZVlVTVVzLVJhdHc2OTl4R2h6RTF4ZVN6WjRJcEpJSEppbzdSLVlMZUFWQ3E3QkFVSzJPMklyTXpWdmtlUGJ5RnVkbk5XRndTLWx1cUxNT2djYi12YXAtOUtwRTI0dFB0NF84Z2JWbHF0WnJaMmJwczB5bnRYcFZOYklFSGpfVU9BSGotblFjeExxcGItTEZmSkZsYjF3YVpPYUlyMktfZmt0VkF0Z9IB9wFBVV95cUxQQjZwb1BKelgtVHJET3ZDd3VvdDZxMFVjRm9iQTZYeGZuY3Y5djBfUi1ia2ZjWDJCcnhCcjdpNU1BYWtmMUtBeGl2MFl6TVdVZG1sbVdtRldqZjgtRmJlNjZGRmFlSW9fajlHUWdWbVotejRIRGVyZTdYblQyTElkRmRVbFhKV0s1S01IMHp4bmJnc2pKd1dCRk5IM1JnTlMybnZyQlRmc3d1bjlvNm9UaW5FVkMzX1VrdjREaWhuaWpKX3pNcTdrajJZSkFYQ3V6anlBZVN3VlBQczAyeXAzVzl1T21OMTA1U1hzQXg2T2lRYnUtdWdn?oc=5",
+   "fecha": "2026-12-16T16:50:06+00:00",
+   "importante": true
   },
   {
    "fuente": "Google News",
@@ -479,20 +493,6 @@
    "titulo": "La CEPAL volvió a recortar su proyección de crecimiento para Argentina y prevé una suba del 1,9% para la región",
    "link": "https://www.ambito.com/economia/la-cepal-volvio-recortar-su-proyeccion-crecimiento-argentina-y-preve-una-suba-del-19-la-region-n6356518",
    "fecha": "2026-12-16T16:15:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Paro de bancos: qué servicios estarán afectados, por cuánto tiempo y qué trámites se podrán realizar",
-   "link": "https://www.ambito.com/economia/paro-bancos-que-servicios-estaran-afectados-cuanto-tiempo-y-que-tramites-se-podran-realizar-n6356508",
-   "fecha": "2026-12-16T15:32:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Wall Street cotiza en verde, impulsada por un rebote de las acciones de IA",
-   "link": "https://www.ambito.com/finanzas/las-bolsas-europa-y-asia-caen-pero-wall-street-anticipa-un-repunte-n6356352",
-   "fecha": "2026-12-16T15:24:00+00:00",
    "importante": false
   }
  ],
