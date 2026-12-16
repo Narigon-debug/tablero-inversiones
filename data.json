@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T17:12:37+00:00",
+ "actualizado": "2026-12-16T17:44:34+00:00",
  "fx": {
   "oficial": {
    "compra": 1600,
@@ -34,53 +34,172 @@
  },
  "assets": {
   "GOOGL": {
-   "precio": 7985.0,
+   "precio": 7980.0,
    "moneda": "ARS",
-   "var_dia": 0.25,
-   "compra": 7970.0,
-   "venta": 7985.0,
+   "var_dia": 0.18,
+   "compra": 7965.0,
+   "venta": 7975.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 8790.0,
+   "precio": 8780.0,
    "moneda": "ARS",
-   "var_dia": 0.17,
+   "var_dia": 0.05,
    "compra": 8775.0,
-   "venta": 8790.0,
+   "venta": 8785.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 263.52,
+   "precio": 263.31,
    "moneda": "USD",
-   "var_dia": 0.36,
+   "var_dia": 0.28,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 119.89,
+   "precio": 119.975,
    "moneda": "USD",
-   "var_dia": 0.56,
+   "var_dia": 0.63,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 42974.54,
+   "precio": 42971.53,
    "moneda": "USD",
-   "var_dia": -4.58,
+   "var_dia": -4.74,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 119.98,
+   "precio": 120.01,
    "moneda": "USD",
-   "var_dia": -1.49,
+   "var_dia": -0.59,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Half of all AI companies could fail in the next 5 years, former Cisco CEO warns",
+   "link": "https://finance.yahoo.com/technology/article/half-of-all-ai-companies-could-fail-in-the-next-5-years-former-cisco-ceo-warns-174137394.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:41:37+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "New York attorney general investigating Nvidia over affairs, Megaspeed relationship",
+   "link": "https://finance.yahoo.com/technology/ai/article/new-york-attorney-general-investigating-nvidia-over-affairs-megaspeed-relationship-173849172.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:38:49+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Bitcoin cae más de 4%, roza los u$s43.000 y llega a mínimos en tres años",
+   "link": "https://www.ambito.com/finanzas/bitcoin-continua-caida-libre-retrocede-mas-4-y-roza-minimos-tres-anos-n6356370",
+   "fecha": "2026-12-16T17:35:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "El FMI anticipó que el BCRA intervino en dólar futuro por cerca de u$s500 millones durante noviembre",
+   "link": "https://www.ambito.com/finanzas/el-fmi-anticipo-que-el-bcra-intervino-dolar-futuro-cerca-us500-millones-noviembre-n6356567",
+   "fecha": "2026-12-16T17:29:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Warren accuses regulator of corruption over Trump crypto bank",
+   "link": "http://videos.coindesk.com/previews/saVDzS5p?.tsrc=rss",
+   "fecha": "2026-12-16T17:27:53+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "TSMC plans $22.6B Texas chip plant, bringing more than 2,000 jobs",
+   "link": "https://www.usatoday.com/story/news/state/texas/2026/12/16/tsmc-plans-22-billion-us-expansion-in-texas-near-college-station/93259901007/?.tsrc=rss",
+   "fecha": "2026-12-16T17:26:30+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Apple no solo es la empresa más valiosa: le saca una diferencia récord a sus perseguidores",
+   "link": "https://www.infobae.com/economia/2026/12/16/apple-no-solo-es-la-empresa-mas-valiosa-le-saca-una-diferencia-record-a-sus-perseguidores/",
+   "fecha": "2026-12-16T17:22:14+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
+   "link": "https://www.ambito.com/finanzas/dolar-hoy-y-dolar-blue-hoy-minuto-minuto-cuanto-opera-este-miercoles-16-diciembre-n6356343",
+   "fecha": "2026-12-16T17:21:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Coinbase Sinks 5% as Bitcoin Slides: Cramer Says Bears Think “Bitcoin Can Be Hacked”",
+   "link": "https://www.tikr.com/blog/coinbase-sinks-5-as-bitcoin-slides-cramer-says-bears-think-bitcoin-can-be-hacked?ref=yahoofinance&tlnk=yf-261216-ffhfr9w3&.tsrc=rss",
+   "fecha": "2026-12-16T17:18:06+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Top Midday Stories: Nvidia CEO Huang Discloses Additional Affairs With Foreign Nationals in House Hearing; Stellantis Suppliers Facing Payment Delays",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/top-midday-stories-nvidia-ceo-171750590.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:17:50+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "The New York attorney general is investigating Nvidia, a source tells AP",
+   "link": "https://finance.yahoo.com/technology/ai/articles/york-attorney-general-investigating-ai-171438867.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:14:38+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "CrowdStrike (CRWD) Brings Falcon Protection to Autonomous AI Agents",
+   "link": "https://finance.yahoo.com/technology/ai/articles/crowdstrike-crwd-brings-falcon-protection-171351317.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:13:51+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Anthropic in talks to buy $17 billion in Nvidia chips",
+   "link": "https://finance.yahoo.com/markets/stocks/article/anthropic-in-talks-to-buy-17-billion-in-nvidia-chips-171327710.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:13:27+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Stock Market Today: Dow Edges Up After Sell-Off; Nvidia Faces New Probe (Live Coverage)",
+   "link": "https://finance.yahoo.com/m/e984e570-ded6-3ce1-bf95-659486a14b54/stock-market-today%3A-dow-edges.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:12:27+00:00",
+   "importante": true
+  },
   {
    "fuente": "Infobae",
    "titulo": "Aviso de viaje para usar la tarjeta en el exterior: cómo hacer el trámite y qué tener en cuenta con cada emisora",
    "link": "https://www.infobae.com/economia/2026/12/16/aviso-de-viaje-para-usar-la-tarjeta-en-el-exterior-como-hacer-el-tramite-y-que-tener-en-cuenta-con-cada-emisora/",
    "fecha": "2026-12-16T17:08:19+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Elizabeth Warren Says Nvidia ‘Fuels’ US-China AI Race, Pushes Back On Superintelligence Ban Comparison",
+   "link": "https://stocktwits.com/news-articles/markets/equity/elizabeth-warren-says-nvidia-fuels-us-china-ai-race-pushes-back-on-superintelligence-ban-comparison/cNdGLAdRaT8?.tsrc=rss",
+   "fecha": "2026-12-16T17:06:12+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "OpenAI estudia una OPI en primavera tras el exitoso debut de Anthropic",
+   "link": "https://es.investing.com/news/stock-market-news/openai-estudia-una-opi-en-primavera-tras-el-exitoso-debut-de-anthropic-3967908",
+   "fecha": "2026-12-16T17:05:19+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Are Billionaire Investors Buying the Nvidia Dip? Here's What the Latest Filings Show",
+   "link": "https://www.fool.com/investing/2026/12/16/are-billionaire-investors-buying-the-nvidia-dip-heres-what-the-latest-filings-show/?.tsrc=rss",
+   "fecha": "2026-12-16T17:05:01+00:00",
+   "importante": true
   },
   {
    "fuente": "Yahoo Finance",
@@ -98,23 +217,9 @@
   },
   {
    "fuente": "Yahoo Finance",
-   "titulo": "Bitcoin's pain gauge revisits an old extreme",
-   "link": "https://finance.yahoo.com/video/bitcoins-pain-gauge-revisits-old-170000268.html?.tsrc=rss",
-   "fecha": "2026-12-16T17:00:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
    "titulo": "Piper Sandler Sees Google’s Hardware Business Growing “From $8 Billion” to $100 Billion-Plus. Watch Out, Nvidia",
    "link": "https://www.tikr.com/blog/piper-sandler-sees-googles-hardware-business-growing-from-8-billion-to-100-billion-plus-watch-out-nvidia?ref=yahoofinance&tlnk=yf-261216-gh8h7758&.tsrc=rss",
    "fecha": "2026-12-16T16:58:30+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Google to let schools opt out of AI search engine tools, will pay $1B in historic FTC settlement",
-   "link": "https://nypost.com/2026/12/16/business/google-to-pay-1b-let-schools-opt-out-of-ai-mode-in-ftc-settlement/?.tsrc=rss",
-   "fecha": "2026-12-16T16:56:15+00:00",
    "importante": true
   },
   {
@@ -132,39 +237,11 @@
    "importante": true
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "President Trump Just Delivered Fantastic News for Nvidia Stock Investors",
-   "link": "https://www.fool.com/investing/2026/12/16/president-trump-just-delivered-fantastic-news-for-nvidia-stock-investors/?.tsrc=rss",
-   "fecha": "2026-12-16T16:52:01+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
-   "link": "https://www.ambito.com/finanzas/dolar-hoy-y-dolar-blue-hoy-minuto-minuto-cuanto-opera-este-miercoles-16-diciembre-n6356343",
-   "fecha": "2026-12-16T16:52:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Michael Burry switches Nvidia bearish bets for calls as AI rebound hedge",
-   "link": "https://www.proactiveinvestors.com/companies/news/1103691/michael-burry-switches-nvidia-bearish-bets-for-calls-as-ai-rebound-hedge-1103691.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:50:00+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Google News",
    "titulo": "Nueva York investiga qué sabía la junta de Nvidia sobre las relaciones de Jensen Huang - Infobae",
    "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQT3dibVl3QmRjMG1Nb21ySnJHSWlaVHRhVEQtcjhrVEJsWjVVT3Iyb0l4OEI5aTlVSlBvcWI3Q2JuY01UNmhjcHFsZE9fTU1CX1Q4MEp6Ml9BbmZKUjd0QXBiaUNMWVM4N0VEYnNQVDFqV2JmTzlqMWt5VEZpSUQtTEhEejdwMFVvMHVxRzhHZXc1SWpyVjZUdFNFTTQ3ZUdGajcwUm9NN2lFNC12eEx4LW5BSTZTZ0pIMXdvYk52SEJKaXdmd3l0bzBUczZwMElHQXh30gHuAUFVX3lxTE5sWXlRZXFhV0xWYnQwd3FjTmpKR2VWZWUyOTVxaXdJendYcjNNWEd3ZDY5WDRLSXZsSmM4X1pZYXVHTlNaVkFKS3FSNTJjWmV5b004ZDJiREFzbHVYTk9JLTBNY25pSXhrSTJBeXVfLUF6SHpEU2ZJTDQzRDRXNXpqdHBXdW1seUNpZjE4WndaY0tBeFVVR0dOdGNLbE14QXN4VGtRRWZMRHdSanp0Tzc3ZlpDVXZ1LVVLRVE3ZUlCNmNrUzdST2ZKM0IzQTQtZGRjbXJlOXloaDRUbWgwZW9LUDJzTktTU3BvLXc2VGc?oc=5",
    "fecha": "2026-12-16T16:50:00+00:00",
    "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Coinbase’s $11B Tokenized Stock Bet Lands Its Biggest Test Yet: BlackRock ETFs",
-   "link": "https://beincrypto.com/coinbase-blackrock-etf-tokens-base/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "fecha": "2026-12-16T16:49:35+00:00",
-   "importante": false
   },
   {
    "fuente": "Investing",
@@ -174,59 +251,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Cathie Wood Sold $42 Million of Nvidia at Its Lowest P/E in 5 Years. I Think She’s Wrong",
-   "link": "https://www.tikr.com/blog/cathie-wood-just-sold-42-million-of-nvidia?ref=yahoofinance&tlnk=yf-261216-5h8m4r3v&.tsrc=rss",
-   "fecha": "2026-12-16T16:45:21+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "NVDA valuation, technicals, and the risks keeping the stock under pressure",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-valuation-technicals-risks-keeping-164430379.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:44:30+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Four States Sue Anthropic, Meta, Other AI Firms to Suspend Advanced Model Development",
-   "link": "https://finance.yahoo.com/technology/ai/articles/four-states-sue-anthropic-meta-164424357.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:44:24+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Rare Earths Americas CEO Don Swartz Homer-A Footprint Grew 193% Since Sept.",
-   "link": "https://finance.yahoo.com/video/rare-earths-americas-ceo-don-164230366.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:42:30+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Broadcom CEO Hock Tan Just Shared Bad News for Nvidia and AMD Shareholders",
-   "link": "https://www.fool.com/investing/2026/12/16/broadcom-ceo-hock-tan-just-shared-bad-news-for-nvidia-and-amd-shareholders/?.tsrc=rss",
-   "fecha": "2026-12-16T16:42:01+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Investing",
    "titulo": "Teamworks supera los 2.000 millones de dólares tras ronda de 390 millones",
    "link": "https://es.investing.com/news/stock-market-news/teamworks-supera-los-2000-millones-de-dolares-tras-ronda-de-390-millones-93CH-3967886",
    "fecha": "2026-12-16T16:41:10+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Bitcoin hovers above $42,000 as Fed rate hikes and AI jitters hit crypto",
-   "link": "https://finance.yahoo.com/markets/article/bitcoin-sinks-further-to-42000-163840678.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:38:40+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "S&P 500 intraday reversals point to fragile rotation as downtrend holds",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/p-500-intraday-reversals-point-163735075.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:37:35+00:00",
    "importante": false
   },
   {
@@ -273,7 +301,7 @@
   },
   {
    "fuente": "Investing",
-   "titulo": "Vanta recorta el 16% de su plantilla tras superar los 400 millones en ingresos",
+   "titulo": "Vanta recorta el 16% de su plantilla y descarta sustituir los puestos con IA",
    "link": "https://es.investing.com/news/stock-market-news/vanta-recorta-el-16-de-su-plantilla-tras-superar-los-400-millones-en-ingresos-3967860",
    "fecha": "2026-12-16T15:53:18+00:00",
    "importante": false
@@ -321,24 +349,10 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "Escándalo en Nvidia: el CEO reconoció más infidelidades y la fiscalía de Nueva York investiga qué sabían los otros ejecutivos - Diario Río Negro",
-   "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxObmdnMFB4amFhY0FHSVpEQ2o1eWVxMGstY09GeUhYN1c5TUtlM3c1M1BhMXYtQjc5TlFmSzc3VUFEbGliMFlseE4zQmZQY0tCS2FXMkVnWWdISkw3S2NNVDJHQzRSQ3BkbjFXOWlGWWt2QUhUTEx4WkE2MEx1OVVLd0VFbEhPV0pnUTNNSGRYT2J4SHpJelEtajdRQlJaWWF1NkdhcDE4ZFlQYy1lWEFnaS1jNXVDOW5EVXlIY0VwRWJsUEtSMENwLVNJMm9mSktkWFRMbU5zSURraGhDTXpHcFdqYUN6QmVnUVFzZ3AwTWJ0SE5aSDJ5d19KRdIBgwJBVV95cUxPM3lVVzZOS0JKalhlRk40c3c3bXVibUJMc0gtT04zdFFzNU1EeHdqajROS0ZVZnVVSmZCaWgzM3Z5UmQ4QWZ1ejFXNllNa1Yya2JJZEhiODR2NGdRWWQtdFVJWV9lekFHUkFfV2NwMnlwZGFxcVBoQ1ZBUVpwMDFLQUJfOWRyblVJeS0tM28zcXpKYmVuNU4wWHZzbk1nYVV6cVRoaFFvblEtX1ZhcTRMY2M0UWlvTlBtZi0tcU5sX1RodGN2UldNN1p1aGZ0SmVweFo1dFJETVVWMlZ0YW1uVGRkYjdoZ3J0SmxTWmxMRk51QjhxUVRhY01qSFFhU0xZRjBZ?oc=5",
-   "fecha": "2026-12-16T15:33:48+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "Paro de bancos: qué servicios estarán afectados, por cuánto tiempo y qué trámites se podrán realizar",
    "link": "https://www.ambito.com/economia/paro-bancos-que-servicios-estaran-afectados-cuanto-tiempo-y-que-tramites-se-podran-realizar-n6356508",
    "fecha": "2026-12-16T15:32:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Exclusiva: CEO de Netlist ve oportunidades de memoria IA en general tras los acuerdos de licencias",
-   "link": "https://es.investing.com/news/stock-market-news/exclusiva-ceo-de-netlist-ve-oportunidades-de-memoria-ia-en-general-tras-los-acuerdos-de-licencias-3967838",
-   "fecha": "2026-12-16T15:30:47+00:00",
    "importante": false
   },
   {
@@ -398,13 +412,6 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "Wall Street cree que Bitcoin ya no es refugio de valor: qué hay detrás del cambio de opinión - Ambito",
-   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQektoSEg0Q2VUWWV0eGFpWUVvX1NIRHRJMEJhMVVpUEpuMVdidnlaUHJWUzY2YnJWWG9rUVRfTWFwb0FhbVVGNTdBUTVWdE04T3VDMDYxLXZxaENMbkIxMGxWMTZMd2hHcjNyVEd1TlFYblBWQUpNWU4ybnYwbF9jdXhLWElTQko3OWlHT194d2pCRDVFQ3ZWMnF5d0V0XzNWOTZNb2lNa19vMkxFdkhpQnk5QllabklaZzB0ajgwWDVVcWJp0gHKAUFVX3lxTE82VUVVR2taZ2ZmX0xhc1dManFlT2VNOFM0LUdITENKR09MTlNQYlRQVHZlUlJBRURBLVNod3B5TlZKUXhiNUVHWHpOQXhUSGN2cVMxMnhVeGZPZ1h1Y1VOUlA2bTduVGRkbjhoeVczSzBvN2RCU1ZJYk9rSnhmMnZCQnk1blBQMVllMkszb3Z5QkVYY2E2ZkNfSjEySEc1VE0xdU5Ecmtxd2NLd1Zya2dVM0hpenByYTVMZG5ScDRnWDRkazYxSXVaYXc?oc=5",
-   "fecha": "2026-12-16T14:40:00+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Infobae",
    "titulo": "El riesgo país cae y las acciones argentinas suben en Wall Street tras la renovación del swap con EEUU",
    "link": "https://www.infobae.com/economia/2026/12/16/el-riesgo-pais-de-la-argentina-cae-en-respuesta-a-la-renovacion-del-swap-con-el-tesoro-de-eeuu/",
@@ -452,13 +459,6 @@
    "link": "https://www.ambito.com/economia/paro-bancario-el-21-diciembre-como-sera-la-medida-fuerza-que-afectara-la-atencion-n6356460",
    "fecha": "2026-12-16T13:40:00+00:00",
    "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Bitcoin: descubren 410.000 claves privadas vulnerables al robo - iProfesional",
-   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNb2hXR2taalhOQzJfc0pYcVFGT3I3V0E3a211aENNeVh4blRyeWNpcFRXZWtGTGJZZDNQN0JsdjYxY0hRanBnX2lGNWk0ZFliZHhYZklMQ3NpeVYyWW5TSDR2VlZ4Vll1QnFERGhaUVpGWTRzcTk3cW5xVmZzQTVEbTdYWERCbWNGajJ1RUdyMUo5YXR2UHBJVFlvUjNqVjBEY3lDeTRocEPSAa4BQVVfeXFMTjByVzlxT013RUkyQUxVUWk5SnlHUElaV0ZCWDFtQWFsUGdnbEJrU0s4b2VEcHFtU2dsUWhGMjJxeU9keEZSR3FBS2lXWmswcjdzSWNhYnEtZFhjbjVCUEd1MEV6UHBUYllMR05TSzZhZ3c5OFpJZjUxUURLbk1kTTdLTTlKSVc0YW9FUXRvVmd3ckFDSlBLZ2UwN3NjbzlsSm1YVWZNb0pWelR6enFR?oc=5",
-   "fecha": "2026-12-16T13:33:00+00:00",
-   "importante": true
   },
   {
    "fuente": "Google News",
