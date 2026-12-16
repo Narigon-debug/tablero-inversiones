@@ -216,7 +216,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <summary class="row"><h2>Mis tenencias y precios</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Acá cargás cuánto tenés de cada cosa y a qué precio compraste. Se guarda solo en este dispositivo: no se sube a internet.</div>
   <div style="overflow-x:auto"><table id="tabla"></table></div>
-  <div class="sm mu" style="margin-top:10px"><b>Cantidad</b>: cuántas unidades tenés (CEDEARs, tokens, bitcoins, pesos o dólares). <b>Pagué c/u</b>: precio promedio al que compraste cada unidad, en la misma moneda que el precio. Si no lo sabés, dejalo vacío.</div>
+  <div class="sm mu" style="margin-top:10px"><b>Cantidad</b>: cuántas unidades tenés (CEDEARs, tokens, bitcoins, pesos o dólares). <b>Pagué por unidad</b>: precio promedio al que compraste cada unidad, en la misma moneda que el precio. Si no lo sabés, dejalo vacío.</div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
   <div class="sm mu" id="linkEst" style="margin-top:6px">El link lleva tus cantidades adentro. Abrilo en tu celu y quedan cargadas. No lo compartas.</div>
 </details>
@@ -424,7 +424,7 @@ function pintarReparto(){
  $('stack').innerHTML=GROUPS.filter(x=>g[x]>0).map(x=>`<i style="width:${g[x]/t*100}%;background:${GCOL[x]}" title="${x}"></i>`).join('');
  $('grupos').innerHTML=GROUPS.map(x=>{const p=t?g[x]/t*100:0;
   const pierde=valUsd('ARS')-valUsd('ARS')/1.1;
-  const efecto=x==='Efectivo'?(g[x]<1?'Casi no tenés efectivo.':pierde>=1?`Si el dólar sube 10%, tus pesos pierden ${money(pierde)} en dólares.`:'Está en dólares: no cambia con los precios.'):`Si ${x} baja 10%, tu total baja ${nf(p/10,1)}% (${money(g[x]*.1)}).`;
+  const efecto=x==='Efectivo'?(g[x]<1?'Casi no tenés efectivo.':pierde>=1?`Si el dólar sube 10%, tus pesos pierden ${money(pierde)} en dólares.`:H.ARS.q?'Si el dólar sube 10%, tus pesos pierden menos de US$ 1.':'Está en dólares: no cambia con los precios.'):`Si ${x} baja 10%, tu total baja ${nf(p/10,1)}% (${money(g[x]*.1)}).`;
   return `<div class="grp">${dotH(x)}<span class="n">${x} <span class="sm mu" style="font-weight:400">· ${GDESC[x]}</span></span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(g[x])}</span></span><span class="d">${efecto}</span></div>`}).join('');
  const iol=['GOOGL','NVDA','ARS','USD'].reduce((s,k)=>s+valUsd(k),0),bg=['rNVDA','BTC'].reduce((s,k)=>s+valUsd(k),0);
  $('cuentas').innerHTML=t?`Por cuenta: <b>IOL</b> ${money(iol)} (${nf(iol/t*100)}%) · <b>Bitget</b> ${money(bg)} (${nf(bg/t*100)}%)`:'';
@@ -544,7 +544,7 @@ function tab(t){TAB=t;SV('tab3',t);[1,2,3].forEach(i=>{$('p'+i).hidden=i!==t;$('
 
 /* ---------- Tenencias ---------- */
 function pintarTabla(){
- $('tabla').innerHTML='<tr><th>Qué</th><th>Cantidad</th><th>Pagué c/u</th><th>Precio hoy</th><th>Cambio hoy</th><th>Vale hoy</th><th>Gané / perdí</th></tr>'+KEYS.map(k=>{
+ $('tabla').innerHTML='<tr><th>Qué</th><th>Cantidad</th><th>Pagué por unidad</th><th>Precio hoy</th><th>Cambio hoy</th><th>Vale hoy</th><th>Gané / perdí</th></tr>'+KEYS.map(k=>{
   const m=META[k],h=H[k],a=D&&D.assets[k],px=precio(k),cash=m.kind==='ars'||m.kind==='usdcash',M=mep();
   const sym=m.cur==='ARS'?'$ ':'US$ ';let g='';
   if(!cash&&h.cost&&h.q&&px!=null){const gl=(px-h.cost)*h.q;g=`<span class="${cls(gl)}">${gl>=0?'+':'−'}${sym}${nf(Math.abs(gl))}<br><span class="sm">${pct((px/h.cost-1)*100)}</span></span>`}
