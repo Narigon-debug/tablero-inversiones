@@ -1,0 +1,264 @@
+"""Trae precios y noticias, guarda data.json y avisa por Telegram.
+
+Corre en GitHub Actions cada 5 minutos. Solo usa la biblioteca estándar de Python.
+No guarda ni conoce las cantidades de nadie: solo precios públicos.
+"""
+import email.utils
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data.json"
+STATE = ROOT / "state.json"
+UA = {"User-Agent": "Mozilla/5.0 (tablero-inversiones; GitHub Actions)"}
+
+ALERT_PCT = float(os.environ.get("ALERT_PCT") or 3)
+TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+
+FEEDS = [
+    ("Ámbito", "https://www.ambito.com/rss/pages/finanzas.xml"),
+    ("Ámbito", "https://www.ambito.com/rss/pages/economia.xml"),
+    ("Infobae", "https://www.infobae.com/arc/outboundfeeds/rss/category/economia/"),
+    ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GOOGL,NVDA,BTC-USD&region=US&lang=en-US"),
+    ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
+    ("Google News", "https://news.google.com/rss/search?q=Nvidia+OR+Alphabet+OR+Bitcoin+OR+BCRA+OR+%22Reserva+Federal%22&hl=es-419&gl=AR&ceid=AR:es-419"),
+]
+# Palabras que hacen "importante" una noticia (y que disparan aviso por Telegram).
+HOT = re.compile(
+    r"nvidia|google|alphabet|bitcoin|\bbtc\b|bcra|banco central|\bfed\b|reserva federal|powell|"
+    r"d[oó]lar|cepo|brecha|devalu|riesgo pa[ií]s|cedear|bitget",
+    re.I,
+)
+
+# Qué precios vigilar para los avisos: clave -> (nombre, moneda)
+WATCH = {
+    "GOOGL": ("Google CEDEAR", "$"),
+    "NVDA": ("Nvidia CEDEAR", "$"),
+    "rNVDA": ("Token rNVDA (Bitget)", "US$"),
+    "BTC": ("Bitcoin", "US$"),
+    "mep": ("Dólar MEP", "$"),
+    "ccl": ("Dólar CCL", "$"),
+}
+
+
+def get(url, timeout=25):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def get_json(url):
+    return json.loads(get(url).decode("utf-8"))
+
+
+def safe(fn, errors, label):
+    try:
+        return fn()
+    except Exception as e:  # una fuente caída no debe frenar todo
+        errors.append(f"{label}: {e}")
+        return None
+
+
+def load(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def prices(prev, errors):
+    p = {"fx": {}, "assets": {}}
+
+    dol = safe(lambda: get_json("https://dolarapi.com/v1/dolares"), errors, "dolarapi")
+    if dol:
+        names = {"oficial": "oficial", "blue": "blue", "bolsa": "mep", "contadoconliqui": "ccl", "cripto": "cripto", "tarjeta": "tarjeta"}
+        for x in dol:
+            k = names.get(x.get("casa"))
+            if k:
+                p["fx"][k] = {"compra": x.get("compra"), "venta": x.get("venta"), "fecha": x.get("fechaActualizacion")}
+
+    ced = safe(lambda: get_json("https://data912.com/live/arg_cedears"), errors, "data912 cedears")
+    if ced:
+        for sym in ("GOOGL", "NVDA"):
+            row = next((x for x in ced if x.get("symbol") == sym), None)
+            if row and row.get("c"):
+                p["assets"][sym] = {"precio": row["c"], "moneda": "ARS", "var_dia": row.get("pct_change"),
+                                    "compra": row.get("px_bid"), "venta": row.get("px_ask"), "fuente": "data912 (BYMA, puede tener demora)"}
+
+    usa = safe(lambda: get_json("https://data912.com/live/usa_stocks"), errors, "data912 usa")
+    if usa:
+        for sym in ("GOOGL", "NVDA"):
+            row = next((x for x in usa if x.get("symbol") == sym), None)
+            if row and row.get("c"):
+                p["assets"][sym + "_US"] = {"precio": row["c"], "moneda": "USD", "var_dia": row.get("pct_change"), "fuente": "data912 (Nasdaq)"}
+
+    def bitget(sym):
+        d = get_json(f"https://api.bitget.com/api/v2/spot/market/tickers?symbol={sym}")["data"][0]
+        return {"precio": float(d["lastPr"]), "moneda": "USD", "var_dia": round(float(d.get("change24h") or 0) * 100, 2), "fuente": "Bitget"}
+
+    btc = safe(lambda: bitget("BTCUSDT"), errors, "bitget BTC")
+    if not btc:
+        def cg():
+            d = get_json("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true")["bitcoin"]
+            return {"precio": d["usd"], "moneda": "USD", "var_dia": round(d.get("usd_24h_change") or 0, 2), "fuente": "CoinGecko"}
+        btc = safe(cg, errors, "coingecko BTC")
+    if btc:
+        p["assets"]["BTC"] = btc
+
+    rn = safe(lambda: bitget("RNVDAUSDT"), errors, "bitget rNVDA")
+    if rn:
+        p["assets"]["rNVDA"] = rn
+
+    # Si una fuente falla, conservar el último precio conocido (marcado como viejo).
+    for group in ("fx", "assets"):
+        for k, v in (prev.get(group) or {}).items():
+            if k not in p[group]:
+                v = dict(v)
+                v["viejo"] = True
+                p[group][k] = v
+    return p
+
+
+def parse_date(s):
+    if not s:
+        return None
+    try:
+        return email.utils.parsedate_to_datetime(s).astimezone(timezone.utc).isoformat()
+    except Exception:
+        try:
+            return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
+        except Exception:
+            return None
+
+
+def news(errors):
+    items = []
+    for name, url in FEEDS:
+        def read():
+            root = ET.fromstring(get(url))
+            out = []
+            for it in root.iter("item"):
+                title = (it.findtext("title") or "").strip()
+                link = (it.findtext("link") or "").strip()
+                if not title or not link:
+                    continue
+                out.append({"fuente": name, "titulo": title, "link": link,
+                            "fecha": parse_date(it.findtext("pubDate")),
+                            "importante": bool(HOT.search(title))})
+                if len(out) >= 15:
+                    break
+            return out
+        got = safe(read, errors, f"rss {name}")
+        if got:
+            items.extend(got)
+    seen, uniq = set(), []
+    for i in items:
+        key = re.sub(r"\W+", "", i["titulo"].lower())[:80]
+        if key in seen:
+            continue
+        seen.add(key)
+        uniq.append(i)
+    uniq.sort(key=lambda i: i["fecha"] or "", reverse=True)
+    return uniq[:60]
+
+
+def telegram(text, errors):
+    if not (TG_TOKEN and TG_CHAT):
+        return False
+    body = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text, "disable_web_page_preview": "true"}).encode()
+    try:
+        req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=body)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except Exception as e:
+        errors.append(f"telegram: {type(e).__name__}")
+        return False
+
+
+def value_of(p, key):
+    if key in ("mep", "ccl"):
+        v = p["fx"].get(key)
+        return v and not v.get("viejo") and v.get("venta")
+    v = p["assets"].get(key)
+    return v and not v.get("viejo") and v.get("precio")
+
+
+def fmt(n):
+    return f"{n:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def main():
+    errors = []
+    prev = load(DATA, {})
+    state = load(STATE, {"base": {}, "news_seen": []})
+    p = prices(prev, errors)
+    n = news(errors)
+
+    sent = 0
+    tg_on = bool(TG_TOKEN and TG_CHAT)
+    if tg_on and not state.get("tg_ok"):
+        if telegram(f"✅ Tablero de inversiones conectado. Te aviso si un precio se mueve ±{ALERT_PCT:g}% o sale una noticia importante.", errors):
+            state["tg_ok"] = True
+
+    # Avisos de precio: ±ALERT_PCT desde el último aviso.
+    for key, (label, cur) in WATCH.items():
+        val = value_of(p, key)
+        if not val:
+            continue
+        base = state["base"].get(key)
+        if not base:
+            state["base"][key] = val
+            continue
+        ch = (val / base - 1) * 100
+        if abs(ch) >= ALERT_PCT:
+            arrow = "📈" if ch > 0 else "📉"
+            msg = f"{arrow} {label}: {'+' if ch > 0 else ''}{ch:.1f}% desde el último aviso\nAhora {cur} {fmt(val)} (antes {cur} {fmt(base)})"
+            if not tg_on or telegram(msg, errors):
+                state["base"][key] = val
+                sent += tg_on
+
+    # Avisos de noticias importantes nuevas (máx. 5 por corrida).
+    seen = set(state.get("news_seen") or [])
+    first_run = not seen
+    fresh = []
+    for i in n:
+        h = hashlib.sha1(i["titulo"].encode("utf-8")).hexdigest()[:12]
+        if h not in seen:
+            seen.add(h)
+            if i["importante"] and not first_run:
+                fresh.append(i)
+    for i in fresh[:5]:
+        if telegram(f"📰 {i['fuente']}: {i['titulo']}\n{i['link']}", errors):
+            sent += 1
+    state["news_seen"] = list(seen)[-800:]
+
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    data = {
+        "actualizado": now,
+        "fx": p["fx"],
+        "assets": p["assets"],
+        "noticias": n,
+        "telegram_activo": tg_on,
+        "umbral_aviso": ALERT_PCT,
+        "errores": errors,
+    }
+    DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"OK {now} · activos {len(p['assets'])} · dólares {len(p['fx'])} · noticias {len(n)} · telegram {sent} · errores {len(errors)}")
+    for e in errors:
+        print("  -", e)
+    if not p["assets"] and not p["fx"]:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
