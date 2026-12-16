@@ -1,80 +1,143 @@
 {
- "actualizado": "2026-12-16T16:53:40+00:00",
+ "actualizado": "2026-12-16T17:12:37+00:00",
  "fx": {
   "oficial": {
    "compra": 1600,
    "venta": 1650,
-   "fecha": "2026-12-16T13:05:00.000Z"
+   "fecha": "2026-12-16T14:05:00.000Z"
   },
   "blue": {
    "compra": 1675,
    "venta": 1695,
-   "fecha": "2026-12-16T16:03:00.000Z"
+   "fecha": "2026-12-16T17:03:00.000Z"
   },
   "mep": {
-   "compra": 1655.2,
-   "venta": 1656.7,
-   "fecha": "2026-12-16T16:03:00.000Z"
+   "compra": 1656.8,
+   "venta": 1658.4,
+   "fecha": "2026-12-16T17:03:00.000Z"
   },
   "ccl": {
-   "compra": 1752.1,
-   "venta": 1752.6,
-   "fecha": "2026-12-16T16:03:00.000Z"
+   "compra": 1753.4,
+   "venta": 1754.1,
+   "fecha": "2026-12-16T17:03:00.000Z"
   },
   "cripto": {
-   "compra": 1749.55,
-   "venta": 1752.01,
-   "fecha": "2026-12-16T16:03:00.000Z"
+   "compra": 1748.11,
+   "venta": 1755.4,
+   "fecha": "2026-12-16T17:03:00.000Z"
   },
   "tarjeta": {
    "compra": 2080,
    "venta": 2145,
-   "fecha": "2026-12-16T13:05:00.000Z"
+   "fecha": "2026-12-16T14:05:00.000Z"
   }
  },
  "assets": {
   "GOOGL": {
-   "precio": 7965.0,
+   "precio": 7985.0,
    "moneda": "ARS",
-   "var_dia": 0.0,
-   "compra": 7955.0,
-   "venta": 7965.0,
+   "var_dia": 0.25,
+   "compra": 7970.0,
+   "venta": 7985.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 8735.0,
+   "precio": 8790.0,
    "moneda": "ARS",
-   "var_dia": -0.45,
-   "compra": 8735.0,
-   "venta": 8740.0,
+   "var_dia": 0.17,
+   "compra": 8775.0,
+   "venta": 8790.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 263.12,
+   "precio": 263.52,
    "moneda": "USD",
-   "var_dia": 0.21,
+   "var_dia": 0.36,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 119.42,
+   "precio": 119.89,
    "moneda": "USD",
-   "var_dia": 0.17,
+   "var_dia": 0.56,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 42866.36,
+   "precio": 42974.54,
    "moneda": "USD",
-   "var_dia": -4.95,
+   "var_dia": -4.58,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 119.46,
+   "precio": 119.98,
    "moneda": "USD",
-   "var_dia": -2.0,
+   "var_dia": -1.49,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "Infobae",
+   "titulo": "Aviso de viaje para usar la tarjeta en el exterior: cómo hacer el trámite y qué tener en cuenta con cada emisora",
+   "link": "https://www.infobae.com/economia/2026/12/16/aviso-de-viaje-para-usar-la-tarjeta-en-el-exterior-como-hacer-el-tramite-y-que-tener-en-cuenta-con-cada-emisora/",
+   "fecha": "2026-12-16T17:08:19+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Flox Lets Enterprises Own and Secure their Software Supply Chain With Launch of Flox Enterprise",
+   "link": "https://finance.yahoo.com/technology/ai/articles/flox-lets-enterprises-own-secure-170300764.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:03:00+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Nvidia Stocks Rise 1.68% After Beijing Says Trump Is Willing to Export More Chips",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/nvidia-stocks-rise-1-68-170026685.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:00:26+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Bitcoin's pain gauge revisits an old extreme",
+   "link": "https://finance.yahoo.com/video/bitcoins-pain-gauge-revisits-old-170000268.html?.tsrc=rss",
+   "fecha": "2026-12-16T17:00:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Piper Sandler Sees Google’s Hardware Business Growing “From $8 Billion” to $100 Billion-Plus. Watch Out, Nvidia",
+   "link": "https://www.tikr.com/blog/piper-sandler-sees-googles-hardware-business-growing-from-8-billion-to-100-billion-plus-watch-out-nvidia?ref=yahoofinance&tlnk=yf-261216-gh8h7758&.tsrc=rss",
+   "fecha": "2026-12-16T16:58:30+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Google to let schools opt out of AI search engine tools, will pay $1B in historic FTC settlement",
+   "link": "https://nypost.com/2026/12/16/business/google-to-pay-1b-let-schools-opt-out-of-ai-mode-in-ftc-settlement/?.tsrc=rss",
+   "fecha": "2026-12-16T16:56:15+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Crisis en los centros de diálisis de la provincia de Buenos Aires: deben $9.000 millones y peligra la continuidad de los tratamientos",
+   "link": "https://www.infobae.com/economia/2026/12/16/crisis-en-los-centros-de-dialisis-de-la-provincia-de-buenos-aires-deben-9000-millones-y-peligra-la-continuidad-de-los-tratamientos/",
+   "fecha": "2026-12-16T16:55:11+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El Banco Central de Paraguay prevé que el PBI se desacelere al 3,5% en 2027",
+   "link": "https://www.infobae.com/america/america-latina/2026/12/16/el-banco-central-de-paraguay-preve-que-el-pbi-se-desacelere-al-35-en-2027/",
+   "fecha": "2026-12-16T16:53:41+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "President Trump Just Delivered Fantastic News for Nvidia Stock Investors",
+   "link": "https://www.fool.com/investing/2026/12/16/president-trump-just-delivered-fantastic-news-for-nvidia-stock-investors/?.tsrc=rss",
+   "fecha": "2026-12-16T16:52:01+00:00",
+   "importante": true
+  },
   {
    "fuente": "Ámbito",
    "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
@@ -84,10 +147,66 @@
   },
   {
    "fuente": "Yahoo Finance",
+   "titulo": "Michael Burry switches Nvidia bearish bets for calls as AI rebound hedge",
+   "link": "https://www.proactiveinvestors.com/companies/news/1103691/michael-burry-switches-nvidia-bearish-bets-for-calls-as-ai-rebound-hedge-1103691.html?.tsrc=rss",
+   "fecha": "2026-12-16T16:50:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Nueva York investiga qué sabía la junta de Nvidia sobre las relaciones de Jensen Huang - Infobae",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQT3dibVl3QmRjMG1Nb21ySnJHSWlaVHRhVEQtcjhrVEJsWjVVT3Iyb0l4OEI5aTlVSlBvcWI3Q2JuY01UNmhjcHFsZE9fTU1CX1Q4MEp6Ml9BbmZKUjd0QXBiaUNMWVM4N0VEYnNQVDFqV2JmTzlqMWt5VEZpSUQtTEhEejdwMFVvMHVxRzhHZXc1SWpyVjZUdFNFTTQ3ZUdGajcwUm9NN2lFNC12eEx4LW5BSTZTZ0pIMXdvYk52SEJKaXdmd3l0bzBUczZwMElHQXh30gHuAUFVX3lxTE5sWXlRZXFhV0xWYnQwd3FjTmpKR2VWZWUyOTVxaXdJendYcjNNWEd3ZDY5WDRLSXZsSmM4X1pZYXVHTlNaVkFKS3FSNTJjWmV5b004ZDJiREFzbHVYTk9JLTBNY25pSXhrSTJBeXVfLUF6SHpEU2ZJTDQzRDRXNXpqdHBXdW1seUNpZjE4WndaY0tBeFVVR0dOdGNLbE14QXN4VGtRRWZMRHdSanp0Tzc3ZlpDVXZ1LVVLRVE3ZUlCNmNrUzdST2ZKM0IzQTQtZGRjbXJlOXloaDRUbWgwZW9LUDJzTktTU3BvLXc2VGc?oc=5",
+   "fecha": "2026-12-16T16:50:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Coinbase’s $11B Tokenized Stock Bet Lands Its Biggest Test Yet: BlackRock ETFs",
+   "link": "https://beincrypto.com/coinbase-blackrock-etf-tokens-base/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+   "fecha": "2026-12-16T16:49:35+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Goldman restablece cobertura de Fox con compra y Skydance en neutral",
+   "link": "https://es.investing.com/news/stock-market-news/goldman-restablece-cobertura-de-fox-con-compra-y-skydance-en-neutral-3967890",
+   "fecha": "2026-12-16T16:47:53+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Cathie Wood Sold $42 Million of Nvidia at Its Lowest P/E in 5 Years. I Think She’s Wrong",
+   "link": "https://www.tikr.com/blog/cathie-wood-just-sold-42-million-of-nvidia?ref=yahoofinance&tlnk=yf-261216-5h8m4r3v&.tsrc=rss",
+   "fecha": "2026-12-16T16:45:21+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
    "titulo": "NVDA valuation, technicals, and the risks keeping the stock under pressure",
    "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-valuation-technicals-risks-keeping-164430379.html?.tsrc=rss",
    "fecha": "2026-12-16T16:44:30+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Four States Sue Anthropic, Meta, Other AI Firms to Suspend Advanced Model Development",
+   "link": "https://finance.yahoo.com/technology/ai/articles/four-states-sue-anthropic-meta-164424357.html?.tsrc=rss",
+   "fecha": "2026-12-16T16:44:24+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Rare Earths Americas CEO Don Swartz Homer-A Footprint Grew 193% Since Sept.",
+   "link": "https://finance.yahoo.com/video/rare-earths-americas-ceo-don-164230366.html?.tsrc=rss",
+   "fecha": "2026-12-16T16:42:30+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Broadcom CEO Hock Tan Just Shared Bad News for Nvidia and AMD Shareholders",
+   "link": "https://www.fool.com/investing/2026/12/16/broadcom-ceo-hock-tan-just-shared-bad-news-for-nvidia-and-amd-shareholders/?.tsrc=rss",
+   "fecha": "2026-12-16T16:42:01+00:00",
+   "importante": true
   },
   {
    "fuente": "Investing",
@@ -125,13 +244,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "How OpenAI’s Delayed IPO Could Become a Risk for Oracle Stock",
-   "link": "https://finance.yahoo.com/m/ae57aab2-ebb8-3dfa-abe8-3bed6fea5fcf/how-openai%E2%80%99s-delayed-ipo.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:27:00+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Infobae",
    "titulo": "El Gobierno utilizará fondos de la Anses para impulsar el crédito a las pymes y a la compra de autos",
    "link": "https://www.infobae.com/economia/2026/12/16/el-gobierno-utilizara-fondos-de-la-anses-para-impulsar-el-credito-a-las-pymes-y-a-la-compra-de-autos/",
@@ -139,59 +251,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "OpenAI’s First In-House AI Chip Champs Nvidia’s Vera Rubin",
-   "link": "https://app.moby.co/home/news/news-openais-first-in-house-ai-chip-champs-nvdias-vera-rubin?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
-   "fecha": "2026-12-16T16:25:25+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Strategy Sinks 7% as Bitcoin Slides Below $45,000: Jim Cramer Blames a “Double Whammy”",
-   "link": "https://www.tikr.com/blog/strategy-sinks-7-as-bitcoin-slides-below-45000-jim-cramer-blames-a-double-whammy?ref=yahoofinance&tlnk=yf-261216-r3gr4rvw&.tsrc=rss",
-   "fecha": "2026-12-16T16:21:51+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia Plunges 50% From High as Huang Scrutiny Lingers Over Firm",
-   "link": "https://finance.yahoo.com/video/nvidia-plunges-50-high-huang-161902810.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:19:02+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Coinbase gives Wall St. the crypto treatment, Bank of England puts stablecoins on a leash",
-   "link": "https://finance.yahoo.com/video/coinbase-gives-wall-st-the-crypto-treatment-bank-of-england-puts-stablecoins-on-a-leash-161843088.html?.tsrc=rss",
-   "fecha": "2026-12-16T16:18:43+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Bitcoin Keeps Sliding as Extreme Fear Grips Crypto Market",
-   "link": "https://decrypt.co/385229/bitcoin-price-sliding-extreme-fear-crypto-market?.tsrc=rss",
-   "fecha": "2026-12-16T16:18:09+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "La CEPAL volvió a recortar su proyección de crecimiento para Argentina y prevé una suba del 1,9% para la región",
    "link": "https://www.ambito.com/economia/la-cepal-volvio-recortar-su-proyeccion-crecimiento-argentina-y-preve-una-suba-del-19-la-region-n6356518",
    "fecha": "2026-12-16T16:15:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia Stock Is Down 43% Since The Fed's First Hike. Tech Spending Survived The Last Six",
-   "link": "https://www.trefis.com/stock/nvda/articles/635129/nvidia-stock-is-down-43-since-the-fed-s-first-hike-tech-spending-survived-the-last-six/2026-12-16?.tsrc=rss",
-   "fecha": "2026-12-16T16:10:52+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Citizens JMP’s $180 Target Says CoreWeave’s 70% Selloff Went Too Far",
-   "link": "https://www.tikr.com/blog/coreweave-stock-citizens-jmp-180-price-target?ref=yahoofinance&tlnk=yf-261216-hxx644gm&.tsrc=rss",
-   "fecha": "2026-12-16T16:07:43+00:00",
    "importante": false
   },
   {
@@ -202,24 +265,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia Shifts Some Responsibilities of Healthcare VP in Huang Scandal Fallout",
-   "link": "https://finance.yahoo.com/video/nvidia-shifts-responsibilities-healthcare-vp-155619400.html?.tsrc=rss",
-   "fecha": "2026-12-16T15:56:19+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Infobae",
    "titulo": "Los industriales prevén que el crecimiento de Brasil en 2027 será el menor en siete años",
    "link": "https://www.infobae.com/america/america-latina/2026/12/16/los-industriales-preven-que-el-crecimiento-de-brasil-en-2027-sera-el-menor-en-siete-anos/",
    "fecha": "2026-12-16T15:55:18+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Oracle Stock Jumped 10% To $108. Its Last 10 Big Jumps All Faded. Will This One?",
-   "link": "https://www.trefis.com/stock/orcl/articles/635097/oracle-stock-jumped-10-to-108-its-last-10-big-jumps-all-faded-will-this-one/2026-12-16?.tsrc=rss",
-   "fecha": "2026-12-16T15:54:47+00:00",
    "importante": false
   },
   {
@@ -234,20 +283,6 @@
    "titulo": "El dólar mayorista retrocede por segunda rueda al hilo y estira la distancia con el techo de la banda",
    "link": "https://www.ambito.com/finanzas/el-dolar-sigue-calma-y-enero-el-ajuste-las-bandas-bajara-ritmo-el-dato-inflacion-n6356346",
    "fecha": "2026-12-16T15:53:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Coinbase Adds 11 BlackRock ETFs to Its Tokenized Stock Offering",
-   "link": "https://www.cryptoprowl.com/releases/coinbase-adds-11-blackrock-etfs-to-its-tokenized-stock-offering-8415?.tsrc=rss",
-   "fecha": "2026-12-16T15:53:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia Stock Faces Latest Ugly CEO Revelations",
-   "link": "https://finance.yahoo.com/m/f336fe9c-8f47-36b0-850c-5a225b8b595f/nvidia-stock-faces-latest.html?.tsrc=rss",
-   "fecha": "2026-12-16T15:52:03+00:00",
    "importante": true
   },
   {
@@ -286,6 +321,13 @@
    "importante": false
   },
   {
+   "fuente": "Google News",
+   "titulo": "Escándalo en Nvidia: el CEO reconoció más infidelidades y la fiscalía de Nueva York investiga qué sabían los otros ejecutivos - Diario Río Negro",
+   "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxObmdnMFB4amFhY0FHSVpEQ2o1eWVxMGstY09GeUhYN1c5TUtlM3c1M1BhMXYtQjc5TlFmSzc3VUFEbGliMFlseE4zQmZQY0tCS2FXMkVnWWdISkw3S2NNVDJHQzRSQ3BkbjFXOWlGWWt2QUhUTEx4WkE2MEx1OVVLd0VFbEhPV0pnUTNNSGRYT2J4SHpJelEtajdRQlJaWWF1NkdhcDE4ZFlQYy1lWEFnaS1jNXVDOW5EVXlIY0VwRWJsUEtSMENwLVNJMm9mSktkWFRMbU5zSURraGhDTXpHcFdqYUN6QmVnUVFzZ3AwTWJ0SE5aSDJ5d19KRdIBgwJBVV95cUxPM3lVVzZOS0JKalhlRk40c3c3bXVibUJMc0gtT04zdFFzNU1EeHdqajROS0ZVZnVVSmZCaWgzM3Z5UmQ4QWZ1ejFXNllNa1Yya2JJZEhiODR2NGdRWWQtdFVJWV9lekFHUkFfV2NwMnlwZGFxcVBoQ1ZBUVpwMDFLQUJfOWRyblVJeS0tM28zcXpKYmVuNU4wWHZzbk1nYVV6cVRoaFFvblEtX1ZhcTRMY2M0UWlvTlBtZi0tcU5sX1RodGN2UldNN1p1aGZ0SmVweFo1dFJETVVWMlZ0YW1uVGRkYjdoZ3J0SmxTWmxMRk51QjhxUVRhY01qSFFhU0xZRjBZ?oc=5",
+   "fecha": "2026-12-16T15:33:48+00:00",
+   "importante": true
+  },
+  {
    "fuente": "Ámbito",
    "titulo": "Paro de bancos: qué servicios estarán afectados, por cuánto tiempo y qué trámites se podrán realizar",
    "link": "https://www.ambito.com/economia/paro-bancos-que-servicios-estaran-afectados-cuanto-tiempo-y-que-tramites-se-podran-realizar-n6356508",
@@ -321,13 +363,6 @@
    "importante": false
   },
   {
-   "fuente": "Investing",
-   "titulo": "La acción de SEALSQ cae un 25% tras una oferta de acciones por 150 millones de dólares",
-   "link": "https://es.investing.com/news/stock-market-news/la-accion-de-sealsq-cae-un-25-tras-una-oferta-de-acciones-por-150-millones-de-dolares-3967816",
-   "fecha": "2026-12-16T15:21:31+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Infobae",
    "titulo": "La Bolsa porteña sube por sexta rueda consecutiva luego del respaldo financiero del Tesoro de EEUU y el FMI",
    "link": "https://www.infobae.com/economia/2026/12/16/la-bolsa-portena-sube-por-sexta-rueda-consecutiva-luego-del-respaldo-financiero-del-tesoro-de-eeuu-y-el-fmi/",
@@ -340,6 +375,13 @@
    "link": "https://www.infobae.com/economia/2026/12/16/para-el-analista-javier-timerman-el-2027-no-va-a-ser-un-ano-tranquilo-ni-de-boom-economico/",
    "fecha": "2026-12-16T14:51:22+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Jensen Huang admite más infidelidades y crece la presión sobre Nvidia - Forbes Argentina",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNSnl2VzdTMy1kUTRFTEVGMFJxY1MxcmlSOTBsZDNidFpNMDNFV0tOS2pfVHNJeFBpdmEzVmh5R3lYbUFNR3RHWjIwTEN2MUZTLURZYlczTVYyM2xvUTZzTkhqanhrZ3ZjRk10WTV4WVNnYkgtbFpMcWtwLVIzMFlOUldLRzc2M0MycHozN3dGa2ZuUmh4UWE5cjVZWFJHaENTa1BUdkhKRVRUeHh0YjlBTTAtem9NQVXSAbwBQVVfeXFMTW03TUU1cERLb3pjOE81U3NXeko1dlZJUUctbkVlT1BvMVl2R0FtZkxIcWtQUmk2Q09JWjdyTUVtY1dvZW13WkduSVBqYnFWTFVVSU5oYjhKZkk4OTVXVXVzbU84Mko0T2s3eEF2VXN2bHpHaGxoak9NVUY3LXhCaWdMbjNnaHJXaDRMWGtZMkVVQ3d3MXNsdTM3OVc1alcwYzg0Z1pGbXFZSnFuX1ZPUm9nTnZ5RVNrZUFQWWo?oc=5",
+   "fecha": "2026-12-16T14:45:00+00:00",
+   "importante": true
   },
   {
    "fuente": "Infobae",
@@ -356,6 +398,13 @@
    "importante": true
   },
   {
+   "fuente": "Google News",
+   "titulo": "Wall Street cree que Bitcoin ya no es refugio de valor: qué hay detrás del cambio de opinión - Ambito",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQektoSEg0Q2VUWWV0eGFpWUVvX1NIRHRJMEJhMVVpUEpuMVdidnlaUHJWUzY2YnJWWG9rUVRfTWFwb0FhbVVGNTdBUTVWdE04T3VDMDYxLXZxaENMbkIxMGxWMTZMd2hHcjNyVEd1TlFYblBWQUpNWU4ybnYwbF9jdXhLWElTQko3OWlHT194d2pCRDVFQ3ZWMnF5d0V0XzNWOTZNb2lNa19vMkxFdkhpQnk5QllabklaZzB0ajgwWDVVcWJp0gHKAUFVX3lxTE82VUVVR2taZ2ZmX0xhc1dManFlT2VNOFM0LUdITENKR09MTlNQYlRQVHZlUlJBRURBLVNod3B5TlZKUXhiNUVHWHpOQXhUSGN2cVMxMnhVeGZPZ1h1Y1VOUlA2bTduVGRkbjhoeVczSzBvN2RCU1ZJYk9rSnhmMnZCQnk1blBQMVllMkszb3Z5QkVYY2E2ZkNfSjEySEc1VE0xdU5Ecmtxd2NLd1Zya2dVM0hpenByYTVMZG5ScDRnWDRkazYxSXVaYXc?oc=5",
+   "fecha": "2026-12-16T14:40:00+00:00",
+   "importante": true
+  },
+  {
    "fuente": "Infobae",
    "titulo": "El riesgo país cae y las acciones argentinas suben en Wall Street tras la renovación del swap con EEUU",
    "link": "https://www.infobae.com/economia/2026/12/16/el-riesgo-pais-de-la-argentina-cae-en-respuesta-a-la-renovacion-del-swap-con-el-tesoro-de-eeuu/",
@@ -368,6 +417,13 @@
    "link": "https://www.ambito.com/finanzas/swap-eeuu-como-funciona-el-acuerdo-us20000-millones-y-que-rol-tendra-el-ano-electoral-n6356481",
    "fecha": "2026-12-16T14:38:00+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Bitcoin de 15 años se mueve 10 veces más rápido que el récord mensual anterior - BeInCrypto",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9sUWloSWViOHVoTkVZMXFqSmFUb1k2YmoxeU4wdWotcTNLMjNCTjdtdEF6X0hFZkdiRHhZT2FzZWlSbHVqdjlaUmxjTEdtYVpycWUtTGE0VWdpT1Ryc3BjVWFVNkhoWTJvZVcxWGZXT3BmR0k0V1lnOXRn?oc=5",
+   "fecha": "2026-12-16T14:37:37+00:00",
+   "importante": true
   },
   {
    "fuente": "Ámbito",
@@ -398,6 +454,27 @@
    "importante": false
   },
   {
+   "fuente": "Google News",
+   "titulo": "Bitcoin: descubren 410.000 claves privadas vulnerables al robo - iProfesional",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNb2hXR2taalhOQzJfc0pYcVFGT3I3V0E3a211aENNeVh4blRyeWNpcFRXZWtGTGJZZDNQN0JsdjYxY0hRanBnX2lGNWk0ZFliZHhYZklMQ3NpeVYyWW5TSDR2VlZ4Vll1QnFERGhaUVpGWTRzcTk3cW5xVmZzQTVEbTdYWERCbWNGajJ1RUdyMUo5YXR2UHBJVFlvUjNqVjBEY3lDeTRocEPSAa4BQVVfeXFMTjByVzlxT013RUkyQUxVUWk5SnlHUElaV0ZCWDFtQWFsUGdnbEJrU0s4b2VEcHFtU2dsUWhGMjJxeU9keEZSR3FBS2lXWmswcjdzSWNhYnEtZFhjbjVCUEd1MEV6UHBUYllMR05TSzZhZ3c5OFpJZjUxUURLbk1kTTdLTTlKSVc0YW9FUXRvVmd3ckFDSlBLZ2UwN3NjbzlsSm1YVWZNb0pWelR6enFR?oc=5",
+   "fecha": "2026-12-16T13:33:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "¿El precio de Bitcoin aguantará los 40.000 dólares? 6 pruebas anteriores muestran qué viene después - Yahoo",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPcFNwYm9GY2NhWmFzNUdOSXJhQXRSTnVCQnBwckJIXy1wamxhUmRfazdFVFA0ZHplYjFXQTlXUWw5aXNxaDBfcmJHZ29lZDYxZ1J3c3F5SkRrZF91a3ZPOG9GTF9KSkppZkE5NktBcFFGN05JaF9keWpJZFRnNXRiVmhRVXB1ZnRnQnlKNmZ1a0ZJS0E?oc=5",
+   "fecha": "2026-12-16T13:30:35+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Jensen Huang admite más relaciones con mujeres extranjeras: Nvidia ya perdió 3 billones de dólares - Perfil",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNbmNhWVNXNG5Tcnc5NXVwenlFUmNURDE0bmRqNU1Zd2NVaUVQT1FkQXVBR2RyUVJyQjRLQ3YyUlhZQjk5NGd3emJkdDNnNUs3c2ZLQXZYRWNGbUx5b1NZeEVkMlBzUF9sWFFiamRXU0JUcGNkbGlENU04MGltQXN3cU13b1Vwa1YtU0VpUWFnUUozbDEyV0VvTklUNnlLamZBVzd6ZkRpS2V4R2Q1WEoyQWxvQW8xYmlYZmlQQzBfYWdpZ3hCX2ZLR3JpYmhadUdVRU5qTEpPTW5YZlhGcjQtSg?oc=5",
+   "fecha": "2026-12-16T13:20:25+00:00",
+   "importante": true
+  },
+  {
    "fuente": "Infobae",
    "titulo": "Furor por las vacaciones en las playas de Brasil: las búsquedas en algunos destinos aumentaron más de 200 por ciento",
    "link": "https://www.infobae.com/economia/2026/12/16/furor-por-las-vacaciones-en-las-playas-de-brasil-las-busquedas-en-algunos-destinos-aumentaron-mas-de-200-por-ciento/",
@@ -417,88 +494,9 @@
    "link": "https://www.ambito.com/economia/hidrovia-exigen-un-estudio-impacto-ambiental-dragar-el-canal-mitre-n6356337",
    "fecha": "2026-12-16T12:48:00+00:00",
    "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Bitcoin cae 5%, perfora los u$s43.000 y llega a mínimos en tres años",
-   "link": "https://www.ambito.com/finanzas/bitcoin-continua-caida-libre-retrocede-mas-4-y-roza-minimos-tres-anos-n6356370",
-   "fecha": "2026-12-16T12:34:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Plazo fijo: la desaceleración de la inflación mejora el atractivo de las tasas en pesos",
-   "link": "https://www.ambito.com/finanzas/plazo-fijo-la-desaceleracion-la-inflacion-mejora-el-atractivo-las-tasas-pesos-n6356391",
-   "fecha": "2026-12-16T12:20:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Aguinaldo: los cinco “sesgos psicológicos” que pueden hacerte perder plata y las tres claves para que rinda más",
-   "link": "https://www.infobae.com/economia/2026/12/16/aguinaldo-los-cinco-sesgos-psicologicos-que-pueden-hacerte-perder-plata-y-las-tres-claves-para-que-rinda-mas/",
-   "fecha": "2026-12-16T12:17:27+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Qué es un swap de monedas y cómo funcionará el acuerdo por USD 20.000 millones que renovaron la Argentina y EEUU",
-   "link": "https://www.infobae.com/economia/2026/12/16/que-es-un-swap-de-monedas-y-como-funcionara-el-acuerdo-por-usd-20000-millones-que-renovaron-la-argentina-y-eeuu/",
-   "fecha": "2026-12-16T11:47:47+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Dólar: qué planteos hizo el FMI sobre la política cambiaria y la acumulación de reservas para 2027",
-   "link": "https://www.ambito.com/finanzas/dolar-que-planteos-hizo-el-fmi-la-politica-cambiaria-y-la-acumulacion-reservas-cara-2027-n6356357",
-   "fecha": "2026-12-16T11:47:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Cuánto van a aumentar las jubilaciones y pensiones de Anses en enero de 2027 luego del último dato de inflación",
-   "link": "https://www.infobae.com/economia/2026/12/16/cuanto-van-a-aumentar-las-jubilaciones-y-pensiones-de-anses-en-enero-de-2027-luego-del-ultimo-dato-de-inflacion/",
-   "fecha": "2026-12-16T11:35:41+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "A cuánto habría llegado la inflación de noviembre con el nuevo índice de precios que el Gobierno postergó",
-   "link": "https://www.infobae.com/economia/2026/12/16/a-cuanto-habria-llegado-la-inflacion-de-noviembre-con-el-nuevo-indice-de-precios-que-el-gobierno-postergo/",
-   "fecha": "2026-12-16T11:17:09+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Dólar, deuda, crisis externa y tensión electoral: qué riesgos identificó el FMI para la economía argentina",
-   "link": "https://www.infobae.com/economia/2026/12/16/dolar-deuda-crisis-externa-y-tension-electoral-los-posibles-riesgos-que-identifico-el-fmi-de-cara-a-2027/",
-   "fecha": "2026-12-16T10:18:29+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Dólar en Brasil: el mercado prevé una baja en 2027, pero plantea que hay riesgos para el real",
-   "link": "https://www.ambito.com/economia/dolar-brasil-el-mercado-preve-una-baja-2027-pero-advierte-los-riesgos-el-real-n6356323",
-   "fecha": "2026-12-16T10:00:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Alerta fiscal: advierten que la rebaja de impuestos podría llevar a la Argentina al déficit en 2027",
-   "link": "https://www.ambito.com/economia/alerta-fiscal-advierten-que-la-rebaja-impuestos-podria-llevar-la-argentina-al-deficit-2027-n6356101",
-   "fecha": "2026-12-16T10:00:00+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Dólar hoy: a cuánto cotiza este miércoles 16 de diciembre",
-   "link": "https://www.ambito.com/finanzas/dolar-hoy-cuanto-cotiza-este-miercoles-16-diciembre-n6356326",
-   "fecha": "2026-12-16T03:03:13+00:00",
-   "importante": true
   }
  ],
  "telegram_activo": false,
  "umbral_aviso": 3.0,
- "errores": [
-  "rss Google News: HTTP Error 503: Service Unavailable"
- ]
+ "errores": []
 }
