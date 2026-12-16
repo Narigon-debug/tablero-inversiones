@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T16:51:12+00:00",
+ "actualizado": "2026-12-16T16:51:47+00:00",
  "fx": {
   "oficial": {
    "compra": 1600,
@@ -34,47 +34,54 @@
  },
  "assets": {
   "GOOGL": {
-   "precio": 7965.0,
+   "precio": 7970.0,
    "moneda": "ARS",
-   "var_dia": 0.0,
-   "compra": 7960.0,
-   "venta": 7965.0,
+   "var_dia": 0.06,
+   "compra": 7950.0,
+   "venta": 7970.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 8755.0,
+   "precio": 8745.0,
    "moneda": "ARS",
-   "var_dia": -0.22,
-   "compra": 8750.0,
-   "venta": 8755.0,
+   "var_dia": -0.34,
+   "compra": 8735.0,
+   "venta": 8745.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 262.86,
+   "precio": 263.04,
    "moneda": "USD",
-   "var_dia": 0.11,
+   "var_dia": 0.18,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 119.48,
+   "precio": 119.56,
    "moneda": "USD",
-   "var_dia": 0.22,
+   "var_dia": 0.29,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 42865.54,
+   "precio": 42868.59,
    "moneda": "USD",
    "var_dia": -4.87,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 119.37,
+   "precio": 119.31,
    "moneda": "USD",
-   "var_dia": -1.99,
+   "var_dia": -2.04,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "Ámbito",
+   "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
+   "link": "https://www.ambito.com/finanzas/dolar-hoy-y-dolar-blue-hoy-minuto-minuto-cuanto-opera-este-miercoles-16-diciembre-n6356343",
+   "fecha": "2026-12-16T16:51:00+00:00",
+   "importante": true
+  },
   {
    "fuente": "Investing",
    "titulo": "Teamworks supera los 2.000 millones de dólares tras ronda de 390 millones",
@@ -111,13 +118,6 @@
    "importante": false
   },
   {
-   "fuente": "Ámbito",
-   "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
-   "link": "https://www.ambito.com/finanzas/dolar-hoy-y-dolar-blue-hoy-minuto-minuto-cuanto-opera-este-miercoles-16-diciembre-n6356343",
-   "fecha": "2026-12-16T16:30:00+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Yahoo Finance",
    "titulo": "How OpenAI’s Delayed IPO Could Become a Risk for Oracle Stock",
    "link": "https://finance.yahoo.com/m/ae57aab2-ebb8-3dfa-abe8-3bed6fea5fcf/how-openai%E2%80%99s-delayed-ipo.html?.tsrc=rss",
@@ -143,6 +143,13 @@
    "titulo": "Strategy Sinks 7% as Bitcoin Slides Below $45,000: Jim Cramer Blames a “Double Whammy”",
    "link": "https://www.tikr.com/blog/strategy-sinks-7-as-bitcoin-slides-below-45000-jim-cramer-blames-a-double-whammy?ref=yahoofinance&tlnk=yf-261216-r3gr4rvw&.tsrc=rss",
    "fecha": "2026-12-16T16:21:51+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Nvidia Plunges 50% From High as Huang Scrutiny Lingers Over Firm",
+   "link": "https://finance.yahoo.com/video/nvidia-plunges-50-high-huang-161902810.html?.tsrc=rss",
+   "fecha": "2026-12-16T16:19:02+00:00",
    "importante": true
   },
   {
@@ -265,13 +272,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Oracle's Q2 Revenues Top Estimates on Cloud Demand: Hold the Stock Now?",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/oracles-q2-revenues-top-estimates-154300953.html?.tsrc=rss",
-   "fecha": "2026-12-16T15:43:00+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Investing",
    "titulo": "¿Por qué se desploman hoy las acciones de Sealsq?",
    "link": "https://es.investing.com/news/stock-market-news/por-que-se-desploman-hoy-las-acciones-de-sealsq-93CH-3967850",
@@ -284,13 +284,6 @@
    "link": "https://es.investing.com/news/stock-market-news/por-que-las-acciones-de-strategy-caen-a-un-nuevo-minimos-de-52-semanas-93CH-3967848",
    "fecha": "2026-12-16T15:41:20+00:00",
    "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Escándalo en Nvidia: el CEO reconoció más infidelidades y la fiscalía de Nueva York investiga qué sabían los otros ejecutivos - Diario Río Negro",
-   "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxObmdnMFB4amFhY0FHSVpEQ2o1eWVxMGstY09GeUhYN1c5TUtlM3c1M1BhMXYtQjc5TlFmSzc3VUFEbGliMFlseE4zQmZQY0tCS2FXMkVnWWdISkw3S2NNVDJHQzRSQ3BkbjFXOWlGWWt2QUhUTEx4WkE2MEx1OVVLd0VFbEhPV0pnUTNNSGRYT2J4SHpJelEtajdRQlJaWWF1NkdhcDE4ZFlQYy1lWEFnaS1jNXVDOW5EVXlIY0VwRWJsUEtSMENwLVNJMm9mSktkWFRMbU5zSURraGhDTXpHcFdqYUN6QmVnUVFzZ3AwTWJ0SE5aSDJ5d19KRdIBgwJBVV95cUxPM3lVVzZOS0JKalhlRk40c3c3bXVibUJMc0gtT04zdFFzNU1EeHdqajROS0ZVZnVVSmZCaWgzM3Z5UmQ4QWZ1ejFXNllNa1Yya2JJZEhiODR2NGdRWWQtdFVJWV9lekFHUkFfV2NwMnlwZGFxcVBoQ1ZBUVpwMDFLQUJfOWRyblVJeS0tM28zcXpKYmVuNU4wWHZzbk1nYVV6cVRoaFFvblEtX1ZhcTRMY2M0UWlvTlBtZi0tcU5sX1RodGN2UldNN1p1aGZ0SmVweFo1dFJETVVWMlZ0YW1uVGRkYjdoZ3J0SmxTWmxMRk51QjhxUVRhY01qSFFhU0xZRjBZ?oc=5",
-   "fecha": "2026-12-16T15:33:48+00:00",
-   "importante": true
   },
   {
    "fuente": "Ámbito",
@@ -370,13 +363,6 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "Wall Street cree que Bitcoin ya no es refugio de valor: qué hay detrás del cambio de opinión - Ambito",
-   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQektoSEg0Q2VUWWV0eGFpWUVvX1NIRHRJMEJhMVVpUEpuMVdidnlaUHJWUzY2YnJWWG9rUVRfTWFwb0FhbVVGNTdBUTVWdE04T3VDMDYxLXZxaENMbkIxMGxWMTZMd2hHcjNyVEd1TlFYblBWQUpNWU4ybnYwbF9jdXhLWElTQko3OWlHT194d2pCRDVFQ3ZWMnF5d0V0XzNWOTZNb2lNa19vMkxFdkhpQnk5QllabklaZzB0ajgwWDVVcWJp0gHKAUFVX3lxTE82VUVVR2taZ2ZmX0xhc1dManFlT2VNOFM0LUdITENKR09MTlNQYlRQVHZlUlJBRURBLVNod3B5TlZKUXhiNUVHWHpOQXhUSGN2cVMxMnhVeGZPZ1h1Y1VOUlA2bTduVGRkbjhoeVczSzBvN2RCU1ZJYk9rSnhmMnZCQnk1blBQMVllMkszb3Z5QkVYY2E2ZkNfSjEySEc1VE0xdU5Ecmtxd2NLd1Zya2dVM0hpenByYTVMZG5ScDRnWDRkazYxSXVaYXc?oc=5",
-   "fecha": "2026-12-16T14:40:00+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Infobae",
    "titulo": "El riesgo país cae y las acciones argentinas suben en Wall Street tras la renovación del swap con EEUU",
    "link": "https://www.infobae.com/economia/2026/12/16/el-riesgo-pais-de-la-argentina-cae-en-respuesta-a-la-renovacion-del-swap-con-el-tesoro-de-eeuu/",
@@ -405,13 +391,6 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "Cómo ha cambiado el valor de la criptomoneda bitcoin en el último día - Infobae",
-   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNWURpOGVfYkFDeVB5U0pxWVJjNXBMUkhBckZTX09QanZoNFhaRzhvaTBtNjRFby1Ec0ItRzJ2dWkwQloxS1ExNE5hdTZjTC1JMXZ0dTR5SGg4ZmotWk1jUWlJRmI1aGhpVFJsSk45YTFFejlIei1hUkdXc2ZScFRobDk0eVBRcGd4SkJVak5kQllEZTN3SGYwTFRWUE5uaDhEWU53ZWIzWnNlWlBIbExoQ9IBywFBVV95cUxNdGdNUnVSQnczOFYtVzRsQUxJakplUlRHdTFmd3NkWVBMVU1LNzZkeWhldE9QczNLS1IyNXhaSmJFMVNSN1Fsc3p2RXVhZEFnMGRIcDY5TS1zUVh6Q0NjVFdkMm1IemhCaUJfZW00bV9IN3IxTGEtRWFwdFppRHhjRjhSVFplaUY0VTVDZ2gtQ0NMdjZ4SHUxbC1rbmh5QmZ4N1UwMXNBcGdRcFktNzRXd3g3MzhBdzF2SGp6dUtCdXp4OEM0REMwNU9BWQ?oc=5",
-   "fecha": "2026-12-16T14:17:00+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "FMI: el tratamiento de la reforma tributaria se posterga para 2028 y subirá la carga fiscal a algunos sectores",
    "link": "https://www.ambito.com/economia/fmi-el-tratamiento-la-reforma-tributaria-se-posterga-2028-y-subira-la-carga-fiscal-algunos-sectores-n6356411",
@@ -431,13 +410,6 @@
    "link": "https://www.ambito.com/economia/paro-bancario-el-21-diciembre-como-sera-la-medida-fuerza-que-afectara-la-atencion-n6356460",
    "fecha": "2026-12-16T13:40:00+00:00",
    "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Bitcoin: descubren 410.000 claves privadas vulnerables al robo - iProfesional",
-   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNb2hXR2taalhOQzJfc0pYcVFGT3I3V0E3a211aENNeVh4blRyeWNpcFRXZWtGTGJZZDNQN0JsdjYxY0hRanBnX2lGNWk0ZFliZHhYZklMQ3NpeVYyWW5TSDR2VlZ4Vll1QnFERGhaUVpGWTRzcTk3cW5xVmZzQTVEbTdYWERCbWNGajJ1RUdyMUo5YXR2UHBJVFlvUjNqVjBEY3lDeTRocEPSAa4BQVVfeXFMTjByVzlxT013RUkyQUxVUWk5SnlHUElaV0ZCWDFtQWFsUGdnbEJrU0s4b2VEcHFtU2dsUWhGMjJxeU9keEZSR3FBS2lXWmswcjdzSWNhYnEtZFhjbjVCUEd1MEV6UHBUYllMR05TSzZhZ3c5OFpJZjUxUURLbk1kTTdLTTlKSVc0YW9FUXRvVmd3ckFDSlBLZ2UwN3NjbzlsSm1YVWZNb0pWelR6enFR?oc=5",
-   "fecha": "2026-12-16T13:33:00+00:00",
-   "importante": true
   },
   {
    "fuente": "Google News",
@@ -494,6 +466,34 @@
    "link": "https://www.ambito.com/finanzas/plazo-fijo-la-desaceleracion-la-inflacion-mejora-el-atractivo-las-tasas-pesos-n6356391",
    "fecha": "2026-12-16T12:20:00+00:00",
    "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Aguinaldo: los cinco “sesgos psicológicos” que pueden hacerte perder plata y las tres claves para que rinda más",
+   "link": "https://www.infobae.com/economia/2026/12/16/aguinaldo-los-cinco-sesgos-psicologicos-que-pueden-hacerte-perder-plata-y-las-tres-claves-para-que-rinda-mas/",
+   "fecha": "2026-12-16T12:17:27+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Datos clave: Una falla de Ledger para Bitcoin podría exponer claves; los ETF registran salidas de $1.1 mil millones y Strategy compró 500 BTC - TradingView",
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBRTWVXQS1mbHMxSVNqblBNMmJVS3BCMDdHT1N5VTVWbU9iajBhMU16cWJBYWR0bmVZLVNaV0ZLOTN2cjVHNGhaTlJhWlM3dzMxekRPbE01S2cySnlXTzFZeDdSLXR1MGEyYjIwVw?oc=5",
+   "fecha": "2026-12-16T12:00:00+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Qué es un swap de monedas y cómo funcionará el acuerdo por USD 20.000 millones que renovaron la Argentina y EEUU",
+   "link": "https://www.infobae.com/economia/2026/12/16/que-es-un-swap-de-monedas-y-como-funcionara-el-acuerdo-por-usd-20000-millones-que-renovaron-la-argentina-y-eeuu/",
+   "fecha": "2026-12-16T11:47:47+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Dólar: qué planteos hizo el FMI sobre la política cambiaria y la acumulación de reservas para 2027",
+   "link": "https://www.ambito.com/finanzas/dolar-que-planteos-hizo-el-fmi-la-politica-cambiaria-y-la-acumulacion-reservas-cara-2027-n6356357",
+   "fecha": "2026-12-16T11:47:00+00:00",
+   "importante": true
   }
  ],
  "telegram_activo": false,
