@@ -1,12 +1,18 @@
 ﻿name: Actualizar precios y avisos
 
+# Cada 5 minutos (GitHub a veces lo demora un poco) y también cuando se cambia la página.
 on:
   schedule:
     - cron: "*/5 * * * *"
+  push:
+    branches: [main]
+    paths: ["index.html", "manifest.json", "icon.svg", "scripts/**", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: actualizar
@@ -15,23 +21,39 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Traer precios y noticias
+
+      - name: Traer precios, noticias y avisar por Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ALERT_PCT: ${{ vars.ALERT_PCT }}
         run: python scripts/update.py
-      - name: Guardar data.json
+
+      - name: Guardar datos en el repositorio
         run: |
           git config user.name "tablero-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json state.json history.json
           git diff --cached --quiet || git commit -m "Precios $(date -u +%H:%M)" -q
-          git pull --rebase -q || true
-          git push -q
+          for i in 1 2 3; do git pull --rebase -q -X ours && git push -q && break; sleep 3; done
+
+      - name: Preparar la página
+        run: |
+          mkdir -p _site
+          cp index.html manifest.json icon.svg data.json history.json _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publicar
+        id: deploy
+        uses: actions/deploy-pages@v4
