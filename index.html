@@ -246,7 +246,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
     <dt>Dólar CCL (contado con liquidación)</dt><dd>Parecido al MEP, pero para sacar dólares a una cuenta en el exterior. Es el dólar que usan los CEDEARs para calcular su precio en pesos.</dd>
     <dt>Brecha</dt><dd>Cuánto más caro es un dólar que otro, en porcentaje.</dd>
     <dt>Ganancia total</dt><dd>Lo que valen hoy tus cosas menos lo que pagaste por ellas. Solo cuenta las que tienen cargado el precio de compra.</dd>
-    <dt>Precios con demora</dt><dd>Los CEDEARs vienen de una fuente gratis que puede tener hasta unos 20 minutos de atraso. Bitcoin, el token y el dólar están casi al instante. Todo se actualiza solo cada 5 a 15 minutos.</dd>
+    <dt>Precios con demora</dt><dd>Los CEDEARs vienen de una fuente gratis que puede tener algo de atraso respecto de lo que ves en IOL. Bitcoin, el token y el dólar están casi al instante. Todo se actualiza solo cada 5 a 15 minutos.</dd>
   </dl>
 </details>
 
@@ -614,7 +614,7 @@ async function cargar(){
   D=await getJ('data.json');
   const min=Math.round((Date.now()-new Date(D.actualizado))/60000);
   $('estado').innerHTML=min>45?`<span class="dn">Precios de hace ${min>120?Math.round(min/60)+' h':min+' min'}</span>`:`<span class="mu">Precios de hace ${min<1?'menos de 1':min} min</span>`;
-  $('pie').innerHTML=`Precios: CEDEARs de BYMA vía data912 (pueden tener ~20 min de demora) · Bitcoin y rNVDA de Bitget · dólar de dolarapi.com · historial de argentinadatos.com<br>Se actualiza solo cada 5 a 15 minutos, aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
+  $('pie').innerHTML=`Precios: CEDEARs de BYMA vía data912 (pueden tener algo de demora) · Bitcoin y rNVDA de Bitget · dólar de dolarapi.com · historial de argentinadatos.com<br>Se actualiza solo cada 5 a 15 minutos, aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
   if(!HI||(Date.now()-(HI._t||0))>3600e3){try{HI=await getJ('history.json');HI._t=Date.now()}catch(e){}}
   armarSerie();pintarTodo();pintarNoticias();
  }catch(e){$('estado').innerHTML='<span class="dn">No pude traer los precios. Revisá tu conexión.</span>'}
