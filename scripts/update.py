@@ -12,6 +12,7 @@ import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,13 +30,13 @@ FEEDS = [
     ("Ámbito", "https://www.ambito.com/rss/pages/economia.xml"),
     ("Infobae", "https://www.infobae.com/arc/outboundfeeds/rss/category/economia/"),
     ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GOOGL,NVDA,BTC-USD&region=US&lang=en-US"),
-    ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
+    ("Investing", "https://es.investing.com/rss/news_25.rss"),
     ("Google News", "https://news.google.com/rss/search?q=Nvidia+OR+Alphabet+OR+Bitcoin+OR+BCRA+OR+%22Reserva+Federal%22&hl=es-419&gl=AR&ceid=AR:es-419"),
 ]
 # Palabras que hacen "importante" una noticia (y que disparan aviso por Telegram).
 HOT = re.compile(
     r"nvidia|google|alphabet|bitcoin|\bbtc\b|bcra|banco central|\bfed\b|reserva federal|powell|"
-    r"d[oó]lar|cepo|brecha|devalu|riesgo pa[ií]s|cedear|bitget",
+    r"\bd[oó]lar\b|\bcepo\b|brecha cambiaria|devalu|riesgo pa[ií]s|cedears?\b|bitget",
     re.I,
 )
 
@@ -50,7 +51,7 @@ WATCH = {
 }
 
 
-def get(url, timeout=25):
+def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -142,7 +143,10 @@ def parse_date(s):
 
 def news(errors):
     items = []
-    for name, url in FEEDS:
+
+    def one(feed):
+        name, url = feed
+
         def read():
             root = ET.fromstring(get(url))
             out = []
@@ -157,8 +161,11 @@ def news(errors):
                 if len(out) >= 15:
                     break
             return out
-        got = safe(read, errors, f"rss {name}")
-        if got:
+        return safe(read, errors, f"rss {name}") or []
+
+    # Todas las fuentes a la vez, para no esperar a la más lenta varias veces.
+    with ThreadPoolExecutor(max_workers=len(FEEDS)) as ex:
+        for got in ex.map(one, FEEDS):
             items.extend(got)
     seen, uniq = set(), []
     for i in items:
@@ -196,12 +203,65 @@ def fmt(n):
     return f"{n:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+HIST = ROOT / "history.json"
+HIST_DAYS = 400
+
+
+def history(p, errors):
+    """Precio de cierre diario de cada cosa, para los gráficos.
+
+    Se reconstruye completo cada 6 horas; en cada corrida se actualiza el día de hoy.
+    """
+    h = load(HIST, {})
+    stale = True
+    if h.get("generado"):
+        try:
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(h["generado"])
+            stale = age.total_seconds() > 6 * 3600
+        except Exception:
+            pass
+    if stale:
+        series = {}
+
+        def ced(sym):
+            rows = get_json(f"https://data912.com/historical/cedears/{sym}")
+            return {r["date"]: r["c"] for r in rows[-HIST_DAYS:] if r.get("c")}
+
+        def bitget_days(sym):
+            rows = get_json(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}&granularity=1day&limit={HIST_DAYS}")["data"]
+            return {datetime.fromtimestamp(int(r[0]) / 1000, timezone.utc).strftime("%Y-%m-%d"): float(r[4]) for r in rows}
+
+        def mep_days():
+            rows = get_json("https://api.argentinadatos.com/v1/cotizaciones/dolares/bolsa")
+            return {r["fecha"]: r["venta"] for r in rows[-HIST_DAYS:] if r.get("venta")}
+
+        for key, fn in (("GOOGL", lambda: ced("GOOGL")), ("NVDA", lambda: ced("NVDA")),
+                        ("BTC", lambda: bitget_days("BTCUSDT")), ("rNVDA", lambda: bitget_days("RNVDAUSDT")),
+                        ("mep", mep_days)):
+            got = safe(fn, errors, f"historial {key}")
+            if got:
+                series[key] = got
+            elif key in (h.get("series") or {}):
+                series[key] = h["series"][key]
+        if series:
+            h = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "series": series}
+    # Hoy, con el último precio.
+    if h.get("series"):
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        for key in ("GOOGL", "NVDA", "BTC", "rNVDA", "mep"):
+            v = value_of(p, key)
+            if v and key in h["series"]:
+                h["series"][key][today] = v
+        HIST.write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     errors = []
     prev = load(DATA, {})
     state = load(STATE, {"base": {}, "news_seen": []})
     p = prices(prev, errors)
-    n = news(errors)
+    n = news(errors) or prev.get("noticias") or []  # si fallan todas, quedan las últimas
+    safe(lambda: history(p, errors), errors, "historial")
 
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
@@ -221,7 +281,9 @@ def main():
         ch = (val / base - 1) * 100
         if abs(ch) >= ALERT_PCT:
             arrow = "📈" if ch > 0 else "📉"
-            msg = f"{arrow} {label}: {'+' if ch > 0 else ''}{ch:.1f}% desde el último aviso\nAhora {cur} {fmt(val)} (antes {cur} {fmt(base)})"
+            pc = f"{ch:+.1f}".replace(".", ",")
+            msg = (f"{arrow} {label}: {pc}% desde el último aviso\n"
+                   f"Ahora {cur} {fmt(val)} (antes {cur} {fmt(base)})")
             if not tg_on or telegram(msg, errors):
                 state["base"][key] = val
                 sent += tg_on
