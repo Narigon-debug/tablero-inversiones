@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T19:32:54+00:00",
+ "actualizado": "2026-12-16T20:04:07+00:00",
  "fx": {
   "oficial": {
    "compra": 1595,
@@ -34,52 +34,171 @@
  },
  "assets": {
   "GOOGL": {
-   "precio": 8025.0,
+   "precio": 8035.0,
    "moneda": "ARS",
-   "var_dia": 0.75,
-   "compra": 8020.0,
-   "venta": 8030.0,
+   "var_dia": 0.87,
+   "compra": 8030.0,
+   "venta": 8040.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 8920.0,
+   "precio": 8975.0,
    "moneda": "ARS",
-   "var_dia": 1.65,
-   "compra": 8915.0,
-   "venta": 8925.0,
+   "var_dia": 2.27,
+   "compra": 8965.0,
+   "venta": 8975.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 265.98,
+   "precio": 266.03,
    "moneda": "USD",
-   "var_dia": 1.3,
+   "var_dia": 1.32,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 122.235,
+   "precio": 122.99,
    "moneda": "USD",
-   "var_dia": 2.53,
+   "var_dia": 3.16,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 43625.2,
+   "precio": 43888.53,
    "moneda": "USD",
-   "var_dia": -4.4,
+   "var_dia": -3.56,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 122.32,
+   "precio": 123.25,
    "moneda": "USD",
-   "var_dia": 1.19,
+   "var_dia": 2.18,
    "fuente": "Bitget"
   }
  },
  "noticias": [
   {
+   "fuente": "Ámbito",
+   "titulo": "La industria volvió a utilizar menos del 60% de su capacidad instalada en octubre, según el INDEC",
+   "link": "https://www.ambito.com/economia/la-industria-volvio-utilizar-menos-del-60-su-capacidad-instalada-octubre-segun-el-indec-n6356660",
+   "fecha": "2026-12-16T20:01:00+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Bitcoin Price Threatens 2026 Lows As U.S. Dollar Jumps",
+   "link": "https://finance.yahoo.com/m/9df90e4e-e17e-3634-b3a5-9a4c3c04d551/bitcoin-price-threatens-2026.html?.tsrc=rss",
+   "fecha": "2026-12-16T19:59:42+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Se agrava la crisis de una láctea de Santa Fe: fracasó la negociación que buscaba reactivar dos plantas paradas",
+   "link": "https://www.infobae.com/economia/2026/12/16/se-agrava-la-crisis-de-una-lactea-de-santa-fe-fracaso-la-negociacion-que-buscaba-reactivar-dos-plantas-paradas/",
+   "fecha": "2026-12-16T19:58:31+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El Banco Central efectuó la mayor compra de dólares en dos meses y suma casi USD 17.000 millones en 2026",
+   "link": "https://www.infobae.com/economia/2026/12/16/el-banco-central-efectuo-la-mayor-compra-de-dolares-en-dos-meses-y-suma-casi-usd-17000-millones-en-2026/",
+   "fecha": "2026-12-16T19:57:52+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Bancarios acordaron un aumento del 1,5% en noviembre: el sueldo inicial superará los $2,7 millones",
+   "link": "https://www.ambito.com/economia/bancarios-acordaron-un-aumento-del-15-noviembre-el-sueldo-inicial-superara-los-27-millones-n6356657",
+   "fecha": "2026-12-16T19:55:00+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "S&P 500 Faces a Shocking Reality as 2026 Gains Shrink to Just 1%",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/p-500-faces-shocking-reality-195243100.html?.tsrc=rss",
+   "fecha": "2026-12-16T19:52:43+00:00",
+   "importante": false
+  },
+  {
    "fuente": "Infobae",
    "titulo": "Los salarios registrados aumentaron 2,1% en octubre y perdieron contra la inflación",
    "link": "https://www.infobae.com/economia/2026/12/16/los-salarios-registrados-aumentaron-21-en-octubre-y-perdieron-contra-la-inflacion/",
-   "fecha": "2026-12-16T19:26:59+00:00",
+   "fecha": "2026-12-16T19:51:14+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Oracle Is Rising After Earnings. Is the Worst Over for a Stock Down 46% This Year?",
+   "link": "https://247wallst.com/investing/2026/12/16/oracle-is-rising-after-earnings-is-the-worst-over-for-a-stock-down-46-this-year/?.tsrc=rss",
+   "fecha": "2026-12-16T19:47:39+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "S&P Tech Is “Supposed to Grow 44%” in Earnings Next Year, per CNBC’s Closing Bell. Can Nvidia, Microsoft Deliver?",
+   "link": "https://www.tikr.com/blog/sp-tech-is-supposed-to-grow-44-in-earnings-next-year-per-cnbcs-closing-bell-can-nvidia-microsoft-deliver?ref=yahoofinance&tlnk=yf-261216-qm95qh9j&.tsrc=rss",
+   "fecha": "2026-12-16T19:47:34+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "This might be your last chance to buy a Vision Pro — one of Apple's biggest flops",
+   "link": "https://finance.yahoo.com/technology/article/this-might-be-your-last-chance-to-buy-a-vision-pro--one-of-apples-biggest-flops-194554208.html?.tsrc=rss",
+   "fecha": "2026-12-16T19:45:54+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "¿Por qué sube hoy la acción de Whirlpool?",
+   "link": "https://es.investing.com/news/stock-market-news/por-que-sube-hoy-la-accion-de-whirlpool-93CH-3967997",
+   "fecha": "2026-12-16T19:43:43+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Musk: AI Builders With No Investment-Grade Rating or Other Income Have “Little Hope.” Alphabet’s Cash Flow Is a Moat",
+   "link": "https://www.tikr.com/blog/musk-ai-builders-with-no-investment-grade-rating-or-other-income-have-little-hope-alphabets-cash-flow-is-a-moat?ref=yahoofinance&tlnk=yf-261216-9f5336p4&.tsrc=rss",
+   "fecha": "2026-12-16T19:40:57+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Los rendimientos canadienses suben ante las expectativas de alzas de tipos de la Fed",
+   "link": "https://es.investing.com/news/stock-market-news/los-rendimientos-canadienses-suben-ante-las-expectativas-de-alzas-de-tipos-de-la-fed-3967993",
+   "fecha": "2026-12-16T19:37:03+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Nvidia's board faces growing scrutiny over the decision to reinstate Jensen Huang",
+   "link": "https://finance.yahoo.com/technology/article/nvidias-board-faces-growing-scrutiny-over-the-decision-to-reinstate-jensen-huang-193641996.html?.tsrc=rss",
+   "fecha": "2026-12-16T19:36:41+00:00",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "2 Dividend Stocks With Decades of Raises to Buy for 2027",
+   "link": "https://www.fool.com/investing/2026/12/16/2-dividend-stocks-with-decades-of-raises-to-buy-for-2027/?.tsrc=rss",
+   "fecha": "2026-12-16T19:35:02+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las mejores apuestas biotecnológicas de Mizuho para 2027: seis acciones a seguir",
+   "link": "https://es.investing.com/news/stock-market-news/las-mejores-apuestas-biotecnologicas-de-mizuho-para-2027-seis-acciones-a-seguir-3967989",
+   "fecha": "2026-12-16T19:34:49+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El Indec confirmó la recesión técnica: la economía se contrajo 1,6% en el tercer trimestre",
+   "link": "https://www.infobae.com/economia/2026/12/16/el-indec-confirmo-la-recesion-tecnica-la-economia-se-contrajo-16-en-el-tercer-trimestre/",
+   "fecha": "2026-12-16T19:33:42+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "JAP & Asociados incorpora a un exinspector jefe de Grandes Contribuyentes a su equipo fiscal",
+   "link": "https://es.investing.com/news/stock-market-news/jap--asociados-incorpora-a-un-exinspector-jefe-de-grandes-contribuyentes-a-su-equipo-fiscal-3967986",
+   "fecha": "2026-12-16T19:32:58+00:00",
    "importante": false
   },
   {
@@ -90,10 +209,24 @@
    "importante": true
   },
   {
+   "fuente": "Investing",
+   "titulo": "¿Por qué se dispara hoy la acción de Flex?",
+   "link": "https://es.investing.com/news/stock-market-news/por-que-se-dispara-hoy-la-accion-de-flex-93CH-3967982",
+   "fecha": "2026-12-16T19:24:43+00:00",
+   "importante": false
+  },
+  {
    "fuente": "Infobae",
    "titulo": "La caída de empresas no da tregua: ya son 31 meses consecutivos de retroceso y ninguna provincia muestra mejoras",
    "link": "https://www.infobae.com/economia/2026/12/16/la-caida-de-empresas-no-da-tregua-ya-son-31-meses-consecutivos-de-retroceso-y-ninguna-provincia-muestra-mejoras/",
    "fecha": "2026-12-16T19:24:18+00:00",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "¿Por qué sube hoy la acción de Corpay?",
+   "link": "https://es.investing.com/news/stock-market-news/por-que-sube-hoy-la-accion-de-corpay-93CH-3967979",
+   "fecha": "2026-12-16T19:22:48+00:00",
    "importante": false
   },
   {
@@ -160,17 +293,17 @@
    "importante": true
   },
   {
+   "fuente": "Yahoo Finance",
+   "titulo": "Dell Technologies (DELL), Why Is Fresh Attention Building Now?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/dell-technologies-dell-why-fresh-191259988.html?.tsrc=rss",
+   "fecha": "2026-12-16T19:12:59+00:00",
+   "importante": false
+  },
+  {
    "fuente": "Infobae",
    "titulo": "El dólar bajó por segundo día: cuáles son los cuatro factores de corto plazo que favorecen la renovada calma cambiaria",
    "link": "https://www.infobae.com/economia/2026/12/16/el-dolar-bajo-por-segundo-dia-cuales-son-los-cuatro-factores-de-corto-plazo-que-favorecen-la-renovada-calma-cambiaria/",
    "fecha": "2026-12-16T19:10:41+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Gold, Bitcoin Face First Triple Rate Hike on Record, and One Bank Could Still Spoil It",
-   "link": "https://beincrypto.com/triple-rate-hike-bitcoin-gold-silver/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "fecha": "2026-12-16T19:09:29+00:00",
    "importante": true
   },
   {
@@ -202,34 +335,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Tesla Applies For California Robotaxi Permit. The EV Giant Will Have To Do This.",
-   "link": "https://finance.yahoo.com/m/634d7e64-b065-3279-8882-4a01d71bc7b1/tesla-applies-for-california.html?.tsrc=rss",
-   "fecha": "2026-12-16T19:00:59+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Google agrees to pay FTC $1 billion, let schools turn off AI mode for students",
-   "link": "https://finance.yahoo.com/markets/stocks/article/google-agrees-to-pay-ftc-1-billion-let-schools-turn-off-ai-mode-for-students-185945130.html?.tsrc=rss",
-   "fecha": "2026-12-16T18:59:45+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Consumers Don’t Care About Advertisers’ Silos: Google’s Ravi Viswanathan",
-   "link": "https://www.beet.tv/2026/12/consumers-dont-care-about-advertisers-silos-googles-ravi-viswanathan.html?.tsrc=rss",
-   "fecha": "2026-12-16T18:59:36+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Michael Burry Flips On Nvidia With Long Calls While Doubling Down On Beaten-Down Value Stocks",
-   "link": "https://stocktwits.com/news-articles/markets/equity/michael-burry-flips-on-nvidia-with-long-calls-while-doubling-down-on-beaten-down-value-stocks/cNdG1YuRaTC?.tsrc=rss",
-   "fecha": "2026-12-16T18:58:45+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Investing",
    "titulo": "Brett Icahn dimite de la empresa de su padre con 1.400 millones en deuda por vencer",
    "link": "https://es.investing.com/news/stock-market-news/brett-icahn-dimite-de-la-empresa-de-su-padre-con-1400-millones-en-deuda-por-vencer-3967959",
@@ -237,59 +342,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Nvidia's $200 Million Chip Heist Exposes Growing AI Risk",
-   "link": "https://finance.yahoo.com/technology/ai/articles/nvidias-200-million-chip-heist-185423538.html?.tsrc=rss",
-   "fecha": "2026-12-16T18:54:23+00:00",
-   "importante": true
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "El dólar mayorista cayó por segunda jornada consecutiva y se ubicó por debajo de los $1.620",
    "link": "https://www.ambito.com/finanzas/el-dolar-sigue-calma-y-enero-el-ajuste-las-bandas-bajara-ritmo-el-dato-inflacion-n6356346",
    "fecha": "2026-12-16T18:54:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Stock Market Today: Dow, Nasdaq Rebounding As Nvidia Turns Up; Bitcoin, Crypto Names Drop (Live Coverage)",
-   "link": "https://finance.yahoo.com/m/e984e570-ded6-3ce1-bf95-659486a14b54/stock-market-today%3A-dow%2C.html?.tsrc=rss",
-   "fecha": "2026-12-16T18:48:54+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "¿Por qué se dispara hoy la acción de CareDx?",
-   "link": "https://es.investing.com/news/stock-market-news/por-que-se-dispara-hoy-la-accion-de-caredx-93CH-3967953",
-   "fecha": "2026-12-16T18:47:03+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "S&P rebaja la calificación de Icahn Enterprises por pérdidas en su cartera",
-   "link": "https://es.investing.com/news/stock-market-news/sp-rebaja-la-calificacion-de-icahn-enterprises-por-perdidas-en-su-cartera-3967957",
-   "fecha": "2026-12-16T18:46:58+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "¿Por qué se dispara hoy la acción de Agomab Therapeutics?",
-   "link": "https://es.investing.com/news/stock-market-news/por-que-se-dispara-hoy-la-accion-de-agomab-therapeutics-93CH-3967952",
-   "fecha": "2026-12-16T18:46:56+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Why Pfizer Stock Keeps Dropping",
-   "link": "https://www.fool.com/investing/2026/12/16/why-pfizer-stock-keeps-dropping/?.tsrc=rss",
-   "fecha": "2026-12-16T18:46:17+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Best’s Special Report: Scrutiny on Nvidia Illustrates the Importance of Enterprise Risk Management Practices",
-   "link": "https://finance.yahoo.com/technology/articles/best-special-report-scrutiny-nvidia-184500127.html?.tsrc=rss",
-   "fecha": "2026-12-16T18:45:00+00:00",
    "importante": true
   },
   {
@@ -304,27 +360,6 @@
    "titulo": "El conmovedor llanto de una joven al recibir un vestido importado y que el Gobierno usó para defender la apertura comercial",
    "link": "https://www.infobae.com/economia/2026/12/16/el-conmovedor-llanto-de-una-joven-al-recibir-un-vestido-importado-y-que-el-gobierno-uso-para-defender-la-apertura-comercial/",
    "fecha": "2026-12-16T18:34:26+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Las acciones de Ciena suben un 9% tras la cobertura positiva de Susquehanna",
-   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-ciena-suben-un-9-tras-la-cobertura-positiva-de-susquehanna-3967948",
-   "fecha": "2026-12-16T18:31:39+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "El cofundador de Anthropic advierte: \"Descansen en Navidad\" ante la aceleración de la IA",
-   "link": "https://es.investing.com/news/stock-market-news/el-cofundador-de-anthropic-advierte-descansen-en-navidad-ante-la-aceleracion-de-la-ia-3967940",
-   "fecha": "2026-12-16T18:24:58+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Las acciones de CareDx suben tras inicio de cobertura alcista de TD Cowen",
-   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-caredx-suben-tras-inicio-de-cobertura-alcista-de-td-cowen-3967936",
-   "fecha": "2026-12-16T18:15:34+00:00",
    "importante": false
   },
   {
@@ -349,6 +384,13 @@
    "importante": false
   },
   {
+   "fuente": "Google News",
+   "titulo": "En medio del escándalo de Nvidia, China asegura que Trump está dispuesto a venderle más chips - Forbes Argentina",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxObmtGTHdnRXpmM3RSSnpVXzQtYXpMUzNLRXV6d3ZWNVJrWl9YTWljOVg1V0JrOUtKeklZUlZlcEwwNWF5bWhKTEIySmJRRldxUG5wNVd5VXZWblRVU3pwZ0pRb1hPN19CU0JDdGZpR1BOOHF1LV9tbFYtQURJRWpmdFNnVENsTVhRTkVOZFhSSVlHUWNiM00zNFlxaXBZdjdMdVRSVWYxazJhdGZHR1ZuUDM0YzZ3TjZiNXl6UmtxekNPNXfSAcgBQVVfeXFMUDM3eDlzTXU2SzBaU0JXemZYQ1o2U21ReEdsNmZXbjJwdFVwYnBXRmItanpTMXZMdGdXVGFTOHRIUVg3S0FFaVNzMklxQVk1TjRMOU5zYmN5dUc5LU1LNDBiOUJDRml1Ym5UbzhMblJBM2xUM2lEei1NQzQ0OWhHVlFTWFBBWWFnQkNZM1BNVDdVcnJ1cDdiLW1lX1gyckhuQ1RSSldkTVhIVlVZQkRmQVVRZ3VhZUpzenhBc3FNZk45aGxQZXN6dkw?oc=5",
+   "fecha": "2026-12-16T18:03:05+00:00",
+   "importante": true
+  },
+  {
    "fuente": "Ámbito",
    "titulo": "La actividad empresarial de EEUU se desacelera en diciembre y la producción manufacturera se contrae",
    "link": "https://www.ambito.com/economia/la-actividad-empresarial-eeuu-se-desacelera-diciembre-y-la-produccion-manufacturera-se-contrae-n6356575",
@@ -360,13 +402,6 @@
    "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 16 de diciembre",
    "link": "https://www.ambito.com/finanzas/dolar-hoy-y-dolar-blue-hoy-minuto-minuto-cuanto-opera-este-miercoles-16-diciembre-n6356343",
    "fecha": "2026-12-16T17:47:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Anthropic negocia financiación por US$17.000 millones para comprar chips de Nvidia - Bloomberg Línea",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNazNpNmFnd1V3MW8yaE1QWFRsUnV1X18tSVFOZjZkUjQ5b2VBd3NZS2VZOENlNGtlbmV3VDJKTzJabXBkbzRZUl9INjFiQkdOdHZSWWQ0NVdRTmFuSG9MNlRTZTlnYTAwTnBtV0VkTjIxUG4xZWI5M1FvQ1Jlbm5vLVUzRGpjekJraUVxVkFMbXlBakQzSHRfSlNfY01ja1dBYnBqQUlTdGtUQmhPdkdhOHI1OVRGX21WWWFVd1h30gHSAUFVX3lxTE5rajJ5RkZTcE54dnVCNlRYUDczVEJIMTJwdTI0c211M1gtUlZaV2VCLXpWOGJYQmVrZkI4VDYyYzZUblpaclZtYUZjMG9oeWV6TzQtWkNnQkVIeFcydWdtajE1bFN2NHZ3ZlJEb0FCamNSZVdGYXhXQlFOMkxhbzlJWkQyYVZXeUhGdXBZUGd0WXYwc2pNZGtoOEdWY2pONFdrbE40SUFjSTVueThTMXZJaTVFbmREUVU5eGxWQTMtdi14dHFlbWtMQ3diSVJhT1NJdw?oc=5",
-   "fecha": "2026-12-16T17:44:01+00:00",
    "importante": true
   },
   {
@@ -413,13 +448,6 @@
   },
   {
    "fuente": "Google News",
-   "titulo": "La fiscal general de Nueva York investiga qué sabía Nvidia de la relación entre Huang y la supuesta espía china - EL PAÍS",
-   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNQVZVaWdQenFlNmlQMENtSUFCbDV2TzVlbEltX3dscFZ1eXFHdGs5TmMwXzlvQ3U1Qk9mS2stZVlVTVVzLVJhdHc2OTl4R2h6RTF4ZVN6WjRJcEpJSEppbzdSLVlMZUFWQ3E3QkFVSzJPMklyTXpWdmtlUGJ5RnVkbk5XRndTLWx1cUxNT2djYi12YXAtOUtwRTI0dFB0NF84Z2JWbHF0WnJaMmJwczB5bnRYcFZOYklFSGpfVU9BSGotblFjeExxcGItTEZmSkZsYjF3YVpPYUlyMktfZmt0VkF0Z9IB9wFBVV95cUxQQjZwb1BKelgtVHJET3ZDd3VvdDZxMFVjRm9iQTZYeGZuY3Y5djBfUi1ia2ZjWDJCcnhCcjdpNU1BYWtmMUtBeGl2MFl6TVdVZG1sbVdtRldqZjgtRmJlNjZGRmFlSW9fajlHUWdWbVotejRIRGVyZTdYblQyTElkRmRVbFhKV0s1S01IMHp4bmJnc2pKd1dCRk5IM1JnTlMybnZyQlRmc3d1bjlvNm9UaW5FVkMzX1VrdjREaWhuaWpKX3pNcTdrajJZSkFYQ3V6anlBZVN3VlBQczAyeXAzVzl1T21OMTA1U1hzQXg2T2lRYnUtdWdn?oc=5",
-   "fecha": "2026-12-16T16:50:06+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Google News",
    "titulo": "Nueva York investiga qué sabía la junta de Nvidia sobre las relaciones de Jensen Huang - Infobae",
    "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQT3dibVl3QmRjMG1Nb21ySnJHSWlaVHRhVEQtcjhrVEJsWjVVT3Iyb0l4OEI5aTlVSlBvcWI3Q2JuY01UNmhjcHFsZE9fTU1CX1Q4MEp6Ml9BbmZKUjd0QXBiaUNMWVM4N0VEYnNQVDFqV2JmTzlqMWt5VEZpSUQtTEhEejdwMFVvMHVxRzhHZXc1SWpyVjZUdFNFTTQ3ZUdGajcwUm9NN2lFNC12eEx4LW5BSTZTZ0pIMXdvYk52SEJKaXdmd3l0bzBUczZwMElHQXh30gHuAUFVX3lxTE5sWXlRZXFhV0xWYnQwd3FjTmpKR2VWZWUyOTVxaXdJendYcjNNWEd3ZDY5WDRLSXZsSmM4X1pZYXVHTlNaVkFKS3FSNTJjWmV5b004ZDJiREFzbHVYTk9JLTBNY25pSXhrSTJBeXVfLUF6SHpEU2ZJTDQzRDRXNXpqdHBXdW1seUNpZjE4WndaY0tBeFVVR0dOdGNLbE14QXN4VGtRRWZMRHdSanp0Tzc3ZlpDVXZ1LVVLRVE3ZUlCNmNrUzdST2ZKM0IzQTQtZGRjbXJlOXloaDRUbWgwZW9LUDJzTktTU3BvLXc2VGc?oc=5",
    "fecha": "2026-12-16T16:50:00+00:00",
@@ -433,13 +461,6 @@
    "importante": false
   },
   {
-   "fuente": "Infobae",
-   "titulo": "El Gobierno utilizará fondos de la Anses para impulsar el crédito a las pymes y a la compra de autos",
-   "link": "https://www.infobae.com/economia/2026/12/16/el-gobierno-utilizara-fondos-de-la-anses-para-impulsar-el-credito-a-las-pymes-y-a-la-compra-de-autos/",
-   "fecha": "2026-12-16T16:25:55+00:00",
-   "importante": false
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "La CEPAL volvió a recortar su proyección de crecimiento para Argentina y prevé una suba del 1,9% para la región",
    "link": "https://www.ambito.com/economia/la-cepal-volvio-recortar-su-proyeccion-crecimiento-argentina-y-preve-una-suba-del-19-la-region-n6356518",
@@ -447,18 +468,11 @@
    "importante": false
   },
   {
-   "fuente": "Infobae",
-   "titulo": "Los industriales prevén que el crecimiento de Brasil en 2027 será el menor en siete años",
-   "link": "https://www.infobae.com/america/america-latina/2026/12/16/los-industriales-preven-que-el-crecimiento-de-brasil-en-2027-sera-el-menor-en-siete-anos/",
-   "fecha": "2026-12-16T15:55:18+00:00",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "El consumo de carne vacuna cayó 10,9% en el año y tocó el nivel más bajo de las últimas dos décadas",
-   "link": "https://www.infobae.com/economia/2026/12/16/el-consumo-de-carne-vacuna-cayo-109-en-el-ano-y-toco-el-nivel-mas-bajo-de-las-ultimas-dos-decadas/",
-   "fecha": "2026-12-16T15:44:13+00:00",
-   "importante": false
+   "fuente": "Google News",
+   "titulo": "Escándalo en Nvidia: el CEO reconoció más infidelidades y la fiscalía de Nueva York investiga qué sabían los otros ejecutivos - Diario Río Negro",
+   "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxObmdnMFB4amFhY0FHSVpEQ2o1eWVxMGstY09GeUhYN1c5TUtlM3c1M1BhMXYtQjc5TlFmSzc3VUFEbGliMFlseE4zQmZQY0tCS2FXMkVnWWdISkw3S2NNVDJHQzRSQ3BkbjFXOWlGWWt2QUhUTEx4WkE2MEx1OVVLd0VFbEhPV0pnUTNNSGRYT2J4SHpJelEtajdRQlJaWWF1NkdhcDE4ZFlQYy1lWEFnaS1jNXVDOW5EVXlIY0VwRWJsUEtSMENwLVNJMm9mSktkWFRMbU5zSURraGhDTXpHcFdqYUN6QmVnUVFzZ3AwTWJ0SE5aSDJ5d19KRdIBgwJBVV95cUxPM3lVVzZOS0JKalhlRk40c3c3bXVibUJMc0gtT04zdFFzNU1EeHdqajROS0ZVZnVVSmZCaWgzM3Z5UmQ4QWZ1ejFXNllNa1Yya2JJZEhiODR2NGdRWWQtdFVJWV9lekFHUkFfV2NwMnlwZGFxcVBoQ1ZBUVpwMDFLQUJfOWRyblVJeS0tM28zcXpKYmVuNU4wWHZzbk1nYVV6cVRoaFFvblEtX1ZhcTRMY2M0UWlvTlBtZi0tcU5sX1RodGN2UldNN1p1aGZ0SmVweFo1dFJETVVWMlZ0YW1uVGRkYjdoZ3J0SmxTWmxMRk51QjhxUVRhY01qSFFhU0xZRjBZ?oc=5",
+   "fecha": "2026-12-16T15:33:48+00:00",
+   "importante": true
   },
   {
    "fuente": "Ámbito",
@@ -480,20 +494,6 @@
    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNSnl2VzdTMy1kUTRFTEVGMFJxY1MxcmlSOTBsZDNidFpNMDNFV0tOS2pfVHNJeFBpdmEzVmh5R3lYbUFNR3RHWjIwTEN2MUZTLURZYlczTVYyM2xvUTZzTkhqanhrZ3ZjRk10WTV4WVNnYkgtbFpMcWtwLVIzMFlOUldLRzc2M0MycHozN3dGa2ZuUmh4UWE5cjVZWFJHaENTa1BUdkhKRVRUeHh0YjlBTTAtem9NQVXSAbwBQVVfeXFMTW03TUU1cERLb3pjOE81U3NXeko1dlZJUUctbkVlT1BvMVl2R0FtZkxIcWtQUmk2Q09JWjdyTUVtY1dvZW13WkduSVBqYnFWTFVVSU5oYjhKZkk4OTVXVXVzbU84Mko0T2s3eEF2VXN2bHpHaGxoak9NVUY3LXhCaWdMbjNnaHJXaDRMWGtZMkVVQ3d3MXNsdTM3OVc1alcwYzg0Z1pGbXFZSnFuX1ZPUm9nTnZ5RVNrZUFQWWo?oc=5",
    "fecha": "2026-12-16T14:45:00+00:00",
    "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Wall Street cree que Bitcoin ya no es refugio de valor: qué hay detrás del cambio de opinión",
-   "link": "https://www.ambito.com/finanzas/wall-street-cree-que-bitcoin-ya-no-es-refugio-valor-que-hay-detras-del-cambio-opinion-n6356186",
-   "fecha": "2026-12-16T14:40:00+00:00",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Swap con EEUU: cómo funciona el acuerdo por u$s20.000 millones y qué rol tendrá en el año electoral",
-   "link": "https://www.ambito.com/finanzas/swap-eeuu-como-funciona-el-acuerdo-us20000-millones-y-que-rol-tendra-el-ano-electoral-n6356481",
-   "fecha": "2026-12-16T14:38:00+00:00",
-   "importante": false
   }
  ],
  "telegram_activo": false,
