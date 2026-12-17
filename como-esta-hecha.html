@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Cómo está hecha · Mis inversiones</title>
+<style>
+:root{--bg:#0e1116;--card:#161b22;--tx:#e9eef4;--mu:#93a0b0;--bd:#232b36;--ac:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:820px;padding:18px 16px 60px;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--ac)}
+h1{font-size:23px;margin:6px 0 4px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:15.5px;margin:16px 0 4px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin:14px 0}
+.mu{color:var(--mu);font-size:14px}
+ol,ul{padding-left:22px;margin:6px 0}
+li{margin:4px 0}
+nav a{display:inline-block;margin:3px 10px 3px 0;font-size:14px}
+b{font-weight:650}
+code{background:#0b0f14;border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border-bottom:1px solid var(--bd);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600}
+.box{border-left:3px solid var(--ac);padding:6px 12px;margin:10px 0;background:#121821;border-radius:0 8px 8px 0}
+.warn{border-left-color:#f7a531}
+pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;overflow:auto;font-size:13px;line-height:1.5;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<a href="./">← Volver al tablero</a> · <a href="manual.html">Manual de uso</a>
+<h1>Cómo está hecha la app: diseño, criterios y funcionamiento</h1>
+<p class="mu">Documento técnico y de criterio para revisar con un profesional (de finanzas o de sistemas). Explica qué se construyó, por qué se decidió cada cosa, de dónde sale cada dato, cómo se eligen y explican las noticias, y qué límites tiene. No contiene datos personales: las tenencias del usuario no están en el código ni en el servidor.</p>
+<p class="mu">Cómo se usa la app, paso a paso, está en el <a href="manual.html">manual de uso</a>. Este documento explica cómo funciona por dentro.</p>
+
+<nav>
+<a href="#objetivo">1. Objetivo</a><a href="#principios">2. Principios</a><a href="#arquitectura">3. Arquitectura</a><a href="#privacidad">4. Privacidad</a>
+<a href="#datos">5. Fuentes de datos</a><a href="#calculos">6. Cálculos del resumen</a><a href="#reparto">7. Reparto y categorías</a><a href="#simulador">8. Simulador</a>
+<a href="#pesosdolares">9. Pesos o dólares</a><a href="#noticias">10. Noticias</a><a href="#analisis">11. Análisis de cada noticia</a><a href="#agenda">12. Agenda</a>
+<a href="#telegram">13. Telegram</a><a href="#ia">14. IA (en pausa)</a><a href="#limites">15. Límites</a><a href="#revisar">16. Para revisar con un profesional</a><a href="#historia">17. Cómo se fue construyendo</a>
+</nav>
+
+<section id="objetivo">
+<h2>1. Objetivo: qué problema resuelve</h2>
+<p>Un inversor particular en Argentina tiene su plata repartida en varios lugares:</p>
+<ul>
+<li><b>CEDEARs</b> (Google y Nvidia) en el bróker <b>IOL</b>.</li>
+<li><b>Cripto</b> en el exchange <b>Bitget</b>: Bitcoin y el token rNVDA, que sigue el precio de la acción de Nvidia.</li>
+<li><b>Efectivo</b> en pesos y en dólares, dentro y fuera de los brókers.</li>
+</ul>
+<p>Cada plataforma muestra lo suyo y en su moneda. No hay un lugar que responda en forma simple:</p>
+<ol>
+<li>¿Cuánto tengo en total, en dólares y en pesos?</li>
+<li>¿Gané o perdí, y desde cuándo?</li>
+<li>¿Dónde está concentrado mi riesgo?</li>
+<li>¿Qué pasa si sube el dólar, cae el mercado o compro algo?</li>
+<li>¿Qué noticia o qué dato que viene puede mover mis inversiones, y por qué?</li>
+</ol>
+<p>La app junta todo en una sola pantalla, en el celular y en la PC. Avisa por Telegram aunque la computadora esté apagada. Y además tiene un <b>objetivo educativo</b>: explicar cada número y cada noticia para que el usuario aprenda qué mueve sus inversiones.</p>
+<div class="box warn"><b>No es un asesor.</b> No recomienda comprar ni vender. Muestra datos, escenarios y relaciones de causa y efecto generales ("suele", "puede"), que no son predicciones.</div>
+</section>
+
+<section id="principios">
+<h2>2. Principios de diseño (cómo se pensó)</h2>
+<ul>
+<li><b>Cada pantalla responde una pregunta concreta.</b> Los títulos son preguntas o respuestas: "Dónde está mi plata", "¿Me conviene operar en pesos o en dólares?", "Qué está pasando y qué viene".</li>
+<li><b>Todo se explica solo.</b> Cada número tiene debajo una línea que dice qué cuenta y qué no. Hay un glosario ("¿Qué significa cada cosa?") y en cada noticia un "📚 Para entender".</li>
+<li><b>Minimalista.</b> Pocas cosas a la vista. Lo secundario va en secciones que se abren y cierran. Hay un menú fijo abajo que marca en qué parte estás mientras bajás.</li>
+<li><b>Separar dato, expectativa y opinión.</b> Cada noticia dice si es un <b>📰 Dato</b> (ya pasó), una <b>⏭ Expectativa</b> (todavía no pasó) o el <b>💭 Análisis del tablero</b>, que es una interpretación de la app y no de la noticia.</li>
+<li><b>Mostrar lo que no se sabe.</b> Si una fecha es estimada, dice "estimada". Si falta el precio de una compra, dice "sin contar X". Si un precio está viejo porque falló la fuente, se marca.</li>
+<li><b>Privacidad primero.</b> Lo que tenés no se guarda en ningún servidor (punto 4).</li>
+<li><b>No romperse.</b> Si una fuente falla, se usa el último dato bueno y se sigue con el resto. Ninguna falla sola detiene la app.</li>
+<li><b>Costo cero.</b> Usa servicios gratuitos: GitHub para alojar y ejecutar, y fuentes públicas de precios y noticias.</li>
+</ul>
+</section>
+
+<section id="arquitectura">
+<h2>3. Arquitectura: las piezas y cómo se conectan</h2>
+<table>
+<tr><th>Pieza</th><th>Qué es</th><th>Qué hace</th></tr>
+<tr><td><b>La página</b> (<code>index.html</code>)</td><td>Un solo archivo HTML con JavaScript, sin librerías externas. Los gráficos se dibujan a mano en SVG.</td><td>Muestra todo, calcula tus números en tu propio dispositivo y trae precios en vivo cada minuto mientras la tenés abierta.</td></tr>
+<tr><td><b>El robot</b> (<code>scripts/update.py</code>)</td><td>Un programa en Python, solo con la biblioteca estándar.</td><td>Junta precios, noticias, agenda e historial. Clasifica y analiza las noticias. Manda los avisos de Telegram. Escribe archivos de datos.</td></tr>
+<tr><td><b>GitHub Actions</b> (<code>.github/workflows/actualizar.yml</code>)</td><td>La "computadora en la nube" gratuita de GitHub.</td><td>Ejecuta el robot periódicamente: se pide cada 5 minutos y GitHub lo corre en la práctica cada 15 a 30. Después guarda los datos y publica la página.</td></tr>
+<tr><td><b>GitHub Pages</b></td><td>El alojamiento web gratuito de GitHub.</td><td>Sirve la página en <code>narigon-debug.github.io/tablero-inversiones</code>.</td></tr>
+<tr><td><b>Telegram</b></td><td>Un bot propio.</td><td>Manda los avisos y resúmenes al celular. El token y el ID de chat están guardados como "secretos" del repositorio, cifrados y no visibles.</td></tr>
+</table>
+<h3>Archivos de datos que genera el robot</h3>
+<ul>
+<li><code>data.json</code>: precios del momento, dólares, noticias clasificadas, agenda y lista de activos para buscar.</li>
+<li><code>history.json</code>: cierres diarios de unos 400 días de Google, Nvidia, Bitcoin, rNVDA y el dólar MEP, para los gráficos.</li>
+<li><code>state.json</code>: memoria del robot (qué noticias ya vio, qué avisos ya mandó, desde qué precio avisar).</li>
+</ul>
+<h3>Flujo de cada ejecución</h3>
+<pre>GitHub Actions despierta
+  → update.py trae precios (dolarapi, data912, Bitget)
+  → trae noticias de 11 fuentes RSS en paralelo
+  → traduce al castellano las que importan
+  → clasifica, descarta ruido, quita duplicados, escribe el análisis
+  → actualiza historial y agenda (Forex Factory, Fed, INDEC)
+  → decide qué mandar por Telegram (alertas de precio, críticas, resumen, aviso previo a datos)
+  → guarda data.json / state.json / history.json y publica la página</pre>
+<p>La página, al abrirse, lee <code>data.json</code>. Además pide directamente a data912 y Bitget los precios en vivo, cada minuto, para que no dependan del ritmo del robot.</p>
+</section>
+
+<section id="privacidad">
+<h2>4. Privacidad: dónde están tus datos</h2>
+<p>El repositorio es <b>público</b>: es la condición para usar GitHub Pages gratis. Por eso se decidió que <b>las tenencias nunca pasen por el servidor</b>:</p>
+<ul>
+<li>Lo que cargás (compras, ventas, efectivo y el objetivo de reparto) se guarda solo en el <b>almacenamiento local del navegador</b> (<code>localStorage</code>) de cada dispositivo.</li>
+<li>Para pasar los datos a otro dispositivo, la app arma un <b>link personal</b> que lleva los datos codificados después de <code>#d=</code>. Lo que va después de <code>#</code> <b>no se envía al servidor</b>: solo lo lee el navegador. Ese link no hay que compartirlo.</li>
+<li>Todos los cálculos (total, ganancias, reparto, simulador) se hacen <b>en tu dispositivo</b>.</li>
+<li>El robot solo conoce qué activos seguir (Google, Nvidia, rNVDA y Bitcoin), no cuánto tenés.</li>
+<li>El botón 👁 oculta los montos en pantalla, como en las apps de los bancos.</li>
+<li>Los secretos (Telegram y, si se activa, la clave de IA) están cifrados en GitHub. Los carga el usuario y nunca aparecen en el código.</li>
+</ul>
+<div class="box warn"><b>Para revisar:</b> si se borra el navegador sin haber guardado el link, se pierden los datos cargados. El link es la copia de seguridad.</div>
+</section>
+
+<section id="datos">
+<h2>5. Fuentes de datos: de dónde sale cada número</h2>
+<table>
+<tr><th>Dato</th><th>Fuente</th><th>Notas</th></tr>
+<tr><td>Dólar MEP, oficial, CCL, blue, cripto, tarjeta</td><td>dolarapi.com</td><td>Se usa el precio de <b>venta</b> (lo que pagás). El MEP es la referencia para pasar de pesos a dólares en toda la app.</td></tr>
+<tr><td>CEDEARs, acciones, bonos, letras y ON argentinas</td><td>data912.com (paneles de BYMA)</td><td>Precio de cierre o último, variación del día, puntas de compra y venta, volumen. Puede tener algunos minutos de demora.</td></tr>
+<tr><td>Acciones en EE.UU. (Google, Nvidia)</td><td>data912.com</td><td>Para referencia en dólares.</td></tr>
+<tr><td>Bitcoin, rNVDA y otras cripto</td><td>API pública de Bitget</td><td>Si Bitget falla, Bitcoin sale de CoinGecko.</td></tr>
+<tr><td>Historial diario</td><td>data912 (CEDEARs), Bitget (velas diarias), argentinadatos.com (MEP)</td><td>Unos 400 días. Se reconstruye cada 6 horas.</td></tr>
+<tr><td>S&amp;P 500 de hoy (arriba)</td><td>Variación del CEDEAR SPY (en dólares) de data912</td><td>El SPY sigue al índice: sirve como referencia del día.</td></tr>
+<tr><td>Índice de miedo y codicia cripto</td><td>alternative.me</td><td>El "termómetro" del humor del mercado cripto.</td></tr>
+<tr><td>Calendario económico de EE.UU.</td><td>Forex Factory (archivo semanal público)</td><td>Solo eventos de alto impacto. Trae el valor esperado y el anterior.</td></tr>
+<tr><td>Reuniones de la Fed</td><td>federalreserve.gov (calendario oficial)</td><td>La decisión sale a las 14:00 de Nueva York: 16:00 en Argentina, o 15:00 cuando EE.UU. tiene horario de verano.</td></tr>
+<tr><td>Datos del INDEC</td><td>indec.gob.ar (calendario oficial)</td><td>Inflación y otros indicadores, con fecha y hora. El dato anterior de inflación sale de argentinadatos.com.</td></tr>
+<tr><td>Resultados de Google y Nvidia</td><td><b>Estimados</b> según los meses de otros años</td><td>Las páginas de inversores de las empresas y los calendarios de resultados bloquean a los programas automáticos. Por eso se muestran como "ventana estimada".</td></tr>
+</table>
+<p class="mu">Regla general: si una fuente falla, se conserva el último dato conocido, marcado como viejo, y se registra el error. Si fallan todas las de precios, la ejecución se marca como fallida.</p>
+</section>
+
+<section id="calculos">
+<h2>6. Cálculos del resumen: qué cuenta cada número</h2>
+<h3>Todo lo que tengo hoy</h3>
+<p>Suma de inversiones y efectivo a precio actual, en dólares. En pesos se multiplica por el MEP. Los activos en pesos (CEDEARs, efectivo en pesos) se pasan a dólares dividiendo por el MEP.</p>
+<h3>Hoy</h3>
+<p>Cuánto cambiaron hoy <b>tus inversiones</b> por el precio, contra el cierre de ayer. Para cada inversión: valor de ayer = valor de hoy ÷ (1 + variación del día). <b>No cuenta el efectivo.</b></p>
+<h3>Últimos 30 días</h3>
+<p>Cuánto ganaron o perdieron tus inversiones en 30 días por el precio. <b>No cuenta el efectivo.</b> Para cada inversión:</p>
+<ul>
+<li>Lo que ya tenías hace 30 días vale lo que valía ese día (precio histórico, pasado a dólares con el MEP de ese día).</li>
+<li>Lo que compraste <b>dentro</b> de esos 30 días cuenta desde lo que pagaste, no desde antes.</li>
+<li>Lo que vendiste dentro de esos 30 días suma lo que cobraste.</li>
+</ul>
+<pre>resultado = (valor de hoy + lo cobrado por ventas) − (valor hace 30 días de lo que ya tenías + lo pagado por compras nuevas)</pre>
+<p class="mu">Si una compra no tiene fecha, se asume que ya la tenías hace 30 días, y la pantalla lo avisa. Antes este número incluía el efectivo en pesos: cuando subía el MEP, eso aparecía como "pérdida". Se corrigió.</p>
+<h3>Ganancia total desde que compré</h3>
+<p>Lo que valen hoy tus inversiones menos lo que pagaste, más la ganancia o pérdida de lo que ya vendiste.</p>
+<ul>
+<li>El costo incluye las <b>comisiones</b>.</li>
+<li>Las compras en pesos se pasan a dólares con el <b>MEP del día de cada compra</b>. Así se mide la ganancia real en dólares: si el CEDEAR subió en pesos solo porque subió el dólar, eso no es ganancia en dólares.</li>
+<li>Las ventas usan <b>costo promedio</b>: al vender una parte, se descuenta esa proporción del costo.</li>
+<li>Si a una inversión le falta el precio de compra, queda afuera y se avisa ("Sin contar…").</li>
+<li>No hay intereses, dividendos ni rendimientos inventados: solo precios y lo que se cargó.</li>
+</ul>
+</section>
+
+<section id="reparto">
+<h2>7. Reparto y categorías de riesgo</h2>
+<p>Cada inversión se ubica en una de cinco categorías, ordenadas de menos a más riesgo:</p>
+<table>
+<tr><th>Categoría</th><th>Qué entra</th></tr>
+<tr><td>Liquidez</td><td>Efectivo, en pesos o dólares.</td></tr>
+<tr><td>Conservador</td><td>Bonos, letras, obligaciones negociables, money market.</td></tr>
+<tr><td>Acciones consolidadas</td><td>Empresas grandes y estables (por defecto, cualquier acción o CEDEAR que no esté en la lista de crecimiento).</td></tr>
+<tr><td>Crecimiento</td><td>Empresas que pueden crecer mucho pero se mueven más: hay una lista fija (Google, Nvidia, AMD, Tesla, Palantir, Mercado Libre y otras). Los tokens de acciones, como rNVDA, van con su acción.</td></tr>
+<tr><td>Criptoactivos</td><td>Bitcoin y otras criptomonedas.</td></tr>
+</table>
+<p>El usuario puede cambiar la categoría de cualquier inversión. La sección "Dónde está mi plata" muestra el reparto por tipo, por empresa o por cuenta. Tocando un grupo se ve una torta con lo que tiene adentro. Además hay avisos automáticos de concentración, por ejemplo "el 65% de lo invertido está en Bitcoin" o "el 43% está en pesos".</p>
+</section>
+
+<section id="simulador">
+<h2>8. Simulador: cómo calcula</h2>
+<p>Nada de lo que se hace en el simulador cambia tus datos. Tiene cuatro pestañas:</p>
+<h3>¿Y si cambian los precios?</h3>
+<p>Barras para subir o bajar cada categoría y el dólar. Cada inversión se multiplica por el cambio de su categoría.</p>
+<ul>
+<li><b>Efecto del dólar:</b> lo que cotiza en pesos y no sigue al dólar pierde valor en dólares cuando el dólar sube (se divide por 1 + suba). Los CEDEARs se tratan como activos en dólares: su precio en pesos acompaña al dólar.</li>
+<li>Hay casos armados, como "Caída fuerte de todo": conservador −5%, consolidadas −30%, crecimiento −40%, cripto −50%.</li>
+</ul>
+<h3>¿Y si compro o vendo?</h3>
+<p>Muestra cómo quedaría el reparto antes de operar, si usás tu efectivo o plata nueva, y cuánto perderías en una caída fuerte con el reparto de hoy y con el nuevo.</p>
+<h3>¿Y si reparto distinto?</h3>
+<p>Elegís un porcentaje por categoría, con barras o escribiendo el número. Solo se puede guardar como objetivo si suma exactamente 100%; el botón "Ajustar" lo lleva a 100. La pestaña:</p>
+<ul>
+<li>Calcula cuánto comprar o vender de cada tipo para llegar.</li>
+<li>Muestra cómo le habría ido a ese reparto en el último año, con precios reales.</li>
+</ul>
+<p>Hay tres niveles armados por el usuario para probar:</p>
+<table>
+<tr><th></th><th>Liquidez</th><th>Conservador</th><th>Consolidadas</th><th>Crecimiento</th><th>Cripto</th></tr>
+<tr><td>🟢 Bajo</td><td>50%</td><td>25%</td><td>10%</td><td>10%</td><td>5%</td></tr>
+<tr><td>🟡 Medio</td><td>50%</td><td>15%</td><td>10%</td><td>20%</td><td>5%</td></tr>
+<tr><td>🔴 Alto</td><td>50%</td><td>5%</td><td>10%</td><td>25%</td><td>10%</td></tr>
+</table>
+<p class="mu">Estos porcentajes los definió el usuario: la app no los recomienda. Es un buen punto para revisar con un profesional.</p>
+<h3>¿Cuánto podría tener?</h3>
+<p>Proyección a varios años con interés compuesto mensual:</p>
+<ul>
+<li>El usuario pone un rendimiento anual supuesto por categoría y un aporte mensual.</li>
+<li>El aporte se reparte según el peso actual de cada categoría en lo invertido.</li>
+<li>La banda muestra un peor y un mejor caso: 10 puntos menos y más por año sobre lo invertido.</li>
+<li>Son supuestos del usuario, no una predicción, y se muestran siempre en dólares.</li>
+</ul>
+</section>
+
+<section id="pesosdolares">
+<h2>9. ¿Me conviene operar en pesos o en dólares?</h2>
+<p>Un mismo CEDEAR cotiza en pesos (por ejemplo NVDA) y en dólares (NVDAD). Por la diferencia entre el dólar implícito y el MEP, a veces conviene uno u otro. Para cada CEDEAR que tenés:</p>
+<ul>
+<li><b>Para comprar:</b> se compara el precio de venta en pesos dividido por el MEP con el precio de venta en dólares.</li>
+<li><b>Para vender:</b> se compara el precio de compra en pesos dividido por el MEP con el precio de compra en dólares.</li>
+<li>Si la diferencia es menor a 0,3% se dice "da casi igual".</li>
+<li>También se muestra el volumen y la diferencia entre puntas: con poco volumen o puntas muy separadas, el precio puede no ser real.</li>
+</ul>
+</section>
+
+<section id="noticias">
+<h2>10. Noticias: cómo se juntan, se eligen y se ordenan</h2>
+<p>Esta es la parte más trabajada. El criterio, acordado con el usuario, es: <b>no buscar cualquier noticia sobre las empresas, sino detectar hechos que pueden cambiar las condiciones del mercado o el valor de las inversiones</b>, y explicarlos para aprender.</p>
+<h3>10.1 Fuentes (11 feeds RSS)</h3>
+<p>Ámbito (finanzas y economía), Infobae Economía, Yahoo Finance (Google, Nvidia, BTC), Investing (en español y EE.UU.), Google News (búsqueda de Nvidia, Alphabet, Bitcoin, BCRA y Reserva Federal), CNBC (portada y economía), MarketWatch y Decrypt (cripto). Se leen todas a la vez, hasta 15 noticias por fuente.</p>
+<h3>10.2 Clasificación por reglas (sin IA)</h3>
+<p>Cada título se compara con una lista de reglas. Cada regla tiene un <b>grupo</b>, un <b>nivel</b> y una explicación base. Si coinciden varias reglas, gana la de mayor nivel.</p>
+<table>
+<tr><th>Nivel</th><th>Significa</th><th>Ejemplos de lo que dispara</th></tr>
+<tr><td>🔴 3 Crítica</td><td>Puede mover fuerte tus inversiones ya</td><td>Resultados de Google o Nvidia (la palabra "resultados" tiene que estar cerca del nombre); fallos judiciales o regulación contra ellas; restricciones de venta de chips a China; decisión de tasas de la Fed; crisis bancaria o financiera; hackeo o quiebra de un exchange.</td></tr>
+<tr><td>🟠 2 Alta</td><td>Importante, conviene saberlo</td><td>Cambio de CEO; movimientos fuertes de precio; contratos grandes o lanzamientos; dichos de la Fed; inflación y empleo de EE.UU.; bancos centrales grandes; aranceles; guerras o recesión; Wall Street en caída o récord; BCRA, cepo, devaluación, inflación argentina, riesgo país, FMI, impuestos a inversiones; regulación cripto; ETFs de Bitcoin; movimientos fuertes de Bitcoin.</td></tr>
+<tr><td>🟡 1 Moderada</td><td>Contexto</td><td>Cualquier mención a tus empresas; China, bonos del Tesoro, petróleo; datos del INDEC; dólar en Argentina; Bitcoin en general.</td></tr>
+</table>
+<p>Grupos: <b>Tus inversiones</b>, <b>Mundo</b>, <b>Argentina</b> y <b>Cripto</b>. Los medios argentinos que hablan de recesión o PBI sin nombrar otro país pasan a "Argentina".</p>
+<h3>10.3 Qué se descarta (ruido)</h3>
+<ul>
+<li>Opiniones y listas: "¿conviene comprar?", "las 5 mejores acciones", predicciones de precio, "podría duplicarse".</li>
+<li>Jugadas de famosos (Buffett, Cathie Wood, Saylor y otros).</li>
+<li>Notas que salen todos los días: "dólar hoy", "minuto a minuto", "bitcoin hoy", "en vivo", "lo más operado".</li>
+<li>Comparaciones ("X vs Y").</li>
+<li>Títulos que son preguntas, salvo los que empiezan con "por qué".</li>
+</ul>
+<h3>10.4 Duplicados</h3>
+<p>La misma noticia aparece en varias fuentes. Se considera la misma si los títulos comparten la mayoría de las palabras importantes, o si tienen el mismo análisis y comparten al menos 2 palabras. Queda una sola: la de mayor nivel y, si empatan, la más nueva.</p>
+<h3>10.5 Dato o expectativa</h3>
+<p>Si el título habla de algo que todavía no pasó ("se espera", "podría", "la semana que viene", "ahead of", "expected to"), se marca <b>⏭ Expectativa</b>. Si no, <b>📰 Dato</b>. Esto importa porque el mercado reacciona a la sorpresa: muchas veces lo esperado ya está en el precio.</p>
+<h3>10.6 Traducción</h3>
+<p>Las noticias importantes en inglés se traducen al castellano con MyMemory, un servicio gratuito. Se detecta inglés si hay palabras típicas del inglés, no hay acentos y casi no hay palabras comunes del castellano. Se guarda el título original, que se ve debajo, y las traducciones se reusan para no repetir pedidos.</p>
+<h3>10.7 Orden en la página</h3>
+<p>La vista "Importantes" muestra las 🔴 y 🟠 ordenadas por un puntaje que combina tres cosas:</p>
+<pre>puntaje = nivel × 10 + 2 (si es de tus inversiones) + 1 (si el impacto es claro) − horas de antigüedad ÷ 8 (máximo 12)</pre>
+<p>Así una decisión de tasas de ayer queda arriba de una nota menor de hace una hora, pero las viejas van bajando. Las noticias de días anteriores se ven más apagadas.</p>
+</section>
+
+<section id="analisis">
+<h2>11. El análisis de cada noticia (💭 y 📚)</h2>
+<p>Cada noticia importante lleva tres agregados, siempre separados del texto de la noticia:</p>
+<h3>Impacto: 🟢 Positivo · 🔻 Negativo · ⚖️ Incierto</h3>
+<p>Una segunda lista de reglas, más fina, mira la <b>dirección</b> del hecho: si la Fed sube o baja, si la inflación sube o baja, si los resultados superan o no lo esperado, si se levanta o se impone una restricción. Por ejemplo:</p>
+<ul>
+<li>Fed baja la tasa → 🟢 suele ayudar a tecnológicas y Bitcoin (la plata sale de bonos y busca rendimiento).</li>
+<li>Fed sube o habla de subas → 🔻 los bonos pasan a pagar más y la plata se va para ahí.</li>
+<li>Inflación de EE.UU. más alta → 🔻 aleja las bajas de tasas.</li>
+<li>Restricción de chips a China → 🔻 menos ventas para Nvidia. Si se levanta o se despeja el temor → 🟢.</li>
+<li>Resultados de una empresa que no tenés → ⚖️, con la aclaración de que pueden arrastrar a su sector.</li>
+<li>Riesgo país en baja, compra de reservas del BCRA → 🟢 para activos argentinos y para la calma del dólar.</li>
+</ul>
+<p>Cuando aplica, se agrega la advertencia: "el mercado reacciona contra lo que esperaba: si ya lo daba por hecho, puede moverse poco o al revés".</p>
+<h3>💭 Análisis del tablero, dirigido a la noticia</h3>
+<p>El texto base se ajusta a cada noticia concreta:</p>
+<ul>
+<li><b>Nombra la empresa</b> y el activo tuyo que afecta: "Nvidia… tu CEDEAR NVDA y el token rNVDA" en lugar de "tus tecnológicas".</li>
+<li><b>Trae la cifra del título:</b> "Google ya se está moviendo para arriba (5% según la noticia)", "el riesgo país quedó en 820 puntos".</li>
+<li><b>Nombra el banco central</b> y aclara si te afecta directo o no: "El Banco de Japón sube su tasa. No toca directo tus inversiones, pero…".</li>
+<li><b>Explica quién habla:</b> "Warsh es uno de los que deciden la tasa en la Fed: lo que dice anticipa lo que pueden votar".</li>
+</ul>
+<p>El orden de las reglas importa. Por ejemplo, "las acciones de Nvidia suben" debe leerse como movimiento de precio y no como "problema con el CEO" aunque el título nombre al CEO. Las reglas se probaron una por una con titulares reales y se corrigieron los errores encontrados.</p>
+<h3>📚 Para entender</h3>
+<p>Una explicación educativa del concepto de fondo (qué es la Fed, qué es la inflación, qué es el riesgo país, qué son los resultados trimestrales, qué es un CEDEAR, etc.). Se elige según las palabras del título.</p>
+<div class="box warn"><b>Límite honesto:</b> las reglas solo ven el título, no la nota completa. Aciertan bien en los casos típicos, pero no entienden matices, ironías ni noticias raras. Para eso está preparada la opción de IA (punto 14).</div>
+</section>
+
+<section id="agenda">
+<h2>12. Agenda: datos y fechas que vienen</h2>
+<ul>
+<li><b>EE.UU.</b> (Forex Factory, alto impacto): inflación, empleo, PBI y discursos, con el valor esperado y el anterior.</li>
+<li><b>Fed:</b> fechas oficiales de decisión de tasas.</li>
+<li><b>Argentina:</b> calendario oficial del INDEC (inflación con el dato anterior y otros indicadores).</li>
+<li><b>Resultados de Google y Nvidia:</b> ventanas estimadas. Google suele presentar a principios de febrero y a fines de abril, julio y octubre. Nvidia, a fines de febrero, mayo y agosto, y a mediados o fines de noviembre.</li>
+</ul>
+<p>Cada evento dice si la fecha es confirmada o estimada, de qué país es y trae su "📚 Para entender". Abajo hay links a los calendarios completos: Investing (económico y de resultados), Fed e INDEC.</p>
+</section>
+
+<section id="telegram">
+<h2>13. Telegram: qué avisa y cuándo</h2>
+<p>Se diseñó para <b>no molestar</b>: al principio el robot avisaba cada 30 minutos y el usuario pidió menos. Quedó así:</p>
+<table>
+<tr><th>Aviso</th><th>Cuándo</th></tr>
+<tr><td>📈📉 Precio</td><td>Al instante, si Google, Nvidia, rNVDA, Bitcoin, MEP o CCL se mueven ±3% desde el último aviso. Así no se repite por el mismo movimiento.</td></tr>
+<tr><td>🔴 Noticia crítica</td><td>Al instante, máximo 4 por día.</td></tr>
+<tr><td>Resumen</td><td>Días hábiles a las 9, 13 y 16 h; fines de semana a las 8:30 h. Incluye precios, datos que salen hoy (y mañana en el de las 16 h) y hasta 5 noticias juntadas desde el resumen anterior, una por tema.</td></tr>
+<tr><td>⏰ Antes de un dato</td><td>Entre 2 horas y 30 minutos antes de cada dato importante (Fed, inflación, empleo, INDEC), con qué es, lo esperado, el dato anterior y la advertencia de que a esa hora el precio puede moverse fuerte.</td></tr>
+<tr><td>📅 Resultados</td><td>El primer día de la ventana estimada de resultados de Google o Nvidia.</td></tr>
+</table>
+<p>Cada noticia en Telegram tiene el mismo formato que la página: nivel y grupo, Dato o Expectativa, título traducido (y el original), análisis, "Para entender" y link.</p>
+</section>
+
+<section id="ia">
+<h2>14. Análisis con IA: preparado y en pausa</h2>
+<p>Para que el análisis sea realmente específico de cada noticia (que lea el resumen y entienda el caso), se dejó lista una opción con IA (Claude Haiku, de Anthropic). <b>Está apagada:</b> el usuario decidió usar la app un tiempo y después evaluar si vale la pena.</p>
+<ul>
+<li>Se activa sola si se carga el secreto <code>ANTHROPIC_API_KEY</code> en GitHub.</li>
+<li>Analiza solo las noticias 🔴 y 🟠 nuevas, cada una una sola vez.</li>
+<li><b>Topes de gasto:</b> US$ 2 por mes y 40 noticias por día. Al llegar al tope, o si falla, vuelve a las reglas.</li>
+<li>El costo estimado es menor a US$ 1 por mes. La cuenta de la API es prepaga: sin recarga automática, no se puede gastar más de lo cargado.</li>
+<li>Instrucciones dadas a la IA: castellano simple; decir qué pasó, a quién afecta y por qué camino; nombrar qué inversión se ve afectada; usar "puede" o "suele"; no recomendar comprar ni vender; no inventar datos.</li>
+<li>En pantalla se marca "Análisis del tablero con IA" y se muestra el gasto del mes.</li>
+</ul>
+</section>
+
+<section id="limites">
+<h2>15. Límites conocidos</h2>
+<ul>
+<li>Los precios de data912 pueden tener minutos de demora. No es una pantalla para operar al segundo.</li>
+<li>GitHub ejecuta el robot cada 15 a 30 minutos en la práctica, no cada 5. Los avisos pueden llegar con esa demora.</li>
+<li>Las fechas de resultados son estimadas.</li>
+<li>El análisis por reglas solo lee el título.</li>
+<li>La traducción automática puede tener errores. Por eso se muestra el original.</li>
+<li>Los cálculos dependen de que las compras estén bien cargadas, con fecha y precio. Sin fecha, se usa el dólar de hoy y en "últimos 30 días" se asume que ya las tenías.</li>
+<li>No incluye dividendos, impuestos ni rendimiento del efectivo (por ejemplo, plazo fijo o cauciones).</li>
+<li>No se conecta a IOL ni a Bitget para leer las operaciones: se cargan a mano. Hubo una idea de leer los mails de confirmación con un script privado del usuario, pero no se hizo.</li>
+</ul>
+</section>
+
+<section id="revisar">
+<h2>16. Preguntas para revisar con un profesional</h2>
+<ol>
+<li>¿Las categorías de riesgo y la ubicación de cada activo son razonables? Por ejemplo, ¿Google en "crecimiento" o en "consolidadas"?</li>
+<li>¿Los tres niveles de reparto (bajo, medio y alto) tienen sentido para el perfil y los objetivos del usuario? ¿Es adecuado un 50% de liquidez fijo en los tres?</li>
+<li>¿Medir la ganancia en dólares MEP del día de cada compra es el criterio correcto para su caso?</li>
+<li>¿Qué otros escenarios del simulador serían útiles (por ejemplo, devaluación con caída de bonos argentinos)?</li>
+<li>¿Las relaciones causa-efecto de los análisis (tasas, inflación, dólar, riesgo país) están bien explicadas? ¿Falta alguna importante?</li>
+<li>¿Qué indicadores o eventos sumaría a la agenda?</li>
+<li>¿Conviene activar la IA para los análisis?</li>
+<li>¿Hay que sumar el rendimiento del efectivo (cauciones, money market) para comparar contra no invertir?</li>
+</ol>
+</section>
+
+<section id="historia">
+<h2>17. Cómo se fue construyendo (decisiones en orden)</h2>
+<ol>
+<li><b>Base:</b> tablero web con precios reales, alojado en GitHub para que funcione con la PC apagada, en el celular y en la PC. Avisos por Telegram con los secretos cargados por el usuario.</li>
+<li><b>Privacidad:</b> se decidió no guardar las tenencias en el repositorio público. Quedaron en el navegador más el link personal.</li>
+<li><b>Simulador:</b> el usuario lo marcó como lo más importante. Se armaron cuatro preguntas: precios, compra o venta, reparto y futuro. Después se sumó escribir los porcentajes a mano, el control de que sumen 100% y los tres niveles armados.</li>
+<li><b>Frecuencia de avisos:</b> de cada 30 minutos se pasó a resúmenes a las 9, 13 y 16 h, con las críticas al instante y un resumen el fin de semana.</li>
+<li><b>Noticias:</b> a partir de recomendaciones de una persona con conocimientos de finanzas, se reorganizaron en cuatro grupos y tres niveles, con descarte de ruido, impacto positivo, negativo o incierto, y la separación entre dato, expectativa e interpretación.</li>
+<li><b>Educación:</b> se sumó "📚 Para entender" a noticias y eventos, y se aclaró siempre qué es análisis de la app.</li>
+<li><b>Agenda:</b> se sumaron la Fed, el INDEC y las ventanas de resultados, con aviso previo por Telegram.</li>
+<li><b>Pesos o dólares:</b> comparación de cada CEDEAR en pesos contra su versión en dólares.</li>
+<li><b>Orden por importancia:</b> puntaje para que una noticia grande nunca quede última.</li>
+<li><b>Análisis dirigido:</b> los textos nombran la empresa, la cifra, el banco y la persona. La IA quedó preparada y en pausa, con topes de gasto.</li>
+<li><b>Resumen corregido:</b> "Hoy", "Últimos 30 días" y "Ganancia total" cuentan solo inversiones, desde la fecha de compra, con explicación en cada uno.</li>
+</ol>
+<p class="mu">El código está en el repositorio <code>Narigon-debug/tablero-inversiones</code>. Lo principal: <code>index.html</code> (la página) y <code>scripts/update.py</code> (el robot, con comentarios en castellano en cada parte).</p>
+</section>
+</body>
+</html>
