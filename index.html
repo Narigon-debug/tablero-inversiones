@@ -634,7 +634,9 @@ function pintarResumen(P,it){
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'En dólares, con el dólar del día de cada compra';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
- $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?`<span>Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}</span>`:'');
+ $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?`<span>Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}</span>`:'')
+  +[['CEDEAR Nvidia','NVDAD'],['CEDEAR Google','GOGLD']].map(([n,k])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?`<span>${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}</span>`:''}).join('')
+  +(CEDP&&CEDP.SPYD&&fin(CEDP.SPYD.pct_change)?`<span title="Variación de hoy del CEDEAR SPY, que sigue al índice S&amp;P 500 (las 500 empresas más grandes de EE.UU.)">S&amp;P 500 hoy <span class="${CEDP.SPYD.pct_change>=0?'up':'dn'}">${pct(CEDP.SPYD.pct_change)}</span></span>`:'');
 }
 
 /* ================= 2. Dónde está mi plata ================= */
