@@ -163,10 +163,10 @@ def catalog(prev, errors):
     if rows:
         rows = [r for r in rows if r["symbol"].endswith("USDT") and float(r.get("lastPr") or 0) > 0]
         rows.sort(key=lambda r: -float(r.get("usdtVolume") or 0))
-        ced = set(out.get("cedear") or {}) | {"NVDA", "GOOGL", "AAPL", "MSFT", "SPY", "QQQ", "TSLA", "AMZN", "META"}
         # Los tokens de acciones (rNVDA, rSPY...) van aparte: Bitget les infla el volumen.
-        tok = [r for r in rows if r["symbol"].startswith("R") and r["symbol"][1:-4] in ced]
-        coins = [r for r in rows if r not in tok]
+        es_tok = lambda r: r["symbol"].startswith("R") and r.get("openUtc") == "0"
+        tok = [r for r in rows if es_tok(r)]
+        coins = [r for r in rows if not es_tok(r)]
         pick = coins[:150] + tok[:80]
         out["cripto"] = {r["symbol"][:-4]: [float(r["lastPr"]), round(float(r.get("change24h") or 0) * 100, 2)] for r in pick}
     else:
