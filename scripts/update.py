@@ -240,7 +240,7 @@ REGLAS = [
     ("Argentina", 1, r"(d[oó]lar.*(salt|dispar|r[eé]cord|sube|cae|baja|presi[oó]n)|brecha cambiaria|\bmep\b|contado con liqui|\bccl\b)",
      "Mueve cuánto valen tus pesos en dólares."),
 
-    ("Cripto", 3, r"(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase|kraken|okx|bybit|defi|tether).*(hack|exploit|insolv|bankrupt|quiebra|robo|stolen|drained|withdrawals? (halted|paused|frozen)|retiros (suspendidos|congelados))|(hack|exploit|insolv|bankrupt|quiebra).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase)",
+    ("Cripto", 3, r"^(?!.*(vuelve a habilitar|reanuda|rehabilita|resumes|restores|reopens|reabre)).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase|kraken|okx|bybit|defi|tether).*(hack|exploit|insolv|bankrupt|quiebra|robo|stolen|drained|withdrawals? (halted|paused|frozen)|(suspende|congela|frena)\w* (los )?retiros|retiros (suspendidos|congelados))|(hack|exploit|insolv|bankrupt|quiebra).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase)",
      "Un problema en un exchange puede tirar el precio y poner en riesgo los fondos."),
     ("Cripto", 2, CRIPTO + r".*(\bsec\b|regulat|\blaw\b|\bbill\b|\bban\b|ley|prohib|regulaci)|(\bsec\b|regulat|congress|congreso).*" + CRIPTO,
      "Una ley o una regulación puede cambiar el precio de todo el mercado cripto."),
@@ -271,7 +271,7 @@ ANTICIPA = re.compile(
 def clasificar(i):
     """Le pone nivel (0 a 3), grupo, por qué importa y si anticipa algo que va a pasar."""
     t = i["titulo"]
-    i.update(nivel=0, grupo="", por_que="", anticipa=False, impacto="")
+    i.update(nivel=0, grupo="", por_que="", anticipa=False, impacto="", aprende="")
     mejor = None
     for g, n, rx, q in REGLAS:
         if rx.search(t) and (not mejor or n > mejor[1]):
@@ -287,6 +287,7 @@ def clasificar(i):
         g = "Argentina"
     i.update(nivel=mejor[1], grupo=g, por_que=mejor[2], anticipa=bool(ANTICIPA.search(t)))
     i["impacto"], i["por_que"] = analizar(i)
+    i["aprende"] = concepto(t)
     return i
 
 
@@ -372,6 +373,77 @@ ANALISIS_AR = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in [
 ]]
 
 
+# ---------------------------------------------------------------- Para aprender
+# Una explicación corta del concepto del que habla la noticia, para ir aprendiendo. Gana la primera que coincide.
+CONCEPTO = {
+    "fed": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
+    "bancos": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
+    "inflacion_us": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
+    "ppi": "Los precios mayoristas son lo que pagan las empresas por lo que compran para producir. Suelen anticipar la inflación que después paga la gente, por eso la Fed los mira.",
+    "consumo_us": "Las ventas minoristas y la confianza del consumidor muestran si la gente en EE.UU. está gastando. Mucho gasto = economía fuerte, pero también más presión de inflación.",
+    "actividad_us": "El PBI y los índices de actividad (PMI) muestran si la economía de EE.UU. crece o se frena. Si se frena mucho, aparece el miedo a una recesión; si crece fuerte, la Fed tarda más en bajar tasas.",
+    "empleo": "El informe de empleo dice cuántos trabajos se crearon en EE.UU. Mucho empleo = economía fuerte = la Fed no tiene apuro en bajar tasas. Poco empleo = puede bajar tasas, pero da miedo a una recesión.",
+    "chips": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
+    "resultados": "Cada 3 meses las empresas publican cuánto vendieron y ganaron (resultados trimestrales). El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.",
+    "juicios": "Los gobiernos pueden investigar, multar u obligar a cambiar su negocio a las empresas muy grandes (leyes antimonopolio). Mientras no se resuelve, es un riesgo que pesa en el precio.",
+    "conduccion": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
+    "aranceles": "Un arancel es un impuesto a lo que se importa. Encarece productos y complica vender afuera: a las empresas que fabrican o venden en muchos países, como las tecnológicas, les pega.",
+    "miedo": "Cuando hay miedo (guerras, crisis), los inversores venden lo que tiene más riesgo (acciones, cripto) y compran lo que consideran seguro: dólares, bonos del Tesoro de EE.UU., oro. A eso se le dice 'buscar refugio'.",
+    "recesion": "Recesión es cuando la economía se achica varios meses seguidos: las empresas venden menos y ganan menos, y por eso sus acciones suelen bajar.",
+    "wallstreet": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
+    "reservas": "Las reservas son los dólares que tiene el Banco Central. Con más reservas puede sostener el valor del peso si hay presión sobre el dólar; por eso dan tranquilidad.",
+    "cepo": "El cepo son las restricciones para comprar dólares. Con cepo aparecen varios precios del dólar (oficial, MEP, blue) con diferencias entre ellos.",
+    "riesgo_pais": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
+    "dolar_ar": "Tus CEDEARs están en pesos, pero siguen a la acción en dólares: si el dólar sube, el CEDEAR sube en pesos y en dólares queda igual. Por eso protegen del dólar; tus pesos en efectivo, no.",
+    "inflacion_ar": "La inflación argentina mide cuánto suben los precios en pesos por mes. Si tus pesos rinden menos que la inflación, cada mes compran menos cosas.",
+    "fmi": "El FMI es un organismo internacional que presta plata a países con problemas. Argentina le debe mucho: cada revisión o desembolso afecta la confianza, el riesgo país y el dólar.",
+    "reglas": "La CNV es el organismo que controla la bolsa en Argentina. Sus reglas, y los impuestos, definen cómo y a qué costo podés invertir.",
+    "etf": "Un ETF de Bitcoin es un fondo que se compra en la bolsa de EE.UU. y compra Bitcoin de verdad. Si entra plata a esos fondos, compran Bitcoin y empujan el precio; si sale, venden.",
+    "exchange": "Un exchange es la empresa donde comprás y guardás cripto, como Bitget. Si la hackean o quiebra, los clientes pueden perder sus fondos, y el miedo hace caer a todo el mercado.",
+    "regla_cripto": "Las reglas de cada país definen quién puede comprar cripto y cómo. Reglas claras traen inversores grandes; prohibiciones los alejan.",
+    "cripto": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+    "cedear": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+    "economia_ar": "El PBI mide todo lo que produce el país. Si cae, las empresas argentinas venden menos. A tus CEDEARs y al Bitcoin los afecta poco, porque dependen de lo que pasa afuera.",
+}
+CONCEPTOS = [(re.compile(rx, re.I), k) for rx, k in [
+    (r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)|bancos centrales)", "bancos"),
+    (r"(\bfed\b|fomc|federal reserve|reserva federal|powell|warsh|goolsbee|hammack|tasas? de la fed)", "fed"),
+    (r"(\bcpi\b|\bpce\b|inflation|inflaci[oó]n (de|en) (ee|estados))", "inflacion_us"),
+    (r"(payrolls|jobs report|unemployment|jobless|empleo)", "empleo"),
+    (r"(\bppi\b|producer price|mayoristas)", "ppi"),
+    (r"(retail sales|consumer (sentiment|confidence)|minoristas|confianza del consumidor)", "consumo_us"),
+    (r"(\bgdp\b|\bpmi\b|\bism\b|jolts|pbi de ee|actividad de ee)", "actividad_us"),
+    (r"(export|chips?\b.*china|china.*chips?\b|semiconductor)", "chips"),
+    (r"(earnings|results|quarter|resultados|trimestr|guidance)", "resultados"),
+    (r"(antitrust|lawsuit|ruling|judge|court|\bdoj\b|\bftc\b|fine|multa|demanda|fallo|antimonopol|senate|senado|testimon)", "juicios"),
+    (r"(\bceo\b|resign|renuncia|jensen huang|pichai|affair|amante|esc[aá]ndalo|scandal)", "conduccion"),
+    (r"(tariff|arancel|trade war|guerra comercial)", "aranceles"),
+    (r"(\bwar\b|guerra|missile|misil|attack|ataque|iran|ir[aá]n)", "miedo"),
+    (r"(recession|recesi[oó]n)", "recesion"),
+    (r"(s&p|nasdaq|\bdow\b|wall street)", "wallstreet"),
+    (r"(bcra|banco central|reservas)", "reservas"),
+    (r"\bcepo\b", "cepo"),
+    (r"riesgo pa[ií]s", "riesgo_pais"),
+    (r"(\bfmi\b|\bimf\b|georgieva)", "fmi"),
+    (r"(inflaci[oó]n|\bipc\b|\bindec\b)", "inflacion_ar"),
+    (r"(d[oó]lar|devalu|banda cambiaria|\bmep\b|\bccl\b)", "dolar_ar"),
+    (r"(\bcnv\b|impuesto|ganancias|retenciones|fideicomiso|cedears?)", "reglas"),
+    (r"\betfs?\b", "etf"),
+    (r"(hack|exploit|exchange|bitget|binance|retiros|withdrawal)", "exchange"),
+    (r"(crypto|cripto|bitcoin).*(regulat|\blaw\b|\bbill\b|ley|\bsec\b|\bban\b|prohib)", "regla_cripto"),
+    (r"(\bpbi\b|actividad|industria|consumo|capacidad instalada)", "economia_ar"),
+    (r"(bitcoin|btc|crypto|cripto|ethereum)", "cripto"),
+    (r"(nvidia|nvda|google|alphabet|googl)", "cedear"),
+]]
+
+
+def concepto(texto):
+    for rx, k in CONCEPTOS:
+        if rx.search(texto):
+            return CONCEPTO[k]
+    return ""
+
+
 def analizar(i):
     """Devuelve (impacto, texto). Si ninguna regla sabe la dirección, impacto incierto y el texto general del tema."""
     if i.get("grupo") == "Argentina" and not re.search(r"\bfmi\b|riesgo pa[ií]s|bcra|d[oó]lar|inflaci", i["titulo"], re.I):
@@ -410,7 +482,12 @@ def news(errors):
         name, url = feed
 
         def read():
-            root = ET.fromstring(get(url))
+            raw = get(url)
+            fin_rss = raw.rfind(b"</rss>")  # algunos feeds mandan basura después del cierre
+            if fin_rss > 0:
+                raw = raw[:fin_rss + 6]
+            raw = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", raw)
+            root = ET.fromstring(raw)
             out = []
             for it in root.iter("item"):
                 title = (it.findtext("title") or "").strip()
@@ -581,7 +658,7 @@ def agenda(prev, errors):
                 except Exception:
                     continue
                 n, q = nombre_evento(x.get("title", ""))
-                out.append({"fecha": f, "nombre": n, "que": q, "original": x.get("title"),
+                out.append({"fecha": f, "nombre": n, "que": q, "original": x.get("title"), "aprende": concepto(x.get("title", "") + " " + n),
                             "esperado": x.get("forecast") or "", "anterior": x.get("previous") or ""})
             a["eventos"] = out
             a["eventos_t"] = now.isoformat(timespec="seconds")
@@ -606,7 +683,7 @@ def agenda(prev, errors):
                 out.append({"fecha": f.astimezone(timezone.utc).isoformat(timespec="minutes"),
                             "nombre": "Inflación de Argentina" + (f" ({mes.group(1).lower()})" if mes else ""),
                             "que": "La publica el INDEC. Mueve tasas, dólar y lo que rinden tus pesos.",
-                            "original": txt, "esperado": "", "anterior": "", "pais": "AR", "confirmado": True})
+                            "original": txt, "aprende": CONCEPTO["inflacion_ar"], "esperado": "", "anterior": "", "pais": "AR", "confirmado": True})
         if ok:
             infl = safe(lambda: get_json("https://api.argentinadatos.com/v1/finanzas/indices/inflacion"), errors, "inflación anterior")
             if infl:
@@ -614,6 +691,32 @@ def agenda(prev, errors):
                     e["anterior"] = f"{infl[-1]['valor']}%".replace(".", ",")
             a["indec"] = sorted({e["fecha"]: e for e in out}.values(), key=lambda e: e["fecha"])
             a["indec_t"] = now.isoformat(timespec="seconds")
+
+    # Decisiones de tasas de la Fed: calendario oficial (se anuncian el último día de la reunión, 14 h de Nueva York).
+    if _viejo(a, "fed_t", 24, now):
+        pag = safe(lambda: get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm").decode("utf-8", "replace"), errors, "calendario de la Fed")
+        if pag:
+            out = []
+            for bloque in re.split(r"(?=\b20\d\d FOMC Meetings)", pag)[1:]:
+                anio = int(bloque[:4])
+                for mes, dias in re.findall(r"fomc-meeting__month[^>]*><strong>([A-Za-z/]+)</strong>.*?fomc-meeting__date[^>]*>([\d\-–]+)", bloque, re.S):
+                    try:
+                        m = MESES_EN.index(mes.split("/")[-1][:3].lower()) + 1
+                        d = int(re.split(r"[-–]", dias)[-1])
+                        if "/" in mes and int(re.split(r"[-–]", dias)[-1]) < int(re.split(r"[-–]", dias)[0]):
+                            pass
+                        dia = date(anio, m, d)
+                    except Exception:
+                        continue
+                    hora_ar = 15 if horario_verano_eeuu(dia) else 16
+                    f = datetime(anio, m, d, hora_ar, 0, tzinfo=timezone(timedelta(hours=-3)))
+                    if now - timedelta(days=3) <= f.astimezone(timezone.utc) <= now + timedelta(days=75):
+                        out.append({"fecha": f.astimezone(timezone.utc).isoformat(timespec="minutes"),
+                                    "nombre": "Decisión de tasas de la Fed",
+                                    "que": "La Reserva Federal de EE.UU. anuncia si sube, baja o mantiene la tasa. Es lo que más mueve a las acciones, al Bitcoin y al dólar.",
+                                    "original": "FOMC", "aprende": CONCEPTO["fed"], "esperado": "", "anterior": "", "pais": "US", "confirmado": True})
+            a["fed"] = out
+            a["fed_t"] = now.isoformat(timespec="seconds")
 
     # Resultados de Google y Nvidia: período estimado por cómo presentaron otros años (la fecha exacta se anuncia semanas antes).
     hoy = now.date()
@@ -634,6 +737,18 @@ def agenda(prev, errors):
     return a
 
 
+MESES_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def horario_verano_eeuu(d):
+    """EE.UU. usa horario de verano del 2.º domingo de marzo al 1.er domingo de noviembre."""
+    def domingo(anio, mes, n):
+        x = date(anio, mes, 1)
+        x += timedelta(days=(6 - x.weekday()) % 7)
+        return x + timedelta(weeks=n - 1)
+    return domingo(d.year, 3, 2) <= d < domingo(d.year, 11, 1)
+
+
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 RESULTADOS_EST = {
     "Google": [(2, "principios de febrero", 1, 10), (4, "fines de abril", 20, 30), (7, "fines de julio", 20, 31), (10, "fines de octubre", 20, 31)],
@@ -642,7 +757,16 @@ RESULTADOS_EST = {
 
 
 def todos_eventos(a):
-    return sorted((a.get("eventos") or []) + (a.get("indec") or []), key=lambda e: e["fecha"])
+    ev = (a.get("eventos") or []) + (a.get("indec") or [])
+    for f in a.get("fed") or []:  # si el calendario de la semana ya trae la decisión de la Fed, no repetirla
+        if not any(e["fecha"][:10] == f["fecha"][:10] and re.search(r"tasa|fed", e["nombre"], re.I) for e in ev):
+            ev.append(f)
+    vistos, out = set(), []
+    for e in sorted(ev, key=lambda e: e["fecha"]):
+        if (e["fecha"], e["nombre"]) not in vistos:
+            vistos.add((e["fecha"], e["nombre"]))
+            out.append(e)
+    return out
 
 
 INGLES = re.compile(r"\b(the|and|to|of|in|on|for|with|as|after|says|is|are|its|it's|from|over|could|will|amid|ahead|stocks?|raises|cuts|hits|rates|again|shares|by|at)\b", re.I)
@@ -696,6 +820,8 @@ def linea_noticia(i):
     tipo = "⏭ Expectativa (todavía no pasó)" if i.get("anticipa") else "📰 Dato (ya pasó o se publicó)"
     pq = f"\n   💭 Análisis del tablero (no es parte de la noticia): {i['por_que']}" if i.get("por_que") else ""
     orig = f"\n   (Traducción automática. Original: {i['titulo_en']})" if i.get("titulo_en") else ""
+    if i.get("aprende"):
+        pq += f"\n   📚 Para entender: {i['aprende']}"
     return f"{cab}\n{tipo}: {i['titulo']} ({i['fuente']}){orig}{pq}\n   {i['link']}\n"
 
 
@@ -803,7 +929,7 @@ def main():
         if h not in seen:
             seen.add(h)
             if i["nivel"] and not first_run:
-                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto")})
+                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende")})
     state["news_seen"] = list(seen)[-800:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
@@ -832,6 +958,41 @@ def main():
             state["ult_resumen"] = clave
             state["news_pend"] = []
             sent += 1
+
+    # Aviso antes de cada dato importante (tasas, inflación, empleo, INDEC): hasta 2 horas antes, una sola vez.
+    # Como el sistema corre cada ~30 min, el aviso llega entre 2 h y 30 min antes.
+    avisados = set(state.get("ev_avisados") or [])
+    ahora_utc = datetime.now(timezone.utc)
+    if tg_on:
+        for e in todos_eventos(ag):
+            f = datetime.fromisoformat(e["fecha"])
+            clave_ev = e["fecha"] + " " + e["nombre"]
+            if clave_ev in avisados or not (ahora_utc <= f <= ahora_utc + timedelta(hours=2)):
+                continue
+            hora = f.astimezone(timezone(timedelta(hours=-3))).strftime("%H:%M")
+            L = [f"⏰ Hoy a las {hora} h: {e['nombre']}", "", e["que"]]
+            if e.get("aprende"):
+                L += ["", "📚 Para entender: " + e["aprende"]]
+            datos = []
+            if e.get("esperado"):
+                datos.append(f"Expectativa: se espera {e['esperado']}")
+            if e.get("anterior"):
+                datos.append(f"Dato anterior: {e['anterior']}")
+            if datos:
+                L += [""] + datos
+            L += ["", "A esa hora el precio puede moverse fuerte para cualquier lado: si pensabas comprar o vender, puede convenir esperar a ver el dato."]
+            if telegram("\n".join(L), errors):
+                avisados.add(clave_ev)
+                sent += 1
+        # Resultados de Google y Nvidia: aviso el primer día del período estimado.
+        hoy_s = ahora_ar.date().isoformat()
+        for r in ag.get("resultados") or []:
+            clave_r = "res " + r["empresa"] + " " + r["desde"]
+            if r["desde"] == hoy_s and clave_r not in avisados and ahora_ar.hour >= 9:
+                if telegram(f"📅 Empieza el período en que {r['empresa']} suele presentar resultados ({r['cuando']}).\n\n📚 Para entender: {CONCEPTO['resultados']}\n\nLa fecha exacta es estimada: confirmala en https://es.investing.com/earnings-calendar/", errors):
+                    avisados.add(clave_r)
+                    sent += 1
+    state["ev_avisados"] = sorted(avisados)[-100:]
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     data = {
