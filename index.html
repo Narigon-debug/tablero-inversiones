@@ -147,9 +147,9 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="split" id="invSplit"></div>
   <div class="sm num" id="invTxt"></div>
   <div class="stats">
-    <div class="stat"><div class="l">Hoy</div><div class="v" id="stHoy">—</div><div class="e">Cuánto subió o bajó todo desde el cierre de ayer</div></div>
-    <div class="stat"><div class="l">Último mes</div><div class="v" id="stMes">—</div><div class="e">Diferencia contra hace 30 días, con lo que tenés hoy</div></div>
-    <div class="stat"><div class="l">Ganancia de mis inversiones</div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
+    <div class="stat"><div class="l">Hoy</div><div class="v" id="stHoy">—</div><div class="e">Cuánto ganaron o perdieron hoy tus inversiones por el precio, contra el cierre de ayer. No cuenta el efectivo.</div></div>
+    <div class="stat"><div class="l">Últimos 30 días</div><div class="v" id="stMes">—</div><div class="e" id="stMesE">Cuánto ganaron o perdieron tus inversiones en 30 días. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.</div></div>
+    <div class="stat"><div class="l">Ganancia total desde que compré</div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
   </div>
   <div class="fxline" id="fxline"></div>
 </section>
@@ -577,7 +577,24 @@ function armarSerie(){
  const tot=dates.map((d,i)=>CATS.reduce((s,c)=>s+cat[c.id][i],0));
  const ref={},refK={consolidadas:'cedear:GOOGL',crecimiento:'cedear:NVDA',cripto:'cripto:BTC'};
  for(const [c,k] of Object.entries(refK)){const h=HIST[k];if(h){const pr=ff(h),m=meta(k);ref[c]=pr.map((v,i)=>v==null?null:(m.cur==='USD'?v:v/mepS[i]))}}
- SER={dates,cat,tot,mep:mepS,sinHist,ref};
+ SER={dates,cat,tot,mep:mepS,sinHist,ref,porItem};
+}
+// Ganancia o pérdida de tus inversiones en los últimos 30 días (sin efectivo). Lo que compraste dentro de esos 30 días
+// cuenta desde el precio que pagaste; lo que vendiste suma lo que cobraste.
+function gananciaMes(){
+ if(!SER)return null;const i30=idxDesde(30),d30=SER.dates[i30];let base=0,fin_=0;
+ const P=posiciones(),it=items(P);
+ for(const x of it){
+  if(!x.pos)continue;const p=x.pos,m=p.m,serie=SER.porItem[x.id];
+  const unit=p.q>0&&serie?serie[i30]/p.q:0;
+  let q30=0,dentro=0,cobro=0;
+  for(const o of ST.ops){if(o.k!==p.k)continue;const fx=m.cur==='USD'?1:mepAt(o.fecha);
+   const usd=(o.precio==null?0:o.q*o.precio/m.div)/(fx||1);
+   if(!o.fecha||o.fecha<=d30)q30+=o.tipo==='compra'?o.q:-o.q;
+   else if(o.tipo==='compra')dentro+=usd+(o.com||0)/(fx||1);else cobro+=usd-(o.com||0)/(fx||1)}
+  base+=Math.max(0,q30)*unit+dentro;fin_+=x.usd+cobro;
+ }
+ return {g:fin_-base,base};
 }
 function idxDesde(dias){if(!SER)return 0;const t=new Date();t.setUTCDate(t.getUTCDate()-dias);const iso=t.toISOString().slice(0,10);const i=SER.dates.findIndex(d=>d>=iso);return Math.max(0,i)}
 const fFecha=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
@@ -626,13 +643,13 @@ function pintarResumen(P,it){
  $('totalOtra').textContent=OCULTO?'Montos ocultos · tocá 👁 para verlos':M?(MON==='ARS'?`US$ ${nf(t)} al dólar MEP de $ ${nf(M)}`:`$ ${nf(t*M)} al dólar MEP de $ ${nf(M)}`):'';
  $('invSplit').innerHTML=t?`<i style="width:${inv/t*100}%;background:var(--ac)"></i><i style="width:${g.liquidez/t*100}%;background:${CAT.liquidez.c}"></i>`:'';
  $('invTxt').innerHTML=t?`<span style="color:var(--ac)">■</span> Invertido <b>${money(inv)}</b> <span class="mu">(${nf(inv/t*100)}%)</span> &nbsp; <span style="color:${CAT.liquidez.c}">■</span> Disponible sin invertir <b>${money(g.liquidez)}</b> <span class="mu">(${nf(g.liquidez/t*100)}%)</span>`:'';
- let ayer=0,con=false;it.forEach(x=>{if(fin(x.var)){ayer+=x.usd/(1+x.var/100);con=true}else ayer+=x.usd});
- const vh=t-ayer;$('stHoy').innerHTML=con&&t?`<span class="${clsM(vh)}">${moneyS(vh)}</span> <span class="sm ${clsM(vh)}">${pct(ayer?vh/ayer*100:0,2)}</span>`:'—';
- if(SER&&SER.tot.length>2){const a=SER.tot[idxDesde(30)],d=t-a;$('stMes').innerHTML=a?`<span class="${clsM(d)}">${moneyS(d)}</span> <span class="sm ${clsM(d)}">${pct(d/a*100)}</span>`:'—'}else $('stMes').textContent='—';
+ let ayer=0,hoyV=0,con=false;it.forEach(x=>{if(!x.pos)return;hoyV+=x.usd;if(fin(x.var)){ayer+=x.usd/(1+x.var/100);con=true}else ayer+=x.usd});
+ const vh=hoyV-ayer;$('stHoy').innerHTML=con&&hoyV?`<span class="${clsM(vh)}">${moneyS(vh)}</span> <span class="sm ${clsM(vh)}">${pct(ayer?vh/ayer*100:0,2)}</span>`:'—';
+ const m30=gananciaMes(),sinFe=ST.ops.some(o=>!o.fecha);$('stMesE').textContent='Cuánto ganaron o perdieron tus inversiones en 30 días por el precio. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.'+(sinFe?' Hay compras sin fecha: las cuento como si ya las tuvieras hace 30 días.':'');$('stMes').innerHTML=m30&&m30.base?`<span class="${clsM(m30.g)}">${moneyS(m30.g)}</span> <span class="sm ${clsM(m30.g)}">${pct(m30.g/m30.base*100)}</span>`:'—';
  let c=0,v=0,sinP=[],sinF=false,real=0;Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q<=0)return;if(p.sinPrecio){sinP.push(p.m.n);return}c+=p.costoUsd;v+=p.valUsd;if(p.sinFecha&&p.m.cur==='ARS')sinF=true});
  const gan=v-c+real;
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
- $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'En dólares, con el dólar del día de cada compra';
+ $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
  $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?`<span>Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}</span>`:'')
   +[['CEDEAR Nvidia','NVDAD'],['CEDEAR Google','GOGLD']].map(([n,k])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?`<span>${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}</span>`:''}).join('')
