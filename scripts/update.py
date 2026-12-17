@@ -155,15 +155,22 @@ def catalog(prev, errors):
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {t: ex.submit(safe, lambda t=t: panel(t), errors, f"lista {t}") for t in panels}
 
-        def crypto():
-            rows = get_json("https://api.bitget.com/api/v2/spot/market/tickers")["data"]
-            rows = [r for r in rows if r["symbol"].endswith("USDT") and float(r.get("lastPr") or 0) > 0]
-            rows.sort(key=lambda r: -float(r.get("usdtVolume") or 0))
-            return {r["symbol"][:-4]: [float(r["lastPr"]), round(float(r.get("change24h") or 0) * 100, 2)] for r in rows[:200]}
-        fc = ex.submit(safe, crypto, errors, "lista cripto")
+        fc = ex.submit(safe, lambda: get_json("https://api.bitget.com/api/v2/spot/market/tickers")["data"], errors, "lista cripto")
         for t, f in futs.items():
             out[t] = f.result() or (prev.get("lista") or {}).get(t) or {}
-        out["cripto"] = fc.result() or (prev.get("lista") or {}).get("cripto") or {}
+        rows = fc.result()
+
+    if rows:
+        rows = [r for r in rows if r["symbol"].endswith("USDT") and float(r.get("lastPr") or 0) > 0]
+        rows.sort(key=lambda r: -float(r.get("usdtVolume") or 0))
+        ced = set(out.get("cedear") or {}) | {"NVDA", "GOOGL", "AAPL", "MSFT", "SPY", "QQQ", "TSLA", "AMZN", "META"}
+        # Los tokens de acciones (rNVDA, rSPY...) van aparte: Bitget les infla el volumen.
+        tok = [r for r in rows if r["symbol"].startswith("R") and r["symbol"][1:-4] in ced]
+        coins = [r for r in rows if r not in tok]
+        pick = coins[:150] + tok[:80]
+        out["cripto"] = {r["symbol"][:-4]: [float(r["lastPr"]), round(float(r.get("change24h") or 0) * 100, 2)] for r in pick}
+    else:
+        out["cripto"] = (prev.get("lista") or {}).get("cripto") or {}
     return out
 
 
