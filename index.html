@@ -279,7 +279,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
+  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
@@ -632,8 +632,8 @@ function pintarResumen(P,it){
  const gan=v-c+real;
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'En dólares, con el dólar del día de cada compra';
- const f=FX,row=[['MEP','mep'],['CCL','ccl'],['Blue','blue'],['Oficial','oficial'],['Cripto','cripto']].filter(([,k])=>f[k]&&fin(f[k].venta));
- $('fxline').innerHTML='<span>Dólar hoy:</span>'+row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('');
+ const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
+ $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?`<span>Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}</span>`:'');
 }
 
 /* ================= 2. Dónde está mi plata ================= */
@@ -970,13 +970,16 @@ function pintarDolares(){
 let SOLO=LS('solo')!==false;
 function setNews(v){SOLO=v;SV('solo',v);pintarNoticias()}
 function hace(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);if(!fin(m))return'';return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:m<2880?'ayer':new Date(iso).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}
+// Orden de "Importantes": primero el nivel (crítica > alta), un plus si habla de lo que tenés, y se van bajando con los días.
+// Así una 🔴 de hoy queda arriba de todo, pero una 🔴 de hace 3 días queda debajo de una 🟠 de recién.
+function puntaje(i){const h=i.fecha?Math.min(96,Math.max(0,(Date.now()-new Date(i.fecha))/36e5)):48;return i.nv*10+(i.grupo==='Tus inversiones'?2:0)+(i.impacto&&i.impacto!=='?'?1:0)-h/8}
 function pintarNoticias(){
  $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
  const mios=[...new Set(itemsCache.filter(x=>x.pos).flatMap(x=>[x.emp,x.pos.m.under]))].filter(s=>s&&s.length>2);
  const reM=mios.length?new RegExp('\\b('+mios.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i'):null;
  const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'},IMP={'+':'🟢 Positivo para vos','-':'🔻 Negativo para vos','?':'⚖️ Incierto'};
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
-  .filter(i=>!SOLO||i.nv>=2).sort((a,b)=>SOLO?(b.nv-a.nv)||((b.fecha||'')>(a.fecha||'')?1:-1):0).slice(0,SOLO?20:60);
+  .filter(i=>!SOLO||i.nv>=2).sort((a,b)=>SOLO?puntaje(b)-puntaje(a):0).slice(0,SOLO?20:60);
  $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
   return `<li><span class="xs mu">${i.anticipa?'⏭ Expectativa · todavía no pasó':'📰 Dato · ya pasó o se publicó'}</span><br><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.titulo_en?`<div class="xs fa">Traducción automática · original: ${esc(i.titulo_en)}</div>`:''}${i.por_que?`<div class="sm" style="margin-top:3px">💭 <i>Análisis del tablero, no de la noticia:</i> ${esc(i.por_que)}</div>`:''}${i.aprende?`<details class="sm aprende"><summary>📚 Para entender</summary>${esc(i.aprende)}</details>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
