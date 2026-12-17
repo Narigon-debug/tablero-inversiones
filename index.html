@@ -255,7 +255,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <div class="exp">"Importantes" son las que hablan de lo que tenés, del dólar, del Banco Central o de la Reserva Federal de EE.UU.</div>
+  <div class="exp">"Importantes" son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Se descartan opiniones, recomendaciones de compra y notas que salen todos los días. Muchas fuentes son de EE.UU. y vienen en inglés.</div>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
@@ -895,10 +895,11 @@ function pintarNoticias(){
  $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
  const mios=[...new Set(itemsCache.filter(x=>x.pos).flatMap(x=>[x.emp,x.pos.m.under]))].filter(s=>s&&s.length>2);
  const reM=mios.length?new RegExp('\\b('+mios.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i'):null;
- const TAGS=[['Dólar',/\bd[oó]lar\b|\bcepo\b|brecha cambiaria|devalu/i],['Banco Central',/bcra|banco central/i],['Fed (EE.UU.)',/\bfed\b|reserva federal|powell|federal reserve/i],['Cripto',/bitcoin|\bbtc\b|cripto|crypto|ethereum/i]];
- const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,imp:i.importante||!!mine}}).filter(i=>!SOLO||i.imp).slice(0,SOLO?15:40);
- $('news').innerHTML=it.map(i=>{const tags=(i.mine?[`<span class="tag" style="color:var(--tx)">Lo tuyo: ${esc(i.mine)}</span>`]:[]).concat(TAGS.filter(([,r])=>r.test(i.titulo)).map(([n])=>`<span class="tag">${n}</span>`)).join('');
-  return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+ const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'};
+ const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
+  .filter(i=>!SOLO||i.nv>0).sort((a,b)=>SOLO?(b.nv-a.nv)||((b.fecha||'')>(a.fecha||'')?1:-1):0).slice(0,SOLO?20:60);
+ $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.anticipa?['<span class="tag">⏭ Lo que viene</span>']:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
+  return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.por_que?`<div class="sm" style="margin-top:2px">Por qué importa: ${esc(i.por_que)}</div>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';

@@ -33,6 +33,11 @@ FEEDS = [
     ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GOOGL,NVDA,BTC-USD&region=US&lang=en-US"),
     ("Investing", "https://es.investing.com/rss/news_25.rss"),
     ("Google News", "https://news.google.com/rss/search?q=Nvidia+OR+Alphabet+OR+Bitcoin+OR+BCRA+OR+%22Reserva+Federal%22&hl=es-419&gl=AR&ceid=AR:es-419"),
+    ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
+    ("CNBC Economía", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+    ("Investing (EE.UU.)", "https://www.investing.com/rss/news_14.rss"),
+    ("Decrypt", "https://decrypt.co/feed"),
 ]
 # Palabras que hacen "importante" una noticia (y que disparan aviso por Telegram).
 HOT = re.compile(
@@ -187,6 +192,112 @@ def parse_date(s):
             return None
 
 
+# ---------------------------------------------------------------- Clasificador de noticias
+# Sin IA: reglas. Cada regla = (grupo, nivel, expresión, por qué importa). 3 = 🔴 crítica, 2 = 🟠 alta, 1 = 🟡 moderada.
+# Todo pasa por clasificar(): si después se suma IA, se reemplaza solo esa función.
+EMP = r"(nvidia|nvda|google|alphabet|googl|youtube|gemini|waymo)"
+CRIPTO = r"(bitcoin|btc|cripto|crypto|ethereum|stablecoin)"
+REGLAS = [
+    ("Tus inversiones", 3, EMP + r".*(earnings|results|quarter|guidance|revenue|beats|misses|resultados|trimestr|balance)|(earnings|results|resultados).*" + EMP,
+     "Los resultados de la empresa suelen mover fuerte su precio."),
+    ("Tus inversiones", 3, EMP + r".*(antitrust|lawsuit|ruling|judge|court|doj|ftc|fined?|regulat|probe|antimonopol|demanda|fallo|juez|multa|investigaci)|(antitrust|doj|ftc|eu|ue|juez|tribunal).*" + EMP,
+     "Un fallo, una multa o una regulación puede cambiar el negocio de la empresa."),
+    ("Tus inversiones", 3, r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?)|restricci[oó]n.*chips|chips.*china|china.*chips)",
+     "Las restricciones para vender chips pegan directo en las ventas de Nvidia."),
+    ("Tus inversiones", 2, EMP + r".*(ceo|cfo|resigns?|steps down|appoint|renuncia|nuevo director|jensen huang|pichai)",
+     "Un cambio en quién conduce la empresa puede cambiar su rumbo."),
+    ("Tus inversiones", 2, EMP + r".*(plunge|soar|surge|tumble|sink|slump|jump|rall(y|ies)|record|sell-?off|desplom|se dispara|r[eé]cord|cae fuerte|sube fuerte)|(desplom|se dispara|se hunde|cae fuerte|sube fuerte).*" + EMP,
+     "El precio ya se está moviendo fuerte."),
+    ("Tus inversiones", 2, EMP + r".*(contract|deal|partnership|acqui|order|launch|unveil|acuerdo|contrato|adquisi|lanza|presenta)",
+     "Un contrato grande o un lanzamiento puede cambiar lo que se espera de la empresa."),
+    ("Tus inversiones", 1, EMP, "Habla de una empresa que tenés."),
+
+    ("Mundo", 3, r"(\bfed\b|fomc|federal reserve|reserva federal).*((raises|cuts|lowers|holds|keeps|leaves) (interest )?rates|rate decision|decisi[oó]n de tasas|(sube|baja|recorta|mantiene) (la )?tasa)",
+     "Las tasas de la Fed mueven todo: acciones, Bitcoin y dólar."),
+    ("Mundo", 3, r"^(?!.*" + CRIPTO + r").*(bank (run|failure|collapse)|banking crisis|crisis bancaria|default|market crash|crash|colapso)",
+     "Una crisis financiera hace caer a casi todo de golpe."),
+    ("Mundo", 2, r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*(hike|cut|raises|lowers|sube|baja|recorta)",
+     "Cuando los bancos centrales suben las tasas, el mercado se aleja de las acciones y del cripto."),
+    ("Mundo", 2, r"(\bfed\b|fomc|federal reserve|powell|reserva federal)", "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas."),
+    ("Mundo", 2, r"^(?!.*(brazil|india|japan|\buk\b|britain|euro|germany|china|mexico|canada|australia|turkey|brasil|m[eé]xico|jap[oó]n|alemania)).*(inflation|\bcpi\b|\bpce\b|jobs report|payrolls|unemployment|jobless|inflaci[oó]n (de|en) (ee\.? ?uu|estados unidos)|empleo (de|en) (ee\.? ?uu|estados unidos))",
+     "La inflación y el empleo de EE.UU. definen qué va a hacer la Fed."),
+    ("Mundo", 2, r"(tariffs?|aranceles?|trade war|guerra comercial|sanctions?|sanciones)", "Los aranceles y los conflictos comerciales golpean a las tecnológicas."),
+    ("Mundo", 2, r"(recession|recesi[oó]n|\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack on|ataque)", "Los conflictos y la recesión asustan al mercado y lo hacen bajar."),
+    ("Mundo", 2, r"(s&p 500|s&p|nasdaq|dow|wall street|stocks|acciones|bolsas?).*(plunge|tumble|sell-?off|record|rout|slump|soar|desplom|r[eé]cord|cae fuerte|se hunde)",
+     "Cuando se mueve todo Wall Street, se mueven tus CEDEARs."),
+    ("Mundo", 1, r"(china|bonos del tesoro|treasury yields?|bond yields?|liquidity|liquidez|petr[oó]leo|\boil\b|\bbce\b|\becb\b|bank of japan|bank of england|central banks?|bancos centrales|inflation|inflaci[oó]n)",
+     "Afecta el clima de los mercados del mundo."),
+
+    ("Argentina", 2, r"((bcra|banco central).*(tasa|reservas|compr|vend|medida|resoluci|norma|bandas?))|\bcepo\b|devalu|bandas? cambiari", "Afecta el valor del peso y el precio de tus CEDEARs en pesos."),
+    ("Argentina", 2, r"(inflaci[oó]n.*(indec|mensual|anual|ipc|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)))|\bindec\b",
+     "La inflación argentina mueve tasas, dólar y lo que rinden tus pesos."),
+    ("Argentina", 2, r"(riesgo pa[ií]s|\bfmi\b|\bimf\b|argentina.*(debt|bonds?|default)|deuda argentina|bonos argentinos|vencimientos? de deuda)",
+     "Mide la confianza en Argentina: mueve bonos, acciones locales y dólar."),
+    ("Argentina", 2, r"(cedears?|\bcnv\b|impuesto.*(financ|d[oó]lar|cripto|inversi)|ganancias.*inversi|blanqueo|retenciones)",
+     "Puede cambiar cómo operás o cuánto pagás de impuestos."),
+    ("Argentina", 1, r"(d[oó]lar.*(salt|dispar|r[eé]cord|sube|cae|baja|presi[oó]n)|brecha cambiaria|\bmep\b|contado con liqui|\bccl\b)",
+     "Mueve cuánto valen tus pesos en dólares."),
+
+    ("Cripto", 3, r"(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase|kraken|okx|bybit|defi|tether).*(hack|exploit|insolv|bankrupt|quiebra|robo|stolen|drained|withdrawals? (halted|paused|frozen)|retiros (suspendidos|congelados))|(hack|exploit|insolv|bankrupt|quiebra).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase)",
+     "Un problema en un exchange puede tirar el precio y poner en riesgo los fondos."),
+    ("Cripto", 2, CRIPTO + r".*(\bsec\b|regulat|\blaw\b|\bbill\b|\bban\b|ley|prohib|regulaci)|(\bsec\b|regulat|congress|congreso).*" + CRIPTO,
+     "Una ley o una regulación puede cambiar el precio de todo el mercado cripto."),
+    ("Cripto", 2, r"(bitcoin etf|etf de bitcoin|spot etf|etf (inflows?|outflows?)|blackrock.*bitcoin|strategy.*(buy|bought|bitcoin)|microstrategy|bitcoin (reserve|treasury)|reserva de bitcoin)",
+     "La entrada o salida de grandes fondos mueve el precio del Bitcoin."),
+    ("Cripto", 2, CRIPTO + r".*(plunge|soar|surge|crash|tumble|slump|rall(y|ies)|record|all-time high|desplom|se dispara|r[eé]cord|cae fuerte|sube fuerte|liquidat|liquidaci)",
+     "El Bitcoin ya se está moviendo fuerte."),
+    ("Cripto", 1, r"\b(bitcoin|btc)\b", "Habla del Bitcoin, que tenés."),
+]
+REGLAS = [(g, n, re.compile(rx, re.I), q) for g, n, rx, q in REGLAS]
+# Lo que se descarta: opiniones, listas, recomendaciones, jugadas de famosos y notas que salen todos los días.
+DESCARTAR = re.compile(
+    r"(\b(should you|is it time|worth buying|buy now|best (stocks?|crypto)|top \d+|\d+ (stocks|cryptos|reasons|things)|price prediction|prediction|could (soar|double|triple)|"
+    r"millionaire|motley fool|my (top|favorite)|i'?m buying|analyst says)\b|"
+    r"\b(conviene|qu[eé] (acciones|criptos?) comprar|\d+ (acciones|criptos|razones)|predicci[oó]n|millonari[oa]s?)\b|"
+    r"(cathie wood|buffett|burry|ackman|pelosi|dalio|druckenmiller|saylor).*(buy|sell|dump|stake|bought|sold|compr|vend)|"
+    r"d[oó]lar (blue )?hoy|minuto a minuto|a cu[aá]nto (cotiza|opera|cerr)|cotizaci[oó]n del d[oó]lar|precio del d[oó]lar|"
+    r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura)",
+    re.I,
+)
+ANTICIPA = re.compile(
+    r"\b(ahead of|expected to|set to|poised to|plans? to|will (decide|meet|report|announce|vote)|next week|this week|preview|what to (watch|expect)|"
+    r"se espera|podr[ií]a|prev[eé]|anticipa|antes de|la semana que viene|esta semana|ma[ñn]ana|se reunir[aá]|decidir[aá]|presentar[aá])\b",
+    re.I,
+)
+
+
+def clasificar(i):
+    """Le pone nivel (0 a 3), grupo, por qué importa y si anticipa algo que va a pasar."""
+    t = i["titulo"]
+    i.update(nivel=0, grupo="", por_que="", anticipa=False)
+    mejor = None
+    for g, n, rx, q in REGLAS:
+        if rx.search(t) and (not mejor or n > mejor[1]):
+            mejor = (g, n, q)
+    if not mejor:
+        return i
+    pregunta = t.rstrip().endswith("?") and not re.match(r"\s*(¿\s*)?(por qu[eé]|why)\b", t, re.I)
+    if DESCARTAR.search(t) or (pregunta and mejor[1] < 3):
+        return i
+    g = mejor[0]
+    # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
+    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|wall street|china|europa|mundial|global|brasil", t, re.I):
+        g = "Argentina"
+    i.update(nivel=mejor[1], grupo=g, por_que=mejor[2], anticipa=bool(ANTICIPA.search(t)))
+    return i
+
+
+def palabras(t):
+    return {w for w in re.findall(r"\w{4,}", t.lower())}
+
+
+def misma_noticia(a, b):
+    wa, wb = palabras(a), palabras(b)
+    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.5
+
+NIVEL_EMOJI = {3: "🔴", 2: "🟠", 1: "🟡"}
+
+
 def news(errors):
     items = []
 
@@ -202,8 +313,7 @@ def news(errors):
                 if not title or not link:
                     continue
                 out.append({"fuente": name, "titulo": title, "link": link,
-                            "fecha": parse_date(it.findtext("pubDate")),
-                            "importante": bool(HOT.search(title))})
+                            "fecha": parse_date(it.findtext("pubDate"))})
                 if len(out) >= 15:
                     break
             return out
@@ -213,15 +323,20 @@ def news(errors):
     with ThreadPoolExecutor(max_workers=len(FEEDS)) as ex:
         for got in ex.map(one, FEEDS):
             items.extend(got)
-    seen, uniq = set(), []
     for i in items:
-        key = re.sub(r"\W+", "", i["titulo"].lower())[:80]
-        if key in seen:
+        clasificar(i)
+        i["importante"] = i["nivel"] > 0
+    # La misma noticia en varias fuentes: queda una sola (la de mayor nivel, y si empatan la más nueva).
+    items.sort(key=lambda i: (-i["nivel"], -(datetime.fromisoformat(i["fecha"]).timestamp() if i["fecha"] else 0)))
+    uniq = []
+    for i in items:
+        if any(misma_noticia(i["titulo"], u["titulo"]) for u in uniq):
             continue
-        seen.add(key)
         uniq.append(i)
     uniq.sort(key=lambda i: i["fecha"] or "", reverse=True)
-    return uniq[:60]
+    imp = [i for i in uniq if i["nivel"]][:60]
+    resto = [i for i in uniq if not i["nivel"]][:max(0, 80 - len(imp))]
+    return sorted(imp + resto, key=lambda i: i["fecha"] or "", reverse=True)
 
 
 def telegram(text, errors):
@@ -371,6 +486,14 @@ def agenda(prev, errors):
     return a
 
 
+def linea_noticia(i):
+    """🟠 Argentina · título (fuente) + por qué importa + link."""
+    em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
+    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (" · ⏭ lo que viene" if i.get("anticipa") else "")
+    pq = f"\n   Por qué importa: {i['por_que']}" if i.get("por_que") else ""
+    return f"{cab}\n{i['titulo']} ({i['fuente']}){pq}\n   {i['link']}\n"
+
+
 def armar_resumen(p, a, noticias, ahora_ar, turno):
     """Un solo mensaje con precios, datos de EE.UU. que vienen y noticias importantes juntadas."""
     ar = timezone(timedelta(hours=-3))
@@ -405,9 +528,11 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
         L += ["Mañana:"] + man + [""]
 
     if noticias:
-        L.append("Noticias importantes:")
-        for i in noticias[-6:][::-1]:
-            L.append(f"• {i['titulo']} ({i['fuente']})\n  {i['link']}")
+        L.append("Noticias desde el último resumen:")
+        for i in sorted(noticias, key=lambda i: -(i.get("nivel") or 1))[:5]:
+            L.append(linea_noticia(i))
+        if len(noticias) > 5:
+            L.append(f"(y {len(noticias) - 5} más en la página)")
         L.append("")
     elif not hoy and not man:
         L += ["Sin noticias importantes desde el último resumen.", ""]
@@ -428,7 +553,7 @@ def main():
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
     if tg_on and not state.get("tg_ok"):
-        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, y te mando un resumen a las 9, 13 y 16 h (fines de semana, 8:30 h).", errors):
+        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, las noticias críticas al momento, y el resto en un resumen a las 9, 13 y 16 h (fines de semana, 8:30 h).", errors):
             state["tg_ok"] = True
 
     # Avisos de precio: ±ALERT_PCT desde el último aviso.
@@ -458,10 +583,23 @@ def main():
         h = hashlib.sha1(i["titulo"].encode("utf-8")).hexdigest()[:12]
         if h not in seen:
             seen.add(h)
-            if i["importante"] and not first_run:
-                pend.append({"titulo": i["titulo"], "fuente": i["fuente"], "link": i["link"]})
+            if i["nivel"] and not first_run:
+                pend.append({k: i[k] for k in ("titulo", "fuente", "link", "nivel", "grupo", "por_que", "anticipa")})
     state["news_seen"] = list(seen)[-800:]
-    state["news_pend"] = pend[-30:]
+
+    # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
+    hoy = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
+    if state.get("criticas_dia") != hoy:
+        state["criticas_dia"], state["criticas_n"] = hoy, 0
+    queda = []
+    for i in pend:
+        if tg_on and i.get("nivel") == 3 and not i.get("enviada") and state["criticas_n"] < 4:
+            if telegram("🔴 NOTICIA CRÍTICA\n" + linea_noticia(i), errors):
+                state["criticas_n"] += 1
+                sent += 1
+                continue
+        queda.append(i)
+    state["news_pend"] = queda[-30:]
 
     # Resúmenes: 9, 13 y 16 h (hora Argentina) los días hábiles; 8:30 h los fines de semana.
     ahora_ar = datetime.now(timezone(timedelta(hours=-3)))
