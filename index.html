@@ -239,6 +239,18 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 </section>
 
+<!-- 5b. AGENDA -->
+<section class="card" id="agendaCard">
+  <h2>Qué está pasando y qué viene</h2>
+  <div class="exp">Si los mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
+  <div id="mercados"></div>
+  <div id="fng" style="margin-top:12px"></div>
+  <h3>Datos importantes de esta semana</h3>
+  <div class="sm mu">Datos de la economía de EE.UU. que suelen mover fuerte a las acciones, al Bitcoin y al dólar. Hora de Argentina. Ese día y a esa hora conviene no apurarse a comprar o vender.</div>
+  <div id="eventos" style="margin-top:6px"></div>
+  <div class="sm mu" style="margin-top:10px">¿Cuándo presentan resultados tus empresas? Miralo en el <a href="https://es.investing.com/earnings-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">calendario de resultados de Investing</a>. Ese día el precio suele moverse mucho.</div>
+</section>
+
 <!-- 6. NOTICIAS -->
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
@@ -288,6 +300,21 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <summary class="row"><h2>Dólares de hoy</h2><span class="sp"></span><span class="sm mu">Ver <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Cuántos pesos cuesta un dólar según cómo lo comprás (precio de venta: lo que pagás vos).</div>
   <table id="dolares"></table>
+</details>
+
+<!-- 8b. HERRAMIENTAS -->
+<details class="card">
+  <summary class="row"><h2>Otras herramientas útiles</h2><span class="sp"></span><span class="sm mu">Ver <span class="chev">▾</span></span></summary>
+  <div class="exp" style="margin-top:6px">Páginas de afuera que sirven para mirar más a fondo. Elegí las que más ayudan a alguien que invierte a mediano y largo plazo.</div>
+  <dl class="gl" style="margin:0">
+    <dt><a href="https://es.investing.com/economic-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">Calendario económico (Investing)</a></dt><dd>Todos los datos económicos del mundo, día por día. Arriba ya te muestro los más importantes de EE.UU.</dd>
+    <dt><a href="https://es.investing.com/earnings-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">Calendario de resultados (Investing)</a></dt><dd>Cuándo presenta resultados cada empresa (Google, Nvidia…). Ese día el precio puede saltar mucho para arriba o para abajo.</dd>
+    <dt><a href="https://finviz.com/map.ashx" target="_blank" rel="noopener" style="color:var(--ac)">Mapa del mercado (Finviz)</a></dt><dd>De un vistazo, qué acciones de EE.UU. suben (verde) y cuáles bajan (rojo) hoy. También sirve para buscar empresas por sector.</dd>
+    <dt><a href="https://coinmarketcap.com/es/" target="_blank" rel="noopener" style="color:var(--ac)">CoinMarketCap</a></dt><dd>Precio y tamaño de todas las criptomonedas.</dd>
+    <dt><a href="https://www.coinglass.com/es" target="_blank" rel="noopener" style="color:var(--ac)">Coinglass</a></dt><dd>Cuánta gente apuesta a que el Bitcoin sube o baja con préstamos. Si hay mucho apalancamiento, se pueden venir movimientos bruscos.</dd>
+    <dt><a href="https://www.youtube.com/playlist?list=PLCJIyi42MxncR6yt6919czlYTt8kA6fON" target="_blank" rel="noopener" style="color:var(--ac)">Tutoriales de Bitget</a></dt><dd>Videos para aprender a usar Bitget.</dd>
+  </dl>
+  <div class="sm fa" style="margin-top:12px">Las otras de tu comunidad (Aggr, TapeSurf, TensorCharts, Insilico, Coinalyze, CryptoQuant, opciones de Deribit) son para hacer trading de minutos u horas, mirando órdenes y apalancamiento en vivo. Para invertir a mediano plazo no hacen falta, por eso no las sumé.</div>
 </details>
 
 <!-- 9. TELEGRAM -->
@@ -886,6 +913,39 @@ function pintarTg(){
   <li>En 5 a 30 minutos te llega un mensaje de "conectado".</li></ol>`);
 }
 
+
+/* ================= Agenda ================= */
+const AR_TZ='America/Argentina/Buenos_Aires',NY_TZ='America/New_York';
+function horaEn(tz,d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,weekday:'short',hour:'2-digit',minute:'2-digit'}).formatToParts(d);const g=t=>p.find(x=>x.type===t).value;return{dia:g('weekday'),min:(+g('hour')%24)*60+ +g('minute')}}
+function pintarMercados(){
+ const ny=horaEn(NY_TZ),ar=horaEn(AR_TZ),dif=ar.min-ny.min,habil=d=>!['Sat','Sun'].includes(d);
+ const hh=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ const fila=(n,abierto,txt)=>`<div class="grp" style="grid-template-columns:14px 1fr auto"><span class="dot" style="background:${abierto?'var(--ok)':'#4a5563'}"></span><span class="n">${n}</span><span class="sm ${abierto?'up':'mu'}">${abierto?'Abierto':'Cerrado'}</span><span class="d">${txt}</span></div>`;
+ const wsA=habil(ny.dia)&&ny.min>=570&&ny.min<960,byA=habil(ar.dia)&&ar.min>=660&&ar.min<1020;
+ $('mercados').innerHTML=fila('Wall Street (acciones de EE.UU.)',wsA,`Abre de lunes a viernes de ${hh(570+dif)} a ${hh(960+dif)}, hora Argentina. Mueve el precio de tus CEDEARs y del token rNVDA.`)+
+  fila('Bolsa argentina (CEDEARs en IOL)',byA,'Abre de lunes a viernes de 11:00 a 17:00. Fuera de ese horario no podés comprar ni vender CEDEARs.')+
+  fila('Cripto (Bitget)',true,'Abre siempre, las 24 horas, todos los días.')+
+  '<div class="xs fa" style="margin-top:4px">No tiene en cuenta los feriados.</div>';
+}
+const FNG_ES={'Extreme Fear':'Miedo extremo','Fear':'Miedo','Neutral':'Neutral','Greed':'Codicia','Extreme Greed':'Codicia extrema'};
+let FNG=null;
+async function cargarFNG(){try{const j=await (await fetch('https://api.alternative.me/fng/?limit=8')).json();FNG=j.data}catch(e){}pintarFNG()}
+function pintarFNG(){
+ if(!FNG||!FNG.length){$('fng').innerHTML='';return}
+ const v=+FNG[0].value,sem=FNG[7]?+FNG[7].value:null,col=v<25?'var(--ko)':v<45?'#ff9f6b':v<56?'var(--mu)':v<75?'#8fd694':'var(--ok)';
+ $('fng').innerHTML=`<div class="row" style="align-items:baseline"><b>Humor del mercado cripto</b><span class="sp"></span><span style="font-size:20px;font-weight:700;color:${col}">${v} de 100 · ${FNG_ES[FNG[0].value_classification]||FNG[0].value_classification}</span></div>
+ <div class="objbar" style="height:8px;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div>
+ <div class="sm mu">De 0 (miedo, todos venden asustados) a 100 (codicia, todos compran entusiasmados).${sem!=null?` Hace una semana estaba en ${sem}.`:''} Cuando hay miedo extremo, algunos lo ven como oportunidad para comprar de a poco. Cuando hay codicia extrema, como señal de cuidado. No es una señal de compra o venta por sí sola.</div>`;
+}
+function pintarEventos(){
+ const ev=(D&&D.agenda&&D.agenda.eventos)||[];
+ if(!ev.length){$('eventos').innerHTML='<div class="sm mu">No hay datos importantes cargados para esta semana.</div>';return}
+ const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now();
+ $('eventos').innerHTML='<div class="scroll"><table>'+ev.map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
+  const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
+  return `<tr style="${pasado?'opacity:.45':''}"><td style="white-space:nowrap;vertical-align:top">${esHoy&&!pasado?'<b class="wa">HOY</b> ':''}${esc(f)}</td><td style="text-align:left"><b>${esc(e.nombre)}</b><div class="xs mu">${esc(e.que)}${e.esperado?` · Se espera ${esc(e.esperado)}, el anterior fue ${esc(e.anterior)}`:''}${pasado?' · Ya salió':''}</div></td></tr>`}).join('')+'</table></div>';
+}
+
 /* ================= Precios en vivo (desde la página) ================= */
 let vivoCorriendo=false;
 async function preciosVivos(){
@@ -914,7 +974,7 @@ function pintarTodo(){
  const P=posiciones(),it=items(P);itemsCache=it;
  pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
  if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4();
- pintarTabla(P);pintarDolares();pintarTg();pintarNoticias();pintarEstado();
+ pintarTabla(P);pintarDolares();pintarTg();pintarNoticias();pintarEstado();pintarMercados();pintarFNG();pintarEventos();
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
 }
 async function cargarHistNecesarios(){
@@ -935,7 +995,7 @@ document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{VISTA=b.da
 ['opSimAct','opSimMonto','opSimTipo','opSimPago'].forEach(i=>{$(i).addEventListener('input',sim2);$(i).addEventListener('change',sim2)});
 $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input',ayudaForm);
 $('fFecha').max=hoyISO();
-tab(TAB);pintarTodo();cargar();
+tab(TAB);pintarTodo();cargar();cargarFNG();setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
 setInterval(()=>{if(!document.hidden)cargar()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)preciosVivos().then(pintarTodo)});

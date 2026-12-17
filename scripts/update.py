@@ -9,11 +9,12 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -231,6 +232,13 @@ def telegram(text, errors):
         req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=body)
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status == 200
+    except urllib.error.HTTPError as e:
+        try:
+            why = json.loads(e.read().decode("utf-8")).get("description", "")
+        except Exception:
+            why = ""
+        errors.append(f"telegram: {e.code} {why}".strip())
+        return False
     except Exception as e:
         errors.append(f"telegram: {type(e).__name__}")
         return False
@@ -300,6 +308,83 @@ def history(p, errors):
         HIST.write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- Agenda
+# Datos importantes de EE.UU. que mueven acciones, Bitcoin y dólar: nombre en castellano y por qué importan.
+EVENTOS_ES = [
+    (r"^Federal Funds Rate", "La Fed decide la tasa de interés", "Si la sube o la baja se mueven fuerte las acciones, el Bitcoin y el dólar."),
+    (r"FOMC Press Conference", "Conferencia de prensa de la Fed", "Lo que diga el presidente de la Fed puede mover todo el mercado."),
+    (r"FOMC Statement", "Comunicado de la Fed", "Explica qué piensa hacer con las tasas. Puede mover todo el mercado."),
+    (r"FOMC Meeting Minutes", "Minutas de la Fed", "El detalle de la última reunión: da pistas sobre las próximas tasas."),
+    (r"Fed Chair|Powell", "Habla el presidente de la Fed", "Sus palabras pueden mover acciones, Bitcoin y dólar."),
+    (r"^Core CPI", "Inflación núcleo de EE.UU.", "Si sale más alta de lo esperado, suelen bajar la bolsa y el Bitcoin."),
+    (r"^CPI", "Inflación de EE.UU.", "Si sale más alta de lo esperado, suelen bajar la bolsa y el Bitcoin."),
+    (r"Core PCE", "Inflación PCE de EE.UU. (la que mira la Fed)", "Si sale alta, la Fed tarda más en bajar tasas: malo para acciones y Bitcoin."),
+    (r"PPI", "Precios mayoristas de EE.UU.", "Adelanta lo que puede pasar con la inflación."),
+    (r"Non-Farm Employment Change", "Empleo de EE.UU. (nóminas no agrícolas)", "Muestra cómo está la economía. Mueve tasas, acciones y dólar."),
+    (r"Unemployment Rate", "Desempleo de EE.UU.", "Muestra cómo está la economía. Mueve tasas, acciones y dólar."),
+    (r"Unemployment Claims", "Pedidos semanales de desempleo en EE.UU.", "Un termómetro rápido del empleo."),
+    (r"GDP", "Crecimiento de la economía de EE.UU. (PBI)", "Si la economía crece menos de lo esperado, el mercado se pone nervioso."),
+    (r"Retail Sales", "Ventas minoristas de EE.UU.", "Muestra si la gente está gastando."),
+    (r"ISM .*PMI|PMI", "Actividad de las empresas de EE.UU.", "Muestra si las empresas están produciendo más o menos."),
+    (r"JOLTS", "Puestos de trabajo disponibles en EE.UU.", "Otro termómetro del empleo."),
+    (r"Consumer (Sentiment|Confidence)", "Confianza del consumidor de EE.UU.", "Muestra si la gente se siente optimista para gastar."),
+]
+
+def nombre_evento(t):
+    for rx, n, q in EVENTOS_ES:
+        if re.search(rx, t, re.I):
+            return n, q
+    return t, "Dato importante de la economía de EE.UU."
+
+
+def _viejo(a, k, horas, now):
+    try:
+        return now - datetime.fromisoformat(a[k]) > timedelta(hours=horas)
+    except Exception:
+        return True
+
+
+def agenda(prev, errors):
+    """Calendario económico de la semana: los datos de EE.UU. que más mueven el mercado."""
+    a = dict(prev.get("agenda") or {})
+    now = datetime.now(timezone.utc)
+
+    if _viejo(a, "eventos_t", 4, now):
+        ev = safe(lambda: get_json("https://nfs.faireconomy.media/ff_calendar_thisweek.json"), errors, "calendario económico")
+        if ev is not None:
+            out = []
+            for x in ev:
+                if x.get("impact") != "High" or x.get("country") != "USD":
+                    continue
+                try:
+                    f = datetime.fromisoformat(x["date"]).astimezone(timezone.utc).isoformat(timespec="minutes")
+                except Exception:
+                    continue
+                n, q = nombre_evento(x.get("title", ""))
+                out.append({"fecha": f, "nombre": n, "que": q, "original": x.get("title"),
+                            "esperado": x.get("forecast") or "", "anterior": x.get("previous") or ""})
+            a["eventos"] = out
+            a["eventos_t"] = now.isoformat(timespec="seconds")
+
+    a.pop("resultados", None)
+    a.pop("resultados_t", None)
+    return a
+
+
+def resumen_del_dia(a, hoy_ar):
+    """Texto para Telegram con los datos importantes de hoy (hora Argentina)."""
+    ar = timezone(timedelta(hours=-3))
+    lineas = []
+    for e in a.get("eventos") or []:
+        f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
+        if f.date() == hoy_ar:
+            extra = f" (se espera {e['esperado']}, antes {e['anterior']})" if e.get("esperado") else ""
+            lineas.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
+    if not lineas:
+        return None
+    return "🗓 Hoy en los mercados (hora Argentina):\n" + "\n".join(lineas)
+
+
 def main():
     errors = []
     prev = load(DATA, {})
@@ -308,6 +393,7 @@ def main():
     n = news(errors) or prev.get("noticias") or []  # si fallan todas, quedan las últimas
     safe(lambda: history(p, errors), errors, "historial")
     lista = catalog(prev, errors) if not os.environ.get("SOLO_AVISOS") else (prev.get("lista") or {})
+    ag = agenda(prev, errors)
 
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
@@ -349,6 +435,14 @@ def main():
             sent += 1
     state["news_seen"] = list(seen)[-800:]
 
+    # Resumen del día, una vez por día desde las 8 de la mañana (hora Argentina), solo si hay algo.
+    ahora_ar = datetime.now(timezone(timedelta(hours=-3)))
+    if tg_on and ahora_ar.hour >= 8 and ahora_ar.weekday() < 5 and state.get("resumen_dia") != ahora_ar.date().isoformat():
+        txt = resumen_del_dia(ag, ahora_ar.date())
+        if not txt or telegram(txt, errors):
+            state["resumen_dia"] = ahora_ar.date().isoformat()
+            sent += bool(txt)
+
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     data = {
         "actualizado": now,
@@ -356,6 +450,7 @@ def main():
         "assets": p["assets"],
         "noticias": n,
         "lista": lista,
+        "agenda": ag,
         "telegram_activo": tg_on,
         "umbral_aviso": ALERT_PCT,
         "errores": errors,
