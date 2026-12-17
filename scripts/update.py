@@ -5,6 +5,7 @@ No guarda ni conoce las cantidades de nadie: solo precios públicos.
 """
 import email.utils
 import hashlib
+import html
 import json
 import os
 import re
@@ -14,7 +15,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -585,17 +586,117 @@ def agenda(prev, errors):
             a["eventos"] = out
             a["eventos_t"] = now.isoformat(timespec="seconds")
 
-    a.pop("resultados", None)
+    # Inflación argentina: fecha oficial del calendario del INDEC (mes actual y el que viene).
+    if _viejo(a, "indec_t", 12, now):
+        ar_now = now.astimezone(timezone(timedelta(hours=-3)))
+        out, ok = [], False
+        for k in (0, 1):
+            m, y = (ar_now.month - 1 + k) % 12 + 1, ar_now.year + (ar_now.month - 1 + k) // 12
+            url = f"https://www.indec.gob.ar/Calendario/FiltrosCalendario/mes/{MESES[m - 1].capitalize()}-{y}/0"
+            html_ = safe(lambda: get(url).decode("utf-8", "replace"), errors, "calendario INDEC")
+            if html_ is None:
+                continue
+            ok = True
+            for txt, fecha in re.findall(r"text=([^&\"']+)&dates=(\d{8}T\d{4})", html.unescape(html_)):
+                txt = urllib.parse.unquote_plus(txt)
+                if "precios al consumidor" not in txt.lower():
+                    continue
+                f = datetime.strptime(fecha, "%Y%m%dT%H%M").replace(tzinfo=timezone(timedelta(hours=-3)))
+                mes = re.search(r"(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)", txt, re.I)
+                out.append({"fecha": f.astimezone(timezone.utc).isoformat(timespec="minutes"),
+                            "nombre": "Inflación de Argentina" + (f" ({mes.group(1).lower()})" if mes else ""),
+                            "que": "La publica el INDEC. Mueve tasas, dólar y lo que rinden tus pesos.",
+                            "original": txt, "esperado": "", "anterior": "", "pais": "AR", "confirmado": True})
+        if ok:
+            infl = safe(lambda: get_json("https://api.argentinadatos.com/v1/finanzas/indices/inflacion"), errors, "inflación anterior")
+            if infl:
+                for e in out:
+                    e["anterior"] = f"{infl[-1]['valor']}%".replace(".", ",")
+            a["indec"] = sorted({e["fecha"]: e for e in out}.values(), key=lambda e: e["fecha"])
+            a["indec_t"] = now.isoformat(timespec="seconds")
+
+    # Resultados de Google y Nvidia: período estimado por cómo presentaron otros años (la fecha exacta se anuncia semanas antes).
+    hoy = now.date()
+    res = []
+    for emp, vent in RESULTADOS_EST.items():
+        for anio in (hoy.year, hoy.year + 1):
+            elegido = None
+            for mes, txt, d1, d2 in vent:
+                desde, hasta = date(anio, mes, d1), date(anio, mes, min(d2, 28 if mes == 2 else d2))
+                if hasta >= hoy:
+                    elegido = {"empresa": emp, "cuando": f"{txt} de {anio}", "desde": desde.isoformat(), "hasta": hasta.isoformat()}
+                    break
+            if elegido:
+                res.append(elegido)
+                break
+    a["resultados"] = res
     a.pop("resultados_t", None)
     return a
+
+
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+RESULTADOS_EST = {
+    "Google": [(2, "principios de febrero", 1, 10), (4, "fines de abril", 20, 30), (7, "fines de julio", 20, 31), (10, "fines de octubre", 20, 31)],
+    "Nvidia": [(2, "fines de febrero", 18, 28), (5, "fines de mayo", 18, 31), (8, "fines de agosto", 18, 31), (11, "mediados o fines de noviembre", 12, 26)],
+}
+
+
+def todos_eventos(a):
+    return sorted((a.get("eventos") or []) + (a.get("indec") or []), key=lambda e: e["fecha"])
+
+
+INGLES = re.compile(r"\b(the|and|to|of|in|on|for|with|as|after|says|is|are|its|it's|from|over|could|will|amid|ahead|stocks?|raises|cuts|hits|rates|again|shares|by|at)\b", re.I)
+ESPANOL = re.compile(r"\b(de|la|el|los|las|en|y|que|por|con|del|una|un|se|para|al)\b", re.I)
+
+
+def traducir(items, state, errors):
+    """Pasa al castellano los títulos en inglés de las noticias importantes (traductor automático MyMemory).
+    Guarda el original en titulo_en. Lo ya traducido queda guardado para no pedirlo de nuevo."""
+    cache = state.setdefault("trad", {})
+    pend = []
+    for i in items:
+        if i.get("titulo_en") or not i.get("nivel"):
+            continue
+        t = i["titulo"]
+        if not INGLES.search(t) or re.search(r"[áéíóúñ¿¡]", t, re.I) or len(ESPANOL.findall(t)) >= 2:
+            continue
+        k = hashlib.md5(t.encode()).hexdigest()[:12]
+        if k in cache:
+            i["titulo_en"], i["titulo"] = t, cache[k]
+        else:
+            pend.append((i, t, k))
+
+    def uno(x):
+        i, t, k = x
+        q = urllib.parse.quote(t[:450])
+        r = get_json(f"https://api.mymemory.translated.net/get?q={q}&langpair=en%7Ces-AR")
+        es = html.unescape((r.get("responseData") or {}).get("translatedText") or "")
+        if r.get("responseStatus") != 200 or not es or es.upper() == es or "MYMEMORY" in es.upper():
+            return None
+        return i, t, k, es
+
+    fallas = 0
+    with ThreadPoolExecutor(4) as ex:
+        for res in ex.map(lambda x: safe(lambda: uno(x), [], ""), pend[:40]):
+            if not res:
+                fallas += 1
+                continue
+            i, t, k, es = res
+            cache[k] = es
+            i["titulo_en"], i["titulo"] = t, es
+    if fallas and fallas == len(pend[:40]):
+        errors.append("traductor: no respondió (las noticias quedan en inglés)")
+    state["trad"] = dict(list(cache.items())[-500:])
 
 
 def linea_noticia(i):
     """🟠 Argentina · título (fuente) + por qué importa + link."""
     em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
-    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (f" · {IMPACTO[i['impacto']]}" if i.get("impacto") in IMPACTO else "") + (" · ⏭ lo que viene" if i.get("anticipa") else "")
-    pq = f"\n   👉 {i['por_que']}" if i.get("por_que") else ""
-    return f"{cab}\n{i['titulo']} ({i['fuente']}){pq}\n   {i['link']}\n"
+    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (f" · {IMPACTO[i['impacto']]}" if i.get("impacto") in IMPACTO else "") 
+    tipo = "⏭ Expectativa (todavía no pasó)" if i.get("anticipa") else "📰 Dato (ya pasó o se publicó)"
+    pq = f"\n   💭 Análisis del tablero (no es parte de la noticia): {i['por_que']}" if i.get("por_que") else ""
+    orig = f"\n   (Traducción automática. Original: {i['titulo_en']})" if i.get("titulo_en") else ""
+    return f"{cab}\n{tipo}: {i['titulo']} ({i['fuente']}){orig}{pq}\n   {i['link']}\n"
 
 
 def armar_resumen(p, a, noticias, ahora_ar, turno):
@@ -619,17 +720,23 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
         L += ["Precios ahora:"] + pr + [""]
 
     hoy, man = [], []
-    for e in a.get("eventos") or []:
+    for e in todos_eventos(a):
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        extra = f" (se espera {e['esperado']})" if e.get("esperado") else ""
+        extra = f" (se espera {e['esperado']})" if e.get("esperado") else (f" (el anterior fue {e['anterior']})" if e.get("anterior") else "")
         if f.date() == ahora_ar.date() and f >= ahora_ar - timedelta(minutes=30):
             hoy.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
         elif turno == "16" and f.date() == ahora_ar.date() + timedelta(days=1):
             man.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
     if hoy:
-        L += ["Datos de EE.UU. que pueden mover el mercado hoy:"] + hoy + [""]
+        L += ["📅 Datos que salen hoy (fecha confirmada):"] + hoy + [""]
     if man:
-        L += ["Mañana:"] + man + [""]
+        L += ["📅 Mañana (fecha confirmada):"] + man + [""]
+
+    if turno in ("9", "8:30"):
+        hoy_s = ahora_ar.date().isoformat()
+        for r in a.get("resultados") or []:
+            if r["desde"] <= hoy_s <= r["hasta"]:
+                L += [f"📅 {r['empresa']} suele presentar resultados por estos días ({r['cuando']}). Fecha estimada: confirmala en el calendario de resultados. Ese día el precio puede moverse fuerte.", ""]
 
     if noticias:
         L.append("Noticias desde el último resumen:")
@@ -657,6 +764,7 @@ def main():
     state = load(STATE, {"base": {}, "news_seen": []})
     p = prices(prev, errors)
     n = news(errors) or prev.get("noticias") or []  # si fallan todas, quedan las últimas
+    traducir(n, state, errors)
     safe(lambda: history(p, errors), errors, "historial")
     lista = catalog(prev, errors) if not os.environ.get("SOLO_AVISOS") else (prev.get("lista") or {})
     ag = agenda(prev, errors)
@@ -695,7 +803,7 @@ def main():
         if h not in seen:
             seen.add(h)
             if i["nivel"] and not first_run:
-                pend.append({k: i.get(k) for k in ("titulo", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto")})
+                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto")})
     state["news_seen"] = list(seen)[-800:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.

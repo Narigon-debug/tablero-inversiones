@@ -44,6 +44,9 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .stack i{display:block;height:100%}
 .grp{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
 .grp .n{font-weight:600}
+.grp{cursor:pointer}.grp:hover .n{text-decoration:underline}.grp .n::after{content:' ›';color:var(--mu);font-weight:400}.grp.ab .n::after{content:' ⌄'}
+.torta{grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0 4px}
+.torta ul{list-style:none;margin:0;padding:0;flex:1;min-width:180px}.torta li{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:14px}.torta li b{margin-left:auto;font-variant-numeric:tabular-nums}
 .grp .p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .grp .d{grid-column:2/4;font-size:12.5px;color:var(--mu)}
 .objbar{position:relative;height:6px;background:#1f2630;border-radius:3px;margin:6px 0 3px}
@@ -252,8 +255,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="exp">Si los mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
   <div id="mercados"></div>
   <div id="fng" style="margin-top:12px"></div>
-  <h3>Datos importantes de esta semana</h3>
-  <div class="sm mu">Datos de la economía de EE.UU. que suelen mover fuerte a las acciones, al Bitcoin y al dólar. Hora de Argentina. Ese día y a esa hora conviene no apurarse a comprar o vender.</div>
+  <h3>Datos y fechas que pueden mover tus inversiones</h3>
+  <div class="sm mu">Inflación, empleo y tasas de EE.UU. de esta semana, la inflación argentina y los resultados de Google y Nvidia. Hora de Argentina. Ese día y a esa hora conviene no apurarse a comprar o vender. <b>Dato</b> = ya publicado; <b>Expectativa</b> = lo que espera el mercado.</div>
   <div id="eventos" style="margin-top:6px"></div>
   <div class="sm mu" style="margin-top:10px">¿Cuándo presentan resultados tus empresas? Miralo en el <a href="https://es.investing.com/earnings-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">calendario de resultados de Investing</a>. Ese día el precio suele moverse mucho.</div>
 </section>
@@ -262,7 +265,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <div class="exp">"Importantes" son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y 👉 qué puede pasar. Es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</div>
+  <div class="exp">"Importantes" son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</div>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
@@ -382,7 +385,7 @@ const NAMES={GOOGL:'Google',GOOG:'Google',NVDA:'Nvidia',AAPL:'Apple',MSFT:'Micro
  SPY:'S&P 500 (SPY)',QQQ:'Nasdaq 100 (QQQ)',DIA:'Dow Jones (DIA)',IWM:'Russell 2000 (IWM)',EEM:'Emergentes (EEM)',BRKB:'Berkshire',JPM:'JPMorgan',V:'Visa',WMT:'Walmart',DIS:'Disney',PLTR:'Palantir',AVGO:'Broadcom',
  TSM:'TSMC',ARM:'ARM',COIN:'Coinbase',MSTR:'Strategy',SMCI:'Supermicro',MU:'Micron',INTC:'Intel',BABA:'Alibaba',GGAL:'Galicia',YPFD:'YPF',PAMP:'Pampa',BMA:'Macro',
  BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',BNB:'BNB',DOGE:'Dogecoin',ADA:'Cardano',BGB:'Bitget Token',AL30:'Bonar 2030',GD30:'Global 2030',AL35:'Bonar 2035',GD35:'Global 2035'};
-const GROWTH=new Set(['NVDA','AMD','TSLA','PLTR','SHOP','COIN','MSTR','SMCI','ARM','SNOW','CRWD','NET','MU','U','SQ','HOOD','RBLX','UBER','ABNB','AVGO','TSM','MELI','NU']);
+const GROWTH=new Set(['GOOGL','GOOG','NVDA','AMD','TSLA','PLTR','SHOP','COIN','MSTR','SMCI','ARM','SNOW','CRWD','NET','MU','U','SQ','HOOD','RBLX','UBER','ABNB','AVGO','TSM','MELI','NU']);
 const TIPOS={cedear:'CEDEAR',accion:'Acción argentina',bono:'Bono',letra:'Letra',on:'Obligación negociable',cripto:'Cripto / token'};
 const PANEL={cedear:'arg_cedears',accion:'arg_stocks',bono:'arg_bonds',letra:'arg_notes',on:'arg_corp'};
 const HISTP={cedear:'cedears',accion:'stocks',bono:'bonds'};
@@ -616,9 +619,17 @@ let VISTA=LS('vista5')||'cat';
 const VEXP={cat:'Cómo se reparte tu plata entre tipos de inversión, de menos a más riesgo.',emp:'Cuánto depende de cada empresa o activo. Nvidia en CEDEAR y en token cuentan juntos.',cta:'Dónde está guardada tu plata.'};
 const PAL=['#5aa9ff','#76b900','#f7a531','#c792ea','#2bb3a3','#ff8a65','#9aa6b6','#e57373','#4dd0e1','#aed581'];
 function pesosUsd(it){return it.filter(x=>x.caja?x.caja.cur==='ARS':x.pos.m.cur==='ARS'&&!x.pos.m.cedLike).reduce((s,x)=>s+x.usd,0)}
+let ABIERTO=null;
+function abrirGrupo(id){const k=VISTA+':'+id;ABIERTO=ABIERTO===k?null:k;pintarReparto(itemsCache)}
+function torta(xs,tot){ // torta de lo que hay dentro de un grupo
+ const m={};xs.forEach(x=>{m[x.n]=(m[x.n]||0)+x.usd});const ps=Object.entries(m).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
+ if(!ps.length)return'';const R=15.915,C=100;let acc=0;
+ const arcos=ps.map(([n,v],i)=>{const f=v/tot*C,s=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="7" stroke-dasharray="${f} ${C-f}" stroke-dashoffset="${25-acc}"></circle>`;acc+=f;return s}).join('');
+ return `<div class="torta" onclick="event.stopPropagation()"><svg viewBox="0 0 42 42" width="130" height="130" aria-hidden="true">${arcos}</svg><ul>${ps.map(([n,v],i)=>`<li><span class="dot" style="background:${PAL[i%PAL.length]}"></span>${esc(n)}<b>${nf(v/tot*100)}% <span class="sm mu" style="font-weight:400">${money(v)}</span></b></li>`).join('')}</ul></div>`;
+}
 function pintarReparto(it){
  document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.v===VISTA));
- $('vistaExp').textContent=VEXP[VISTA];
+ $('vistaExp').textContent=VEXP[VISTA]+' Tocá cada línea para ver qué tenés adentro.';
  const t=total(it);let grupos;
  if(VISTA==='cat'){const g=porCat(it);grupos=CATS.map(c=>({id:c.id,n:c.n,d:c.d,c:c.c,v:g[c.id]}))}
  else{const key=VISTA==='emp'?'emp':'cta',m={};it.forEach(x=>{m[x[key]]=(m[x[key]]||0)+x.usd});
@@ -632,7 +643,8 @@ function pintarReparto(it){
    if(ST.obj){const o=ST.obj[x.id]||0,dif=o/100*t-x.v;
     det+=`<div class="objbar"><i style="width:${Math.min(100,p)}%;background:${x.c}"></i><b style="left:calc(${Math.min(100,o)}% - 1px)"></b></div>Tu objetivo: ${nf(o)}% · ${Math.abs(dif)<Math.max(1,t*.01)?'<span class="up">estás en el objetivo</span>':dif>0?`te faltan <b style="color:var(--tx)">${money(dif)}</b>`:`te sobran <b style="color:var(--tx)">${money(-dif)}</b>`}`}
   }
-  return `<div class="grp"><span class="dot" style="background:${x.c}"></span><span class="n">${esc(x.n)}</span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(x.v)}</span></span>${det?`<span class="d">${det}</span>`:''}</div>`}).join('');
+  const ab=ABIERTO===VISTA+':'+x.id&&x.v>0;
+  return `<div class="grp${ab?' ab':''}" role="button" tabindex="0" title="Tocá para ver qué tenés acá" onclick="abrirGrupo('${esc(String(x.id)).replace(/'/g,"\\'")}')"><span class="dot" style="background:${x.c}"></span><span class="n">${esc(x.n)}</span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(x.v)}</span></span>${det?`<span class="d">${det}</span>`:''}${ab?torta(it.filter(y=>VISTA==='cat'?y.cat===x.id:(VISTA==='emp'?y.emp:y.cta)===x.id),x.v):''}</div>`}).join('');
  $('objNota').innerHTML=VISTA==='cat'?(ST.obj?'La rayita blanca es tu objetivo. Lo cambiás en el Simulador → "¿Y si reparto distinto?".':'¿Querés fijar un reparto objetivo? Armalo en el Simulador → "¿Y si reparto distinto?" y guardalo.'):'';
  // alertas de concentración
  const al=[],emp={};it.forEach(x=>{if(x.cat!=='liquidez')emp[x.emp]=(emp[x.emp]||0)+x.usd});
@@ -937,8 +949,8 @@ function pintarNoticias(){
  const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'},IMP={'+':'🟢 Positivo para vos','-':'🔻 Negativo para vos','?':'⚖️ Incierto'};
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
   .filter(i=>!SOLO||i.nv>0).sort((a,b)=>SOLO?(b.nv-a.nv)||((b.fecha||'')>(a.fecha||'')?1:-1):0).slice(0,SOLO?20:60);
- $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.anticipa?['<span class="tag">⏭ Lo que viene</span>']:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
-  return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.por_que?`<div class="sm" style="margin-top:3px">👉 ${esc(i.por_que)}</div>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+ $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
+  return `<li><span class="xs mu">${i.anticipa?'⏭ Expectativa · todavía no pasó':'📰 Dato · ya pasó o se publicó'}</span><br><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.titulo_en?`<div class="xs fa">Traducción automática · original: ${esc(i.titulo_en)}</div>`:''}${i.por_que?`<div class="sm" style="margin-top:3px">💭 <i>Análisis del tablero, no de la noticia:</i> ${esc(i.por_que)}</div>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';
@@ -978,12 +990,14 @@ function pintarFNG(){
  <div class="sm mu">De 0 (miedo, todos venden asustados) a 100 (codicia, todos compran entusiasmados).${sem!=null?` Hace una semana estaba en ${sem}.`:''} Cuando hay miedo extremo, algunos lo ven como oportunidad para comprar de a poco. Cuando hay codicia extrema, como señal de cuidado. No es una señal de compra o venta por sí sola.</div>`;
 }
 function pintarEventos(){
- const ev=(D&&D.agenda&&D.agenda.eventos)||[];
- if(!ev.length){$('eventos').innerHTML='<div class="sm mu">No hay datos importantes cargados para esta semana.</div>';return}
+ const A=(D&&D.agenda)||{},ev=[...(A.eventos||[]),...(A.indec||[])].sort((a,b)=>a.fecha<b.fecha?-1:1);
  const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now();
- $('eventos').innerHTML='<div class="scroll"><table>'+ev.map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
-  const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
-  return `<tr style="${pasado?'opacity:.45':''}"><td style="white-space:nowrap;vertical-align:top">${esHoy&&!pasado?'<b class="wa">HOY</b> ':''}${esc(f)}</td><td style="text-align:left"><b>${esc(e.nombre)}</b><div class="xs mu">${esc(e.que)}${e.esperado?` · Se espera ${esc(e.esperado)}, el anterior fue ${esc(e.anterior)}`:''}${pasado?' · Ya salió':''}</div></td></tr>`}).join('')+'</table></div>';
+ const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
+  const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
+  const det=[esc(e.que)];if(e.esperado)det.push(`<span class="tag">Expectativa</span>se espera ${esc(e.esperado)}`);if(e.anterior)det.push(`<span class="tag">Dato</span>el anterior fue ${esc(e.anterior)}`);
+  return `<tr style="${pasado?'opacity:.45':''}"><td style="white-space:nowrap;vertical-align:top">${esHoy&&!pasado?'<b class="wa">HOY</b> ':''}${esc(f)}<div class="xs mu">${e.pais==='AR'?'🇦🇷 Argentina':'🇺🇸 EE.UU.'} · fecha confirmada</div></td><td style="text-align:left"><b>${esc(e.nombre)}</b><div class="xs mu">${det.join(' · ')}${pasado?' · Ya salió':''}</div></td></tr>`});
+ const res=(A.resultados||[]).map(r=>`<tr><td style="white-space:nowrap;vertical-align:top">${esc(r.cuando)}<div class="xs mu">fecha estimada</div></td><td style="text-align:left"><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu">Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: estimada según otros años.</div></td></tr>`);
+ $('eventos').innerHTML=filas.length||res.length?'<div class="scroll"><table>'+filas.join('')+res.join('')+'</table></div>':'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
 /* ================= Precios en vivo (desde la página) ================= */
