@@ -371,18 +371,48 @@ def agenda(prev, errors):
     return a
 
 
-def resumen_del_dia(a, hoy_ar):
-    """Texto para Telegram con los datos importantes de hoy (hora Argentina)."""
+def armar_resumen(p, a, noticias, ahora_ar, turno):
+    """Un solo mensaje con precios, datos de EE.UU. que vienen y noticias importantes juntadas."""
     ar = timezone(timedelta(hours=-3))
-    lineas = []
+    icono = {9: "☀️", 13: "🕐", 16: "🕓"}.get(turno, "🗞")
+    L = [f"{icono} Resumen de las {turno} h", ""]
+
+    def var(v):
+        x = v.get("var_dia")
+        return f" ({x:+.1f}% hoy)".replace(".", ",") if isinstance(x, (int, float)) else ""
+    pr = []
+    for k, nom, cur in (("GOOGL", "Google", "$"), ("NVDA", "Nvidia", "$"), ("BTC", "Bitcoin", "US$")):
+        v = p["assets"].get(k)
+        if v and v.get("precio"):
+            pr.append(f"• {nom}: {cur} {fmt(v['precio'])}{var(v)}")
+    mep = (p["fx"].get("mep") or {}).get("venta")
+    if mep:
+        pr.append(f"• Dólar MEP: $ {fmt(mep)}")
+    if pr:
+        L += ["Precios ahora:"] + pr + [""]
+
+    hoy, man = [], []
     for e in a.get("eventos") or []:
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        if f.date() == hoy_ar:
-            extra = f" (se espera {e['esperado']}, antes {e['anterior']})" if e.get("esperado") else ""
-            lineas.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
-    if not lineas:
-        return None
-    return "🗓 Hoy en los mercados (hora Argentina):\n" + "\n".join(lineas)
+        extra = f" (se espera {e['esperado']})" if e.get("esperado") else ""
+        if f.date() == ahora_ar.date() and f >= ahora_ar - timedelta(minutes=30):
+            hoy.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
+        elif turno == 16 and f.date() == ahora_ar.date() + timedelta(days=1):
+            man.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
+    if hoy:
+        L += ["Datos de EE.UU. que pueden mover el mercado hoy:"] + hoy + [""]
+    if man:
+        L += ["Mañana:"] + man + [""]
+
+    if noticias:
+        L.append("Noticias importantes:")
+        for i in noticias[-6:][::-1]:
+            L.append(f"• {i['titulo']} ({i['fuente']})\n  {i['link']}")
+        L.append("")
+    elif not hoy and not man:
+        L += ["Sin noticias importantes desde el último resumen.", ""]
+    L.append("Ver todo: https://narigon-debug.github.io/tablero-inversiones/")
+    return "\n".join(L)
 
 
 def main():
@@ -398,7 +428,7 @@ def main():
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
     if tg_on and not state.get("tg_ok"):
-        if telegram(f"✅ Tablero de inversiones conectado. Te aviso si un precio se mueve ±{ALERT_PCT:g}% o sale una noticia importante.", errors):
+        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, y te mando un resumen a las 9, 13 y 16 h.", errors):
             state["tg_ok"] = True
 
     # Avisos de precio: ±ALERT_PCT desde el último aviso.
@@ -420,28 +450,29 @@ def main():
                 state["base"][key] = val
                 sent += tg_on
 
-    # Avisos de noticias importantes nuevas (máx. 5 por corrida).
+    # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
     seen = set(state.get("news_seen") or [])
     first_run = not seen
-    fresh = []
+    pend = list(state.get("news_pend") or [])
     for i in n:
         h = hashlib.sha1(i["titulo"].encode("utf-8")).hexdigest()[:12]
         if h not in seen:
             seen.add(h)
             if i["importante"] and not first_run:
-                fresh.append(i)
-    for i in fresh[:5]:
-        if telegram(f"📰 {i['fuente']}: {i['titulo']}\n{i['link']}", errors):
-            sent += 1
+                pend.append({"titulo": i["titulo"], "fuente": i["fuente"], "link": i["link"]})
     state["news_seen"] = list(seen)[-800:]
+    state["news_pend"] = pend[-30:]
 
-    # Resumen del día, una vez por día desde las 8 de la mañana (hora Argentina), solo si hay algo.
+    # Resúmenes: 9, 13 y 16 h (hora Argentina) los días hábiles; 13 h los fines de semana.
     ahora_ar = datetime.now(timezone(timedelta(hours=-3)))
-    if tg_on and ahora_ar.hour >= 8 and ahora_ar.weekday() < 5 and state.get("resumen_dia") != ahora_ar.date().isoformat():
-        txt = resumen_del_dia(ag, ahora_ar.date())
-        if not txt or telegram(txt, errors):
-            state["resumen_dia"] = ahora_ar.date().isoformat()
-            sent += bool(txt)
+    turnos = (9, 13, 16) if ahora_ar.weekday() < 5 else (13,)
+    turno = max([t for t in turnos if t <= ahora_ar.hour], default=None)
+    clave = f"{ahora_ar.date().isoformat()} {turno}"
+    if tg_on and turno is not None and ahora_ar.hour < turno + 2 and state.get("ult_resumen") != clave:
+        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno), errors):
+            state["ult_resumen"] = clave
+            state["news_pend"] = []
+            sent += 1
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     data = {
