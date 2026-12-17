@@ -129,6 +129,44 @@ def prices(prev, errors):
     return p
 
 
+def catalog(prev, errors):
+    """Lista pública de precios para buscar y agregar inversiones en la página.
+
+    Formato compacto: {tipo: {símbolo: [precio, variación del día %]}}.
+    Bonos, letras y ON cotizan cada 100 de valor nominal.
+    """
+    out = {}
+    panels = {"cedear": "arg_cedears", "accion": "arg_stocks", "bono": "arg_bonds", "letra": "arg_notes", "on": "arg_corp"}
+
+    def panel(tipo):
+        rows = get_json(f"https://data912.com/live/{panels[tipo]}")
+        syms = {r["symbol"] for r in rows}
+        res = {}
+        for r in rows:
+            s, c = r.get("symbol"), r.get("c")
+            if not s or not c:
+                continue
+            # En CEDEARs y acciones, las versiones en dólares (terminan en D o C) se omiten.
+            if tipo in ("cedear", "accion") and len(s) > 2 and s[-1] in "DC" and s[:-1] in syms:
+                continue
+            res[s] = [c, r.get("pct_change")]
+        return res
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {t: ex.submit(safe, lambda t=t: panel(t), errors, f"lista {t}") for t in panels}
+
+        def crypto():
+            rows = get_json("https://api.bitget.com/api/v2/spot/market/tickers")["data"]
+            rows = [r for r in rows if r["symbol"].endswith("USDT") and float(r.get("lastPr") or 0) > 0]
+            rows.sort(key=lambda r: -float(r.get("usdtVolume") or 0))
+            return {r["symbol"][:-4]: [float(r["lastPr"]), round(float(r.get("change24h") or 0) * 100, 2)] for r in rows[:200]}
+        fc = ex.submit(safe, crypto, errors, "lista cripto")
+        for t, f in futs.items():
+            out[t] = f.result() or (prev.get("lista") or {}).get(t) or {}
+        out["cripto"] = fc.result() or (prev.get("lista") or {}).get("cripto") or {}
+    return out
+
+
 def parse_date(s):
     if not s:
         return None
@@ -262,6 +300,7 @@ def main():
     p = prices(prev, errors)
     n = news(errors) or prev.get("noticias") or []  # si fallan todas, quedan las últimas
     safe(lambda: history(p, errors), errors, "historial")
+    lista = catalog(prev, errors) if not os.environ.get("SOLO_AVISOS") else (prev.get("lista") or {})
 
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
@@ -309,6 +348,7 @@ def main():
         "fx": p["fx"],
         "assets": p["assets"],
         "noticias": n,
+        "lista": lista,
         "telegram_activo": tg_on,
         "umbral_aviso": ALERT_PCT,
         "errores": errors,

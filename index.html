@@ -12,22 +12,22 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Mis inversiones</title>
 <style>
-:root{--bg:#0e1116;--card:#161b22;--card2:#0f141a;--tx:#e9eef4;--mu:#93a0b0;--fa:#5f6b7a;--bd:#232b36;--ok:#35c98a;--ko:#ff6b6b;--ac:#5aa9ff;
---nv:#76b900;--go:#4f8cff;--bt:#f7a531;--ef:#9aa6b6}
+:root{--bg:#0e1116;--card:#161b22;--card2:#0f141a;--tx:#e9eef4;--mu:#93a0b0;--fa:#66727f;--bd:#232b36;--ok:#35c98a;--ko:#ff6b6b;--ac:#5aa9ff;--wa:#f1c27d}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0 auto;max-width:900px;padding:14px 14px 70px;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0 auto;max-width:920px;padding:14px 14px 70px;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1{font-size:18px;margin:0}
 h2{font-size:17px;font-weight:650;margin:0}
+h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .exp{color:var(--mu);font-size:13.5px;margin:3px 0 14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
-.mu{color:var(--mu)}.fa{color:var(--fa)}.sm{font-size:13px}.up{color:var(--ok)}.dn{color:var(--ko)}
+.mu{color:var(--mu)}.fa{color:var(--fa)}.sm{font-size:13px}.xs{font-size:12px}.up{color:var(--ok)}.dn{color:var(--ko)}.wa{color:var(--wa)}
 .num{font-variant-numeric:tabular-nums}
 .big{font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
 .top{display:flex;align-items:center;gap:10px;margin:2px 2px 12px}
-.seg{display:inline-flex;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:2px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:2px;flex-wrap:wrap}
 .seg button{background:none;border:0;color:var(--mu);font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer}
 .seg button.on{background:#26303c;color:var(--tx)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
@@ -35,32 +35,40 @@ h2{font-size:17px;font-weight:650;margin:0}
 .stat .l{font-size:12.5px;color:var(--mu)}
 .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .e{font-size:11.5px;color:var(--fa);line-height:1.3;margin-top:2px}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 6px;background:#1f2630;gap:2px}
+.split i{display:block;height:100%}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-/* reparto */
+.fxline{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.fxline b{color:var(--tx);font-weight:600}
 .stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:2px 0 14px;background:#1f2630;gap:2px}
 .stack i{display:block;height:100%}
-.grp{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
+.grp{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
 .grp .n{font-weight:600}
-.grp .p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.grp .p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .grp .d{grid-column:2/4;font-size:12.5px;color:var(--mu)}
-/* tabs */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card2);border-radius:12px;padding:3px;margin:4px 0 6px}
+.objbar{position:relative;height:6px;background:#1f2630;border-radius:3px;margin:6px 0 3px}
+.objbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.objbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:1px}
+.alert{background:#2a2116;border:1px solid #4a3a20;color:var(--wa);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:8px}
+.alert b{color:#ffe1b0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card2);border-radius:12px;padding:3px;margin:4px 0 6px}
 .tabs button{background:none;color:var(--mu);border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;line-height:1.25}
 .tabs button.on{background:#26303c;color:var(--tx)}
 .sl{margin:2px 0 14px}
 .sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px}
-.sl .h b{font-variant-numeric:tabular-nums;font-size:15px}
+.sl .h b{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 .sl .e{font-size:12px;color:var(--fa);margin-top:-1px}
 input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .chips button{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.chips button:hover,.chips button.on{border-color:var(--ac)}
+.chips button:hover{border-color:var(--ac)}
 .result{background:var(--card2);border-radius:14px;padding:16px;margin-top:4px}
-.bars .b{display:grid;grid-template-columns:92px 1fr 104px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.bars .b{display:grid;grid-template-columns:130px 1fr 104px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
 .track{position:relative;height:12px;background:#1f2630;border-radius:6px}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
 .track .now{background:#3a4452}
 .track .new{top:4px;bottom:4px}
+.track .ctr{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#4a5563}
 .legend2{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-top:6px;flex-wrap:wrap}
 .legend2 span{display:inline-flex;align-items:center;gap:6px}
 .legend2 i{display:inline-block;width:18px;height:8px;border-radius:4px}
@@ -69,39 +77,42 @@ input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .cmp>div{background:#161d26;border-radius:10px;padding:10px 12px}
 .cmp .l{font-size:12.5px;color:var(--mu)}.cmp .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-/* gráfico */
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .chart text{font:11px system-ui,sans-serif;fill:var(--fa)}
-.tip{position:absolute;top:0;pointer-events:none;background:#26303c;border:1px solid #34404e;border-radius:8px;padding:4px 8px;font-size:12.5px;white-space:nowrap;transform:translateX(-50%);display:none}
-.contrib .b{grid-template-columns:92px 1fr 120px}
-.track .ctr{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#4a5563}
-/* tabla */
+.tip{position:absolute;top:0;pointer-events:none;background:#26303c;border:1px solid #34404e;border-radius:8px;padding:4px 8px;font-size:12.5px;white-space:nowrap;transform:translateX(-50%);display:none;z-index:2}
 table{width:100%;border-collapse:collapse}
 th,td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--bd);font-size:14px;font-variant-numeric:tabular-nums;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:500;font-size:12px;line-height:1.25}
-td input{width:100px;text-align:right;background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:6px;font:inherit}
+input.in,select.in{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;width:100%}
+td input.in{width:120px;text-align:right}
+td select.in{width:auto;font-size:13px;padding:5px}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.form label{font-size:12.5px;color:var(--mu);display:block}
+.form .full{grid-column:1/-1}
 .btn{background:var(--ac);color:#06121f;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:650;cursor:pointer}
 .btn.ghost{background:#222a35;color:var(--tx)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.x{background:none;border:0;color:var(--fa);font-size:16px;cursor:pointer;padding:2px 6px}.x:hover{color:var(--ko)}
 details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
 details[open] .chev{transform:rotate(180deg)}.chev{display:inline-block;transition:transform .2s}
 .news li{list-style:none;padding:11px 0;border-bottom:1px solid var(--bd)}.news li:last-child{border:0}
 .news a{color:var(--tx);text-decoration:none}.news a:hover{text-decoration:underline}
 .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#222a35;color:var(--mu);margin-right:4px}
 .gl dt{font-weight:650;margin-top:10px}.gl dd{margin:2px 0 0;color:var(--mu);font-size:14px}
-.warn{background:#2a2116;border:1px solid #4a3a20;color:#f1c27d;border-radius:10px;padding:10px 12px;font-size:13.5px}
 ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:5px 0}
 code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
-.empty{color:var(--mu);font-size:14px;padding:20px 0;text-align:center}
-@media(max-width:600px){
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){
  body{padding:10px 10px 60px}.card{padding:15px;border-radius:14px}
  .big{font-size:34px}
  .stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/3}
- .bars .b{grid-template-columns:72px 1fr 90px;font-size:13px}
- .contrib .b{grid-template-columns:72px 1fr 100px}
+ .bars .b{grid-template-columns:100px 1fr 88px;font-size:13px}
+ .tabs{grid-template-columns:1fr 1fr}
  .tabs button{font-size:12.5px;padding:8px 4px}
  .cmp{grid-template-columns:1fr}
- th,td{font-size:13px;padding:8px 3px}td input{width:84px}
+ .form{grid-template-columns:1fr 1fr}
+ th,td{font-size:13px;padding:8px 3px}td input.in{width:100px}
 }
 </style>
 </head>
@@ -118,48 +129,63 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="row"><span class="mu sm">Todo lo que tengo hoy</span><span class="sp"></span><span class="sm" id="estado">Cargando precios…</span></div>
   <div class="big" id="total" style="margin-top:6px">—</div>
   <div class="sm mu num" id="totalOtra"></div>
+  <div class="split" id="invSplit"></div>
+  <div class="sm num" id="invTxt"></div>
   <div class="stats">
-    <div class="stat"><div class="l">Hoy</div><div class="v" id="stHoy">—</div><div class="e">Cuánto subió o bajó desde el cierre de ayer</div></div>
+    <div class="stat"><div class="l">Hoy</div><div class="v" id="stHoy">—</div><div class="e">Cuánto subió o bajó todo desde el cierre de ayer</div></div>
     <div class="stat"><div class="l">Último mes</div><div class="v" id="stMes">—</div><div class="e">Diferencia contra hace 30 días, con lo que tenés hoy</div></div>
-    <div class="stat"><div class="l">Ganancia total</div><div class="v" id="stGan">—</div><div class="e" id="stGanE">Valor de hoy menos lo que pagaste al comprar</div></div>
+    <div class="stat"><div class="l">Ganancia de mis inversiones</div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
   </div>
+  <div class="fxline" id="fxline"></div>
 </section>
 
 <div id="setup"></div>
 
-<!-- 2. EVOLUCIÓN -->
+<!-- 2. DÓNDE ESTÁ MI PLATA -->
+<section class="card needData">
+  <div class="row"><h2>Dónde está mi plata</h2><span class="sp"></span>
+    <div class="seg" id="vistas"><button data-v="cat">Por tipo</button><button data-v="emp">Por empresa</button><button data-v="cta">Por cuenta</button></div></div>
+  <div class="exp" id="vistaExp"></div>
+  <div id="alertas"></div>
+  <div class="stack" id="stack"></div>
+  <div id="grupos"></div>
+  <div class="sm mu" id="objNota" style="margin-top:8px"></div>
+</section>
+
+<!-- 3. CÓMO ME FUE -->
+<section class="card needData">
+  <h2>Cómo me fue en cada tipo de inversión</h2>
+  <div class="exp">Cuánto pusiste, cuánto vale hoy y cuánto ganaste o perdiste, en dólares. Lo que compraste en pesos se pasa al dólar MEP del día de cada compra: así ves la ganancia real y no la que infla la suba del dólar.</div>
+  <div class="scroll"><table id="rend"></table></div>
+  <div class="sm mu" id="rendNota" style="margin-top:8px"></div>
+</section>
+
+<!-- 4. EVOLUCIÓN -->
 <section class="card needData">
   <div class="row"><h2>Cómo cambió mi plata</h2><span class="sp"></span>
     <div class="seg" id="rangos"><button data-d="7">7 días</button><button data-d="30">1 mes</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button><button data-d="9999">Todo</button></div></div>
-  <div class="exp">Cuánto habría valido lo que tenés hoy en cada fecha. Así ves cómo vienen tus inversiones sin contar compras ni ventas. Tocá o pasá el mouse por la línea para ver cada día.</div>
-  <div class="chart" id="evoWrap"><svg id="evo" viewBox="0 0 640 230"></svg><div class="tip" id="evoTip"></div></div>
+  <div class="exp">Cuánto habría valido lo que tenés hoy en cada fecha. Así ves cómo vienen tus inversiones sin que cuenten compras ni ventas. Tocá o pasá el mouse por la línea para ver cada día.</div>
+  <div class="chart"><svg id="evo" viewBox="0 0 640 230"></svg><div class="tip" id="evoTip"></div></div>
   <div class="row" style="margin-top:10px"><span class="mu sm" id="evoRes"></span></div>
-  <div style="margin-top:14px"><div class="sm" style="font-weight:650;margin-bottom:2px">Qué lo movió en ese período</div>
-  <div class="sm mu">Cuánto ganó o perdió cada parte. La barra va a la derecha si ganó y a la izquierda si perdió.</div>
-  <div class="bars contrib" id="contrib"></div></div>
+  <h3>Qué lo movió en ese período</h3>
+  <div class="sm mu">Cuánto ganó o perdió cada tipo. La barra va a la derecha si ganó y a la izquierda si perdió.</div>
+  <div class="bars" id="contrib"></div>
+  <div class="xs fa" id="evoNota"></div>
 </section>
 
-<!-- 3. REPARTO -->
-<section class="card needData">
-  <h2>Dónde está mi plata</h2>
-  <div class="exp">Cómo se reparte todo lo que tenés. Cuanto más grande la parte, más te afecta lo que le pase.</div>
-  <div class="stack" id="stack"></div>
-  <div id="grupos"></div>
-  <div class="sm mu" id="cuentas" style="margin-top:8px"></div>
-</section>
-
-<!-- 4. SIMULADOR -->
+<!-- 5. SIMULADOR -->
 <section class="card needData" id="simulador">
   <h2>Simulador</h2>
+  <div class="exp" style="margin-bottom:8px">Para probar ideas. Nada de lo que hagas acá cambia tus datos.</div>
   <div class="tabs" role="tablist">
     <button id="t1" onclick="tab(1)">¿Y si cambian los precios?</button>
-    <button id="t2" onclick="tab(2)">¿Y si reparto distinto?</button>
-    <button id="t3" onclick="tab(3)">¿Cuánto podría tener?</button>
+    <button id="t2" onclick="tab(2)">¿Y si compro o vendo?</button>
+    <button id="t3" onclick="tab(3)">¿Y si reparto distinto?</button>
+    <button id="t4" onclick="tab(4)">¿Cuánto podría tener?</button>
   </div>
 
-  <!-- 4.1 precios -->
   <div id="p1">
-    <div class="exp">Mové las barras para ver qué te pasaría si suben o bajan los precios. Nada de esto cambia tus datos: es solo para probar.</div>
+    <div class="exp">Mové las barras para ver qué te pasaría si suben o bajan los precios de cada tipo de inversión o el dólar.</div>
     <div class="chips" id="escenarios"></div>
     <div id="sl1"></div>
     <div class="result">
@@ -171,86 +197,126 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
     </div>
   </div>
 
-  <!-- 4.2 reparto -->
   <div id="p2" hidden>
-    <div class="exp">Elegí qué porcentaje querés en cada cosa. Te digo cuánto comprar y vender para llegar a ese reparto, y cómo te habría ido con él en el último año.</div>
-    <div class="chips"><button onclick="repartoActual()">Volver a mi reparto actual</button><button onclick="repartoIgual()">Partes iguales</button></div>
-    <div id="sl2"></div>
-    <div class="sm" id="r2Suma" style="margin:-6px 0 12px"></div>
+    <div class="exp">Probá una compra o una venta y mirá cómo quedaría repartida tu plata, antes de hacerla.</div>
+    <div class="form">
+      <div class="full"><label>Qué</label><input class="in" id="opSimAct" list="catalogo" placeholder="Escribí: GOOGL, SPY, AL30, ETH…" autocomplete="off"></div>
+      <div><label>Operación</label><select class="in" id="opSimTipo"><option value="compra">Comprar</option><option value="venta">Vender</option></select></div>
+      <div><label>Monto en dólares</label><input class="in" id="opSimMonto" inputmode="decimal" placeholder="Ej: 500" autocomplete="off"></div>
+      <div><label>Con qué plata</label><select class="in" id="opSimPago"><option value="liq">Con mi efectivo</option><option value="nueva">Plata nueva</option></select></div>
+    </div>
+    <div class="result" style="margin-top:12px" id="r2"></div>
+  </div>
+
+  <div id="p3" hidden>
+    <div class="exp">Elegí qué porcentaje querés en cada tipo. Te digo cuánto comprar o vender para llegar y cómo te habría ido con ese reparto en el último año. Si te gusta, guardalo como tu objetivo y lo vas a ver arriba, en "Dónde está mi plata".</div>
+    <div class="chips"><button onclick="objActual()">Empezar desde mi reparto actual</button><button onclick="objGuardado()" id="btnObjG">Ver mi objetivo guardado</button></div>
+    <div id="sl3"></div>
+    <div class="sm" id="r3Suma" style="margin:-6px 0 12px"></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="guardarObjetivo()">Guardar como mi objetivo</button><button class="btn ghost" onclick="borrarObjetivo()" id="btnObjB">Borrar objetivo</button><span class="sm" id="objEst"></span></div>
     <div class="result">
       <div class="sm" style="font-weight:650">Para llegar a ese reparto</div>
-      <div class="moves" id="r2Moves" style="margin:8px 0 4px"></div>
-      <div class="sm mu" id="r2Nota"></div>
-      <div class="sm" style="font-weight:650;margin-top:16px">Cómo te habría ido <span class="mu" style="font-weight:400" id="r2Per"></span></div>
-      <div class="chart" style="margin-top:6px"><svg id="r2Chart" viewBox="0 0 640 200"></svg></div>
+      <div class="moves" id="r3Moves" style="margin:8px 0 4px"></div>
+      <div class="sm mu" id="r3Nota"></div>
+      <div class="sm" style="font-weight:650;margin-top:16px">Cómo te habría ido <span class="mu" style="font-weight:400" id="r3Per"></span></div>
+      <div class="chart" style="margin-top:6px"><svg id="r3Chart" viewBox="0 0 640 200"></svg></div>
       <div class="legend2"><span><i style="background:#8a96a6"></i>Reparto de hoy</span><span><i style="background:var(--ac)"></i>Reparto nuevo</span></div>
-      <div class="cmp" id="r2Cmp"></div>
-      <div class="sm fa" style="margin-top:10px">Lo que pasó antes no asegura lo que va a pasar. Sirve para ver cuánto se mueve cada reparto.</div>
+      <div class="cmp" id="r3Cmp"></div>
+      <div class="sm fa" style="margin-top:10px" id="r3Ref"></div>
     </div>
   </div>
 
-  <!-- 4.3 futuro -->
-  <div id="p3" hidden>
-    <div class="exp">Poné cuánto creés que puede subir o bajar cada cosa por año, en dólares, y cuánto pensás sumar por mes. Son tus supuestos: no es una predicción.</div>
-    <div id="sl3"></div>
+  <div id="p4" hidden>
+    <div class="exp">Poné cuánto creés que puede subir o bajar cada tipo por año, en dólares, y cuánto pensás sumar por mes. Son tus supuestos, no una predicción.</div>
+    <div id="sl4"></div>
     <div class="result">
-      <div class="sm mu" id="r3Lbl">En 5 años tendrías</div>
-      <div class="row" style="align-items:baseline"><span class="big" id="r3Tot" style="font-size:32px">—</span><span class="num" id="r3Dif"></span></div>
-      <div class="sm mu num" id="r3Rango"></div>
-      <div class="chart" style="margin-top:8px"><svg id="r3Chart" viewBox="0 0 640 220"></svg><div class="tip" id="r3Tip"></div></div>
-      <div class="legend2"><span><i style="background:var(--ac)"></i>Con tus supuestos</span><span><i style="background:rgba(90,169,255,.25)"></i>Entre peor y mejor caso (10 puntos menos o más por año)</span><span id="r3LegAp"><i style="background:repeating-linear-gradient(90deg,#8a96a6 0 4px,transparent 4px 7px)"></i>Solo lo que pusiste</span></div>
+      <div class="sm mu" id="r4Lbl">En 5 años tendrías</div>
+      <div class="row" style="align-items:baseline"><span class="big" id="r4Tot" style="font-size:32px">—</span><span class="num" id="r4Dif"></span></div>
+      <div class="sm mu num" id="r4Rango"></div>
+      <div class="chart" style="margin-top:8px"><svg id="r4Chart" viewBox="0 0 640 220"></svg><div class="tip" id="r4Tip"></div></div>
+      <div class="legend2"><span><i style="background:var(--ac)"></i>Con tus supuestos</span><span><i style="background:rgba(90,169,255,.25)"></i>Entre peor y mejor caso (10 puntos menos o más por año en lo invertido)</span><span id="r4LegAp"><i style="background:repeating-linear-gradient(90deg,#8a96a6 0 4px,transparent 4px 7px)"></i>Solo lo que pusiste</span></div>
     </div>
   </div>
 </section>
 
-<!-- 5. NOTICIAS -->
+<!-- 6. NOTICIAS -->
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <div class="exp">"Importantes" son las que hablan de lo que tenés (Nvidia, Google, Bitcoin), del dólar, del Banco Central o de la Reserva Federal de EE.UU. Esas mismas te llegan por Telegram.</div>
+  <div class="exp">"Importantes" son las que hablan de lo que tenés, del dólar, del Banco Central o de la Reserva Federal de EE.UU.</div>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
-<!-- 6. TENENCIAS -->
+<!-- 7. MIS INVERSIONES -->
 <details class="card" id="detTen">
-  <summary class="row"><h2>Mis tenencias y precios</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
-  <div class="exp" style="margin-top:6px">Acá cargás cuánto tenés de cada cosa y a qué precio compraste. Se guarda solo en este dispositivo: no se sube a internet.</div>
-  <div style="overflow-x:auto"><table id="tabla"></table></div>
-  <div class="sm mu" style="margin-top:10px"><b>Cantidad</b>: cuántas unidades tenés (CEDEARs, tokens, bitcoins, pesos o dólares). <b>Pagué por unidad</b>: precio promedio al que compraste cada unidad, en la misma moneda que el precio. Si no lo sabés, dejalo vacío.</div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
-  <div class="sm mu" id="linkEst" style="margin-top:6px">El link lleva tus cantidades adentro. Abrilo en tu celu y quedan cargadas. No lo compartas.</div>
+  <summary class="row"><h2>Mis inversiones y efectivo</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
+  <div class="exp" style="margin-top:6px">Todo lo que cargás acá se guarda solo en este dispositivo: no se sube a internet.</div>
+
+  <h3>Inversiones</h3>
+  <div class="sm mu">La cantidad y el precio promedio salen de tus compras y ventas (más abajo). El tipo lo podés cambiar.</div>
+  <div class="scroll"><table id="tabla"></table></div>
+
+  <h3>Efectivo</h3>
+  <div class="sm mu">Plata disponible, sin invertir. Cambiá el monto y se guarda solo.</div>
+  <div class="scroll"><table id="cajaT"></table></div>
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="agregarCaja()">+ Agregar efectivo</button></div>
+
+  <h3>Registrar una compra o venta</h3>
+  <div class="sm mu" style="margin-bottom:8px">Con la fecha busco el dólar de ese día y te muestro la ganancia real en dólares.</div>
+  <div class="form" id="opForm">
+    <div class="full"><label>Qué compraste o vendiste</label><input class="in" id="fAct" list="catalogo" placeholder="Escribí: GOOGL, NVDA, AL30, BTC…" autocomplete="off"></div>
+    <div><label>Operación</label><select class="in" id="fTipo"><option value="compra">Compra</option><option value="venta">Venta</option></select></div>
+    <div><label>Fecha</label><input class="in" id="fFecha" type="date"></div>
+    <div><label>Cantidad</label><input class="in" id="fQ" inputmode="decimal" autocomplete="off" placeholder="Ej: 10"></div>
+    <div><label id="fPLbl">Precio por unidad</label><input class="in" id="fP" inputmode="decimal" autocomplete="off" placeholder="Ej: 7.900"></div>
+    <div><label>Comisión (opcional)</label><input class="in" id="fCom" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn" style="width:100%" onclick="guardarOp()">Guardar</button></div>
+    <div class="full sm" id="fEst"></div>
+  </div>
+  <datalist id="catalogo"></datalist>
+
+  <h3>Mis compras y ventas</h3>
+  <div class="sm mu">Las que dicen "sin fecha" las cargué con lo que ya tenías. Si les ponés la fecha real, la ganancia en dólares queda exacta.</div>
+  <div class="scroll"><table id="opsT"></table></div>
+
+  <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
+  <div class="sm mu" id="linkEst" style="margin-top:6px">El link lleva tus datos adentro. Abrilo en el celu y quedan cargados. No lo compartas.</div>
 </details>
 
-<!-- 7. DÓLARES -->
+<!-- 8. DÓLARES -->
 <details class="card">
   <summary class="row"><h2>Dólares de hoy</h2><span class="sp"></span><span class="sm mu">Ver <span class="chev">▾</span></span></summary>
-  <div class="exp" style="margin-top:6px">Cuántos pesos cuesta un dólar, según cómo lo comprás. Precio de venta, que es lo que pagás vos.</div>
+  <div class="exp" style="margin-top:6px">Cuántos pesos cuesta un dólar según cómo lo comprás (precio de venta: lo que pagás vos).</div>
   <table id="dolares"></table>
 </details>
 
-<!-- 8. TELEGRAM -->
-<details class="card" id="detTg">
+<!-- 9. TELEGRAM -->
+<details class="card">
   <summary class="row"><h2>Avisos por Telegram</h2><span class="sp"></span><span class="sm" id="tgEstado"></span><span class="chev mu">▾</span></summary>
   <div id="tgInfo" style="margin-top:8px"></div>
 </details>
 
-<!-- 9. GLOSARIO -->
+<!-- 10. GLOSARIO -->
 <details class="card">
   <summary class="row"><h2>¿Qué significa cada cosa?</h2><span class="sp"></span><span class="chev mu">▾</span></summary>
   <dl class="gl" style="margin:6px 0 0">
-    <dt>CEDEAR</dt><dd>Un certificado que se compra en pesos en la bolsa argentina (por ejemplo en IOL) y representa una parte de una acción de afuera. Tu CEDEAR de Nvidia sube o baja si sube o baja Nvidia en EE.UU. y también si sube o baja el dólar.</dd>
-    <dt>Token rNVDA</dt><dd>Una versión digital de la acción de Nvidia que se compra en dólares en Bitget. Sigue el precio de Nvidia en EE.UU.</dd>
-    <dt>IOL</dt><dd>InvertirOnline, el broker donde tenés los CEDEARs, los pesos y los dólares.</dd>
-    <dt>Bitget</dt><dd>La plataforma cripto donde tenés Bitcoin y el token de Nvidia.</dd>
-    <dt>Dólar MEP</dt><dd>El dólar que comprás legalmente a través de la bolsa, por ejemplo en IOL. Es el que usa este tablero para pasar de pesos a dólares.</dd>
-    <dt>Dólar CCL (contado con liquidación)</dt><dd>Parecido al MEP, pero para sacar dólares a una cuenta en el exterior. Es el dólar que usan los CEDEARs para calcular su precio en pesos.</dd>
-    <dt>Brecha</dt><dd>Cuánto más caro es un dólar que otro, en porcentaje.</dd>
-    <dt>Ganancia total</dt><dd>Lo que valen hoy tus cosas menos lo que pagaste por ellas. Solo cuenta las que tienen cargado el precio de compra.</dd>
-    <dt>Precios con demora</dt><dd>Los CEDEARs vienen de una fuente gratis que puede tener algo de atraso respecto de lo que ves en IOL. Bitcoin, el token y el dólar están casi al instante. Todo se actualiza solo cada 5 a 15 minutos.</dd>
+    <dt>Liquidez</dt><dd>Plata disponible, sin invertir: pesos y dólares en el broker, en el banco o en la mano.</dd>
+    <dt>Conservador</dt><dd>Inversiones de bajo riesgo: letras, bonos cortos, fondos money market. Rinden poco pero se mueven poco.</dd>
+    <dt>Acciones consolidadas</dt><dd>Empresas grandes y establecidas (Google, Apple, Microsoft) y fondos que siguen índices amplios (como SPY).</dd>
+    <dt>Crecimiento</dt><dd>Empresas que pueden crecer mucho, pero cuyo precio sube y baja más fuerte (Nvidia, AMD, empresas de IA).</dd>
+    <dt>Criptoactivos</dt><dd>Bitcoin y otras criptomonedas. Son lo que más se mueve.</dd>
+    <dt>CEDEAR</dt><dd>Un certificado que se compra en pesos en la bolsa argentina y representa una parte de una acción de afuera. En dólares sigue a la acción; en pesos además sube cuando sube el dólar.</dd>
+    <dt>Token (rNVDA y similares)</dt><dd>Una versión digital de una acción que se compra en dólares en Bitget. Sigue el precio de la acción en EE.UU.</dd>
+    <dt>Ganancia real en dólares</dt><dd>Si compraste en pesos y el precio subió 20% pero el dólar también subió 20%, en dólares no ganaste nada. Por eso el tablero pasa cada compra al dólar MEP del día en que la hiciste.</dd>
+    <dt>Dólar MEP</dt><dd>El dólar que comprás legalmente en la bolsa (por ejemplo en IOL). Es el que usa el tablero para pasar de pesos a dólares.</dd>
+    <dt>Dólar CCL</dt><dd>Parecido al MEP, pero para mandar dólares afuera. Es el que usan los CEDEARs para su precio en pesos.</dd>
+    <dt>Concentración</dt><dd>Cuánto de tu plata depende de una sola cosa. Si es mucho, un mal momento de esa cosa te pega fuerte.</dd>
+    <dt>Peor caída</dt><dd>Lo máximo que bajó algo desde un pico antes de recuperarse. Sirve para saber cuánto te tendrías que bancar en un mal momento.</dd>
+    <dt>Bonos, letras y ON</dt><dd>Se cotizan cada 100 de valor nominal: si tenés 1.000 nominales a precio 98, valen 980.</dd>
   </dl>
 </details>
 
-<div class="sm fa" style="text-align:center;margin-top:16px;line-height:1.6" id="pie"></div>
+<div class="xs fa" style="text-align:center;margin-top:16px;line-height:1.6" id="pie"></div>
 
 <script>
 "use strict";
@@ -259,103 +325,215 @@ const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null
 const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const fin=n=>typeof n==='number'&&isFinite(n);
 const nf=(n,d=0)=>fin(n)?n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
-const pct=(n,d=1)=>fin(n)?(n>0?'+':n<0?'−':'')+nf(Math.abs(n),d)+'%':'—';
-const cls=n=>n>0.0001?'up':n<-0.0001?'dn':'mu';const clsM=n=>Math.abs(n)<0.5?'mu':cls(n);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nfx=n=>fin(n)?n.toLocaleString('es-AR',{maximumFractionDigits:Math.abs(n)<1?8:Math.abs(n)<100?4:2}):'—';
+const pct=(n,d=1)=>fin(n)?(n>0.05?'+':n<-0.05?'−':'')+nf(Math.abs(n),d)+'%':'—';
+const cls=n=>n>0.0001?'up':n<-0.0001?'dn':'mu';
+const clsM=n=>Math.abs(n)<0.5?'mu':cls(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoyISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+function parseNum(s){s=String(s??'').trim().replace(/\s|\$|US/g,'');if(!s)return NaN;
+ if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)}
 
-/* ---------- Qué cosas sigue el tablero ---------- */
-const META={
- GOOGL:{n:'Google',sub:'CEDEAR en IOL',g:'Google',cur:'ARS',kind:'cedear'},
- NVDA:{n:'Nvidia',sub:'CEDEAR en IOL',g:'Nvidia',cur:'ARS',kind:'cedear'},
- rNVDA:{n:'Nvidia (token rNVDA)',sub:'en Bitget',g:'Nvidia',cur:'USD',kind:'usd'},
- BTC:{n:'Bitcoin',sub:'en Bitget',g:'Bitcoin',cur:'USD',kind:'usd'},
- ARS:{n:'Pesos',sub:'en IOL',g:'Efectivo',cur:'ARS',kind:'ars'},
- USD:{n:'Dólares',sub:'en IOL',g:'Efectivo',cur:'USD',kind:'usdcash'}};
-const KEYS=Object.keys(META);
-const GROUPS=['Nvidia','Google','Bitcoin','Efectivo'];
-const GCOL={Nvidia:'#76b900',Google:'#4f8cff',Bitcoin:'#f7a531',Efectivo:'#9aa6b6'};
-const GDESC={Nvidia:'CEDEAR en IOL + token rNVDA en Bitget',Google:'CEDEAR en IOL',Bitcoin:'en Bitget',Efectivo:'pesos y dólares en IOL'};
-const dotH=g=>`<span class="dot" style="background:${GCOL[g]}"></span>`;
+/* ================= Categorías ================= */
+const CATS=[
+ {id:'liquidez',n:'Liquidez',d:'Plata disponible, sin invertir',c:'#9aa6b6'},
+ {id:'conservador',n:'Conservador',d:'Bajo riesgo: letras, bonos cortos, money market',c:'#2bb3a3'},
+ {id:'consolidadas',n:'Acciones consolidadas',d:'Empresas grandes y establecidas',c:'#4f8cff'},
+ {id:'crecimiento',n:'Crecimiento',d:'Pueden crecer mucho, pero se mueven más',c:'#76b900'},
+ {id:'cripto',n:'Criptoactivos',d:'Bitcoin y otras criptomonedas',c:'#f7a531'}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const RIESGO=['conservador','consolidadas','crecimiento','cripto'];
+const dotC=id=>`<span class="dot" style="background:${CAT[id]?CAT[id].c:'#888'}"></span>`;
+const NAMES={GOOGL:'Google',GOOG:'Google',NVDA:'Nvidia',AAPL:'Apple',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',TSLA:'Tesla',AMD:'AMD',NFLX:'Netflix',MELI:'Mercado Libre',KO:'Coca-Cola',
+ SPY:'S&P 500 (SPY)',QQQ:'Nasdaq 100 (QQQ)',DIA:'Dow Jones (DIA)',IWM:'Russell 2000 (IWM)',EEM:'Emergentes (EEM)',BRKB:'Berkshire',JPM:'JPMorgan',V:'Visa',WMT:'Walmart',DIS:'Disney',PLTR:'Palantir',AVGO:'Broadcom',
+ TSM:'TSMC',ARM:'ARM',COIN:'Coinbase',MSTR:'Strategy',SMCI:'Supermicro',MU:'Micron',INTC:'Intel',BABA:'Alibaba',GGAL:'Galicia',YPFD:'YPF',PAMP:'Pampa',BMA:'Macro',
+ BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',BNB:'BNB',DOGE:'Dogecoin',ADA:'Cardano',BGB:'Bitget Token',AL30:'Bonar 2030',GD30:'Global 2030',AL35:'Bonar 2035',GD35:'Global 2035'};
+const GROWTH=new Set(['NVDA','AMD','TSLA','PLTR','SHOP','COIN','MSTR','SMCI','ARM','SNOW','CRWD','NET','MU','U','SQ','HOOD','RBLX','UBER','ABNB','AVGO','TSM','MELI','NU']);
+const TIPOS={cedear:'CEDEAR',accion:'Acción argentina',bono:'Bono',letra:'Letra',on:'Obligación negociable',cripto:'Cripto / token'};
+const PANEL={cedear:'arg_cedears',accion:'arg_stocks',bono:'arg_bonds',letra:'arg_notes',on:'arg_corp'};
+const HISTP={cedear:'cedears',accion:'stocks',bono:'bonds'};
+const METAC={};
+function meta(k){
+ if(METAC[k])return METAC[k];
+ const [tipo,sym]=k.split(':');const m={k,tipo,sym};
+ const tok=tipo==='cripto'&&/^R[A-Z]{2,6}$/.test(sym)&&!!NAMES[sym.slice(1)];
+ m.tok=tok;m.under=tok?sym.slice(1):sym;
+ m.n=tok?`${NAMES[m.under]} (token r${m.under})`:(NAMES[sym]||sym);
+ m.emp=(NAMES[m.under]||m.under).replace(/ \(.+\)$/,'');
+ m.cuenta=tipo==='cripto'?'Bitget':'IOL';
+ m.cur=tipo==='cripto'?'USD':(/^(bono|letra|on)$/.test(tipo)&&/[DC]$/.test(sym))?'USD':'ARS';
+ m.div=/^(bono|letra|on)$/.test(tipo)?100:1;
+ m.cedLike=tipo==='cedear'||tok;
+ m.defCat=tipo==='cripto'?(tok?(GROWTH.has(m.under)?'crecimiento':'consolidadas'):'cripto'):/^(bono|letra|on)$/.test(tipo)?'conservador':GROWTH.has(sym)?'crecimiento':'consolidadas';
+ m.sub=`${TIPOS[tipo]||tipo} · ${m.cuenta}${m.cur==='USD'&&tipo!=='cripto'?' · en dólares':''}`;
+ return METAC[k]=m;
+}
 
-/* ---------- Tenencias: solo en este dispositivo ---------- */
-(function importarDeLink(){
- const m=location.hash.match(/[#&]d=([^&]+)/);if(!m)return;
- try{const h=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(h&&typeof h==='object')SV('hold2',h)}catch(e){}
- history.replaceState(null,'',location.pathname+location.search);
+/* ================= Datos del usuario (solo en este dispositivo) ================= */
+let ST=null;
+const uid=()=>Math.random().toString(36).slice(2,10);
+function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null}}
+function desdeViejo(h){ // formato anterior: {GOOGL:{q,cost},...}
+ const s=nuevoST();const map={GOOGL:'cedear:GOOGL',NVDA:'cedear:NVDA',rNVDA:'cripto:RNVDA',BTC:'cripto:BTC'};
+ for(const [old,k] of Object.entries(map)){const h0=h[old];if(h0&&+h0.q>0)s.ops.push({id:uid(),k,tipo:'compra',fecha:'',q:+h0.q,precio:+h0.cost>0?+h0.cost:null,com:0})}
+ if(h.ARS&&+h.ARS.q>0)s.cash.push({id:uid(),n:'Pesos en IOL',cur:'ARS',q:+h.ARS.q});
+ if(h.USD&&+h.USD.q>0)s.cash.push({id:uid(),n:'Dólares en IOL',cur:'USD',q:+h.USD.q});
+ return s;
+}
+function validar(s){
+ if(!s||typeof s!=='object')return nuevoST();
+ if(!s.v)return desdeViejo(s);
+ const o=nuevoST();
+ o.ops=(Array.isArray(s.ops)?s.ops:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.q)&&+x.q>0)
+  .map(x=>({id:String(x.id||uid()),k:x.k,tipo:x.tipo==='venta'?'venta':'compra',fecha:/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||'')?x.fecha:'',q:+x.q,precio:+x.precio>0?+x.precio:null,com:+x.com>0?+x.com:0}));
+ o.cash=(Array.isArray(s.cash)?s.cash:[]).filter(x=>x&&(x.cur==='ARS'||x.cur==='USD')).map(x=>({id:String(x.id||uid()),n:String(x.n||'Efectivo').slice(0,40),cur:x.cur,q:+x.q>0?+x.q:0}));
+ o.cats={};for(const [k,v] of Object.entries(s.cats||{}))if(CAT[v]&&v!=='liquidez')o.cats[k]=v;
+ if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,Math.round(+s.obj[c.id])):0);if(CATS.reduce((a,c)=>a+o.obj[c.id],0)!==100)o.obj=null}
+ return o;
+}
+(function cargarST(){
+ const m=location.hash.match(/[#&]d=([^&]+)/);
+ if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));SV('cartera5',validar(raw))}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search)}
+ ST=LS('cartera5');
+ if(!ST){const old=LS('hold2');ST=old?desdeViejo(old):nuevoST();SV('cartera5',ST)}
+ ST=validar(ST);
 })();
 window.addEventListener('hashchange',()=>{if(/[#&]d=/.test(location.hash))location.reload()});
-let H=LS('hold2')||{};
-KEYS.forEach(k=>{const h=H[k]||{};H[k]={q:fin(+h.q)&&+h.q>0?+h.q:0,cost:fin(+h.cost)&&h.cost!==null&&+h.cost>0?+h.cost:null}});
-const tieneDatos=()=>KEYS.some(k=>H[k].q>0);
+const guardarST=()=>SV('cartera5',ST);
+const catDe=k=>ST.cats[k]||meta(k).defCat;
 
-let D=null,HI=null; // data.json, history.json
+/* ================= Precios ================= */
+let D=null,HI=null;   // data.json, history.json
+let FX={};            // dólares
+const PX={};          // precio en vivo por activo
+let LIVE_T=0;
 let MON=LS('mon')||'USD';
+let MEPH=null;        // dólar MEP histórico [[fecha,valor],...]
+function mep(){const ok=v=>fin(v)&&v>0;if(FX.mep&&ok(FX.mep.venta))return FX.mep.venta;if(FX.ccl&&ok(FX.ccl.venta))return FX.ccl.venta;
+ if(MEPH&&MEPH.length)return MEPH[MEPH.length-1][1];return null}
+const BASE={'cedear:GOOGL':'GOOGL','cedear:NVDA':'NVDA','cripto:RNVDA':'rNVDA','cripto:BTC':'BTC'};
+function precioDe(k){
+ if(PX[k]&&fin(PX[k].precio))return PX[k];
+ const m=meta(k),L=D&&D.lista&&D.lista[m.tipo];
+ if(L&&L[m.sym])return{precio:L[m.sym][0],var:L[m.sym][1]};
+ const a=BASE[k]&&D&&D.assets[BASE[k]];if(a&&fin(a.precio))return{precio:a.precio,var:a.var_dia};
+ return null;
+}
+function mepAt(f){ // último MEP conocido hasta esa fecha
+ if(!f||f>=hoyISO()||!MEPH||!MEPH.length)return mep();
+ if(f>=MEPH[MEPH.length-1][0])return MEPH[MEPH.length-1][1];
+ if(f<MEPH[0][0])return MEPH[0][1];
+ let lo=0,hi=MEPH.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(MEPH[mid][0]<=f)lo=mid;else hi=mid-1}
+ return MEPH[lo][1];
+}
+async function cargarMEPH(){
+ const c=LS('mepH');if(c&&c.dia===hoyISO()&&c.v&&c.v.length){MEPH=c.v;return}
+ try{const r=await fetch('https://api.argentinadatos.com/v1/cotizaciones/dolares/bolsa');const j=await r.json();
+  MEPH=j.filter(x=>fin(x.venta)&&x.venta>0).map(x=>[x.fecha,x.venta]).sort((a,b)=>a[0]<b[0]?-1:1);if(!MEPH.length)throw 0;SV('mepH',{dia:hoyISO(),v:MEPH})}
+ catch(e){if(c&&c.v)MEPH=c.v;else if(HI&&HI.series&&HI.series.mep)MEPH=Object.entries(HI.series.mep).sort((a,b)=>a[0]<b[0]?-1:1);else MEPH=[]}
+}
 
-/* ---------- Precios ---------- */
-function precio(k){if(k==='ARS'||k==='USD')return 1;const a=D&&D.assets[k];return a&&fin(a.precio)?a.precio:null}
-function mep(){ // dólar MEP; si falta, uso el CCL o el último conocido
- const ok=v=>fin(v)&&v>0;const f=D&&D.fx||{};if(f.mep&&ok(f.mep.venta))return f.mep.venta;if(f.ccl&&ok(f.ccl.venta))return f.ccl.venta;
- const h=HI&&HI.series&&HI.series.mep;if(h){const ks=Object.keys(h).sort();for(let i=ks.length-1;i>=0;i--)if(ok(h[ks[i]]))return h[ks[i]]}return null}
-// lee números escritos con coma o punto: "0,3683", "8.658,66", "8658.66"
-function parseNum(s){s=String(s).trim().replace(/\s|\$|US/g,'');if(!s)return NaN;
- if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else if(s.includes(","))s=s.replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Number(s)}
-function valUsd(k){const h=H[k],m=META[k],px=precio(k),M=mep();if(!h.q||px==null)return 0;if(m.cur==='ARS'){return M?h.q*px/M:0}return h.q*px}
-function porGrupo(){const g={};GROUPS.forEach(x=>g[x]=0);KEYS.forEach(k=>g[META[k].g]+=valUsd(k));return g}
-function total(){return KEYS.reduce((s,k)=>s+valUsd(k),0)}
-// dinero en la moneda elegida (usd = valor en dólares; m = dólar MEP a usar)
+/* ================= Posiciones (salen de las operaciones) ================= */
+function posiciones(){
+ const P={};
+ const ops=[...ST.ops].sort((a,b)=>(a.fecha||'0')<(b.fecha||'0')?-1:(a.fecha||'0')>(b.fecha||'0')?1:0);
+ for(const o of ops){
+  const m=meta(o.k);const p=P[o.k]||(P[o.k]={k:o.k,m,q:0,costoCur:0,costoUsd:0,realUsd:0,sinFecha:false,sinPrecio:false});
+  const fx=m.cur==='USD'?1:mepAt(o.fecha);
+  if(o.tipo==='compra'){
+   if(o.precio==null)p.sinPrecio=true;
+   const monto=(o.precio==null?0:o.q*o.precio/m.div)+o.com;
+   p.q+=o.q;p.costoCur+=monto;p.costoUsd+=fx?monto/fx:0;if(!o.fecha)p.sinFecha=true;
+  }else{
+   if(p.q<=0)continue;const qq=Math.min(o.q,p.q),f=qq/p.q;
+   const ing=(o.precio==null?0:qq*o.precio/m.div)-o.com;
+   p.realUsd+=(fx?ing/fx:0)-p.costoUsd*f;p.costoCur*=(1-f);p.costoUsd*=(1-f);p.q-=qq;
+  }
+ }
+ const M=mep();
+ for(const p of Object.values(P)){
+  if(p.q<1e-12)p.q=0;
+  const px=precioDe(p.k);p.px=px;p.cat=catDe(p.k);
+  p.valCur=px?p.q*px.precio/p.m.div:0;
+  p.valUsd=p.m.cur==='USD'?p.valCur:(M?p.valCur/M:0);
+ }
+ return P;
+}
+function cajaUsd(c){const M=mep();return c.cur==='USD'?c.q:(M?c.q/M:0)}
+function items(P){
+ const it=[];
+ for(const p of Object.values(P))if(p.q>0)it.push({id:p.k,n:p.m.n,cat:p.cat,emp:p.m.emp,cta:p.m.cuenta,usd:p.valUsd,var:p.px?p.px.var:null,pos:p});
+ for(const c of ST.cash)if(c.q>0)it.push({id:'cash:'+c.id,n:c.n,cat:'liquidez',emp:c.cur==='ARS'?'Pesos':'Dólares',cta:/iol/i.test(c.n)?'IOL':/bitget/i.test(c.n)?'Bitget':'Fuera de los brokers',usd:cajaUsd(c),caja:c});
+ return it;
+}
+const tieneDatos=()=>ST.ops.length>0||ST.cash.some(c=>c.q>0);
+function porCat(it){const g={};CATS.forEach(c=>g[c.id]=0);it.forEach(x=>g[x.cat]+=x.usd);return g}
+const total=it=>it.reduce((s,x)=>s+x.usd,0);
+
+/* ================= Moneda ================= */
 function money(usd,m,d=0){if(!fin(usd))return'—';if(MON==='ARS'){const M=m||mep();return M?'$ '+nf(usd*M,d):'—'}return'US$ '+nf(usd,d)}
 function moneyS(usd,m){return(usd>0.5?'+':usd<-0.5?'−':'')+money(Math.abs(usd),m)}
-function otra(usd){const M=mep();if(!M)return'';return MON==='ARS'?`US$ ${nf(usd)} al dólar MEP de $ ${nf(M)}`:`$ ${nf(usd*M)} al dólar MEP de $ ${nf(M)}`}
-function setMon(m){MON=m;SV('mon',m);$('mUSD').classList.toggle('on',m==='USD');$('mARS').classList.toggle('on',m==='ARS');pintarTodo()}
+const symM=()=>MON==='ARS'?'$ ':'US$ ';
+function setMon(m){MON=m;SV('mon',m);pintarTodo()}
 
-/* ---------- Historial: valor de cada parte por día ---------- */
-let SER=null; // {dates:[], grupos:{Nvidia:[],...}, mep:[], tot:[]}
+/* ================= Historial por activo ================= */
+const HIST={};
+async function cargarHist(k){
+ if(k in HIST)return;
+ const key='h5:'+k,c=LS(key);if(c&&c.dia===hoyISO()){HIST[k]=c.v;return}
+ const m=meta(k);let v=null;
+ try{
+  if(HISTP[m.tipo]){const r=await fetch(`https://data912.com/historical/${HISTP[m.tipo]}/${encodeURIComponent(m.sym)}`);const j=await r.json();
+   if(Array.isArray(j)){v={};j.slice(-420).forEach(x=>{if(x.date&&fin(x.c))v[String(x.date).slice(0,10)]=x.c})}}
+  else if(m.tipo==='cripto'){const r=await fetch(`https://api.bitget.com/api/v2/spot/market/candles?symbol=${encodeURIComponent(m.sym)}USDT&granularity=1day&limit=300`);const j=await r.json();
+   if(j&&Array.isArray(j.data)){v={};j.data.forEach(x=>{v[new Date(+x[0]).toISOString().slice(0,10)]=+x[4]})}}
+ }catch(e){}
+ if((!v||!Object.keys(v).length)&&BASE[k]&&HI&&HI.series&&HI.series[BASE[k]])v=HI.series[BASE[k]];
+ if(v&&Object.keys(v).length){HIST[k]=v;SV(key,{dia:hoyISO(),v})}else HIST[k]=null;
+}
+
+/* Serie diaria en dólares de lo que tenés hoy */
+let SER=null;
 function armarSerie(){
- SER=null;if(!HI||!HI.series||!D)return;
- const s=HI.series,need=[];
- if(H.GOOGL.q)need.push('GOOGL');if(H.NVDA.q)need.push('NVDA');if(H.rNVDA.q)need.push('rNVDA');if(H.BTC.q)need.push('BTC');
- if(H.GOOGL.q||H.NVDA.q||H.ARS.q)need.push('mep');
- for(const k of need)if(!s[k]||!Object.keys(s[k]).length)return;
- // calendario: todos los días desde que hay datos de todo lo necesario
- let start='0000';for(const k of need){const f=Object.keys(s[k]).sort()[0];if(f>start)start=f}
- if(start==='0000'){const all=Object.keys(s.mep||s.BTC||{}).sort();start=all[0]||'2026-01-01'}
- const dates=[];const d0=new Date(start+'T12:00:00Z'),d1=new Date();
- for(let d=new Date(d0);d<=d1;d.setUTCDate(d.getUTCDate()+1))dates.push(d.toISOString().slice(0,10));
- const ff=k=>{const src=s[k]||{};let last=null;const ks=Object.keys(src).sort();let i=0;
-  // valor previo al inicio
-  while(i<ks.length&&ks[i]<=dates[0]){last=src[ks[i]];i++}
-  return dates.map(dt=>{if(src[dt]!=null)last=src[dt];return last})};
- const P={};['GOOGL','NVDA','rNVDA','BTC','mep'].forEach(k=>P[k]=ff(k));
- const curM=mep();
- const g={Nvidia:[],Google:[],Bitcoin:[],Efectivo:[]},tot=[],mp=[];
- dates.forEach((dt,i)=>{
-  const M=P.mep[i]||curM;mp.push(M);
-  const ced=(k)=>H[k].q&&P[k][i]!=null?H[k].q*P[k][i]/M:0;
-  const usd=(k)=>H[k].q&&P[k][i]!=null?H[k].q*P[k][i]:0;
-  g.Nvidia.push(ced('NVDA')+usd('rNVDA'));g.Google.push(ced('GOOGL'));g.Bitcoin.push(usd('BTC'));
-  g.Efectivo.push(H.ARS.q/M+H.USD.q);
-  tot.push(g.Nvidia[i]+g.Google[i]+g.Bitcoin[i]+g.Efectivo[i]);
- });
- // el último punto = precio de ahora
- const last=dates.length-1,gn=porGrupo();GROUPS.forEach(x=>g[x][last]=gn[x]);tot[last]=total();mp[last]=curM;
- SER={dates,grupos:g,tot,mep:mp,P};
+ SER=null;if(!D||!MEPH||!tieneDatos())return;
+ const P=posiciones(),it=items(P);
+ const start=new Date();start.setUTCDate(start.getUTCDate()-400);
+ let s0=start.toISOString().slice(0,10);
+ for(const x of it){if(!x.pos)continue;const h=HIST[x.id];if(h){const f=Object.keys(h).sort()[0];if(f>s0)s0=f}}
+ const dates=[];for(let d=new Date(s0+'T12:00:00Z');d.toISOString().slice(0,10)<=hoyISO();d.setUTCDate(d.getUTCDate()+1))dates.push(d.toISOString().slice(0,10));
+ if(dates.length<2)return;
+ const ff=src=>{let last=null;const ks=src?Object.keys(src).sort():[];let i=0;while(i<ks.length&&ks[i]<=dates[0]){last=src[ks[i]];i++}return dates.map(dt=>{if(src&&src[dt]!=null)last=src[dt];return last})};
+ const mepS=dates.map(d=>mepAt(d)),sinHist=[],porItem={};
+ for(const x of it){
+  if(x.caja){porItem[x.id]=dates.map((d,i)=>x.caja.cur==='USD'?x.caja.q:x.caja.q/mepS[i]);continue}
+  const p=x.pos,h=HIST[x.id];
+  if(!h){sinHist.push(p.m.n);porItem[x.id]=dates.map((d,i)=>p.m.cur==='USD'?p.valUsd:p.valCur/mepS[i]);continue}
+  const pr=ff(h);porItem[x.id]=pr.map((v,i)=>{const px=v??(p.px?p.px.precio:0);const vc=p.q*px/p.m.div;return p.m.cur==='USD'?vc:vc/mepS[i]});
+ }
+ const last=dates.length-1;for(const x of it)porItem[x.id][last]=x.usd;mepS[last]=mep();
+ const cat={};CATS.forEach(c=>cat[c.id]=dates.map(()=>0));
+ for(const x of it)porItem[x.id].forEach((v,i)=>cat[x.cat][i]+=v);
+ const tot=dates.map((d,i)=>CATS.reduce((s,c)=>s+cat[c.id][i],0));
+ const ref={},refK={consolidadas:'cedear:GOOGL',crecimiento:'cedear:NVDA',cripto:'cripto:BTC'};
+ for(const [c,k] of Object.entries(refK)){const h=HIST[k];if(h){const pr=ff(h),m=meta(k);ref[c]=pr.map((v,i)=>v==null?null:(m.cur==='USD'?v:v/mepS[i]))}}
+ SER={dates,cat,tot,mep:mepS,sinHist,ref};
 }
 function idxDesde(dias){if(!SER)return 0;const t=new Date();t.setUTCDate(t.getUTCDate()-dias);const iso=t.toISOString().slice(0,10);const i=SER.dates.findIndex(d=>d>=iso);return Math.max(0,i)}
-const fFecha=iso=>{const d=new Date(iso+'T12:00:00Z');return d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})};
-// etiqueta corta para el eje: "16 nov" o "nov 26" si el período es largo
+const fFecha=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+const fCorta=iso=>iso?new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'2-digit'}).replace('.',''):'sin fecha';
 const ejeF=xs=>{const span=(new Date(xs[xs.length-1])-new Date(xs[0]))/864e5;
  return x=>{const d=new Date(x+'T12:00:00Z');const mes=d.toLocaleDateString('es-AR',{month:'short'}).replace('.','');return span>150?`${mes} ${String(d.getUTCFullYear()).slice(2)}`:`${d.getUTCDate()} ${mes}`}};
 
-/* ---------- Gráfico de línea genérico ---------- */
+/* ================= Gráfico de línea ================= */
 function lineChart(svg,{xs,lines,band,fmtX,fmtY,tipEl,tipFmt,h=230,zero=false}){
- // el dibujo usa el ancho real en pantalla, así las letras no se achican en el celu
  const W=Math.max(300,Math.round(svg.parentElement.clientWidth||640)),L=W<450?66:78,R=10,T=12,B=26;
  if(W<450)h=Math.round(h*.85);svg.setAttribute('viewBox',`0 0 ${W} ${h}`);
  const n=xs.length;if(n<2){svg.innerHTML=`<text x="${W/2}" y="${h/2}" text-anchor="middle">Todavía no hay datos suficientes</text>`;return}
  let all=[];lines.forEach(l=>all.push(...l.v.filter(fin)));if(band){all.push(...band[0].filter(fin),...band[1].filter(fin))}
+ if(!all.length){svg.innerHTML='';return}
  let mn=Math.min(...all),mx=Math.max(...all);if(zero)mn=Math.min(0,mn);
  if(mx-mn<1e-9){mx+=1;mn-=1}const pad=(mx-mn)*.06;mx+=pad;if(!zero||mn<0)mn-=pad;if(zero&&mn>0)mn=0;
- // marcas redondas en el eje (1, 2, 2.5 o 5 por potencia de 10)
  const raw=(mx-mn)/4,p10=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(m=>m*p10).find(s=>s>=raw);
  mn=Math.floor(mn/step)*step;mx=Math.ceil(mx/step)*step;const ticks=[];for(let v=mn;v<=mx+step/2;v+=step)ticks.push(v);
  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(h-T-B)*(1-(v-mn)/(mx-mn));
@@ -364,265 +542,403 @@ function lineChart(svg,{xs,lines,band,fmtX,fmtY,tipEl,tipFmt,h=230,zero=false}){
  const nt=Math.min(W<450?3:5,n-1);for(let k=0;k<=nt;k++){const i=Math.round((n-1)*k/nt);s+=`<text x="${X(i).toFixed(1)}" y="${h-6}" text-anchor="${k===0?'start':k===nt?'end':'middle'}">${fmtX(xs[i],i)}</text>`}
  const pts=v=>v.map((y,i)=>fin(y)?`${X(i).toFixed(1)},${Y(y).toFixed(1)}`:null).filter(Boolean).join(' ');
  if(band)s+=`<polygon points="${pts(band[1])} ${band[0].map((y,i)=>`${X(n-1-i).toFixed(1)},${Y(band[0][n-1-i]).toFixed(1)}`).join(' ')}" fill="#5aa9ff" opacity=".14"/>`;
- lines.forEach(l=>{
-  if(l.fill){s+=`<polygon points="${X(0)},${Y(Math.max(mn,Math.min(mx,l.base??mn)))} ${pts(l.v)} ${X(n-1)},${Y(Math.max(mn,Math.min(mx,l.base??mn)))}" fill="${l.c}" opacity=".10"/>`}
+ lines.forEach(l=>{if(l.fill)s+=`<polygon points="${X(0)},${Y(mn)} ${pts(l.v)} ${X(n-1)},${Y(mn)}" fill="${l.c}" opacity=".10"/>`;
   s+=`<polyline points="${pts(l.v)}" fill="none" stroke="${l.c}" stroke-width="${l.w||2.2}" ${l.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`});
- const l0=lines[0];s+=`<circle cx="${X(n-1)}" cy="${Y(l0.v[n-1])}" r="4" fill="${l0.c}"/>`;
- s+=`<line id="${svg.id}_cur" x1="0" x2="0" y1="${T}" y2="${h-B}" stroke="#5f6b7a" stroke-dasharray="3 3" visibility="hidden"/><circle id="${svg.id}_dot" r="4.5" fill="#fff" visibility="hidden"/>`;
- s+=`<rect x="${L}" y="0" width="${W-L-R}" height="${h}" fill="transparent" id="${svg.id}_hit"/>`;
- svg.innerHTML=s;
- if(!tipEl)return;
- const hit=svg.querySelector('#'+svg.id+'_hit'),cur=svg.querySelector('#'+svg.id+'_cur'),dot=svg.querySelector('#'+svg.id+'_dot');
+ const l0=lines[0];if(fin(l0.v[n-1]))s+=`<circle cx="${X(n-1)}" cy="${Y(l0.v[n-1])}" r="4" fill="${l0.c}"/>`;
+ s+=`<line class="cur" x1="0" x2="0" y1="${T}" y2="${h-B}" stroke="#5f6b7a" stroke-dasharray="3 3" visibility="hidden"/><circle class="cdot" r="4.5" fill="#fff" visibility="hidden"/>`;
+ s+=`<rect class="hit" x="${L}" y="0" width="${W-L-R}" height="${h}" fill="transparent"/>`;
+ svg.innerHTML=s;if(!tipEl)return;
+ const hit=svg.querySelector('.hit'),cur=svg.querySelector('.cur'),dot=svg.querySelector('.cdot');
  const show=ev=>{const r=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);const x=(cx-r.left)/r.width*W;
   const i=Math.max(0,Math.min(n-1,Math.round((x-L)/(W-L-R)*(n-1))));const xx=X(i),yy=Y(l0.v[i]);
   cur.setAttribute('x1',xx);cur.setAttribute('x2',xx);cur.setAttribute('visibility','visible');dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);dot.setAttribute('visibility','visible');
-  tipEl.innerHTML=tipFmt(i);tipEl.style.display='block';const px=xx/W*r.width;tipEl.style.left=Math.max(70,Math.min(r.width-70,px))+'px';tipEl.style.top=Math.max(0,yy/h*r.height-44)+'px'};
+  tipEl.innerHTML=tipFmt(i);tipEl.style.display='block';const px=xx/W*r.width;tipEl.style.left=Math.max(80,Math.min(r.width-80,px))+'px';tipEl.style.top=Math.max(0,yy/h*r.height-44)+'px'};
  const hide=()=>{cur.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tipEl.style.display='none'};
  hit.addEventListener('mousemove',show);hit.addEventListener('touchstart',show,{passive:true});hit.addEventListener('touchmove',show,{passive:true});
  hit.addEventListener('mouseleave',hide);hit.addEventListener('touchend',()=>setTimeout(hide,1800));
 }
 const fmtK=v=>{const a=Math.abs(v);if(a>=1e9)return nf(v/1e9,1)+' mil M';if(a>=1e6)return nf(v/1e6,a>=1e7?0:1)+' M';if(a>=1e4)return nf(v/1e3,0)+' mil';if(a>=1e3)return nf(v/1e3,1)+' mil';return nf(v)};
 
-/* ---------- 1. Resumen ---------- */
-function pintarResumen(){
- const t=total();
- $('total').textContent=money(t);$('totalOtra').textContent=otra(t);
- // hoy
- let ayer=0,conVar=false;KEYS.forEach(k=>{const a=D.assets[k],v=valUsd(k);if(a&&fin(a.var_dia)&&!a.viejo){ayer+=v/(1+a.var_dia/100);conVar=true}else ayer+=v});
- const vh=t-ayer;$('stHoy').innerHTML=conVar&&t?`<span class="${clsM(vh)}">${moneyS(vh)}</span> <span class="sm ${clsM(vh)}">${pct(ayer?vh/ayer*100:0)}</span>`:'—';
- // mes
- if(SER&&SER.tot.length>2){const i=idxDesde(30),a=SER.tot[i],d=t-a;$('stMes').innerHTML=a?`<span class="${clsM(d)}">${moneyS(d)}</span> <span class="sm ${clsM(d)}">${pct(d/a*100)}</span>`:'—'}else $('stMes').textContent='—';
- // ganancia
- let c=0,v=0,M=mep(),falt=[];KEYS.forEach(k=>{const h=H[k],m=META[k];if(m.kind==='ars'||m.kind==='usdcash')return;if(!h.q)return;if(h.cost&&M){c+=m.cur==='ARS'?h.q*h.cost/M:h.q*h.cost;v+=valUsd(k)}else falt.push(m.n)});
- $('stGan').innerHTML=c?`<span class="${clsM(v-c)}">${moneyS(v-c)}</span> <span class="sm ${clsM(v-c)}">${pct((v/c-1)*100)}</span>`:'—';
- $('stGanE').textContent=c?(falt.length?`Sin contar ${falt.join(', ')} (falta lo que pagaste)`:'Valor de hoy menos lo que pagaste al comprar'):'Cargá cuánto pagaste en "Mis tenencias" para verla';
+/* ================= 1. Resumen ================= */
+function pintarResumen(P,it){
+ const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez;
+ $('total').textContent=money(t);
+ $('totalOtra').textContent=M?(MON==='ARS'?`US$ ${nf(t)} al dólar MEP de $ ${nf(M)}`:`$ ${nf(t*M)} al dólar MEP de $ ${nf(M)}`):'';
+ $('invSplit').innerHTML=t?`<i style="width:${inv/t*100}%;background:var(--ac)"></i><i style="width:${g.liquidez/t*100}%;background:${CAT.liquidez.c}"></i>`:'';
+ $('invTxt').innerHTML=t?`<span style="color:var(--ac)">■</span> Invertido <b>${money(inv)}</b> <span class="mu">(${nf(inv/t*100)}%)</span> &nbsp; <span style="color:${CAT.liquidez.c}">■</span> Disponible sin invertir <b>${money(g.liquidez)}</b> <span class="mu">(${nf(g.liquidez/t*100)}%)</span>`:'';
+ let ayer=0,con=false;it.forEach(x=>{if(fin(x.var)){ayer+=x.usd/(1+x.var/100);con=true}else ayer+=x.usd});
+ const vh=t-ayer;$('stHoy').innerHTML=con&&t?`<span class="${clsM(vh)}">${moneyS(vh)}</span> <span class="sm ${clsM(vh)}">${pct(ayer?vh/ayer*100:0,2)}</span>`:'—';
+ if(SER&&SER.tot.length>2){const a=SER.tot[idxDesde(30)],d=t-a;$('stMes').innerHTML=a?`<span class="${clsM(d)}">${moneyS(d)}</span> <span class="sm ${clsM(d)}">${pct(d/a*100)}</span>`:'—'}else $('stMes').textContent='—';
+ let c=0,v=0,sinP=[],sinF=false,real=0;Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q<=0)return;if(p.sinPrecio){sinP.push(p.m.n);return}c+=p.costoUsd;v+=p.valUsd;if(p.sinFecha&&p.m.cur==='ARS')sinF=true});
+ const gan=v-c+real;
+ $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
+ $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'En dólares, con el dólar del día de cada compra';
+ const f=FX,row=[['MEP','mep'],['CCL','ccl'],['Blue','blue'],['Oficial','oficial'],['Cripto','cripto']].filter(([,k])=>f[k]&&fin(f[k].venta));
+ $('fxline').innerHTML='<span>Dólar hoy:</span>'+row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('');
 }
 
-/* ---------- 2. Evolución ---------- */
+/* ================= 2. Dónde está mi plata ================= */
+let VISTA=LS('vista5')||'cat';
+const VEXP={cat:'Cómo se reparte tu plata entre tipos de inversión, de menos a más riesgo.',emp:'Cuánto depende de cada empresa o activo. Nvidia en CEDEAR y en token cuentan juntos.',cta:'Dónde está guardada tu plata.'};
+const PAL=['#5aa9ff','#76b900','#f7a531','#c792ea','#2bb3a3','#ff8a65','#9aa6b6','#e57373','#4dd0e1','#aed581'];
+function pesosUsd(it){return it.filter(x=>x.caja?x.caja.cur==='ARS':x.pos.m.cur==='ARS'&&!x.pos.m.cedLike).reduce((s,x)=>s+x.usd,0)}
+function pintarReparto(it){
+ document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.v===VISTA));
+ $('vistaExp').textContent=VEXP[VISTA];
+ const t=total(it);let grupos;
+ if(VISTA==='cat'){const g=porCat(it);grupos=CATS.map(c=>({id:c.id,n:c.n,d:c.d,c:c.c,v:g[c.id]}))}
+ else{const key=VISTA==='emp'?'emp':'cta',m={};it.forEach(x=>{m[x[key]]=(m[x[key]]||0)+x.usd});
+  grupos=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([n,v],i)=>({id:n,n,c:PAL[i%PAL.length],v,d:it.filter(x=>x[key]===n).map(x=>x.n).join(' + ')}))}
+ $('stack').innerHTML=grupos.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/t*100}%;background:${x.c}" title="${esc(x.n)}"></i>`).join('');
+ const pesos=pesosUsd(it);
+ $('grupos').innerHTML=grupos.map(x=>{const p=t?x.v/t*100:0;let det=esc(x.d||'');
+  if(VISTA==='cat'){
+   if(x.id==='liquidez'){if(pesos>=1)det+=` · ${money(pesos)} están en pesos: si el dólar sube 10%, pierden ${money(pesos-pesos/1.1)} en dólares.`}
+   else if(x.v>0)det+=` · Si baja 10%, tu total baja ${nf(p/10,1)}% (${money(x.v*.1)}).`;
+   if(ST.obj){const o=ST.obj[x.id]||0,dif=o/100*t-x.v;
+    det+=`<div class="objbar"><i style="width:${Math.min(100,p)}%;background:${x.c}"></i><b style="left:calc(${Math.min(100,o)}% - 1px)"></b></div>Tu objetivo: ${nf(o)}% · ${Math.abs(dif)<Math.max(1,t*.01)?'<span class="up">estás en el objetivo</span>':dif>0?`te faltan <b style="color:var(--tx)">${money(dif)}</b>`:`te sobran <b style="color:var(--tx)">${money(-dif)}</b>`}`}
+  }
+  return `<div class="grp"><span class="dot" style="background:${x.c}"></span><span class="n">${esc(x.n)}</span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(x.v)}</span></span>${det?`<span class="d">${det}</span>`:''}</div>`}).join('');
+ $('objNota').innerHTML=VISTA==='cat'?(ST.obj?'La rayita blanca es tu objetivo. Lo cambiás en el Simulador → "¿Y si reparto distinto?".':'¿Querés fijar un reparto objetivo? Armalo en el Simulador → "¿Y si reparto distinto?" y guardalo.'):'';
+ // alertas de concentración
+ const al=[],emp={};it.forEach(x=>{if(x.cat!=='liquidez')emp[x.emp]=(emp[x.emp]||0)+x.usd});
+ const inv=Object.values(emp).reduce((s,v)=>s+v,0);
+ for(const [n,v] of Object.entries(emp)){if(t&&v/t>=.3)al.push(`El ${nf(v/t*100)}% de toda tu plata depende de <b>${esc(n)}</b>.`);else if(inv>100&&v/inv>=.5)al.push(`De lo que tenés invertido, el ${nf(v/inv*100)}% está en <b>${esc(n)}</b>.`)}
+ const g=porCat(it);for(const c of RIESGO)if(t&&g[c]/t>=.5)al.push(`El ${nf(g[c]/t*100)}% de tu plata está en <b>${CAT[c].n}</b>.`);
+ if(t&&pesos/t>=.3)al.push(`El ${nf(pesos/t*100)}% de tu plata está en <b>pesos</b>: si sube el dólar, vale menos en dólares.`);
+ if(t&&g.liquidez/t>=.6)al.push(`El ${nf(g.liquidez/t*100)}% de tu plata está <b>sin invertir</b>.`);
+ $('alertas').innerHTML=al.map(a=>`<div class="alert">⚠ ${a}</div>`).join('');
+}
+
+/* ================= 3. Cómo me fue ================= */
+function pintarRend(P){
+ const rows=RIESGO.map(c=>{const ps=Object.values(P).filter(p=>p.cat===c&&(p.q>0||Math.abs(p.realUsd)>0.01)),con=ps.filter(p=>!p.sinPrecio);
+  const puse=con.reduce((s,p)=>s+p.costoUsd,0),vale=ps.reduce((s,p)=>s+p.valUsd,0),valeC=con.reduce((s,p)=>s+p.valUsd,0),real=ps.reduce((s,p)=>s+p.realUsd,0);
+  const ars=con.filter(p=>p.m.cur==='ARS'&&p.q>0),cp=ars.reduce((s,p)=>s+p.costoCur,0),vp=ars.reduce((s,p)=>s+p.valCur,0),cu=ars.reduce((s,p)=>s+p.costoUsd,0),vu=ars.reduce((s,p)=>s+p.valUsd,0);
+  return{c,ps,puse,vale,gan:valeC-puse+real,arsP:cp?(vp/cp-1)*100:null,arsU:cu?(vu/cu-1)*100:null,sinP:ps.filter(p=>p.sinPrecio).map(p=>p.m.n)}}).filter(r=>r.ps.length);
+ if(!rows.length){$('rend').innerHTML='<tr><td class="mu">Todavía no cargaste inversiones.</td></tr>';$('rendNota').textContent='';return}
+ const tot=rows.reduce((a,r)=>({puse:a.puse+r.puse,vale:a.vale+r.vale,gan:a.gan+r.gan}),{puse:0,vale:0,gan:0});
+ $('rend').innerHTML='<tr><th>Tipo</th><th>Puse</th><th>Vale hoy</th><th>Gané / perdí</th></tr>'+rows.map(r=>`<tr><td>${dotC(r.c)} ${CAT[r.c].n}<div class="xs mu">${r.ps.map(p=>esc(p.m.n)).join(', ')}</div>${r.arsP!=null&&Math.abs(r.arsP-r.arsU)>0.5?`<div class="xs fa">Lo comprado en pesos: ${pct(r.arsP)} en pesos, ${pct(r.arsU)} en dólares</div>`:''}</td>
+  <td>${r.puse?money(r.puse):'—'}</td><td>${money(r.vale)}</td><td class="${clsM(r.gan)}">${r.puse?`${moneyS(r.gan)}<br><span class="sm">${pct(r.gan/r.puse*100)}</span>`:'—'}</td></tr>`).join('')+
+  (rows.length>1?`<tr><td><b>Total invertido</b></td><td><b>${money(tot.puse)}</b></td><td><b>${money(tot.vale)}</b></td><td class="${clsM(tot.gan)}"><b>${moneyS(tot.gan)}</b><br><span class="sm">${tot.puse?pct(tot.gan/tot.puse*100):''}</span></td></tr>`:'');
+ const sinP=rows.flatMap(r=>r.sinP),sinF=Object.values(P).some(p=>p.sinFecha&&p.m.cur==='ARS'&&p.q>0);
+ $('rendNota').innerHTML=[sinP.length?`Sin lo que pagaste: ${esc(sinP.join(', '))}. Cargalo en "Mis compras y ventas" para que cuente en la ganancia.`:'',sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy, así que la ganancia en dólares puede no ser exacta. Poneles la fecha en "Mis compras y ventas".':'',MON==='ARS'?'Los montos en pesos están pasados al dólar MEP de hoy.':''].filter(Boolean).join('<br>');
+}
+
+/* ================= 4. Evolución ================= */
 let RANGO=LS('rango')||30;
 function pintarEvo(){
  document.querySelectorAll('#rangos button').forEach(b=>b.classList.toggle('on',+b.dataset.d===RANGO));
- if(!SER){$('evo').innerHTML=`<text x="320" y="115" text-anchor="middle">${tieneDatos()?'Cargando historial…':'Cargá tus cantidades para ver el gráfico'}</text>`;$('evoRes').textContent='';$('contrib').innerHTML='';return}
+ if(!SER){$('evo').innerHTML=`<text x="320" y="115" text-anchor="middle">Cargando historial…</text>`;$('evoRes').textContent='';$('contrib').innerHTML='';return}
  const i0=idxDesde(RANGO),xs=SER.dates.slice(i0),mp=SER.mep.slice(i0);
- const conv=(arr)=>arr.slice(i0).map((v,i)=>MON==='ARS'?v*mp[i]:v);
- const tv=conv(SER.tot);
- const a=tv[0],b=tv[tv.length-1],d=b-a,up=d>=0;
- lineChart($('evo'),{xs,lines:[{v:tv,c:up?'#35c98a':'#ff6b6b',fill:true}],fmtX:ejeF(xs),fmtY:v=>(MON==='ARS'?'$':'US$')+' '+fmtK(v),tipEl:$('evoTip'),
-  tipFmt:i=>`<b>${MON==='ARS'?'$ ':'US$ '}${nf(tv[i])}</b> · ${fFecha(xs[i])}`});
- const dias=xs.length-1,pr=dias>=9000?'':'';
- $('evoRes').innerHTML=`Desde el ${fFecha(xs[0])}: <b class="${cls(d)}">${(d>=0?'+':'−')}${MON==='ARS'?'$ ':'US$ '}${nf(Math.abs(d))} (${pct(a?d/a*100:0)})</b>${SER.dates.length-1<RANGO&&RANGO<9999?' <span class="fa">· hay datos desde esa fecha</span>':''}`;
- // contribución por grupo (en dólares, o pesos)
- const c=GROUPS.map(g=>{const s=conv(SER.grupos[g]);return{g,d:s[s.length-1]-s[0],p:s[0]?(s[s.length-1]/s[0]-1)*100:0,has:s[s.length-1]>0||s[0]>0}}).filter(x=>x.has);
+ const conv=arr=>arr.slice(i0).map((v,i)=>MON==='ARS'?v*mp[i]:v);
+ const tv=conv(SER.tot),a=tv[0],b=tv[tv.length-1],d=b-a;
+ lineChart($('evo'),{xs,lines:[{v:tv,c:d>=0?'#35c98a':'#ff6b6b',fill:true}],fmtX:ejeF(xs),fmtY:v=>symM()+fmtK(v),tipEl:$('evoTip'),tipFmt:i=>`<b>${symM()}${nf(tv[i])}</b> · ${fFecha(xs[i])}`});
+ $('evoRes').innerHTML=`Desde el ${fFecha(xs[0])}: <b class="${clsM(d)}">${(d>=0?'+':'−')}${symM()}${nf(Math.abs(d))} (${pct(a?d/a*100:0)})</b>`;
+ const c=CATS.map(k=>{const s=conv(SER.cat[k.id]);return{k,d:s[s.length-1]-s[0],p:s[0]?(s[s.length-1]/s[0]-1)*100:0,has:s[s.length-1]>0||s[0]>0}}).filter(x=>x.has);
  const mx=Math.max(...c.map(x=>Math.abs(x.d)),1);
- $('contrib').innerHTML=c.map(x=>`<div class="b"><span>${dotH(x.g)} ${x.g}</span><div class="track" style="background:#1a212b"><span class="ctr"></span><i style="${x.d>=0?'left:50%':'left:'+(50-Math.abs(x.d)/mx*50)+'%'};width:${Math.abs(x.d)/mx*50}%;background:${x.d>=0?'#35c98a':'#ff6b6b'}"></i></div><span class="num ${Math.abs(x.d)<1?'mu':cls(x.d)}" style="text-align:right">${Math.abs(x.d)<1?'casi nada':(x.d>=0?'+':'−')+(MON==='ARS'?'$ ':'US$ ')+nf(Math.abs(x.d))}<br><span class="sm">${pct(x.p)}</span></span></div>`).join('')+
-  (MON==='ARS'?'<div class="sm fa">En pesos, el efectivo en dólares "gana" cuando sube el dólar.</div>':'<div class="sm fa">En dólares, tus pesos pierden cuando sube el dólar.</div>');
+ $('contrib').innerHTML=c.map(x=>`<div class="b"><span>${dotC(x.k.id)} ${x.k.n}</span><div class="track" style="background:#1a212b"><span class="ctr"></span><i style="${x.d>=0?'left:50%':'left:'+(50-Math.abs(x.d)/mx*50)+'%'};width:${Math.abs(x.d)/mx*50}%;background:${x.d>=0?'#35c98a':'#ff6b6b'}"></i></div><span class="num ${Math.abs(x.d)<1?'mu':cls(x.d)}" style="text-align:right">${Math.abs(x.d)<1?'casi nada':(x.d>=0?'+':'−')+symM()+nf(Math.abs(x.d))}<br><span class="sm">${pct(x.p)}</span></span></div>`).join('');
+ $('evoNota').textContent=[MON==='ARS'?'En pesos, todo lo que está en dólares "gana" cuando sube el dólar.':'En dólares, lo que tenés en pesos pierde cuando sube el dólar.',SER.sinHist.length?`Sin historial de precios (se muestran a precio de hoy): ${SER.sinHist.join(', ')}.`:''].filter(Boolean).join(' ');
 }
 
-/* ---------- 3. Reparto ---------- */
-function pintarReparto(){
- const g=porGrupo(),t=total();
- $('stack').innerHTML=GROUPS.filter(x=>g[x]>0).map(x=>`<i style="width:${g[x]/t*100}%;background:${GCOL[x]}" title="${x}"></i>`).join('');
- $('grupos').innerHTML=GROUPS.map(x=>{const p=t?g[x]/t*100:0;
-  const pierde=valUsd('ARS')-valUsd('ARS')/1.1;
-  const efecto=x==='Efectivo'?(g[x]<1?'Casi no tenés efectivo.':pierde>=1?`Si el dólar sube 10%, tus pesos pierden ${money(pierde)} en dólares.`:H.ARS.q?'Si el dólar sube 10%, tus pesos pierden menos de US$ 1.':'Está en dólares: no cambia con los precios.'):`Si ${x} baja 10%, tu total baja ${nf(p/10,1)}% (${money(g[x]*.1)}).`;
-  return `<div class="grp">${dotH(x)}<span class="n">${x} <span class="sm mu" style="font-weight:400">· ${GDESC[x]}</span></span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(g[x])}</span></span><span class="d">${efecto}</span></div>`}).join('');
- const iol=['GOOGL','NVDA','ARS','USD'].reduce((s,k)=>s+valUsd(k),0),bg=['rNVDA','BTC'].reduce((s,k)=>s+valUsd(k),0);
- $('cuentas').innerHTML=t?`Por cuenta: <b>IOL</b> ${money(iol)} (${nf(iol/t*100)}%) · <b>Bitget</b> ${money(bg)} (${nf(bg/t*100)}%)`:'';
-}
-
-/* ---------- 4.1 Simulador de precios ---------- */
-let S=Object.assign({Nvidia:0,Google:0,Bitcoin:0,dolar:0},LS('sim3')||{});
-const SL1=[['Nvidia','Precio de Nvidia',-60,100,'Mueve tu CEDEAR y tu token rNVDA'],['Google','Precio de Google',-60,100,'Mueve tu CEDEAR de Google'],
- ['Bitcoin','Precio de Bitcoin',-70,150,'Mueve tu Bitcoin en Bitget'],['dolar','Precio del dólar (en pesos)',-30,100,'Si sube, tus pesos valen menos en dólares, y tus CEDEARs valen más en pesos']];
-const ESC=[['Caída fuerte de todo',{Nvidia:-30,Google:-30,Bitcoin:-30,dolar:0}],['Se cae el cripto',{Nvidia:0,Google:0,Bitcoin:-40,dolar:0}],
- ['Suben las tecnológicas',{Nvidia:25,Google:25,Bitcoin:0,dolar:0}],['Devaluación',{Nvidia:0,Google:0,Bitcoin:0,dolar:30}],['Bitcoin se duplica',{Nvidia:0,Google:0,Bitcoin:100,dolar:0}],['Volver a hoy',{Nvidia:0,Google:0,Bitcoin:0,dolar:0}]];
-function slider(id,k,label,mn,mx,st,val,exp,dot){return `<div class="sl"><div class="h"><span>${dot?dotH(k)+' ':''}${label}</span><b id="${id}v_${k}"></b></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${val}" id="${id}_${k}" aria-label="${label.replace(/<[^>]*>/g,'').replace(/"/g,'')}">${exp?`<div class="e">${exp}</div>`:''}</div>`}
-function armar1(){
+/* ================= 5.1 Simulador de precios ================= */
+let S=Object.assign({conservador:0,consolidadas:0,crecimiento:0,cripto:0,dolar:0},LS('sim5')||{});
+const ESC=[['Caída fuerte de todo',{conservador:-5,consolidadas:-30,crecimiento:-40,cripto:-50,dolar:0}],['Se cae el cripto',{conservador:0,consolidadas:0,crecimiento:0,cripto:-40,dolar:0}],
+ ['Suben las tecnológicas',{conservador:0,consolidadas:20,crecimiento:35,cripto:0,dolar:0}],['Devaluación',{conservador:0,consolidadas:0,crecimiento:0,cripto:0,dolar:30}],
+ ['El cripto se duplica',{conservador:0,consolidadas:0,crecimiento:0,cripto:100,dolar:0}],['Volver a hoy',{conservador:0,consolidadas:0,crecimiento:0,cripto:0,dolar:0}]];
+function slider(id,k,label,mn,mx,st,val,exp,dot){return `<div class="sl"><div class="h"><span>${dot?dotC(k)+' ':''}${label}</span><b id="${id}v_${k}"></b></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${val}" id="${id}_${k}" aria-label="${label.replace(/<[^>]*>/g,'').replace(/"/g,'')}">${exp?`<div class="e">${exp}</div>`:''}</div>`}
+let SL1_SIG='';
+function armar1(it){
+ const g=porCat(it),keys=RIESGO.filter(c=>g[c]>0),sig=keys.map(k=>k+':'+it.filter(x=>x.cat===k).map(x=>x.n).join(',')).join('|');
+ if(sig===SL1_SIG&&$('sl1').children.length)return;SL1_SIG=sig;
  $('escenarios').innerHTML=ESC.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
- $('escenarios').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(S,ESC[+b.dataset.i][1]);SL1.forEach(([k])=>$('s1_'+k).value=S[k]);sim1()});
- $('sl1').innerHTML=SL1.map(([k,l,mn,mx,e])=>slider('s1',k,l,mn,mx,1,S[k],e,k!=='dolar')).join('');
- SL1.forEach(([k])=>$('s1_'+k).oninput=e=>{S[k]=+e.target.value;sim1()});
+ $('escenarios').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(S,ESC[+b.dataset.i][1]);[...keys,'dolar'].forEach(k=>$('s1_'+k).value=S[k]);sim1()});
+ const rng={conservador:[-30,30],consolidadas:[-60,100],crecimiento:[-70,150],cripto:[-80,200]};
+ $('sl1').innerHTML=keys.map(k=>slider('s1',k,CAT[k].n,rng[k][0],rng[k][1],1,S[k],'Cuánto suben o bajan: '+esc(it.filter(x=>x.cat===k).map(x=>x.n).join(', ')),true)).join('')+
+  slider('s1','dolar','Dólar (cuántos pesos cuesta)',-30,100,1,S.dolar,'Si sube, lo que tenés en pesos vale menos en dólares. Los CEDEARs suben en pesos, pero en dólares quedan igual.',false);
+ [...keys,'dolar'].forEach(k=>$('s1_'+k).oninput=e=>{S[k]=+e.target.value;sim1()});
 }
-function mult(k){const m=META[k];if(m.kind==='ars')return 1/(1+S.dolar/100);if(m.kind==='usdcash')return 1;return 1+(S[m.g]||0)/100}
+function multItem(x){ // cuánto cambia el valor en dólares
+ const d=1+S.dolar/100;
+ if(x.caja)return x.caja.cur==='ARS'?1/d:1;
+ const m=x.pos.m,s=1+(S[x.cat]||0)/100;
+ return m.cur==='USD'||m.cedLike?s:s/d;
+}
 function sim1(){
- SV('sim3',S);SL1.forEach(([k])=>$('s1v_'+k).innerHTML=`<span class="${cls(S[k])}">${pct(S[k],0)}</span>`);
- if(!D)return;
- const hoy=porGrupo(),nu={};GROUPS.forEach(x=>nu[x]=0);KEYS.forEach(k=>nu[META[k].g]+=valUsd(k)*mult(k));
- const t0=GROUPS.reduce((s,x)=>s+hoy[x],0),t1=GROUPS.reduce((s,x)=>s+nu[x],0);
- const M0=mep(),M1=M0?M0*(1+S.dolar/100):null;
- // en pesos se compara con el dólar nuevo
+ SV('sim5',S);
+ [...RIESGO,'dolar'].forEach(k=>{const e=$('s1v_'+k);if(e)e.innerHTML=`<span class="${cls(S[k])}">${pct(S[k],0)}</span>`});
+ const it=itemsCache;if(!it.length)return;
+ const hoy=porCat(it),nu={};CATS.forEach(c=>nu[c.id]=0);it.forEach(x=>nu[x.cat]+=x.usd*multItem(x));
+ const t0=total(it),t1=CATS.reduce((s,c)=>s+nu[c.id],0),M0=mep(),M1=M0?M0*(1+S.dolar/100):null;
  const v0=MON==='ARS'?t0*M0:t0,v1=MON==='ARS'?t1*M1:t1,d=v1-v0;
  $('r1Tot').textContent=money(t1,M1);
- $('r1Dif').innerHTML=Math.abs(d)<0.5?'<span class="mu">igual que hoy: mové alguna barra o elegí un caso de arriba</span>':`<span class="${cls(d)}">${(d>=0?'+':'−')+(MON==='ARS'?'$ ':'US$ ')+nf(Math.abs(d))} (${pct(v0?d/v0*100:0)})</span> <span class="sm mu">contra hoy</span>`;
+ $('r1Dif').innerHTML=Math.abs(d)<0.5?'<span class="mu">igual que hoy: mové alguna barra o elegí un caso de arriba</span>':`<span class="${cls(d)}">${(d>=0?'+':'−')+symM()+nf(Math.abs(d))} (${pct(v0?d/v0*100:0)})</span> <span class="sm mu">contra hoy</span>`;
  $('r1Otra').textContent=M1?(MON==='ARS'?`En dólares: US$ ${nf(t1)} (hoy US$ ${nf(t0)})`:`En pesos: $ ${nf(t1*M1)} (hoy $ ${nf(t0*M0)})`)+(S.dolar?` · dólar MEP a $ ${nf(M1)}`:''):'';
- const conv=(v,M)=>MON==='ARS'?v*M:v;
- const mx=Math.max(...GROUPS.map(x=>Math.max(conv(hoy[x],M0),conv(nu[x],M1))),1);
- $('r1Bars').innerHTML=GROUPS.filter(x=>hoy[x]>0).map(x=>{const a=conv(hoy[x],M0),b=conv(nu[x],M1),dd=b-a;
-  return `<div class="b"><span>${dotH(x)} ${x}</span><div class="track"><i class="now" style="width:${a/mx*100}%"></i><i class="new" style="width:${b/mx*100}%;background:${GCOL[x]}"></i></div><span class="num ${Math.abs(dd)<.5?'mu':cls(dd)}" style="text-align:right">${Math.abs(dd)<.5?'sin cambio':(dd>0?'+':'−')+(MON==='ARS'?'$ ':'US$ ')+nf(Math.abs(dd))}</span></div>`}).join('');
+ const cv=(v,M)=>MON==='ARS'?v*M:v,mx=Math.max(...CATS.map(c=>Math.max(cv(hoy[c.id],M0),cv(nu[c.id],M1))),1);
+ $('r1Bars').innerHTML=CATS.filter(c=>hoy[c.id]>0).map(c=>{const a=cv(hoy[c.id],M0),b=cv(nu[c.id],M1),dd=b-a;
+  return `<div class="b"><span>${dotC(c.id)} ${c.n}</span><div class="track"><i class="now" style="width:${a/mx*100}%"></i><i class="new" style="width:${b/mx*100}%;background:${c.c}"></i></div><span class="num ${Math.abs(dd)<.5?'mu':cls(dd)}" style="text-align:right">${Math.abs(dd)<.5?'sin cambio':(dd>0?'+':'−')+symM()+nf(Math.abs(dd))}</span></div>`}).join('');
 }
 
-/* ---------- 4.2 Reparto distinto ---------- */
-let TG=LS('target3')||null;
-function repartoHoy(){ // porcentajes enteros que suman 100 (método del mayor resto)
- const g=porGrupo(),t=total(),r={};if(!t){GROUPS.forEach(x=>r[x]=25);return r}
- const raw=GROUPS.map(x=>({x,v:g[x]/t*100}));raw.forEach(o=>r[o.x]=Math.floor(o.v));
- let rest=100-GROUPS.reduce((s,x)=>s+r[x],0);raw.sort((a,b)=>(b.v%1)-(a.v%1)).forEach(o=>{if(rest>0){r[o.x]++;rest--}});return r}
-function repartoActual(){if(!D)return;TG=repartoHoy();armar2();sim2()}
-function repartoIgual(){if(!D)return;TG={Nvidia:25,Google:25,Bitcoin:25,Efectivo:25};armar2();sim2()}
-function armar2(){
- if(!TG)TG=repartoHoy();
- $('sl2').innerHTML=GROUPS.map(x=>slider('s2',x,x+' <span class="sm mu">· '+GDESC[x]+'</span>',0,100,1,TG[x],'',true)).join('');
- GROUPS.forEach(x=>$('s2_'+x).oninput=e=>{TG[x]=+e.target.value;sim2()});
+/* ================= 5.2 Simular una compra o venta ================= */
+function claveDesdeTexto(txt){
+ txt=String(txt||'').trim();if(!txt)return null;
+ const m=txt.match(/\[(\w+):([A-Z0-9.]+)\]\s*$/);if(m)return m[1]+':'+m[2];
+ const sym=txt.toUpperCase().split(/[\s—]/)[0];if(!sym)return null;
+ const mias=Object.keys(posiciones()).find(k=>k.split(':')[1]===sym);if(mias)return mias;
+ if(D&&D.lista)for(const tipo of ['cedear','cripto','accion','bono','letra','on'])if(D.lista[tipo]&&D.lista[tipo][sym])return tipo+':'+sym;
+ const byName=Object.entries(NAMES).find(([s,n])=>n.toLowerCase()===txt.toLowerCase());if(byName&&byName[0]!==sym)return claveDesdeTexto(byName[0]);
+ return null;
 }
+let CATALOGO_OK=false;
+function llenarCatalogo(){
+ if(!D||!D.lista||CATALOGO_OK)return;CATALOGO_OK=true;const opts=[],ya=new Set();
+ const add=(tipo,sym)=>{const k=tipo+':'+sym;if(ya.has(k))return;ya.add(k);const m=meta(k);opts.push(`<option value="${esc(sym+' — '+m.n+' · '+TIPOS[tipo]+' ['+k+']')}">`)};
+ ST.ops.forEach(o=>{const [t,s]=o.k.split(':');add(t,s)});
+ ['cedear','cripto','accion','bono','letra','on'].forEach(t=>Object.keys(D.lista[t]||{}).forEach(s=>add(t,s)));
+ $('catalogo').innerHTML=opts.join('');
+}
+function barraCat(l,g,t){return `<div class="sm mu" style="margin-top:8px">${l}</div><div class="stack" style="margin:4px 0 6px">${CATS.filter(c=>g[c.id]>0).map(c=>`<i style="width:${t?g[c.id]/t*100:0}%;background:${c.c}" title="${c.n}"></i>`).join('')}</div>`}
+const CAIDA={conservador:.05,consolidadas:.3,crecimiento:.4,cripto:.5};
 function sim2(){
- if(!D||!tieneDatos())return;
- if(!TG||!$('s2_Nvidia'))armar2();
- SV('target3',TG);
- const sum=GROUPS.reduce((s,x)=>s+TG[x],0);
- GROUPS.forEach(x=>$('s2v_'+x).textContent=nf(TG[x])+'%');
- $('r2Suma').innerHTML=sum===0?'<span class="dn">Poné algún porcentaje en las barras.</span>':sum===100?'<span class="up">Suma 100% ✓</span>':`<span class="dn">Suma ${nf(sum)}%.</span> <span class="mu">Lo calculo como si fuera 100% (cada parte en proporción).</span> <a href="#" style="color:var(--ac)" onclick="ajustar();return false">Ajustar a 100%</a>`;
- if(!D||!sum)return;
- const g=porGrupo(),t=total(),w={};GROUPS.forEach(x=>w[x]=TG[x]/sum);
- const umbral=Math.max(1,t*0.006); // diferencias por redondeo no cuentan
- const mv=GROUPS.map(x=>({x,d:w[x]*t-g[x]})).filter(o=>Math.abs(o.d)>=umbral).sort((a,b)=>a.d-b.d);
- $('r2Moves').innerHTML=mv.length?mv.map(o=>o.x==='Efectivo'?
-   `<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Usar':'Guardar'} ${money(Math.abs(o.d))}</span><span>${dotH(o.x)} ${o.d<0?'del efectivo para comprar lo de arriba o abajo':'en efectivo, sin invertir'}</span>`:
-   `<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Vender':'Comprar'} ${money(Math.abs(o.d))}</span><span>${dotH(o.x)} de ${o.x}</span>`).join(''):'<span class="mu" style="grid-column:1/3">Ya tenés ese reparto. No hace falta mover nada.</span>';
- $('r2Nota').textContent=mv.length?'Son montos aproximados. No incluyen comisiones de IOL o Bitget ni lo que cuesta pasar de pesos a dólares. Para el gráfico de abajo, el efectivo cuenta como dólares guardados.':'';
- // backtest
- if(!SER||SER.dates.length<15){$('r2Chart').innerHTML='<text x="320" y="100" text-anchor="middle">Todavía no hay historial suficiente</text>';$('r2Cmp').innerHTML='';$('r2Per').textContent='';return}
- const i0=idxDesde(365),n=SER.dates.length,xs=SER.dates.slice(i0);
- const unit={};GROUPS.forEach(x=>{const s=SER.grupos[x];const b=s[i0];
-  if(x==='Efectivo')unit[x]=s.slice(i0).map(()=>1); // el efectivo se cuenta como dólares quietos
-  else if(b>0)unit[x]=s.slice(i0).map(v=>v/b);
-  else{ // no lo tenés: uso el precio de referencia
-   const P=SER.P,k=x==='Nvidia'?'NVDA':x==='Google'?'GOOGL':'BTC';const arr=P[k].slice(i0),m=SER.mep.slice(i0);
-   const raw=arr.map((v,i)=>x==='Bitcoin'?v:v/m[i]);const b0=raw.find(fin);unit[x]=raw.map(v=>fin(v)&&b0?v/b0:1)}});
- const wNow={},gt=GROUPS.reduce((s,x)=>s+SER.grupos[x][i0],0);GROUPS.forEach(x=>wNow[x]=gt?SER.grupos[x][i0]/gt:0);
- const curve=wt=>xs.map((_,i)=>GROUPS.reduce((s,x)=>s+wt[x]*(unit[x][i]??1),0)*t);
+ const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML='';return}
+ const k=claveDesdeTexto($('opSimAct').value),monto=parseNum($('opSimMonto').value),tipo=$('opSimTipo').value,pago=$('opSimPago').value,g0=porCat(it);
+ if(!k||!fin(monto)||monto<=0){$('r2').innerHTML=`<div class="mu sm">${$('opSimAct').value&&!k?'No encontré ese activo: elegilo de la lista.':'Elegí qué y poné un monto en dólares para ver cómo queda.'}</div>${barraCat('Hoy',g0,t)}`;return}
+ const cat=catDe(k),m=meta(k),g1={...g0};let aviso='',mto=monto;
+ const tiene=it.filter(x=>x.id===k).reduce((s,x)=>s+x.usd,0);
+ if(tipo==='venta'&&mto>tiene+0.01){aviso=tiene?`Solo tenés ${money(tiene)} de ${esc(m.n)}: calculo con eso.`:`No tenés ${esc(m.n)} para vender.`;mto=tiene}
+ if(tipo==='compra'&&pago==='liq'&&mto>g0.liquidez+0.01)aviso=`Tu efectivo es ${money(g0.liquidez)}: te faltarían ${money(mto-g0.liquidez)}.`;
+ if(tipo==='compra'){g1[cat]+=mto;if(pago==='liq')g1.liquidez=Math.max(0,g1.liquidez-mto)}else{g1[cat]-=mto;g1.liquidez+=mto}
+ const t1=CATS.reduce((s,c)=>s+g1[c.id],0);
+ const filas=CATS.filter(c=>g0[c.id]>0||g1[c.id]>0).map(c=>{const a=t?g0[c.id]/t*100:0,b=t1?g1[c.id]/t1*100:0;
+  return `<tr><td>${dotC(c.id)} ${c.n}</td><td>${nf(a)}%</td><td><b class="${Math.abs(b-a)>=0.5?(b>a?'up':'dn'):''}">${nf(b)}%</b></td>${ST.obj?`<td class="mu">${nf(ST.obj[c.id])}%</td>`:''}</tr>`}).join('');
+ const caida=gg=>RIESGO.reduce((s,c)=>s+gg[c]*CAIDA[c],0);
+ const px=precioDe(k),cant=px&&px.precio?(m.cur==='USD'?mto:mto*mep())/(px.precio/m.div):null;
+ $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+
+  `<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`+
+  barraCat('Hoy',g0,t)+barraCat('Después',g1,t1)+
+  `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>Después</th>${ST.obj?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
+  <div class="sm" style="margin-top:10px">Efectivo disponible después: <b>${money(g1.liquidez)}</b></div>
+  <div class="sm mu" style="margin-top:4px">Si viniera una caída fuerte (como el caso "Caída fuerte de todo") perderías <b style="color:var(--tx)">${money(caida(g0))}</b> con lo de hoy y <b style="color:var(--tx)">${money(caida(g1))}</b> después de esta operación.</div>`;
+}
+
+/* ================= 5.3 Reparto / objetivo ================= */
+let TG=LS('target5')||null;
+function repartoHoy(it){const g=porCat(it),t=total(it),r={};if(!t){CATS.forEach(c=>r[c.id]=20);return r}
+ const raw=CATS.map(c=>({x:c.id,v:g[c.id]/t*100}));raw.forEach(o=>r[o.x]=Math.floor(o.v));
+ let rest=100-CATS.reduce((s,c)=>s+r[c.id],0);raw.sort((a,b)=>(b.v%1)-(a.v%1)).forEach(o=>{if(rest>0){r[o.x]++;rest--}});return r}
+function objActual(){TG=repartoHoy(itemsCache);armar3();sim3()}
+function objGuardado(){if(ST.obj){TG={...ST.obj};armar3();sim3()}}
+function guardarObjetivo(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0);if(sum!==100){$('objEst').innerHTML='<span class="dn">Tiene que sumar 100%. Tocá "Ajustar a 100%".</span>';return}
+ ST.obj={...TG};guardarST();pintarTodo();$('objEst').innerHTML='<span class="up">Guardado. Lo ves arriba, en "Dónde está mi plata".</span>'}
+function borrarObjetivo(){ST.obj=null;guardarST();pintarTodo();$('objEst').innerHTML='<span class="mu">Objetivo borrado.</span>'}
+function armar3(){
+ if(!TG||CATS.some(c=>!fin(TG[c.id])))TG=ST.obj?{...ST.obj}:repartoHoy(itemsCache);
+ $('sl3').innerHTML=CATS.map(c=>slider('s3',c.id,c.n+` <span class="sm mu">· ${c.d}</span>`,0,100,1,TG[c.id],'',true)).join('');
+ CATS.forEach(c=>$('s3_'+c.id).oninput=e=>{TG[c.id]=+e.target.value;sim3()});
+}
+function ajustar(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0)||1;let acc=0;CATS.forEach((c,i)=>{if(i<CATS.length-1){TG[c.id]=Math.round(TG[c.id]/sum*100);acc+=TG[c.id]}else TG[c.id]=Math.max(0,100-acc)});armar3();sim3()}
+function sim3(){
+ const it=itemsCache;if(!it.length)return;if(!TG||!$('s3_liquidez'))armar3();
+ SV('target5',TG);$('btnObjG').hidden=!ST.obj;$('btnObjB').hidden=!ST.obj;
+ const sum=CATS.reduce((s,c)=>s+TG[c.id],0);CATS.forEach(c=>$('s3v_'+c.id).textContent=nf(TG[c.id])+'%');
+ $('r3Suma').innerHTML=sum===0?'<span class="dn">Poné algún porcentaje en las barras.</span>':sum===100?'<span class="up">Suma 100% ✓</span>':`<span class="dn">Suma ${nf(sum)}%.</span> <span class="mu">Lo calculo como si fuera 100%.</span> <a href="#" style="color:var(--ac)" onclick="ajustar();return false">Ajustar a 100%</a>`;
+ if(!sum)return;
+ const g=porCat(it),t=total(it),w={};CATS.forEach(c=>w[c.id]=TG[c.id]/sum);
+ const umbral=Math.max(1,t*0.006);
+ const mv=CATS.map(c=>({c:c.id,d:w[c.id]*t-g[c.id]})).filter(o=>Math.abs(o.d)>=umbral).sort((a,b)=>a.d-b.d);
+ $('r3Moves').innerHTML=mv.length?mv.map(o=>o.c==='liquidez'?`<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Usar':'Guardar'} ${money(Math.abs(o.d))}</span><span>${dotC(o.c)} ${o.d<0?'de tu efectivo para invertir':'en efectivo, sin invertir'}</span>`:
+  `<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Vender':'Comprar'} ${money(Math.abs(o.d))}</span><span>${dotC(o.c)} de ${CAT[o.c].n}</span>`).join(''):'<span class="mu" style="grid-column:1/3">Ya tenés ese reparto. No hace falta mover nada.</span>';
+ $('r3Nota').textContent=mv.length?'Montos aproximados, sin comisiones.':'';
+ if(!SER||SER.dates.length<15){$('r3Chart').innerHTML='<text x="320" y="100" text-anchor="middle">Cargando historial…</text>';$('r3Cmp').innerHTML='';$('r3Per').textContent='';return}
+ const i0=idxDesde(365),xs=SER.dates.slice(i0),usados=[],unit={};
+ CATS.forEach(c=>{const s=SER.cat[c.id],b=s[i0];
+  if(c.id==='liquidez')unit[c.id]=xs.map(()=>1); // el efectivo cuenta como dólares quietos
+  else if(b>0)unit[c.id]=s.slice(i0).map(v=>v/b);
+  else if(SER.ref[c.id]){const r=SER.ref[c.id].slice(i0),b0=r.find(fin);unit[c.id]=r.map(v=>fin(v)&&b0?v/b0:1);if(w[c.id]>0)usados.push(c.id)}
+  else unit[c.id]=xs.map(()=>1)});
+ const g0=CATS.reduce((s,c)=>s+SER.cat[c.id][i0],0),wNow={};CATS.forEach(c=>wNow[c.id]=g0?SER.cat[c.id][i0]/g0:0);
+ const curve=wt=>xs.map((_,i)=>CATS.reduce((s,c)=>s+wt[c.id]*(unit[c.id][i]??1),0)*t);
  const a=curve(wNow),b=curve(w);
  const dd=arr=>{let pk=arr[0],m=0;arr.forEach(v=>{pk=Math.max(pk,v);m=Math.min(m,v/pk-1)});return m*100};
  const ret=arr=>(arr[arr.length-1]/arr[0]-1)*100;
- $('r2Per').textContent=`(desde el ${fFecha(xs[0])}, si hubieras arrancado con ${money(t)})`;
- lineChart($('r2Chart'),{xs,h:200,lines:[{v:b,c:'#5aa9ff'},{v:a,c:'#8a96a6',w:1.6}],fmtX:ejeF(xs),fmtY:v=>(MON==='ARS'?'$':'US$')+' '+fmtK(MON==='ARS'?v*mep():v)});
+ $('r3Per').textContent=`(desde el ${fFecha(xs[0])}, arrancando con ${money(t)})`;
+ lineChart($('r3Chart'),{xs,h:200,lines:[{v:b,c:'#5aa9ff'},{v:a,c:'#8a96a6',w:1.6}],fmtX:ejeF(xs),fmtY:v=>symM()+fmtK(MON==='ARS'?v*mep():v)});
  const box=(l,v,c)=>`<div><div class="l">${l}</div><div class="v ${c||''}">${v}</div></div>`;
- $('r2Cmp').innerHTML=box('Resultado con el reparto de hoy',pct(ret(a)),cls(ret(a)))+box('Resultado con el reparto nuevo',pct(ret(b)),cls(ret(b)))+
-  box('Peor caída con el reparto de hoy',pct(dd(a)),'dn')+box('Peor caída con el reparto nuevo',pct(dd(b)),'dn')+
-  `<div style="grid-column:1/-1" class="sm mu"><b>Peor caída</b>: lo máximo que llegó a bajar desde un pico antes de recuperarse. Sirve para ver cuánto te tendrías que bancar en un mal momento.</div>`;
+ $('r3Cmp').innerHTML=box('Resultado con el reparto de hoy',pct(ret(a)),cls(ret(a)))+box('Resultado con el reparto nuevo',pct(ret(b)),cls(ret(b)))+box('Peor caída con el reparto de hoy',pct(dd(a)),'dn')+box('Peor caída con el reparto nuevo',pct(dd(b)),'dn');
+ const refN={consolidadas:'Google',crecimiento:'Nvidia',cripto:'Bitcoin'};
+ $('r3Ref').innerHTML=`Lo que pasó antes no asegura lo que va a pasar: sirve para ver cuánto se mueve cada reparto. En este gráfico el efectivo cuenta como dólares quietos.${usados.length?' Para los tipos que no tenés uso como referencia: '+usados.map(c=>CAT[c].n+' = '+refN[c]).join(', ')+'.':''}${w.conservador>0&&!(SER.cat.conservador[i0]>0)?' Conservador sin datos cuenta como dólares quietos.':''}`;
 }
-function ajustar(){const sum=GROUPS.reduce((s,x)=>s+TG[x],0)||1;let acc=0;GROUPS.forEach((x,i)=>{if(i<GROUPS.length-1){TG[x]=Math.round(TG[x]/sum*100);acc+=TG[x]}else TG[x]=Math.max(0,100-acc)});armar2();sim2()}
 
-/* ---------- 4.3 Futuro ---------- */
-let TT=Object.assign({Nvidia:8,Google:8,Bitcoin:8,Efectivo:0,aporte:0,anios:5},LS('tiempo3')||{});
-const SL3=[['Nvidia','Nvidia, por año',-30,60,1,'%',1],['Google','Google, por año',-30,60,1,'%',1],['Bitcoin','Bitcoin, por año',-50,100,1,'%',1],['Efectivo','Efectivo, por año',-30,20,1,'%',1],
- ['aporte','Lo que sumo por mes',0,2000,10,'US$',0],['anios','Cuántos años',1,20,1,'',0]];
-function armar3(){
- $('sl3').innerHTML=SL3.map(([k,l,mn,mx,st,,d])=>slider('s3',k,l,mn,mx,st,TT[k],k==='aporte'?'Se reparte en la misma proporción que tenés hoy':k==='Efectivo'?'Con pesos suele ser negativo en dólares si sube el dólar':'',d)).join('');
- SL3.forEach(([k])=>$('s3_'+k).oninput=e=>{TT[k]=+e.target.value;sim3()});
+/* ================= 5.4 Futuro ================= */
+let TT=Object.assign({liquidez:0,conservador:4,consolidadas:8,crecimiento:10,cripto:10,aporte:0,anios:5},LS('tiempo5')||{});
+const SL4=[...CATS.map(c=>[c.id,c.n+', por año',-30,c.id==='cripto'?100:60,1,'%',c.id==='liquidez'?'En dólares, 0%. Si está en pesos suele perder valor en dólares.':'']),['aporte','Lo que sumo por mes',0,3000,10,'US$','Se reparte como tenés hoy lo invertido'],['anios','Cuántos años',1,20,1,'','']];
+function armar4(){
+ $('sl4').innerHTML=SL4.map(([k,l,mn,mx,st,u,e])=>slider('s4',k,l,mn,mx,st,TT[k],e,!!CAT[k])).join('');
+ SL4.forEach(([k])=>$('s4_'+k).oninput=e=>{TT[k]=+e.target.value;sim4()});
 }
-function serieF(delta){const g=porGrupo(),tot=GROUPS.reduce((s,x)=>s+g[x],0),w={},v={},out=[tot],ap=[tot];
- GROUPS.forEach(x=>{w[x]=tot?g[x]/tot:.25;v[x]=g[x]});let apAcc=tot;
- for(let y=1;y<=TT.anios;y++){GROUPS.forEach(x=>{const r=Math.max(-.99,(TT[x]+(x==='Efectivo'?0:delta))/100),mr=Math.pow(1+r,1/12)-1;for(let m=0;m<12;m++)v[x]=Math.max(0,v[x]*(1+mr)+TT.aporte*w[x])});
-  apAcc+=TT.aporte*12;out.push(GROUPS.reduce((s,x)=>s+v[x],0));ap.push(apAcc)}
- return{out,ap}}
-function sim3(){
- SV('tiempo3',TT);
- SL3.forEach(([k,,,,,u])=>$('s3v_'+k).innerHTML=u==='%'?`<span class="${cls(TT[k])}">${pct(TT[k],0)}</span>`:u==='US$'?'US$ '+nf(TT[k]):TT[k]+(TT[k]===1?' año':' años'));
- if(!D)return;
+function serieF(delta){const it=itemsCache,g=porCat(it),inv=RIESGO.reduce((s,c)=>s+g[c],0),w={},v={},out=[],ap=[];let tot=total(it),acc=tot;
+ CATS.forEach(c=>{w[c.id]=c.id==='liquidez'?0:inv?g[c.id]/inv:(c.id==='consolidadas'?1:0);v[c.id]=g[c.id]});out.push(tot);ap.push(tot);
+ for(let y=1;y<=TT.anios;y++){CATS.forEach(c=>{const r=Math.max(-.99,(TT[c.id]+(c.id==='liquidez'?0:delta))/100),mr=Math.pow(1+r,1/12)-1;for(let m=0;m<12;m++)v[c.id]=Math.max(0,v[c.id]*(1+mr)+TT.aporte*w[c.id])});
+  acc+=TT.aporte*12;out.push(CATS.reduce((s,c)=>s+v[c.id],0));ap.push(acc)}return{out,ap}}
+function sim4(){
+ if(!$('s4_anios'))armar4();SV('tiempo5',TT);
+ SL4.forEach(([k,,,,,u])=>{const e=$('s4v_'+k);if(e)e.innerHTML=u==='%'?`<span class="${cls(TT[k])}">${pct(TT[k],0)}</span>`:u==='US$'?'US$ '+nf(TT[k]):TT[k]+(TT[k]===1?' año':' años')});
+ if(!itemsCache.length)return;
  const {out:b,ap}=serieF(0),lo=serieF(-10).out,hi=serieF(10).out,n=TT.anios,t1=b[n],puse=ap[n],gan=t1-puse;
- $('r3Lbl').textContent=`En ${n} ${n===1?'año':'años'} tendrías`;
- $('r3Tot').textContent='US$ '+nf(t1);
- $('r3Dif').innerHTML=`<span class="${cls(gan)}">${gan>=0?'+':'−'}US$ ${nf(Math.abs(gan))} de ${gan>=0?'ganancia':'pérdida'}</span>`;
- $('r3Rango').innerHTML=`Pusiste en total US$ ${nf(puse)} (lo de hoy${TT.aporte?' + lo que sumás':''}). Peor caso: US$ ${nf(lo[n])} · mejor caso: US$ ${nf(hi[n])}.<br><span class="fa">El futuro lo muestro siempre en dólares: en pesos depende de cuánto suba el dólar.</span>`;
+ $('r4Lbl').textContent=`En ${n} ${n===1?'año':'años'} tendrías`;$('r4Tot').textContent='US$ '+nf(t1);
+ $('r4Dif').innerHTML=`<span class="${clsM(gan)}">${gan>=0?'+':'−'}US$ ${nf(Math.abs(gan))} de ${gan>=0?'ganancia':'pérdida'}</span>`;
+ $('r4Rango').innerHTML=`Pusiste en total US$ ${nf(puse)} (lo de hoy${TT.aporte?' + lo que sumás':''}). Peor caso: US$ ${nf(lo[n])} · mejor caso: US$ ${nf(hi[n])}.<br><span class="fa">El futuro lo muestro siempre en dólares.</span>`;
  const xs=[...Array(n+1).keys()];
- lineChart($('r3Chart'),{xs,lines:[{v:b,c:'#5aa9ff',w:2.6},...(TT.aporte?[{v:ap,c:'#8a96a6',dash:true,w:1.5}]:[])],band:[lo,hi],zero:true,
-  fmtX:x=>x===0?'hoy':'año '+x,fmtY:v=>'US$ '+fmtK(v),tipEl:$('r3Tip'),tipFmt:i=>`${i===0?'Hoy':'Año '+i}: <b>US$ ${nf(b[i])}</b>`});
- $('r3LegAp').style.display=TT.aporte?'':'none';
+ lineChart($('r4Chart'),{xs,lines:[{v:b,c:'#5aa9ff',w:2.6},...(TT.aporte?[{v:ap,c:'#8a96a6',dash:true,w:1.5}]:[])],band:[lo,hi],zero:true,fmtX:x=>x===0?'hoy':'año '+x,fmtY:v=>'US$ '+fmtK(v),tipEl:$('r4Tip'),tipFmt:i=>`${i===0?'Hoy':'Año '+i}: <b>US$ ${nf(b[i])}</b>`});
+ $('r4LegAp').style.display=TT.aporte?'':'none';
 }
-let TAB=LS('tab3')||1;
-function tab(t){TAB=t;SV('tab3',t);[1,2,3].forEach(i=>{$('p'+i).hidden=i!==t;$('t'+i).classList.toggle('on',i===t)});if(t===2)sim2();if(t===3)sim3()}
+let TAB=LS('tab5')||1;
+function tab(t){TAB=t;SV('tab5',t);[1,2,3,4].forEach(i=>{$('p'+i).hidden=i!==t;$('t'+i).classList.toggle('on',i===t)});if(t===2)sim2();if(t===3)sim3();if(t===4)sim4()}
 
-/* ---------- Tenencias ---------- */
-function pintarTabla(){
- $('tabla').innerHTML='<tr><th>Qué</th><th>Cantidad</th><th>Pagué por unidad</th><th>Precio hoy</th><th>Cambio hoy</th><th>Vale hoy</th><th>Gané / perdí</th></tr>'+KEYS.map(k=>{
-  const m=META[k],h=H[k],a=D&&D.assets[k],px=precio(k),cash=m.kind==='ars'||m.kind==='usdcash',M=mep();
-  const sym=m.cur==='ARS'?'$ ':'US$ ';let g='';
-  if(!cash&&h.cost&&h.q&&px!=null){const gl=(px-h.cost)*h.q;g=`<span class="${cls(gl)}">${gl>=0?'+':'−'}${sym}${nf(Math.abs(gl))}<br><span class="sm">${pct((px/h.cost-1)*100)}</span></span>`}
-  return `<tr><td><b>${m.n}</b><div class="sm mu">${m.sub}</div></td>
-  <td><input type="text" inputmode="decimal" autocomplete="off" value="${h.q?String(h.q).replace('.',','):''}" placeholder="0" aria-label="Cantidad de ${m.n}" data-k="${k}" data-f="q"></td>
-  <td>${cash?'<span class="fa">—</span>':`<input type="text" inputmode="decimal" autocomplete="off" value="${h.cost!=null?String(h.cost).replace('.',','):''}" placeholder="?" aria-label="Precio pagado por ${m.n}" data-k="${k}" data-f="cost">`}</td>
-  <td>${cash?'<span class="fa">—</span>':sym+nf(px,2)}${a&&a.viejo?'<div class="sm dn">sin actualizar</div>':''}</td>
-  <td class="${a&&fin(a.var_dia)?cls(a.var_dia):''}">${a&&fin(a.var_dia)?pct(a.var_dia):''}</td>
-  <td>${money(valUsd(k))}</td><td>${g||'<span class="fa">—</span>'}</td></tr>`}).join('');
- $('tabla').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const v=parseNum(inp.value);const k=inp.dataset.k,f=inp.dataset.f;
-  if(f==='q')H[k].q=fin(v)&&v>0?v:0;else H[k].cost=fin(v)&&v>0?v:null;SV('hold2',H);armarSerie();TG=null;pintarTodo()});
+/* ================= 7. Editor ================= */
+function pintarTabla(P){
+ const ps=Object.values(P).filter(p=>p.q>0);
+ $('tabla').innerHTML=ps.length?'<tr><th>Qué</th><th>Tipo</th><th>Cantidad</th><th>Precio promedio de compra</th><th>Precio hoy</th><th>Vale hoy</th><th>Gané / perdí (en dólares)</th></tr>'+ps.map(p=>{
+  const s=p.m.cur==='ARS'?'$ ':'US$ ',pr=p.q?p.costoCur/p.q*p.m.div:null,gan=p.valUsd-p.costoUsd,arsP=p.m.cur==='ARS'&&p.costoCur?(p.valCur/p.costoCur-1)*100:null;
+  return `<tr><td><b>${esc(p.m.n)}</b><div class="xs mu">${esc(p.m.sym)} · ${esc(p.m.sub)}</div></td>
+  <td><select class="in" data-cat="${esc(p.k)}" aria-label="Tipo de ${esc(p.m.n)}">${RIESGO.map(c=>`<option value="${c}"${c===p.cat?' selected':''}>${CAT[c].n}</option>`).join('')}</select></td>
+  <td>${nfx(p.q)}</td><td>${p.sinPrecio?'<span class="fa">falta</span>':s+nf(pr,2)}</td>
+  <td>${p.px?s+nf(p.px.precio,2):'<span class="dn">sin precio</span>'}${p.px&&fin(p.px.var)?`<div class="xs ${cls(p.px.var)}">${pct(p.px.var,2)} hoy</div>`:''}</td>
+  <td>${money(p.valUsd)}</td>
+  <td>${p.sinPrecio?'<span class="fa">—</span>':`<span class="${clsM(gan)}">${moneyS(gan)}<br><span class="sm">${pct(p.costoUsd?gan/p.costoUsd*100:0)}</span></span>${arsP!=null?`<div class="xs fa">en pesos ${pct(arsP)}</div>`:''}`}</td></tr>`}).join(''):'<tr><td class="mu">Todavía no cargaste inversiones. Registrá una compra abajo.</td></tr>';
+ $('tabla').querySelectorAll('select[data-cat]').forEach(s=>s.onchange=()=>{const k=s.dataset.cat;if(s.value===meta(k).defCat)delete ST.cats[k];else ST.cats[k]=s.value;guardarST();armarSerie();pintarTodo()});
+ $('cajaT').innerHTML=ST.cash.length?'<tr><th>Nombre</th><th>Moneda</th><th>Monto</th><th>En dólares</th><th></th></tr>'+ST.cash.map(c=>`<tr>
+  <td><input class="in" style="width:100%;min-width:130px;text-align:left" value="${esc(c.n)}" data-cn="${c.id}" aria-label="Nombre"></td>
+  <td><select class="in" data-cc="${c.id}" aria-label="Moneda"><option value="ARS"${c.cur==='ARS'?' selected':''}>Pesos</option><option value="USD"${c.cur==='USD'?' selected':''}>Dólares</option></select></td>
+  <td><input class="in" inputmode="decimal" value="${c.q?nf(c.q,2):''}" placeholder="0" data-cq="${c.id}" aria-label="Monto"></td>
+  <td>US$ ${nf(cajaUsd(c))}</td><td><button class="x" title="Borrar" data-cx="${c.id}">✕</button></td></tr>`).join(''):'<tr><td class="mu">Sin efectivo cargado.</td></tr>';
+ const C=id=>ST.cash.find(c=>c.id===id);
+ $('cajaT').querySelectorAll('[data-cn]').forEach(e=>e.onchange=()=>{C(e.dataset.cn).n=e.value.slice(0,40)||'Efectivo';guardarST();pintarTodo()});
+ $('cajaT').querySelectorAll('[data-cc]').forEach(e=>e.onchange=()=>{C(e.dataset.cc).cur=e.value;guardarST();armarSerie();pintarTodo()});
+ $('cajaT').querySelectorAll('[data-cq]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value);C(e.dataset.cq).q=fin(v)&&v>0?v:0;guardarST();armarSerie();pintarTodo()});
+ $('cajaT').querySelectorAll('[data-cx]').forEach(e=>e.onclick=()=>{const c=C(e.dataset.cx);if(c&&c.q>0&&!confirm(`¿Borrar "${c.n}"?`))return;ST.cash=ST.cash.filter(x=>x.id!==e.dataset.cx);guardarST();armarSerie();pintarTodo()});
+ const ops=[...ST.ops].sort((a,b)=>(b.fecha||'9')<(a.fecha||'9')?-1:1);
+ $('opsT').innerHTML=ops.length?'<tr><th>Fecha</th><th>Qué</th><th>Operación</th><th>Cantidad</th><th>Precio</th><th>Comisión</th><th></th></tr>'+ops.map(o=>{const m=meta(o.k),s=m.cur==='ARS'?'$ ':'US$ ';
+  return `<tr><td><input class="in" type="date" value="${o.fecha}" max="${hoyISO()}" data-of="${o.id}" style="width:140px;text-align:left" aria-label="Fecha">${o.fecha?'':'<div class="xs wa">sin fecha</div>'}</td>
+  <td>${esc(m.n)}<div class="xs mu">${esc(m.sym)}</div></td><td class="${o.tipo==='compra'?'':'wa'}">${o.tipo==='compra'?'Compra':'Venta'}</td><td>${nfx(o.q)}</td>
+  <td>${o.precio==null?`<input class="in" inputmode="decimal" placeholder="falta" data-op="${o.id}" aria-label="Precio">`:s+nf(o.precio,2)}</td><td>${o.com?s+nf(o.com,2):'—'}</td>
+  <td><button class="x" title="Borrar" data-ox="${o.id}">✕</button></td></tr>`}).join(''):'<tr><td class="mu">Sin compras ni ventas.</td></tr>';
+ const O=id=>ST.ops.find(o=>o.id===id);
+ $('opsT').querySelectorAll('[data-of]').forEach(e=>e.onchange=()=>{const v=e.value;if(v&&v>hoyISO()){alert('La fecha no puede ser futura.');e.value=O(e.dataset.of).fecha;return}O(e.dataset.of).fecha=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';guardarST();pintarTodo()});
+ $('opsT').querySelectorAll('[data-op]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value);if(fin(v)&&v>0){O(e.dataset.op).precio=v;guardarST();pintarTodo()}});
+ $('opsT').querySelectorAll('[data-ox]').forEach(e=>e.onclick=()=>{const o=O(e.dataset.ox);if(!confirm(`¿Borrar esta ${o.tipo} de ${meta(o.k).n}?`))return;ST.ops=ST.ops.filter(x=>x.id!==o.id);guardarST();armarSerie();pintarTodo()});
+}
+function agregarCaja(){ST.cash.push({id:uid(),n:'Efectivo',cur:'USD',q:0});guardarST();pintarTodo();const a=document.querySelectorAll('[data-cq]');if(a.length)a[a.length-1].focus()}
+function guardarOp(){
+ const k=claveDesdeTexto($('fAct').value),tipo=$('fTipo').value,fecha=$('fFecha').value,q=parseNum($('fQ').value),pr=parseNum($('fP').value),com=parseNum($('fCom').value);
+ const err=t=>{$('fEst').innerHTML=`<span class="dn">${t}</span>`};
+ if(!k)return err('No encontré ese activo. Escribí el símbolo (por ejemplo GOOGL, AL30, BTC) y elegilo de la lista.');
+ if(!fin(q)||q<=0)return err('Poné una cantidad mayor a cero.');
+ if(!fin(pr)||pr<=0)return err('Poné el precio por unidad.');
+ if(fecha&&fecha>hoyISO())return err('La fecha no puede ser futura.');
+ if(tipo==='venta'){const p=posiciones()[k];if(!p||p.q+1e-9<q)return err(`No tenés tanta cantidad para vender (tenés ${nfx(p?p.q:0)}).`)}
+ ST.ops.push({id:uid(),k,tipo,fecha:fecha||'',q,precio:pr,com:fin(com)&&com>0?com:0});guardarST();
+ $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(meta(k).n)}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
+ ['fQ','fP','fCom'].forEach(i=>$(i).value='');cargarHistNecesarios();pintarTodo();
+}
+function ayudaForm(){
+ const k=claveDesdeTexto($('fAct').value);if(!k){$('fPLbl').textContent='Precio por unidad';$('fP').placeholder='Ej: 7.900';return}
+ const m=meta(k),px=precioDe(k);$('fPLbl').textContent=`Precio ${m.div===100?'cada 100 nominales':'por unidad'}, en ${m.cur==='ARS'?'pesos':'dólares'}`;
+ $('fP').placeholder=px?'hoy: '+nf(px.precio,2):'';
 }
 function copiarLink(){
- const data=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(H)))));
- const url=location.origin+location.pathname+'#d='+data;
- const ok=()=>{$('linkEst').innerHTML='<span class="up">Link copiado.</span> Mandátelo a vos mismo (por ejemplo, a tu chat de "Mensajes guardados") y abrilo en el otro dispositivo. No lo compartas: tiene tus cantidades.'};
+ const url=location.origin+location.pathname+'#d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ST)))));
+ const ok=()=>{$('linkEst').innerHTML='<span class="up">Link copiado.</span> Mandátelo a vos mismo y abrilo en el otro dispositivo. No lo compartas: tiene tus datos. Si después cambiás algo, copialo de nuevo.'};
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(url).then(ok,()=>prompt('Copiá este link',url));else prompt('Copiá este link',url);
 }
 function pintarSetup(){
- $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Para calcular todo necesito saber cuánto tenés de cada cosa. Lo cargás una sola vez y queda guardado solo en este dispositivo. Si tenés tu link personal, abrilo y se carga solo.</div><button class="btn" onclick="$('detTen').open=true;setTimeout(()=>$('detTen').scrollIntoView({behavior:'smooth'}),50)">Cargar mis cantidades</button></section>`;
+ $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Registrá tus compras y tu efectivo. Se guarda solo en este dispositivo. Si tenés tu link personal, abrilo y se carga solo.</div><button class="btn" onclick="$('detTen').open=true;setTimeout(()=>$('detTen').scrollIntoView({behavior:'smooth'}),50)">Cargar mis inversiones</button></section>`;
 }
 
-/* ---------- Dólares ---------- */
+/* ================= Dólares, noticias, Telegram ================= */
 function pintarDolares(){
- const f=D.fx,rows=[['mep','MEP','El que comprás en la bolsa (IOL). Es el que usa el tablero.'],['ccl','CCL','Para mandar dólares afuera. Lo usan los CEDEARs.'],['blue','Blue','El de la calle, informal.'],['oficial','Oficial','El del banco.'],['cripto','Cripto','Comprando USDT o similares.'],['tarjeta','Tarjeta','Pagos en dólares con tarjeta.']];
- $('dolares').innerHTML='<tr><th>Dólar</th><th>Un dólar cuesta</th></tr>'+rows.filter(r=>f[r[0]]).map(([k,n,e])=>`<tr><td><b>${n}</b><div class="sm mu">${e}</div></td><td>$ ${nf(f[k].venta,2)}${f[k].viejo?'<div class="sm dn">sin actualizar</div>':''}</td></tr>`).join('')+
+ const f=FX,rows=[['mep','MEP','El que comprás en la bolsa (IOL). Es el que usa el tablero.'],['ccl','CCL','Para mandar dólares afuera. Lo usan los CEDEARs.'],['blue','Blue','El de la calle, informal.'],['oficial','Oficial','El del banco.'],['cripto','Cripto','Comprando USDT o similares.'],['tarjeta','Tarjeta','Pagos en dólares con tarjeta.']];
+ $('dolares').innerHTML='<tr><th>Dólar</th><th>Un dólar cuesta</th></tr>'+rows.filter(r=>f[r[0]]).map(([k,n,e])=>`<tr><td><b>${n}</b><div class="sm mu">${e}</div></td><td>$ ${nf(f[k].venta,2)}</td></tr>`).join('')+
   (f.ccl&&f.mep?`<tr><td><b>Brecha CCL / MEP</b><div class="sm mu">Cuánto más caro está el CCL que el MEP</div></td><td>${pct((f.ccl.venta/f.mep.venta-1)*100)}</td></tr>`:'');
 }
-
-/* ---------- Noticias ---------- */
 let SOLO=LS('solo')!==false;
-const TAGS=[['Nvidia',/nvidia|nvda/i],['Google',/google|alphabet|googl/i],['Bitcoin',/bitcoin|\bbtc\b|cripto|crypto/i],['Dólar',/\bd[oó]lar\b|\bcepo\b|brecha cambiaria|devalu/i],['Banco Central',/bcra|banco central/i],['Fed (EE.UU.)',/\bfed\b|reserva federal|powell|federal reserve/i]];
 function setNews(v){SOLO=v;SV('solo',v);pintarNoticias()}
 function hace(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);if(!fin(m))return'';return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:m<2880?'ayer':new Date(iso).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}
 function pintarNoticias(){
- $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);
- if(!D)return;
- const it=(D.noticias||[]).filter(i=>!SOLO||i.importante).slice(0,SOLO?15:40);
- $('news').innerHTML=it.map(i=>{const tags=TAGS.filter(([,r])=>r.test(i.titulo)).map(([n])=>`<span class="tag">${n}</span>`).join('');
+ $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
+ const mios=[...new Set(itemsCache.filter(x=>x.pos).flatMap(x=>[x.emp,x.pos.m.under]))].filter(s=>s&&s.length>2);
+ const reM=mios.length?new RegExp('\\b('+mios.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i'):null;
+ const TAGS=[['Dólar',/\bd[oó]lar\b|\bcepo\b|brecha cambiaria|devalu/i],['Banco Central',/bcra|banco central/i],['Fed (EE.UU.)',/\bfed\b|reserva federal|powell|federal reserve/i],['Cripto',/bitcoin|\bbtc\b|cripto|crypto|ethereum/i]];
+ const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,imp:i.importante||!!mine}}).filter(i=>!SOLO||i.imp).slice(0,SOLO?15:40);
+ $('news').innerHTML=it.map(i=>{const tags=(i.mine?[`<span class="tag" style="color:var(--tx)">Lo tuyo: ${esc(i.mine)}</span>`]:[]).concat(TAGS.filter(([,r])=>r.test(i.titulo)).map(([n])=>`<span class="tag">${n}</span>`)).join('');
   return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
-
-/* ---------- Telegram ---------- */
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';
  const url=`https://github.com/${own}/${repo}/settings/secrets/actions`;
  $('tgEstado').innerHTML=on?'<span class="up">● Activos</span>':'<span class="mu">○ Sin configurar</span>';
- $('tgInfo').innerHTML=(on?`<div class="exp">Te llega un mensaje cuando:<br>• Nvidia, Google, el token, Bitcoin, el dólar MEP o el CCL se mueven <b>${nf(D.umbral_aviso,1)}% o más</b> desde el último aviso de ese precio.<br>• Sale una noticia importante (las mismas que ves arriba con "Importantes").<br>Funciona solo, aunque tengas la compu apagada.</div>`:
+ $('tgInfo').innerHTML=(on?`<div class="exp">Te llega un mensaje cuando Google, Nvidia, el token rNVDA, Bitcoin, el dólar MEP o el CCL se mueven <b>${nf(D.umbral_aviso,1)}% o más</b> desde el último aviso, y cuando sale una noticia importante. Funciona aunque tengas la compu apagada.</div>`:
   `<div class="exp">Para que te lleguen avisos al celular cuando se mueven los precios o sale una noticia importante:</div>
   <ol class="steps sm"><li>En Telegram, buscá <b>@BotFather</b>, mandale <code>/newbot</code> y seguí los pasos. Al final te da un <b>token</b> (un texto largo con dos puntos).</li>
-  <li>Abrí el chat con tu bot nuevo y mandale cualquier mensaje (por ejemplo "hola").</li>
-  <li>Buscá <b>@userinfobot</b> en Telegram y mandale algo: te contesta con tu <b>Id</b> (un número).</li>
-  <li>Entrá a <a href="${url}" target="_blank" rel="noopener" style="color:var(--ac)">la configuración de secretos de GitHub</a>, tocá <b>New repository secret</b> y creá dos:<br>• Nombre <code>TELEGRAM_TOKEN</code>, valor: el token del paso 1.<br>• Nombre <code>TELEGRAM_CHAT_ID</code>, valor: el número del paso 3.</li>
-  <li>En 5 a 15 minutos te llega un mensaje de "conectado".</li></ol>
-  <div class="sm fa">Los secretos quedan guardados en GitHub y nadie los puede ver, ni siquiera en la página.</div>`);
+  <li>Abrí el chat con tu bot nuevo y mandale cualquier mensaje.</li>
+  <li>Buscá <b>@userinfobot</b> y mandale algo: te contesta con tu <b>Id</b> (un número).</li>
+  <li>Entrá a <a href="${url}" target="_blank" rel="noopener" style="color:var(--ac)">la configuración de secretos de GitHub</a>, tocá <b>New repository secret</b> y creá dos: <code>TELEGRAM_TOKEN</code> con el token y <code>TELEGRAM_CHAT_ID</code> con el número.</li>
+  <li>En 5 a 30 minutos te llega un mensaje de "conectado".</li></ol>`);
 }
 
-/* ---------- Carga y pintado ---------- */
+/* ================= Precios en vivo (desde la página) ================= */
+let vivoCorriendo=false;
+async function preciosVivos(){
+ if(vivoCorriendo)return;vivoCorriendo=true;
+ const tareas=[];let ok=0;
+ const J=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0)FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
+ const ks=[...new Set(ST.ops.map(o=>o.k))],tipos=new Set(ks.map(k=>k.split(':')[0]));
+ for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
+ ks.filter(k=>k.startsWith('cripto:')).forEach(k=>tareas.push(J(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${encodeURIComponent(k.split(':')[1])}USDT`).then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)PX[k]={precio:+d.lastPr,var:Math.round(+d.change24h*10000)/100};ok++}).catch(()=>{})));
+ await Promise.all(tareas);vivoCorriendo=false;
+ if(ok)LIVE_T=Date.now();
+}
+function pintarEstado(){
+ const s=Math.round((Date.now()-LIVE_T)/1000);
+ if(LIVE_T&&s<300){$('estado').innerHTML=`<span class="up">●</span> <span class="mu">Precios en vivo</span>`;return}
+ if(D){const min=Math.round((Date.now()-new Date(D.actualizado))/60000);$('estado').innerHTML=min>60?`<span class="dn">Precios de hace ${min>120?Math.round(min/60)+' h':min+' min'}</span>`:`<span class="mu">Precios de hace ${min<1?'menos de 1':min} min</span>`}
+}
+
+/* ================= Carga ================= */
+let itemsCache=[];
 function pintarTodo(){
  $('mUSD').classList.toggle('on',MON==='USD');$('mARS').classList.toggle('on',MON==='ARS');
+ pintarSetup();document.querySelectorAll('.needData').forEach(e=>e.hidden=!tieneDatos());
  if(!D)return;
- pintarSetup();document.querySelectorAll('.needData').forEach(e=>e.hidden=!tieneDatos());pintarResumen();pintarEvo();pintarReparto();sim1();sim2();sim3();pintarTabla();pintarDolares();pintarTg();
+ const P=posiciones(),it=items(P);itemsCache=it;
+ pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
+ if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4();
+ pintarTabla(P);pintarDolares();pintarTg();pintarNoticias();pintarEstado();
+ $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
+}
+async function cargarHistNecesarios(){
+ const ks=[...new Set([...ST.ops.map(o=>o.k),'cedear:GOOGL','cedear:NVDA','cripto:BTC'])];
+ await Promise.all(ks.map(cargarHist));armarSerie();pintarTodo();
 }
 async function getJ(u){const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('error '+r.status);return r.json()}
 async function cargar(){
- try{
-  D=await getJ('data.json');
-  const min=Math.round((Date.now()-new Date(D.actualizado))/60000);
-  $('estado').innerHTML=min>45?`<span class="dn">Precios de hace ${min>120?Math.round(min/60)+' h':min+' min'}</span>`:`<span class="mu">Precios de hace ${min<1?'menos de 1':min} min</span>`;
-  $('pie').innerHTML=`Precios: CEDEARs de BYMA vía data912 (pueden tener algo de demora) · Bitcoin y rNVDA de Bitget · dólar de dolarapi.com · historial de argentinadatos.com<br>Se actualiza solo cada 5 a 15 minutos, aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
-  if(!HI||(Date.now()-(HI._t||0))>3600e3){try{HI=await getJ('history.json');HI._t=Date.now()}catch(e){}}
-  armarSerie();pintarTodo();pintarNoticias();
- }catch(e){$('estado').innerHTML='<span class="dn">No pude traer los precios. Revisá tu conexión.</span>'}
+ try{D=await getJ('data.json');for(const [k,v] of Object.entries(D.fx||{}))if(!FX[k]||!LIVE_T)FX[k]=v}catch(e){if(!D){$('estado').innerHTML='<span class="dn">No pude traer los precios. Revisá tu conexión.</span>';return}}
+ if(!HI){try{HI=await getJ('history.json')}catch(e){}}
+ llenarCatalogo();pintarTodo();
+ await preciosVivos();pintarTodo();
+ if(!MEPH){await cargarMEPH();pintarTodo()}
+ if(!SER)await cargarHistNecesarios();
 }
 document.querySelectorAll('#rangos button').forEach(b=>b.onclick=()=>{RANGO=+b.dataset.d;SV('rango',RANGO);pintarEvo()});
-armar1();armar3();tab(TAB);pintarTodo();pintarNoticias();
-cargar();setInterval(cargar,120000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;SV('vista5',VISTA);pintarReparto(itemsCache)});
+['opSimAct','opSimMonto','opSimTipo','opSimPago'].forEach(i=>{$(i).addEventListener('input',sim2);$(i).addEventListener('change',sim2)});
+$('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input',ayudaForm);
+$('fFecha').max=hoyISO();
+tab(TAB);pintarTodo();cargar();
+setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
+setInterval(()=>{if(!document.hidden)cargar()},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)preciosVivos().then(pintarTodo)});
 let rz=0,lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<20)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(pintarTodo,200)});
 </script>
 </body>
