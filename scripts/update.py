@@ -279,7 +279,7 @@ def clasificar(i):
     if not mejor:
         return i
     pregunta = t.rstrip().endswith("?") and not re.match(r"\s*(¿\s*)?(por qu[eé]|why)\b", t, re.I)
-    if DESCARTAR.search(t) or (pregunta and mejor[1] < 3):
+    if DESCARTAR.search(t) or pregunta:
         return i
     g = mejor[0]
     # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
@@ -298,7 +298,7 @@ def clasificar(i):
 FED = r"(\bfed\b|fomc|federal reserve|reserva federal|powell|warsh)"
 SUBE = r"\b(gain|gains|gained|rebot|rebound|recuper|rais|hik|increas|sube|suba|subi|aument|eleva|higher|hotter|accelerat|jump|surg|soar|climb|rise|rises|rising|rose|rall|dispar|r[eé]cord)"
 BAJA = r"\b(cuts?\b|cutting|lower|reduc|baja|bajó|recort|cool|ease|eases|eased|easing|slow|fall|fell|drop|declin|desaceler|cae\b|cay|ca[ií]da|plung|tumbl|sink|sank|slump|desplom|hund|crash|perfor|retroced)"
-MOV_UP = r"\b(soar|surg|jump|rall|climb|gain|dispar|sube fuerte|r[eé]cord|rebot|rebound)"
+MOV_UP = r"\b(soar|surg|jump|rall|climb|gain|dispar|sube fuerte|r[eé]cord|rebot|rebound|alza|trepa|biggest (gain|rise))"
 MOV_DN = r"\b(plung|tumbl|sink|sank|slump|crash|desplom|hund|cae fuerte|sell-?off|drops?\b|falls?\b|fell\b)"
 TECH = "Google, Nvidia (tus CEDEARs y el token rNVDA)"
 ESPERA = " Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés."
@@ -306,6 +306,7 @@ CHIPS = r"(chip|export|china|semiconductor)"
 # (expresión, impacto para tus inversiones: "+" positivo, "-" negativo, "?" incierto o mixto, texto)
 ANALISIS = [
     # Bancos centrales de otros países (antes que la Fed, porque a veces la nombran)
+    (r"(central bank|banco central|banxico|\becb\b|\bbce\b|bank of (england|japan|canada|mexico)).*\b(holds?|keeps?|mantiene|sin cambios)\b", "?", "Bancos centrales del mundo manteniendo la tasa: no cambia nada por ahora, el mercado mira qué dicen del futuro."),
     (r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*" + SUBE, "-", "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos " + TECH + "."),
     (r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*" + BAJA, "+", "Bancos centrales del mundo bajando tasas suelen darle aire a las acciones y al cripto."),
     # Fed y tasas
@@ -319,11 +320,16 @@ ANALISIS = [
     (r"(jobs|payrolls|employment|empleo|jobless|unemployment|desempleo)", "?", "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para " + TECH + " y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión."),
     # Chips y China
     (r"^(?!.*\b(halt|halts|halted|ban|bans|tighten|curb|curbs|frena|prohib)).*(?=.*" + CHIPS + r")(?=.*\b(eas(e|es|ed|ing)|lift(s|ed)?|loosen|resum(e|es|ed)|approv(e|es|ed)|levanta|flexibiliz|autoriz)).*", "+", "Si se flexibilizan las restricciones, Nvidia puede volver a vender más chips a China: suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA."),
+    (r"(?=.*(chip|china)).*\b(disip|alivi|relief|eases? (fears?|concerns?)|despej|calms?)", "+", "Se despeja un temor sobre las ventas de chips de Nvidia a China: eso suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA."),
     (r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?)|halts? shipments|restricci[oó]n|chips.*china|china.*chips)", "-", "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA."),
     # Resultados de las empresas
+    (r"^(?!.*(nvidia|nvda|google|alphabet|googl)).*(earnings|results|quarter|resultados|trimestr)", "?", "Son resultados de otra empresa, no de las tuyas. A veces mueven a todo su sector: si es una tecnológica o de chips, puede arrastrar un poco a Google o Nvidia."),
     (r"(earnings|results|quarter|resultados|trimestr|revenue|ingresos).*\b(beat|beats|tops?|record|surpass|exceed|supera|r[eé]cord)|\b(beats?|tops?|supera)\b.*(estimates|expectativas)|(nvidia|google|alphabet)\b.*\bbeats?\b", "+", "Resultados mejores a lo esperado suelen hacer subir el precio de la acción y de tu CEDEAR. Ojo: si el mercado esperaba todavía más, igual puede bajar."),
     (r"(earnings|results|quarter|resultados|trimestr|revenue|ingresos).*\b(miss|misses|falls? short|disappoint|weak|no alcanz|decepcion|por debajo)|(nvidia|google|alphabet)\b.*\bmiss(es)?\b", "-", "Resultados peores a lo esperado suelen hacer bajar el precio de la acción y de tu CEDEAR."),
     (EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|resultados|guidance)|(earnings|results|resultados) (de|of) " + EMP, "?", "El día que una empresa presenta resultados, su precio puede moverse fuerte para cualquier lado. Si pensás comprar o vender, puede convenir esperar a ver los números."),
+    # Movimientos fuertes de tus empresas (antes que juicios o escándalos: si el título dice que el precio ya se movió, eso manda)
+    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_DN + r"|" + MOV_DN + r".*(nvidia|nvda|google|alphabet|googl)\b", "-", "El precio ya se está moviendo para abajo: tu CEDEAR se mueve igual en dólares."),
+    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_UP + r"|" + MOV_UP + r".*(nvidia|nvda|google|alphabet|googl)\b", "+", "El precio ya se está moviendo para arriba: tu CEDEAR se mueve igual en dólares."),
     # Juicios y regulación de las empresas
     (r"(google|alphabet).*\b(wins?|dismiss|favorable|gana|desestima)\b", "+", "Un fallo a favor de Google le saca un riesgo de encima: suele ser bueno para su precio y para tu CEDEAR."),
     (r"(\bceo\b|\bcfo\b|resigns?|steps down|renuncia|jensen huang|pichai|affair|scandal|esc[aá]ndalo)", "-", "Los problemas o cambios en la conducción de una empresa generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa."),
@@ -357,9 +363,6 @@ ANALISIS = [
     (r"(strategy|microstrategy|saylor|treasury|reserve|reserva).*\b(buy|buys|bought|compr)", "+", "Compras grandes de empresas o gobiernos suelen darle impulso al precio del Bitcoin."),
     (r"(bitcoin|btc|crypto|cripto).*" + BAJA, "-", "Las caídas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto."),
     (r"(bitcoin|btc|crypto|cripto).*" + SUBE, "+", "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba."),
-    # Movimientos fuertes de tus empresas
-    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_DN + r"|" + MOV_DN + r".*(nvidia|nvda|google|alphabet|googl)\b", "-", "El precio ya se está moviendo para abajo: tu CEDEAR se mueve igual en dólares."),
-    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_UP + r"|" + MOV_UP + r".*(nvidia|nvda|google|alphabet|googl)\b", "+", "El precio ya se está moviendo para arriba: tu CEDEAR se mueve igual en dólares."),
 ]
 ANALISIS = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in ANALISIS]
 IMPACTO = {"+": "🟢 Positivo", "-": "🔻 Negativo", "?": "⚖️ Incierto"}
@@ -444,16 +447,67 @@ def concepto(texto):
     return ""
 
 
+BANCOS = [(r"\becb\b|\bbce\b|european central bank|banco central europeo", "El Banco Central Europeo"),
+          (r"bank of england|\bboe\b|banco de inglaterra", "El Banco de Inglaterra"),
+          (r"bank of japan|\bboj\b|banco de jap[oó]n", "El Banco de Japón"),
+          (r"banxico|bank of mexico|banco (central )?de m[eé]xico", "El Banco de México"),
+          (r"bank of canada|banco de canad[aá]", "El Banco de Canadá")]
+FED_NOMBRES = r"\b(powell|warsh|hammack|goolsbee|waller|bowman|williams|logan|daly|kashkari|bostic|barkin|musalem|schmid|jefferson|cook)\b"
+
+
+def dirigir(txt, t):
+    """Ajusta el texto general a ESTA noticia: nombra la empresa, el banco o la persona, y la cifra si el título la trae."""
+    nv = bool(re.search(r"nvidia|\bnvda\b|jensen|huang", t, re.I))
+    go = bool(re.search(r"google|alphabet|\bgoogl\b|youtube|gemini|waymo|pichai", t, re.I))
+    if nv and not go:
+        emp, mio = "Nvidia", "tu CEDEAR NVDA y el token rNVDA"
+    elif go and not nv:
+        emp, mio = "Google", "tu CEDEAR GOOGL"
+    else:
+        emp, mio = None, None
+    txt = txt.replace(TECH, f"{emp} ({mio})" if emp else "Google y Nvidia (tus CEDEARs y el token rNVDA)")
+    if emp:
+        txt = re.sub(r"tu CEDEAR(?! (NVDA|GOOGL))", mio, txt)
+        txt = txt.replace("de la empresa", f"de {emp}").replace("una empresa", emp).replace("la empresa", emp)
+        txt = txt.replace("de la acción", f"de la acción de {emp}")
+    cifra = re.search(r"(\d+(?:[.,]\d+)?)\s?%", t)
+    cifra = cifra.group(1).replace(".", ",") + "%" if cifra else None
+    if txt.startswith("El precio ya se está moviendo"):
+        quien = emp or "La acción"
+        hacia = "para arriba" if "arriba" in txt else "para abajo"
+        txt = f"{quien} ya se está moviendo {hacia}" + (f" ({cifra} según la noticia)" if cifra else "") + (f": {mio} se mueven igual en dólares." if emp == "Nvidia" else f": {mio or 'tu CEDEAR'} se mueve igual en dólares.")
+    elif txt.startswith(("Las caídas fuertes del Bitcoin", "Las subas fuertes del Bitcoin")) and cifra:
+        txt = f"El Bitcoin se movió {cifra} según la noticia. " + txt
+    pts = re.search(r"(\d{3,4})\s?(puntos|points|pb|bps)", t, re.I)
+    if "riesgo país" in txt.lower() and pts and re.search(r"riesgo pa[ií]s|country risk", t, re.I):
+        txt = f"El riesgo país quedó en {pts.group(1)} puntos según la noticia. " + txt
+    if txt.startswith("Bancos centrales del mundo"):
+        for rx, nom in BANCOS:
+            if re.search(rx, t, re.I):
+                if "manteniendo" in txt:
+                    txt = f"{nom} mantiene su tasa. A tus inversiones casi no las afecta: importa más si anticipa subas o bajas, porque eso cambia cuánta plata hay para invertir en el mundo."
+                    break
+                sube = "subiendo" in txt
+                txt = (f"{nom} {'sube' if sube else 'baja'} su tasa. No toca directo tus inversiones, pero "
+                       + ("cuando los bancos centrales grandes suben tasas, en el mundo hay menos plata barata para invertir y eso suele enfriar a las acciones y al cripto."
+                          if sube else "cuando los bancos centrales bajan tasas, hay más plata buscando dónde invertir y eso suele ayudar a las acciones y al cripto."))
+                break
+    m = re.search(FED_NOMBRES, t, re.I)
+    if m and re.search(r"\bfed\b|reserva federal|federal reserve", txt + " " + t, re.I):
+        txt = f"{m.group(1).capitalize()} es uno de los que deciden la tasa en la Fed: lo que dice anticipa lo que pueden votar. " + txt
+    return txt
+
+
 def analizar(i):
     """Devuelve (impacto, texto). Si ninguna regla sabe la dirección, impacto incierto y el texto general del tema."""
     if i.get("grupo") == "Argentina" and not re.search(r"\bfmi\b|riesgo pa[ií]s|bcra|d[oó]lar|inflaci", i["titulo"], re.I):
         for rx, imp, txt in ANALISIS_AR:
             if rx.search(i["titulo"]):
-                return imp, txt
+                return imp, dirigir(txt, i["titulo"])
     for rx, imp, txt in ANALISIS:
         if rx.search(i["titulo"]):
-            return imp, txt
-    return "?", i.get("por_que") or ""
+            return imp, dirigir(txt, i["titulo"])
+    return "?", dirigir(i.get("por_que") or "", i["titulo"])
 
 
 VACIAS = {"the", "and", "for", "with", "from", "that", "this", "after", "amid", "says", "los", "las", "del", "con", "por", "para", "que", "una", "tras", "como", "sus", "más", "new"}
