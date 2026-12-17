@@ -44,6 +44,8 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .stack i{display:block;height:100%}
 .grp{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
 .grp .n{font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pctIn{width:3.6em;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:3px 6px;font:inherit;font-weight:700;text-align:right;margin-right:2px}.pctIn:focus{outline:none;border-color:var(--ac)}
 .grp{cursor:pointer}.grp:hover .n{text-decoration:underline}.grp .n::after{content:' ›';color:var(--mu);font-weight:400}.grp.ab .n::after{content:' ⌄'}
 .torta{grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0 4px}
 .torta ul{list-style:none;margin:0;padding:0;flex:1;min-width:180px}.torta li{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:14px}.torta li b{margin-left:auto;font-variant-numeric:tabular-nums}
@@ -216,7 +218,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
     <div class="chips"><button onclick="objActual()">Empezar desde mi reparto actual</button><button onclick="objGuardado()" id="btnObjG">Ver mi objetivo guardado</button></div>
     <div id="sl3"></div>
     <div class="sm" id="r3Suma" style="margin:-6px 0 12px"></div>
-    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="guardarObjetivo()">Guardar como mi objetivo</button><button class="btn ghost" onclick="borrarObjetivo()" id="btnObjB">Borrar objetivo</button><span class="sm" id="objEst"></span></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="guardarObjetivo()" id="btnObjS">Guardar como mi objetivo</button><button class="btn ghost" onclick="borrarObjetivo()" id="btnObjB">Borrar objetivo</button><span class="sm" id="objEst"></span></div>
     <div class="result">
       <div class="sm" style="font-weight:650">Para llegar a ese reparto</div>
       <div class="moves" id="r3Moves" style="margin:8px 0 4px"></div>
@@ -774,19 +776,23 @@ function repartoHoy(it){const g=porCat(it),t=total(it),r={};if(!t){CATS.forEach(
  let rest=100-CATS.reduce((s,c)=>s+r[c.id],0);raw.sort((a,b)=>(b.v%1)-(a.v%1)).forEach(o=>{if(rest>0){r[o.x]++;rest--}});return r}
 function objActual(){TG=repartoHoy(itemsCache);armar3();sim3()}
 function objGuardado(){if(ST.obj){TG={...ST.obj};armar3();sim3()}}
-function guardarObjetivo(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0);if(sum!==100){$('objEst').innerHTML='<span class="dn">Tiene que sumar 100%. Tocá "Ajustar a 100%".</span>';return}
+function guardarObjetivo(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0);if(sum!==100){$('objEst').innerHTML=`<span class="dn">No se puede guardar: suma ${nf(sum)}% y tiene que sumar 100%. Cambiá algún número o tocá "Ajustar a 100%".</span>`;return}
  ST.obj={...TG};guardarST();pintarTodo();$('objEst').innerHTML='<span class="up">Guardado. Lo ves arriba, en "Dónde está mi plata".</span>'}
 function borrarObjetivo(){ST.obj=null;guardarST();pintarTodo();$('objEst').innerHTML='<span class="mu">Objetivo borrado.</span>'}
 function armar3(){
  if(!TG||CATS.some(c=>!fin(TG[c.id])))TG=ST.obj?{...ST.obj}:repartoHoy(itemsCache);
  $('sl3').innerHTML=CATS.map(c=>slider('s3',c.id,c.n+` <span class="sm mu">· ${c.d}</span>`,0,100,1,TG[c.id],'',true)).join('');
- CATS.forEach(c=>$('s3_'+c.id).oninput=e=>{TG[c.id]=+e.target.value;sim3()});
+ CATS.forEach(c=>{$('s3v_'+c.id).innerHTML=`<input type="number" class="pctIn" id="s3n_${c.id}" min="0" max="100" step="1" inputmode="numeric" value="${TG[c.id]}" aria-label="Porcentaje de ${c.n}" title="Tocá para escribir el número">%`;
+  $('s3_'+c.id).oninput=e=>{TG[c.id]=+e.target.value;sim3()};
+  $('s3n_'+c.id).oninput=e=>{const v=Math.round(+e.target.value);if(e.target.value===''||!fin(v))return;TG[c.id]=Math.max(0,Math.min(100,v));$('s3_'+c.id).value=TG[c.id];sim3()};
+  $('s3n_'+c.id).onblur=e=>{e.target.value=TG[c.id]};
+  $('s3n_'+c.id).onfocus=e=>e.target.select()});
 }
 function ajustar(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0)||1;let acc=0;CATS.forEach((c,i)=>{if(i<CATS.length-1){TG[c.id]=Math.round(TG[c.id]/sum*100);acc+=TG[c.id]}else TG[c.id]=Math.max(0,100-acc)});armar3();sim3()}
 function sim3(){
  const it=itemsCache;if(!it.length)return;if(!TG||!$('s3_liquidez'))armar3();
- SV('target5',TG);$('btnObjG').hidden=!ST.obj;$('btnObjB').hidden=!ST.obj;
- const sum=CATS.reduce((s,c)=>s+TG[c.id],0);CATS.forEach(c=>$('s3v_'+c.id).textContent=nf(TG[c.id])+'%');
+ SV('target5',TG);$('btnObjS').disabled=CATS.reduce((s,c)=>s+TG[c.id],0)!==100;$('btnObjS').title=$('btnObjS').disabled?'Para guardar, tiene que sumar 100%':'';$('btnObjG').hidden=!ST.obj;$('btnObjB').hidden=!ST.obj;
+ const sum=CATS.reduce((s,c)=>s+TG[c.id],0);CATS.forEach(c=>{const n=$('s3n_'+c.id);if(n&&document.activeElement!==n)n.value=TG[c.id];$('s3_'+c.id).value=TG[c.id]});
  $('r3Suma').innerHTML=sum===0?'<span class="dn">Poné algún porcentaje en las barras.</span>':sum===100?'<span class="up">Suma 100% ✓</span>':`<span class="dn">Suma ${nf(sum)}%.</span> <span class="mu">Lo calculo como si fuera 100%.</span> <a href="#" style="color:var(--ac)" onclick="ajustar();return false">Ajustar a 100%</a>`;
  if(!sum)return;
  const g=porCat(it),t=total(it),w={};CATS.forEach(c=>w[c.id]=TG[c.id]/sum);
