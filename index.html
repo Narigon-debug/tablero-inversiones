@@ -119,7 +119,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <body>
 
 <div class="top">
-  <h1>Mis inversiones</h1><span class="sp"></span>
+  <h1>Mis inversiones</h1><a href="manual.html" class="sm" style="color:var(--ac);margin-left:10px;text-decoration:none" title="Cómo se usa">📖 Manual</a><span class="sp"></span>
   <span class="sm mu">Ver en</span>
   <div class="seg" role="group" aria-label="Moneda"><button id="mUSD" onclick="setMon('USD')">Dólares</button><button id="mARS" onclick="setMon('ARS')">Pesos</button></div>
 </div>
@@ -239,6 +239,13 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 </section>
 
+<!-- 5a. PESOS O DÓLARES -->
+<section class="card needData" id="pdCard" hidden>
+  <h2>¿Me conviene operar en pesos o en dólares?</h2>
+  <div class="exp">Cada CEDEAR se puede comprar y vender en pesos o en dólares (MEP): es la misma inversión. Comparo los dos precios con el dólar MEP para ver cuál sale mejor hoy. Uso los precios de compra y de venta que hay ahora en la bolsa, no el último operado.</div>
+  <div id="pd"></div>
+</section>
+
 <!-- 5b. AGENDA -->
 <section class="card" id="agendaCard">
   <h2>Qué está pasando y qué viene</h2>
@@ -255,7 +262,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <section class="card news">
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <div class="exp">"Importantes" son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Se descartan opiniones, recomendaciones de compra y notas que salen todos los días. Muchas fuentes son de EE.UU. y vienen en inglés.</div>
+  <div class="exp">"Importantes" son las que pueden mover tus inversiones o el mercado, ordenadas por nivel: 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y 👉 qué puede pasar. Es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</div>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
@@ -883,6 +890,38 @@ function pintarSetup(){
 }
 
 /* ================= Dólares, noticias, Telegram ================= */
+/* ===== Pesos o dólares: compara el dólar "escondido" en el precio de cada CEDEAR contra el MEP ===== */
+let CEDP=null;
+const PAR_D={GOOGL:'GOGLD',BRKB:'BRKBD'};
+function parD(s){
+ if(!CEDP)return null;if(PAR_D[s]&&CEDP[PAR_D[s]])return PAR_D[s];if(CEDP[s+'D'])return s+'D';
+ const sub=(a,b)=>{let i=0;for(const c of b)if(c===a[i])i++;return i===a.length};
+ const mep=FX.mep&&FX.mep.venta,px=CEDP[s]&&CEDP[s].c;
+ return Object.keys(CEDP).find(k=>k.endsWith('D')&&k[0]===s[0]&&k.length<=s.length+1&&sub(k.slice(0,-1),s)&&mep&&px&&CEDP[k].c>0&&Math.abs(px/CEDP[k].c/mep-1)<.1)||null;
+}
+function pintarPD(){
+ const mep=FX.mep&&FX.mep.venta,syms=[...new Set(ST.ops.filter(o=>o.k.startsWith('cedear:')).map(o=>o.k.split(':')[1]))];
+ const filas=syms.map(s=>{const d=parD(s);return d?{s,d,p:CEDP[s],u:CEDP[d]}:null}).filter(Boolean);
+ $('pdCard').hidden=!(mep&&filas.length);if($('pdCard').hidden)return;
+ const nom=s=>NAMES[s]||s,ok=v=>fin(v)&&v>0;
+ const lado=(pes,usd,esCompra)=>{ // devuelve texto según la diferencia contra el MEP
+  if(!ok(pes)||!ok(usd))return null;const imp=pes/usd,dif=(imp/mep-1)*100,a=Math.abs(dif);
+  const igual=a<0.3,mejorPesos=esCompra?dif<0:dif>0;
+  return{imp,dif,txt:igual?'Da casi igual':(mejorPesos?'Mejor en pesos':'Mejor en dólares')+` (${nf(a,1)}%)`,cls:igual?'mu':'up'};
+ };
+ const spread=x=>ok(x.px_bid)&&ok(x.px_ask)?(x.px_ask/x.px_bid-1)*100:null;
+ $('pd').innerHTML=filas.map(({s,d,p,u})=>{
+  const abierto=ok(p.px_ask)&&ok(u.px_ask)&&ok(p.px_bid)&&ok(u.px_bid);
+  const c=lado(abierto?p.px_ask:p.c,abierto?u.px_ask:u.c,true),v=lado(abierto?p.px_bid:p.c,abierto?u.px_bid:u.c,false);if(!c)return'';
+  const sp=spread(p),su=spread(u),liq=(u.v||0)<(p.v||0)/5?`<span class="dn">En dólares se opera poco</span>: puede costar más que te tomen la orden al precio que ves.`:'Los dos se operan bastante.';
+  return `<div style="padding:10px 0;border-top:1px solid var(--bd)"><b>${esc(nom(s))}</b> <span class="sm mu">${esc(s)} en pesos · ${esc(d)} en dólares</span>
+  <div class="row" style="gap:18px;margin-top:6px;flex-wrap:wrap">
+   <div><div class="sm mu">Si comprás</div><b class="${c.cls}">${c.txt}</b><div class="sm mu">Pagando en pesos, el dólar te sale $ ${nf(c.imp,0)} (MEP $ ${nf(mep,0)})</div></div>
+   ${v?`<div><div class="sm mu">Si vendés</div><b class="${v.cls}">${v.txt}</b><div class="sm mu">Cobrando en pesos, el dólar te queda $ ${nf(v.imp,0)}</div></div>`:''}
+  </div>
+  <div class="sm mu" style="margin-top:6px">Hoy se operaron ${nf(p.v||0,0)} en pesos y ${nf(u.v||0,0)} en dólares. ${liq}${sp!=null&&su!=null?` Diferencia entre el precio de compra y el de venta: ${nf(sp,1)}% en pesos y ${nf(su,1)}% en dólares (cuanto más chica, mejor).`:''}</div></div>`}).join('')+
+  `<div class="sm mu" style="margin-top:8px">${filas.some(f=>!(f.p.px_ask>0&&f.u.px_ask>0))?'La bolsa está cerrada: comparo con el último precio operado, que es solo de referencia. ':''}Diferencias menores a 0,3% no valen la pena: las comisiones se las comen. Se actualiza cada minuto.</div>`;
+}
 function pintarDolares(){
  const f=FX,rows=[['mep','MEP','El que comprás en la bolsa (IOL). Es el que usa el tablero.'],['ccl','CCL','Para mandar dólares afuera. Lo usan los CEDEARs.'],['blue','Blue','El de la calle, informal.'],['oficial','Oficial','El del banco.'],['cripto','Cripto','Comprando USDT o similares.'],['tarjeta','Tarjeta','Pagos en dólares con tarjeta.']];
  $('dolares').innerHTML='<tr><th>Dólar</th><th>Un dólar cuesta</th></tr>'+rows.filter(r=>f[r[0]]).map(([k,n,e])=>`<tr><td><b>${n}</b><div class="sm mu">${e}</div></td><td>$ ${nf(f[k].venta,2)}</td></tr>`).join('')+
@@ -895,11 +934,11 @@ function pintarNoticias(){
  $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
  const mios=[...new Set(itemsCache.filter(x=>x.pos).flatMap(x=>[x.emp,x.pos.m.under]))].filter(s=>s&&s.length>2);
  const reM=mios.length?new RegExp('\\b('+mios.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i'):null;
- const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'};
+ const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'},IMP={'+':'🟢 Positivo para vos','-':'🔻 Negativo para vos','?':'⚖️ Incierto'};
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
   .filter(i=>!SOLO||i.nv>0).sort((a,b)=>SOLO?(b.nv-a.nv)||((b.fecha||'')>(a.fecha||'')?1:-1):0).slice(0,SOLO?20:60);
- $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.anticipa?['<span class="tag">⏭ Lo que viene</span>']:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
-  return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.por_que?`<div class="sm" style="margin-top:2px">Por qué importa: ${esc(i.por_que)}</div>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+ $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.anticipa?['<span class="tag">⏭ Lo que viene</span>']:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
+  return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.por_que?`<div class="sm" style="margin-top:3px">👉 ${esc(i.por_que)}</div>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';
@@ -955,7 +994,7 @@ async function preciosVivos(){
  const J=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
  tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0)FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
  const ks=[...new Set(ST.ops.map(o=>o.k))],tipos=new Set(ks.map(k=>k.split(':')[0]));
- for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
+ for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);if(t==='cedear')CEDP=by;ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
  ks.filter(k=>k.startsWith('cripto:')).forEach(k=>tareas.push(J(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${encodeURIComponent(k.split(':')[1])}USDT`).then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)PX[k]={precio:+d.lastPr,var:Math.round(+d.change24h*10000)/100};ok++}).catch(()=>{})));
  await Promise.all(tareas);vivoCorriendo=false;
  if(ok)LIVE_T=Date.now();
@@ -975,8 +1014,8 @@ function pintarTodo(){
  const P=posiciones(),it=items(P);itemsCache=it;
  pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
  if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4();
- pintarTabla(P);pintarDolares();pintarTg();pintarNoticias();pintarEstado();pintarMercados();pintarFNG();pintarEventos();
- $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.`;
+ pintarTabla(P);pintarDolares();pintarPD();pintarTg();pintarNoticias();pintarEstado();pintarMercados();pintarFNG();pintarEventos();
+ $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a>`;
 }
 async function cargarHistNecesarios(){
  const ks=[...new Set([...ST.ops.map(o=>o.k),'cedear:GOOGL','cedear:NVDA','cripto:BTC'])];

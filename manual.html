@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Manual · Mis inversiones</title>
+<style>
+:root{--bg:#0e1116;--card:#161b22;--tx:#e9eef4;--mu:#93a0b0;--bd:#232b36;--ac:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:18px 16px 60px;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--ac)}
+h1{font-size:22px;margin:6px 0 4px}
+h2{font-size:17px;margin:0 0 6px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+p,li{color:var(--tx)}
+.mu{color:var(--mu);font-size:14px}
+ol,ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+nav a{display:inline-block;margin:3px 8px 3px 0;font-size:14px}
+b{font-weight:650}
+</style>
+</head>
+<body>
+<a href="./">← Volver al tablero</a>
+<h1>Manual de uso</h1>
+<p class="mu">Cómo se usa el tablero, qué significa cada parte y qué hace solo. Cada sección responde una pregunta.</p>
+<nav>
+<a href="#que">Qué es</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
+</nav>
+
+<section id="que">
+<h2>Qué es</h2>
+<p>Una página que junta en un solo lugar tus CEDEARs (IOL), tu cripto (Bitget) y tu efectivo, con precios reales. Te dice cuánto tenés, cuánto ganaste, cómo está repartida tu plata, qué puede pasar si comprás o vendés, y qué noticias y datos pueden mover tus inversiones.</p>
+<p>Funciona aunque tu compu esté apagada: los precios y las noticias se buscan solos en internet y los avisos te llegan por Telegram.</p>
+<p class="mu">No es una recomendación de inversión. Te da información clara para que decidas vos.</p>
+</section>
+
+<section id="entrar">
+<h2>Cómo entrar</h2>
+<ol>
+<li>La dirección es <a href="https://narigon-debug.github.io/tablero-inversiones/">narigon-debug.github.io/tablero-inversiones</a>.</li>
+<li><b>La primera vez en cada dispositivo</b> abrí tu <b>link personal</b> (el largo, que termina en <code>#d=…</code>). Carga tus inversiones en ese dispositivo. Después ya no lo necesitás.</li>
+<li><b>En el celu</b>, dejala como app: en Android, menú ⋮ → "Agregar a la pantalla principal"; en iPhone (Safari), botón compartir ⬆ → "Agregar a inicio".</li>
+</ol>
+<p class="mu">Si ves "US$ 0", ese dispositivo todavía no tiene tus datos: abrí el link personal.</p>
+</section>
+
+<section id="cargar">
+<h2>Cómo cargo una compra, una venta o mi efectivo</h2>
+<ol>
+<li>Andá a <b>"Mis inversiones y efectivo"</b>, abajo de todo.</li>
+<li><b>Para una compra o venta:</b> en "Registrar una compra o venta", escribí qué compraste (por ejemplo NVDA o BTC), la cantidad, el precio que pagaste y la fecha. Tocá Guardar.</li>
+<li><b>Para el efectivo:</b> en la tabla de efectivo cambiá el número o agregá una fila (pesos o dólares).</li>
+<li>Para pasar tus cambios a otro dispositivo, tocá <b>"Copiar link para usar en otro dispositivo"</b> y abrí ese link en el otro.</li>
+</ol>
+<p class="mu">Conviene cargar siempre en el mismo dispositivo (por ejemplo el celu), así no tenés dos versiones distintas.</p>
+<p class="mu">El precio y la fecha importan: con eso se calcula tu ganancia real en dólares. Si no los cargás, la inversión cuenta en el total pero no en la ganancia.</p>
+</section>
+
+<section id="leer">
+<h2>Cómo leo la pantalla</h2>
+<ul>
+<li><b>Todo lo que tengo hoy:</b> la suma de tus inversiones y tu efectivo, en dólares (o en pesos, con el botón de arriba). Los pesos se pasan a dólares al dólar MEP.</li>
+<li><b>Hoy:</b> cuánto subió o bajó todo desde el cierre de ayer.</li>
+<li><b>Último mes:</b> cuánto valía hace 30 días lo que tenés hoy. Es una referencia: si compraste algo hace pocos días, no es plata que ganaste o perdiste.</li>
+<li><b>Ganancia de mis inversiones:</b> lo que valen hoy contra lo que pagaste. Esta sí es tu ganancia real.</li>
+<li><b>Dónde está mi plata:</b> cómo está repartida por tipo de inversión, por empresa y por cuenta. Te avisa si tenés demasiado en una sola cosa.</li>
+<li><b>Cómo me fue en cada tipo de inversión:</b> la ganancia real de cada grupo, en dólares.</li>
+<li><b>Qué está pasando y qué viene:</b> si los mercados están abiertos, el miedo o la codicia en el cripto, y los datos de EE.UU. de la semana (inflación, empleo, tasas) con día y hora de Argentina.</li>
+<li><b>Dólares de hoy:</b> MEP, CCL, blue, oficial, cripto y tarjeta.</li>
+</ul>
+</section>
+
+<section id="sim">
+<h2>Simulador: ¿qué pasa si…?</h2>
+<ul>
+<li><b>¿Y si los precios cambian?</b> Movés el precio de cada cosa y ves cómo queda tu total.</li>
+<li><b>¿Y si compro o vendo?</b> Elegís qué y cuánto, y ves cómo te queda repartida la plata antes de hacerlo.</li>
+<li><b>¿Y si reparto distinto?</b> Elegís qué porcentaje querés en cada tipo de inversión, ves qué tendrías que mover y cómo le habría ido a ese reparto el último año. Podés guardarlo como objetivo.</li>
+<li><b>¿Cuánto podría tener?</b> Una proyección a futuro según cuánto sumás por mes y cuánto rinde.</li>
+</ul>
+<p class="mu">Nada de lo que hacés en el simulador cambia tus datos.</p>
+</section>
+
+<section id="pd">
+<h2>¿Me conviene operar en pesos o en dólares?</h2>
+<p>Cada CEDEAR se puede comprar en pesos (por ejemplo NVDA) o en dólares (NVDAD). Es la misma inversión; cambia solo con qué plata pagás. La tarjeta compara el dólar "escondido" en el precio en pesos contra el dólar MEP:</p>
+<ul>
+<li><b>Si comprás:</b> te dice si sale mejor pagar en pesos o en dólares, y cuánto.</li>
+<li><b>Si vendés:</b> te dice si te dan más cobrando en pesos o en dólares.</li>
+<li><b>Volumen y diferencia entre compra y venta:</b> si en dólares se opera poco, puede costar más que te tomen la orden al precio que ves.</li>
+</ul>
+<p class="mu">Usa los precios de compra y de venta que hay en ese momento en la bolsa. Con la bolsa cerrada usa el último precio, solo como referencia. Diferencias menores a 0,3% no valen la pena.</p>
+</section>
+
+<section id="noticias">
+<h2>Noticias: cómo se eligen y cómo se leen</h2>
+<p>Cada media hora se leen 11 fuentes (Ámbito, Infobae, Google Noticias, Investing, Yahoo Finance, CNBC, MarketWatch, Decrypt). Cada noticia se clasifica sola, por reglas:</p>
+<ul>
+<li><b>Nivel:</b> 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera), 🟡 moderada (para seguir).</li>
+<li><b>Grupo:</b> Tus inversiones, Mundo, Argentina o Cripto.</li>
+<li><b>Impacto para vos:</b> 🟢 positivo, 🔻 negativo o ⚖️ incierto.</li>
+<li><b>👉 Qué puede pasar:</b> por ejemplo, "si la Fed sube la tasa, suelen bajar Google, Nvidia y el Bitcoin".</li>
+<li><b>⏭ Lo que viene:</b> la noticia anticipa algo que todavía no pasó.</li>
+</ul>
+<p>Se descartan opiniones, "¿conviene comprar…?", listas de acciones, lo que compró un inversor famoso y las notas de todos los días ("dólar hoy").</p>
+<p class="mu">Ojo: el mercado reacciona contra lo que esperaba. Si ya daba algo por hecho, puede moverse poco o al revés. El 👉 dice lo que suele pasar, no lo que va a pasar.</p>
+</section>
+
+<section id="tg">
+<h2>Telegram: qué te llega y cuándo</h2>
+<ul>
+<li><b>Resumen:</b> de lunes a viernes a las 9, 13 y 16 h; sábados y domingos a las 8:30 h. Trae precios, los datos de EE.UU. del día y las noticias más importantes desde el resumen anterior.</li>
+<li><b>Al instante:</b> si Google, Nvidia o el Bitcoin se mueven 3% o más (para arriba o para abajo), y las noticias 🔴 críticas (como mucho 4 por día).</li>
+</ul>
+<p class="mu">Los mensajes llegan del bot <b>Info_Financiera_Mundial_bot</b>. Pueden demorar hasta media hora porque el sistema revisa cada 30 minutos.</p>
+</section>
+
+<section id="priv">
+<h2>Privacidad: ¿quién ve lo que tengo?</h2>
+<ul>
+<li><b>Nadie más que vos.</b> Tus inversiones y tu efectivo se guardan solo en tu celu o tu compu, no en internet.</li>
+<li>La página es pública, pero sin tus datos muestra cero.</li>
+<li><b>Tu link personal sí lleva tus datos:</b> no se lo pases a nadie.</li>
+<li>Si borrás los datos del navegador, se borran también los del tablero: volvé a abrir tu link personal.</li>
+</ul>
+</section>
+
+<section id="limites">
+<h2>Lo que no hace (todavía)</h2>
+<ul>
+<li>No lee tus operaciones de IOL ni de Bitget solo: las cargás vos.</li>
+<li>Las noticias se clasifican por reglas, no las "entiende". Algunos títulos vienen en inglés.</li>
+<li>No tiene en cuenta los feriados en los horarios de los mercados.</li>
+<li>No compra ni vende nada: solo muestra información.</li>
+</ul>
+</section>
+</body>
+</html>

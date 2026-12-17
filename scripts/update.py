@@ -198,7 +198,7 @@ def parse_date(s):
 EMP = r"(nvidia|nvda|google|alphabet|googl|youtube|gemini|waymo)"
 CRIPTO = r"(bitcoin|btc|cripto|crypto|ethereum|stablecoin)"
 REGLAS = [
-    ("Tus inversiones", 3, EMP + r".*(earnings|results|quarter|guidance|revenue|beats|misses|resultados|trimestr|balance)|(earnings|results|resultados).*" + EMP,
+    ("Tus inversiones", 3, EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|quarter|guidance|revenue|beats|misses|resultados|trimestr|balance)|(earnings|results|resultados) (de|of) " + EMP,
      "Los resultados de la empresa suelen mover fuerte su precio."),
     ("Tus inversiones", 3, EMP + r".*(antitrust|lawsuit|ruling|judge|court|doj|ftc|fined?|regulat|probe|antimonopol|demanda|fallo|juez|multa|investigaci)|(antitrust|doj|ftc|eu|ue|juez|tribunal).*" + EMP,
      "Un fallo, una multa o una regulación puede cambiar el negocio de la empresa."),
@@ -218,7 +218,7 @@ REGLAS = [
      "Una crisis financiera hace caer a casi todo de golpe."),
     ("Mundo", 2, r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*(hike|cut|raises|lowers|sube|baja|recorta)",
      "Cuando los bancos centrales suben las tasas, el mercado se aleja de las acciones y del cripto."),
-    ("Mundo", 2, r"(\bfed\b|fomc|federal reserve|powell|reserva federal)", "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas."),
+    ("Mundo", 2, r"^(?!.*(hack|cyber|ciberataque)).*(\bfed\b|fomc|federal reserve|powell|reserva federal)", "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas."),
     ("Mundo", 2, r"^(?!.*(brazil|india|japan|\buk\b|britain|euro|germany|china|mexico|canada|australia|turkey|brasil|m[eé]xico|jap[oó]n|alemania)).*(inflation|\bcpi\b|\bpce\b|jobs report|payrolls|unemployment|jobless|inflaci[oó]n (de|en) (ee\.? ?uu|estados unidos)|empleo (de|en) (ee\.? ?uu|estados unidos))",
      "La inflación y el empleo de EE.UU. definen qué va a hacer la Fed."),
     ("Mundo", 2, r"(tariffs?|aranceles?|trade war|guerra comercial|sanctions?|sanciones)", "Los aranceles y los conflictos comerciales golpean a las tecnológicas."),
@@ -229,8 +229,9 @@ REGLAS = [
      "Afecta el clima de los mercados del mundo."),
 
     ("Argentina", 2, r"((bcra|banco central).*(tasa|reservas|compr|vend|medida|resoluci|norma|bandas?))|\bcepo\b|devalu|bandas? cambiari", "Afecta el valor del peso y el precio de tus CEDEARs en pesos."),
-    ("Argentina", 2, r"(inflaci[oó]n.*(indec|mensual|anual|ipc|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)))|\bindec\b",
+    ("Argentina", 2, r"(inflaci[oó]n.*(indec|mensual|anual|ipc|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)))",
      "La inflación argentina mueve tasas, dólar y lo que rinden tus pesos."),
+    ("Argentina", 1, r"\bindec\b|\bpbi\b|recesi[oó]n", "Dato oficial de cómo está la economía argentina."),
     ("Argentina", 2, r"(riesgo pa[ií]s|\bfmi\b|\bimf\b|argentina.*(debt|bonds?|default)|deuda argentina|bonos argentinos|vencimientos? de deuda)",
      "Mide la confianza en Argentina: mueve bonos, acciones locales y dólar."),
     ("Argentina", 2, r"(cedears?|\bcnv\b|impuesto.*(financ|d[oó]lar|cripto|inversi)|ganancias.*inversi|blanqueo|retenciones)",
@@ -256,7 +257,7 @@ DESCARTAR = re.compile(
     r"\b(conviene|qu[eé] (acciones|criptos?) comprar|\d+ (acciones|criptos|razones)|predicci[oó]n|millonari[oa]s?)\b|"
     r"(cathie wood|buffett|burry|ackman|pelosi|dalio|druckenmiller|saylor).*(buy|sell|dump|stake|bought|sold|compr|vend)|"
     r"d[oó]lar (blue )?hoy|minuto a minuto|a cu[aá]nto (cotiza|opera|cerr)|cotizaci[oó]n del d[oó]lar|precio del d[oó]lar|"
-    r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura)",
+    r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura|\bvs\.?\s|comparing|compared|comparad)",
     re.I,
 )
 ANTICIPA = re.compile(
@@ -269,7 +270,7 @@ ANTICIPA = re.compile(
 def clasificar(i):
     """Le pone nivel (0 a 3), grupo, por qué importa y si anticipa algo que va a pasar."""
     t = i["titulo"]
-    i.update(nivel=0, grupo="", por_que="", anticipa=False)
+    i.update(nivel=0, grupo="", por_que="", anticipa=False, impacto="")
     mejor = None
     for g, n, rx, q in REGLAS:
         if rx.search(t) and (not mejor or n > mejor[1]):
@@ -281,19 +282,122 @@ def clasificar(i):
         return i
     g = mejor[0]
     # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
-    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|wall street|china|europa|mundial|global|brasil", t, re.I):
+    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|wall street|china|europa|\bue\b|uni[oó]n europea|india|jap[oó]n|mundial|global|brasil", t, re.I):
         g = "Argentina"
     i.update(nivel=mejor[1], grupo=g, por_que=mejor[2], anticipa=bool(ANTICIPA.search(t)))
+    i["impacto"], i["por_que"] = analizar(i)
     return i
 
 
+# ---------------------------------------------------------------- Análisis práctico
+# Para cada tema, qué suele pasar con tus inversiones según la dirección de la noticia (sube/baja).
+# Siempre "suele" o "puede": son tendencias conocidas, no promesas. Si no se sabe la dirección, se explica en condicional.
+# Orden: lo más específico primero; gana la primera que coincide.
+FED = r"(\bfed\b|fomc|federal reserve|reserva federal|powell|warsh)"
+SUBE = r"\b(gain|gains|gained|rebot|rebound|recuper|rais|hik|increas|sube|suba|subi|aument|eleva|higher|hotter|accelerat|jump|surg|soar|climb|rise|rises|rising|rose|rall|dispar|r[eé]cord)"
+BAJA = r"\b(cuts?\b|cutting|lower|reduc|baja|bajó|recort|cool|ease|eases|eased|easing|slow|fall|fell|drop|declin|desaceler|cae\b|cay|ca[ií]da|plung|tumbl|sink|sank|slump|desplom|hund|crash|perfor|retroced)"
+MOV_UP = r"\b(soar|surg|jump|rall|climb|gain|dispar|sube fuerte|r[eé]cord|rebot|rebound)"
+MOV_DN = r"\b(plung|tumbl|sink|sank|slump|crash|desplom|hund|cae fuerte|sell-?off|drops?\b|falls?\b|fell\b)"
+TECH = "Google, Nvidia (tus CEDEARs y el token rNVDA)"
+ESPERA = " Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés."
+CHIPS = r"(chip|export|china|semiconductor)"
+# (expresión, impacto para tus inversiones: "+" positivo, "-" negativo, "?" incierto o mixto, texto)
+ANALISIS = [
+    # Bancos centrales de otros países (antes que la Fed, porque a veces la nombran)
+    (r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*" + SUBE, "-", "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos " + TECH + "."),
+    (r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*" + BAJA, "+", "Bancos centrales del mundo bajando tasas suelen darle aire a las acciones y al cripto."),
+    # Fed y tasas
+    (FED + r".*\b(holds?|keeps?|leaves?|pauses?|mantiene|sin cambios)\b", "?", "La Fed deja la tasa igual: el mercado se va a mover por lo que diga del futuro. Si da señales de bajas, suele ser bueno para " + TECH + " y el Bitcoin; si sugiere subas, malo."),
+    (FED + r"(?=.*\b(rates?|tasas?|cuts?|recorte|easing)\b).*" + BAJA, "+", "Si la Fed baja la tasa o se acerca a hacerlo, suelen subir las tecnológicas como " + TECH + " y el Bitcoin: la plata sale de bonos y busca más rendimiento." + ESPERA),
+    (FED + r"(?=.*\b(rates?|tasas?|hikes?|suba de tasas|tightening)\b).*" + SUBE, "-", "Si la Fed sube la tasa o habla de más subas, suelen bajar las tecnológicas como " + TECH + " y el Bitcoin: los bonos pasan a pagar más y la plata se va para ahí." + ESPERA),
+    # Inflación y empleo de EE.UU.
+    (r"(inflation|\bcpi\b|\bpce\b|inflaci[oó]n (de|en) (ee|estados)).*" + BAJA, "+", "Inflación más baja en EE.UU. acerca una baja de tasas de la Fed: suele ser bueno para " + TECH + " y el Bitcoin." + ESPERA),
+    (r"(hot|hotter|inflation|\bcpi\b|\bpce\b|inflaci[oó]n (de|en) (ee|estados)).*" + SUBE + r"|\bhot(ter)?\b.*(\bcpi\b|inflation)", "-", "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para " + TECH + " y el Bitcoin." + ESPERA),
+    (r"(inflation|\bcpi\b|\bpce\b)", "?", "Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar " + TECH + " y el Bitcoin; si sale más baja, suelen subir."),
+    (r"(jobs|payrolls|employment|empleo|jobless|unemployment|desempleo)", "?", "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para " + TECH + " y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión."),
+    # Chips y China
+    (r"^(?!.*\b(halt|halts|halted|ban|bans|tighten|curb|curbs|frena|prohib)).*(?=.*" + CHIPS + r")(?=.*\b(eas(e|es|ed|ing)|lift(s|ed)?|loosen|resum(e|es|ed)|approv(e|es|ed)|levanta|flexibiliz|autoriz)).*", "+", "Si se flexibilizan las restricciones, Nvidia puede volver a vender más chips a China: suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA."),
+    (r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?)|halts? shipments|restricci[oó]n|chips.*china|china.*chips)", "-", "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA."),
+    # Resultados de las empresas
+    (r"(earnings|results|quarter|resultados|trimestr|revenue|ingresos).*\b(beat|beats|tops?|record|surpass|exceed|supera|r[eé]cord)|\b(beats?|tops?|supera)\b.*(estimates|expectativas)|(nvidia|google|alphabet)\b.*\bbeats?\b", "+", "Resultados mejores a lo esperado suelen hacer subir el precio de la acción y de tu CEDEAR. Ojo: si el mercado esperaba todavía más, igual puede bajar."),
+    (r"(earnings|results|quarter|resultados|trimestr|revenue|ingresos).*\b(miss|misses|falls? short|disappoint|weak|no alcanz|decepcion|por debajo)|(nvidia|google|alphabet)\b.*\bmiss(es)?\b", "-", "Resultados peores a lo esperado suelen hacer bajar el precio de la acción y de tu CEDEAR."),
+    (EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|resultados|guidance)|(earnings|results|resultados) (de|of) " + EMP, "?", "El día que una empresa presenta resultados, su precio puede moverse fuerte para cualquier lado. Si pensás comprar o vender, puede convenir esperar a ver los números."),
+    # Juicios y regulación de las empresas
+    (r"(google|alphabet).*\b(wins?|dismiss|favorable|gana|desestima)\b", "+", "Un fallo a favor de Google le saca un riesgo de encima: suele ser bueno para su precio y para tu CEDEAR."),
+    (r"(\bceo\b|\bcfo\b|resigns?|steps down|renuncia|jensen huang|pichai|affair|scandal|esc[aá]ndalo)", "-", "Los problemas o cambios en la conducción de una empresa generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa."),
+    (r"(antitrust|lawsuit|ruling|judge|court|doj|ftc|fined?|multa|demanda|fallo|antimonopol|probe|investigaci|testimony|testimonio|senate|senado)", "?", "Si el fallo, la multa o la investigación termina en contra de la empresa, su precio puede bajar; si termina a favor, puede subir. Mientras no se resuelve, pesa como un riesgo."),
+    # Comercio y miedo
+    (r"(tariffs?|aranceles?).*\b(lower|cut|cuts|lift|lifts|remov|eliminat|reduc|bajar|baja|elimin|quita|levanta)|\b(lower|cut|lift|remov|bajar|elimin|reduc)\w*\b.*(tariffs?|aranceles?)", "?", "Menos aranceles suelen ayudar al comercio y a las tecnológicas. Si es un acuerdo entre otros países, a tus inversiones las afecta poco."),
+    (r"(tariffs?|aranceles?|trade war|guerra comercial)", "-", "Más aranceles suelen hacer bajar a las tecnológicas como " + TECH + ": encarecen chips y equipos y complican las ventas afuera. Si se levantan, suele pasar lo contrario."),
+    (r"(\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack|ataque|crisis|bank (run|failure)|default)", "-", "En momentos de miedo, las acciones y el Bitcoin suelen bajar y la plata se refugia en dólares y bonos del Tesoro de EE.UU."),
+    (r"(recession|recesi[oó]n)", "?", "El miedo a una recesión suele hacer bajar las acciones; a veces también empuja a la Fed a bajar tasas, lo que después ayuda."),
+    (r"(s&p|nasdaq|\bdow\b|wall street|stocks|bolsas?).*" + BAJA, "-", "Cuando cae todo Wall Street, " + TECH + " suelen caer con él."),
+    (r"(s&p|nasdaq|\bdow\b|wall street|stocks|bolsas?).*" + SUBE, "+", "Cuando sube todo Wall Street, " + TECH + " suelen subir con él."),
+    # Argentina
+    (r"(bcra|banco central).*(compr|reservas.*(sub|aument|r[eé]cord))", "+", "Que el BCRA compre dólares suma reservas: suele dar más calma al dólar y ayudar a que baje el riesgo país."),
+    (r"(bcra|banco central).*(vend|reservas.*(caen|bajan|pierd))", "-", "Que el BCRA venda dólares o pierda reservas suele generar presión sobre el dólar y hacer subir el riesgo país."),
+    (r"\bcepo\b.*(elimin|levant|flexibiliz|afloj|sale)|(elimin|levant|flexibiliz).*\bcepo\b", "+", "Menos cepo suele achicar la diferencia entre los distintos dólares y facilita comprar y vender dólares."),
+    (r"riesgo pa[ií]s.*" + BAJA, "+", "Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar."),
+    (r"riesgo pa[ií]s.*" + SUBE, "-", "Riesgo país más alto suele hacer bajar los bonos y las acciones argentinas y presionar al dólar."),
+    (r"riesgo pa[ií]s", "?", "El riesgo país mide la confianza en Argentina: si baja suelen subir bonos y acciones locales y se calma el dólar; si sube, lo contrario."),
+    (r"(devalu|d[oó]lar.*(sube|subi|salt|dispar|r[eé]cord|presi[oó]n)|bandas?)", "?", "Si el dólar sube, tus pesos valen menos en dólares. Tus CEDEARs suben en pesos, pero en dólares quedan igual: te protegen."),
+    (r"d[oó]lar.*(baja|baj[oó]|cae|retrocede|afloja)", "?", "Si el dólar baja, tus pesos valen más en dólares; tus CEDEARs bajan en pesos, pero en dólares quedan igual."),
+    (r"(inflaci[oó]n|\bipc\b|\bindec\b).*" + BAJA, "+", "Inflación más baja: tus pesos pierden menos valor, y suelen bajar las tasas de plazos fijos y cauciones."),
+    (r"(inflaci[oó]n|\bipc\b).*" + SUBE, "-", "Inflación más alta: tus pesos pierden valor más rápido; suele subir la presión sobre el dólar."),
+    (r"(\bfmi\b|\bimf\b|georgieva)", "?", "Una buena relación con el FMI suele bajar el riesgo país y calmar al dólar; un problema con el FMI, lo contrario."),
+    (r"(cedears?|\bcnv\b|impuesto|ganancias|retenciones|blanqueo|fideicomiso)", "?", "Puede cambiar cómo operás o cuánto pagás al comprar o vender. Conviene leer el detalle."),
+    # Cripto
+    (r"\betfs?\b.*(inflows?|entradas)|(inflows?|entradas).*\betfs?\b", "+", "Plata entrando a los fondos de Bitcoin suele empujar su precio para arriba."),
+    (r"\betfs?\b.*(outflows?|salidas)|(outflows?|salidas).*\betfs?\b", "-", "Plata saliendo de los fondos de Bitcoin suele presionar su precio a la baja."),
+    (r"(?=.*(exchange|crypto|cripto|bitcoin|bitget|binance|coinbase|defi|token)).*(hack|exploit|insolv|bankrupt|quiebra|stolen|drained|withdrawals? (halted|paused|frozen)|retiros)", "-", "Un hackeo o una quiebra en un exchange suele hacer caer al cripto por miedo. Si pasa en el exchange donde tenés tu plata (Bitget), revisá tu cuenta."),
+    (r"(crypto|bitcoin|cripto).*(approv|passes|clear|aprueb|legaliz)|(approv|aprueb).*(crypto|bitcoin|cripto)", "+", "Reglas claras o aprobaciones para el cripto suelen ser buenas para el precio del Bitcoin."),
+    (r"(crypto|bitcoin|cripto).*\b(ban|crackdown|prohib|restrict)|\b(ban|crackdown|prohib).*(crypto|bitcoin|cripto)", "-", "Prohibiciones o controles duros sobre el cripto suelen hacer bajar el precio del Bitcoin."),
+    (r"(strategy|microstrategy|saylor|treasury|reserve|reserva).*\b(buy|buys|bought|compr)", "+", "Compras grandes de empresas o gobiernos suelen darle impulso al precio del Bitcoin."),
+    (r"(bitcoin|btc|crypto|cripto).*" + BAJA, "-", "Las caídas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto."),
+    (r"(bitcoin|btc|crypto|cripto).*" + SUBE, "+", "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba."),
+    # Movimientos fuertes de tus empresas
+    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_DN + r"|" + MOV_DN + r".*(nvidia|nvda|google|alphabet|googl)\b", "-", "El precio ya se está moviendo para abajo: tu CEDEAR se mueve igual en dólares."),
+    (r"(nvidia|nvda|google|alphabet|googl)\b.*" + MOV_UP + r"|" + MOV_UP + r".*(nvidia|nvda|google|alphabet|googl)\b", "+", "El precio ya se está moviendo para arriba: tu CEDEAR se mueve igual en dólares."),
+]
+ANALISIS = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in ANALISIS]
+IMPACTO = {"+": "🟢 Positivo", "-": "🔻 Negativo", "?": "⚖️ Incierto"}
+
+
+ANALISIS_AR = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in [
+    (r"(recesi[oó]n|\bpbi\b|actividad|industria|capacidad instalada|consumo|desempleo).*" + BAJA + r"|" + BAJA + r".*(\bpbi\b|actividad|industria|consumo)|recesi[oó]n|menos del",
+     "?", "Una economía argentina más débil suele pesar sobre las acciones y los bonos argentinos. A tus CEDEARs y al Bitcoin los afecta poco: siguen a EE.UU."),
+    (r"(\bpbi\b|actividad|industria|consumo|crec).*" + SUBE + r"|crecer[aá]|crecimiento",
+     "?", "Una economía argentina más fuerte suele ayudar a las acciones y los bonos argentinos. A tus CEDEARs y al Bitcoin los afecta poco: siguen a EE.UU."),
+]]
+
+
+def analizar(i):
+    """Devuelve (impacto, texto). Si ninguna regla sabe la dirección, impacto incierto y el texto general del tema."""
+    if i.get("grupo") == "Argentina" and not re.search(r"\bfmi\b|riesgo pa[ií]s|bcra|d[oó]lar|inflaci", i["titulo"], re.I):
+        for rx, imp, txt in ANALISIS_AR:
+            if rx.search(i["titulo"]):
+                return imp, txt
+    for rx, imp, txt in ANALISIS:
+        if rx.search(i["titulo"]):
+            return imp, txt
+    return "?", i.get("por_que") or ""
+
+
+VACIAS = {"the", "and", "for", "with", "from", "that", "this", "after", "amid", "says", "los", "las", "del", "con", "por", "para", "que", "una", "tras", "como", "sus", "más", "new"}
+
+
 def palabras(t):
-    return {w for w in re.findall(r"\w{4,}", t.lower())}
+    return {w for w in re.findall(r"\w{3,}", t.lower())} - VACIAS
 
 
 def misma_noticia(a, b):
-    wa, wb = palabras(a), palabras(b)
-    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.5
+    """Mismo tema contado por dos fuentes: muchas palabras en común, o el mismo análisis y al menos 2 palabras clave en común."""
+    wa, wb = palabras(a["titulo"]), palabras(b["titulo"])
+    if not (wa and wb):
+        return False
+    if len(wa & wb) / len(wa | wb) >= 0.5:
+        return True
+    return bool(a.get("por_que")) and a.get("por_que") == b.get("por_que") and len(wa & wb) >= 2
 
 NIVEL_EMOJI = {3: "🔴", 2: "🟠", 1: "🟡"}
 
@@ -330,7 +434,7 @@ def news(errors):
     items.sort(key=lambda i: (-i["nivel"], -(datetime.fromisoformat(i["fecha"]).timestamp() if i["fecha"] else 0)))
     uniq = []
     for i in items:
-        if any(misma_noticia(i["titulo"], u["titulo"]) for u in uniq):
+        if any(misma_noticia(i, u) for u in uniq):
             continue
         uniq.append(i)
     uniq.sort(key=lambda i: i["fecha"] or "", reverse=True)
@@ -489,8 +593,8 @@ def agenda(prev, errors):
 def linea_noticia(i):
     """🟠 Argentina · título (fuente) + por qué importa + link."""
     em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
-    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (" · ⏭ lo que viene" if i.get("anticipa") else "")
-    pq = f"\n   Por qué importa: {i['por_que']}" if i.get("por_que") else ""
+    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (f" · {IMPACTO[i['impacto']]}" if i.get("impacto") in IMPACTO else "") + (" · ⏭ lo que viene" if i.get("anticipa") else "")
+    pq = f"\n   👉 {i['por_que']}" if i.get("por_que") else ""
     return f"{cab}\n{i['titulo']} ({i['fuente']}){pq}\n   {i['link']}\n"
 
 
@@ -529,7 +633,14 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
 
     if noticias:
         L.append("Noticias desde el último resumen:")
-        for i in sorted(noticias, key=lambda i: -(i.get("nivel") or 1))[:5]:
+        # Una sola noticia por tema (mismo análisis): el resto queda en la página.
+        elegidas, temas = [], set()
+        for i in sorted(noticias, key=lambda i: -(i.get("nivel") or 1)):
+            if i.get("por_que") in temas:
+                continue
+            temas.add(i.get("por_que"))
+            elegidas.append(i)
+        for i in elegidas[:5]:
             L.append(linea_noticia(i))
         if len(noticias) > 5:
             L.append(f"(y {len(noticias) - 5} más en la página)")
@@ -584,7 +695,7 @@ def main():
         if h not in seen:
             seen.add(h)
             if i["nivel"] and not first_run:
-                pend.append({k: i[k] for k in ("titulo", "fuente", "link", "nivel", "grupo", "por_que", "anticipa")})
+                pend.append({k: i.get(k) for k in ("titulo", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto")})
     state["news_seen"] = list(seen)[-800:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
