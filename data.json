@@ -1,35 +1,35 @@
 {
- "actualizado": "2026-12-17T21:52:57+00:00",
+ "actualizado": "2026-12-17T22:07:27+00:00",
  "fx": {
   "oficial": {
    "compra": 1595,
    "venta": 1645,
-   "fecha": "2026-12-17T18:05:00.000Z"
+   "fecha": "2026-12-17T18:55:00.000Z"
   },
   "blue": {
    "compra": 1675,
    "venta": 1695,
-   "fecha": "2026-12-17T21:05:00.000Z"
+   "fecha": "2026-12-17T21:55:00.000Z"
   },
   "mep": {
    "compra": 1638.7,
    "venta": 1678.5,
-   "fecha": "2026-12-17T21:05:00.000Z"
+   "fecha": "2026-12-17T21:55:00.000Z"
   },
   "ccl": {
    "compra": 1742.6,
    "venta": 1746.7,
-   "fecha": "2026-12-17T21:05:00.000Z"
+   "fecha": "2026-12-17T21:55:00.000Z"
   },
   "cripto": {
-   "compra": 1735.77,
-   "venta": 1740.08,
-   "fecha": "2026-12-17T21:05:00.000Z"
+   "compra": 1736.11,
+   "venta": 1740.06,
+   "fecha": "2026-12-17T21:55:00.000Z"
   },
   "tarjeta": {
    "compra": 2073.5,
    "venta": 2138.5,
-   "fecha": "2026-12-17T18:05:00.000Z"
+   "fecha": "2026-12-17T18:55:00.000Z"
   }
  },
  "assets": {
@@ -62,24 +62,128 @@
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 45987.36,
+   "precio": 45849.37,
    "moneda": "USD",
-   "var_dia": 4.44,
+   "var_dia": 4.15,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 136.5,
+   "precio": 136.36,
    "moneda": "USD",
-   "var_dia": 10.53,
+   "var_dia": 10.3,
    "fuente": "Bitget"
   }
  },
  "noticias": [
   {
    "fuente": "Ámbito",
+   "titulo": "El riesgo país cayó por debajo de los 820 puntos y los ADRs treparon hasta 6,7% en Nueva York",
+   "link": "https://www.ambito.com/finanzas/los-bonos-dolares-pierden-impulso-respaldo-eeuu-pero-el-riesgo-pais-sigue-debajo-los-900-puntos-n6356905",
+   "fecha": "2026-12-17T22:04:00+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "El riesgo país quedó en 820 puntos según la noticia. Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
+   "importante": true
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
+   "link": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
+   "fecha": "2026-12-17T22:01:34+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El riesgo país cayó 7% y quedó cerca de los 800 puntos, mientras las acciones argentinas se dispararon hasta 8% en Wall Street",
+   "link": "https://www.infobae.com/economia/2026/12/17/el-riesgo-pais-cayo-7-y-quedo-cerca-de-los-800-puntos-mientras-las-acciones-argentinas-se-dispararon-hasta-8-en-wall-street/",
+   "fecha": "2026-12-17T21:58:28+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "El riesgo país quedó en 800 puntos según la noticia. Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Arqit Quantum Inc. Q4 2026 Earnings Call Summary",
+   "link": "https://app.moby.co/home/research/tools/earningsCalendar/earnings-arqit-quantum-inc-q4-2026-earnings-call-summary?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "fecha": "2026-12-17T21:54:28+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Dow Jones Futures: Nasdaq, Nvidia Fly, Palantir Leads New Buys; Micron Falls Late Despite Strong Earnings",
+   "link": "https://finance.yahoo.com/m/9fb619af-df1b-3b63-a8a9-e50c60331585/dow-jones-futures%3A-nasdaq%2C.html?.tsrc=rss",
+   "fecha": "2026-12-17T21:53:19+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Nvidia ya se está moviendo para abajo: tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "Cada 3 meses las empresas publican cuánto vendieron y ganaron (resultados trimestrales). El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "NeuroOne Medical Technologies Corporation Q4 2026 Earnings Call Summary",
+   "link": "https://app.moby.co/home/research/tools/earningsCalendar/earnings-neuroone-medical-technologies-corporation-q4-2026-earnings-call-summary?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "fecha": "2026-12-17T21:52:50+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Stocks surge, Nasdaq leaps more than 4% as tech powers rally",
+   "link": "https://www.investing.com/news/economy-news/wall-st-futures-rise-as-chips-extend-rally-micron-results-awaited-5092050",
+   "fecha": "2026-12-17T21:50:03+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
    "titulo": "Real blue: a cuánto operó este jueves 17 de diciembre",
    "link": "https://www.ambito.com/finanzas/real-blue-cuanto-opero-este-jueves-17-diciembre-n6357174",
    "fecha": "2026-12-17T21:49:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Stock Market Today: Dow Rips 1,057 Points Higher; Anthropic Thrusts To New Highs (Live Coverage)",
+   "link": "https://finance.yahoo.com/m/42b5844c-8c09-33c6-9ecc-52d91fe158f8/stock-market-today%3A-dow-rips.html?.tsrc=rss",
+   "fecha": "2026-12-17T21:48:09+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -121,12 +225,25 @@
    "fecha": "2026-12-17T21:44:00+00:00",
    "nivel": 2,
    "grupo": "Tus inversiones",
-   "por_que": "Los problemas o cambios en la conducción de una empresa generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa.",
+   "por_que": "Nvidia ya se está moviendo para arriba: tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
    "anticipa": false,
-   "impacto": "-",
+   "impacto": "+",
    "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
    "importante": true,
    "titulo_en": "Nvidia’s stock books its biggest gain since the day of Jensen Huang’s return as CEO"
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las acciones de Prelude Therapeutics caen tras oferta de acciones por 35 millones",
+   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-prelude-therapeutics-caen-tras-oferta-de-acciones-por-35-millones-3969481",
+   "fecha": "2026-12-17T21:41:30+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Yahoo Finance",
@@ -142,10 +259,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "How major US stock indexes fared Thursday 12/17/2026",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/major-us-stock-indexes-fared-214033744.html?.tsrc=rss",
-   "fecha": "2026-12-17T21:40:33+00:00",
+   "fuente": "CNBC",
+   "titulo": "GOP military oversight chairman sold entire SpaceX stake as scrutiny of Musk mounts",
+   "link": "https://www.cnbc.com/2026/12/17/william-timmons-spacex-stock-sale-military-contracts.html",
+   "fecha": "2026-12-17T21:40:31+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -174,7 +291,7 @@
    "fecha": "2026-12-17T21:35:52+00:00",
    "nivel": 1,
    "grupo": "Tus inversiones",
-   "por_que": "Si el fallo, la multa o la investigación termina en contra de la empresa, su precio puede bajar; si termina a favor, puede subir. Mientras no se resuelve, pesa como un riesgo.",
+   "por_que": "Si el fallo, la multa o la investigación termina en contra de Nvidia, su precio puede bajar; si termina a favor, puede subir. Mientras no se resuelve, pesa como un riesgo.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
@@ -186,6 +303,19 @@
    "titulo": "NYC Council passes delivery bill that targets Amazon’s package network",
    "link": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
    "fecha": "2026-12-17T21:33:21+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Mientras la tecnología ruge de nuevo, esta acción de chips elegida por IA ya sube un +20% en el mes",
+   "link": "https://es.investing.com/news/stock-market-news/con-el-resurgir-tecnologico-esta-nueva-accion-de-chips-elegida-por-ia-ya-sube-un-20-en-el-mes-3969466",
+   "fecha": "2026-12-17T21:32:46+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -221,17 +351,18 @@
    "importante": false
   },
   {
-   "fuente": "CNBC",
-   "titulo": "Micron beats on earnings as revenue more than quadruples",
-   "link": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
-   "fecha": "2026-12-17T21:29:23+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
+   "fuente": "Yahoo Finance",
+   "titulo": "La “Regla de las filiales”, que está en el centro de la audiencia de Lutnick, sigue siendo un problema y podría reavivar la guerra comercial entre Estados Unidos y China",
+   "link": "https://finance.yahoo.com/m/c2c26b3c-2c8b-3e85-ad16-002d440e480f/the-%E2%80%98affiliates-rule%E2%80%99-at-the.html?.tsrc=rss",
+   "fecha": "2026-12-17T21:28:00+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Más aranceles suelen hacer bajar a las tecnológicas como Google y Nvidia (tus CEDEARs y el token rNVDA): encarecen chips y equipos y complican las ventas afuera. Si se levantan, suele pasar lo contrario.",
    "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
+   "impacto": "-",
+   "aprende": "Un arancel es un impuesto a lo que se importa. Encarece productos y complica vender afuera: a las empresas que fabrican o venden en muchos países, como las tecnológicas, les pega.",
+   "importante": true,
+   "titulo_en": "The ‘Affiliates Rule’ at the Heart of Lutnick’s Hearing Is Still an Issue—and Could Reignite the U.S.-China Trade War"
   },
   {
    "fuente": "MarketWatch",
@@ -286,17 +417,31 @@
    "importante": false
   },
   {
-   "fuente": "Ámbito",
-   "titulo": "El riesgo país cayó por debajo de los 840 puntos y los ADRs treparon hasta 6,7% en Nueva York",
-   "link": "https://www.ambito.com/finanzas/los-bonos-dolares-pierden-impulso-respaldo-eeuu-pero-el-riesgo-pais-sigue-debajo-los-900-puntos-n6356905",
-   "fecha": "2026-12-17T21:25:00+00:00",
-   "nivel": 2,
-   "grupo": "Argentina",
-   "por_que": "Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar.",
+   "fuente": "Yahoo Finance",
+   "titulo": "Why Anthropic Wants $17 Billion in Debt When It Has a $250 Billion Cash Stockpile",
+   "link": "https://finance.yahoo.com/m/d3a16b19-9fd0-3df5-8169-4e6734c13e78/why-anthropic-wants-%2417.html?.tsrc=rss",
+   "fecha": "2026-12-17T21:23:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
    "anticipa": false,
-   "impacto": "+",
-   "aprende": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
-   "importante": true
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Nvidia, Anthropic, Micron, Alphabet, Moderna, Accenture y otras acciones que explican el mercado de hoy",
+   "link": "https://finance.yahoo.com/m/3c664bdc-c722-34c8-8b0b-8dc8e1a722ef/nvidia%2C-anthropic%2C-micron%2C.html?.tsrc=rss",
+   "fecha": "2026-12-17T21:22:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de una empresa que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "Nvidia, Anthropic, Micron, Alphabet, Moderna, Accenture, and More Stocks That Explain Today’s Market"
   },
   {
    "fuente": "Yahoo Finance",
@@ -422,7 +567,7 @@
    "fecha": "2026-12-17T21:14:42+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para Google, Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión.",
+   "por_que": "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "El informe de empleo dice cuántos trabajos se crearon en EE.UU. Mucho empleo = economía fuerte = la Fed no tiene apuro en bajar tasas. Poco empleo = puede bajar tasas, pero da miedo a una recesión.",
@@ -436,9 +581,9 @@
    "fecha": "2026-12-17T21:14:25+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Resultados mejores a lo esperado suelen hacer subir el precio de la acción y de tu CEDEAR. Ojo: si el mercado esperaba todavía más, igual puede bajar.",
+   "por_que": "Son resultados de otra empresa, no de las tuyas. A veces mueven a todo su sector: si es una tecnológica o de chips, puede arrastrar un poco a Google o Nvidia.",
    "anticipa": false,
-   "impacto": "+",
+   "impacto": "?",
    "aprende": "Cada 3 meses las empresas publican cuánto vendieron y ganaron (resultados trimestrales). El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.",
    "importante": true
   },
@@ -456,17 +601,17 @@
    "importante": false
   },
   {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Stocks surge, Nasdaq jumps about 4% as tech powers rally",
-   "link": "https://www.investing.com/news/economy-news/wall-st-futures-rise-as-chips-extend-rally-micron-results-awaited-5092050",
-   "fecha": "2026-12-17T21:07:17+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
+   "fuente": "Infobae",
+   "titulo": "Los bonos argentinos subieron por tercer día seguido y el riesgo país cayó a su nivel más bajo en seis semanas",
+   "link": "https://www.infobae.com/economia/2026/12/17/los-bonos-argentinos-suben-por-tercer-dia-seguido-y-el-riesgo-pais-cae-a-su-nivel-mas-bajo-en-un-mes/",
+   "fecha": "2026-12-17T21:07:13+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar.",
    "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
+   "impacto": "+",
+   "aprende": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
+   "importante": true
   },
   {
    "fuente": "Investing (EE.UU.)",
@@ -475,7 +620,7 @@
    "fecha": "2026-12-17T21:07:02+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos Google, Nvidia (tus CEDEARs y el token rNVDA).",
+   "por_que": "El Banco de Japón sube su tasa. No toca directo tus inversiones, pero cuando los bancos centrales grandes suben tasas, en el mundo hay menos plata barata para invertir y eso suele enfriar a las acciones y al cripto.",
    "anticipa": false,
    "impacto": "-",
    "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
@@ -484,44 +629,17 @@
   },
   {
    "fuente": "Yahoo Finance",
-   "titulo": "El comercio de IA vuelve a cobrar impulso mientras Lutnick respalda a Nvidia. Las acciones se dispararon.",
-   "link": "https://www.ibtimes.com/stocks-surge-nvidia-ai-trade-moderna-merck-oil-prices-3811032?.tsrc=rss",
-   "fecha": "2026-12-17T21:05:34+00:00",
+   "titulo": "La dependencia de Nvidia de Jensen Huang se está convirtiendo en un problema.",
+   "link": "https://www.thestreet.com/investing/nvidia-jensen-huang-succession-risk?.tsrc=rss",
+   "fecha": "2026-12-17T21:07:00+00:00",
    "nivel": 2,
    "grupo": "Tus inversiones",
-   "por_que": "Cuando sube todo Wall Street, Google, Nvidia (tus CEDEARs y el token rNVDA) suelen subir con él.",
+   "por_que": "Los problemas o cambios en la conducción de Nvidia generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa.",
    "anticipa": false,
-   "impacto": "+",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "impacto": "-",
+   "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
    "importante": true,
-   "titulo_en": "The AI Trade is Gaining Steam Again as Lutnick Stands by Nvidia. Stocks Soared."
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "This Artificial Intelligence (AI) Stock Just Surged 20% in a Day. Buy It Before It Doubles in 3 Years",
-   "link": "https://www.fool.com/investing/2026/12/17/this-artificial-intelligence-ai-stock-just-surged-20-in-a-day-buy-it-before-it-doubles-in-3-years/?.tsrc=rss",
-   "fecha": "2026-12-17T21:05:02+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Las acciones de Nvidia suben mientras el secretario de Comercio denuncia las “noticias falsas”",
-   "link": "https://finance.yahoo.com/m/477829d5-def7-3ed2-9657-17b1c438662d/nvidia-stock-rises-as.html?.tsrc=rss",
-   "fecha": "2026-12-17T21:01:33+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de una empresa que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "Nvidia Stock Rises As Commerce Secretary Decries 'Fake News'"
+   "titulo_en": "Nvidia's dependence on Jensen Huang is becoming a liability"
   },
   {
    "fuente": "MarketWatch",
@@ -589,37 +707,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "¿Le preocupa un desplome del mercado bursátil en 2027? Esta es la acción de eficacia comprobada de la que acabo de comprar más.",
-   "link": "https://www.fool.com/investing/2026/12/17/worried-about-a-stock-market-crash-in-2027-here-s-the-battle-tested-stock-i-just-bought-more-of/?.tsrc=rss",
-   "fecha": "2026-12-17T20:48:01+00:00",
-   "nivel": 3,
-   "grupo": "Mundo",
-   "por_que": "Una crisis financiera hace caer a casi todo de golpe.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "",
-   "importante": true,
-   "titulo_en": "Worried About a Stock Market Crash in 2027? Here's the Battle-Tested Stock I Just Bought More Of."
-  },
-  {
    "fuente": "MarketWatch",
    "titulo": "‘My wife thinks I’d be foolish to give him money’: My brother needs $2,000 to buy his kids Christmas gifts. Do I say yes?",
    "link": "https://www.marketwatch.com/story/i-can-afford-it-my-brother-asked-me-for-2-000-to-buy-his-children-christmas-gifts-do-i-say-yes-1b8d78e5?mod=mw_rss_topstories",
    "fecha": "2026-12-17T20:45:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Sector Update: Tech Stocks Sharply Higher Late Afternoon",
-   "link": "https://finance.yahoo.com/technology/articles/sector-tech-stocks-sharply-higher-204444676.html?.tsrc=rss",
-   "fecha": "2026-12-17T20:44:44+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -648,25 +739,12 @@
    "fecha": "2026-12-17T20:39:23+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar Google, Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin; si sale más baja, suelen subir.",
+   "por_que": "El Banco de México mantiene su tasa. A tus inversiones casi no las afecta: importa más si anticipa subas o bajas, porque eso cambia cuánta plata hay para invertir en el mundo.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
    "importante": true,
    "titulo_en": "Banxico holds key rate at 6.25% in 4–1 vote, lifts near-term inflation view"
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Dollar retreats, pound rises after BoE unexpectedly leaves rates unchanged",
-   "link": "https://www.investing.com/news/economy-news/dollar-retreats-from-21month-peak-ahead-of-central-bank-decisions-5092251",
-   "fecha": "2026-12-17T20:36:46+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
   },
   {
    "fuente": "Google News",
@@ -682,26 +760,13 @@
    "importante": true
   },
   {
-   "fuente": "MarketWatch",
-   "titulo": "The AI boom is driving up the cost of critical U.S. imports at the fastest pace on record",
-   "link": "https://www.marketwatch.com/story/ai-boom-is-driving-up-the-cost-of-critical-u-s-imports-at-the-fastest-pace-on-record-fc3c0416?mod=mw_rss_topstories",
-   "fecha": "2026-12-17T20:34:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "Trump está “decepcionado hasta ahora” con Warsh de la Fed y dice que las bajadas de tasas podrían ayudar a reducir la deuda",
    "link": "https://www.investing.com/news/economy-news/trump-disappointed-so-far-with-feds-warsh-says-rate-cuts-could-help-pay-down-debt-5093430",
    "fecha": "2026-12-17T20:30:31+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Si la Fed baja la tasa o se acerca a hacerlo, suelen subir las tecnológicas como Google, Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin: la plata sale de bonos y busca más rendimiento. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "por_que": "Warsh es uno de los que deciden la tasa en la Fed: lo que dice anticipa lo que pueden votar. Si la Fed baja la tasa o se acerca a hacerlo, suelen subir las tecnológicas como Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin: la plata sale de bonos y busca más rendimiento. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
    "anticipa": false,
    "impacto": "+",
    "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
@@ -715,7 +780,7 @@
    "fecha": "2026-12-17T20:27:20+00:00",
    "nivel": 1,
    "grupo": "Tus inversiones",
-   "por_que": "El precio ya se está moviendo para arriba: tu CEDEAR se mueve igual en dólares.",
+   "por_que": "Nvidia ya se está moviendo para arriba (11% según la noticia): tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
    "anticipa": false,
    "impacto": "+",
    "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
@@ -741,25 +806,12 @@
    "fecha": "2026-12-17T20:18:29+00:00",
    "nivel": 1,
    "grupo": "Mundo",
-   "por_que": "Afecta el clima de los mercados del mundo.",
+   "por_que": "Bancos centrales del mundo manteniendo la tasa: no cambia nada por ahora, el mercado mira qué dicen del futuro.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
    "importante": true,
    "titulo_en": "Mexico central bank holds rate at 6.25%, suggests rates will remain steady"
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Wall Street vuela hasta 4% de la mano de la recuperación de los papeles tecnológicos",
-   "link": "https://www.ambito.com/finanzas/los-futuros-wall-street-anticipan-otra-jornada-subas-impulsadas-los-semiconductores-n6356819",
-   "fecha": "2026-12-17T20:12:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
   },
   {
    "fuente": "Decrypt",
@@ -774,71 +826,6 @@
    "aprende": "Un exchange es la empresa donde comprás y guardás cripto, como Bitget. Si la hackean o quiebra, los clientes pueden perder sus fondos, y el miedo hace caer a todo el mercado.",
    "importante": true,
    "titulo_en": "Brazil’s Mercado Bitcoin Reopens Crypto Withdrawals Six Weeks After Hack"
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Los rendimientos canadienses se disparan mientras los traders abandonan los bonos",
-   "link": "https://es.investing.com/news/stock-market-news/los-rendimientos-canadienses-se-disparan-mientras-los-traders-abandonan-los-bonos-3969328",
-   "fecha": "2026-12-17T20:03:31+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Cuenta remunerada o plazo fijo: qué conviene hacer con los pesos y cuál paga más",
-   "link": "https://www.ambito.com/economia/cuenta-remunerada-o-plazo-fijo-que-conviene-hacer-los-pesos-y-cual-paga-mas-n6356610",
-   "fecha": "2026-12-17T20:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "La UNINOR agradeció la aprobación de la ley de Biocombustibles",
-   "link": "https://www.ambito.com/economia/la-uninor-agradecio-la-aprobacion-la-ley-biocombustibles-n6357077",
-   "fecha": "2026-12-17T19:59:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "OpenAI eyes retail investors in new job posting ahead of expected IPO",
-   "link": "https://www.cnbc.com/2026/12/17/openai-retail-investor-relations-job-ipo.html",
-   "fecha": "2026-12-17T19:53:03+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "¿Por qué caen hoy las acciones de Spotify?",
-   "link": "https://es.investing.com/news/stock-market-news/por-que-caen-hoy-las-acciones-de-spotify-93CH-3969318",
-   "fecha": "2026-12-17T19:44:45+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
   },
   {
    "fuente": "Google News",
@@ -860,7 +847,7 @@
    "fecha": "2026-12-17T19:40:59+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar Google, Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin; si sale más baja, suelen subir.",
+   "por_que": "Goolsbee es uno de los que deciden la tasa en la Fed: lo que dice anticipa lo que pueden votar. Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin; si sale más baja, suelen subir.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
@@ -874,23 +861,10 @@
    "fecha": "2026-12-17T19:19:18+00:00",
    "nivel": 1,
    "grupo": "Tus inversiones",
-   "por_que": "Si el fallo, la multa o la investigación termina en contra de la empresa, su precio puede bajar; si termina a favor, puede subir. Mientras no se resuelve, pesa como un riesgo.",
+   "por_que": "Si el fallo, la multa o la investigación termina en contra de Nvidia, su precio puede bajar; si termina a favor, puede subir. Mientras no se resuelve, pesa como un riesgo.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "Los gobiernos pueden investigar, multar u obligar a cambiar su negocio a las empresas muy grandes (leyes antimonopolio). Mientras no se resuelve, es un riesgo que pesa en el precio.",
-   "importante": true
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Nvidia estudia compartir ingresos en centros de datos fuera de EE.UU.",
-   "link": "https://es.investing.com/news/stock-market-news/nvidia-estudia-compartir-ingresos-en-centros-de-datos-fuera-de-eeuu-3969298",
-   "fecha": "2026-12-17T18:51:12+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de una empresa que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
    "importante": true
   },
   {
@@ -900,12 +874,26 @@
    "fecha": "2026-12-17T18:13:13+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos Google, Nvidia (tus CEDEARs y el token rNVDA).",
+   "por_que": "El Banco Central Europeo sube su tasa. No toca directo tus inversiones, pero cuando los bancos centrales grandes suben tasas, en el mundo hay menos plata barata para invertir y eso suele enfriar a las acciones y al cripto.",
    "anticipa": false,
    "impacto": "-",
    "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
    "importante": true,
    "titulo_en": "Stocks rally with AI-linked shares, euro up after ECB hike"
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Los funcionarios de la Fed se unieron en la lucha contra la inflación, pero mantienen en secreto sus opiniones sobre las tasas de interés.",
+   "link": "https://www.investing.com/news/economy-news/feds-hammack-says-a-few-more-rate-hikes-needed-5092442",
+   "fecha": "2026-12-17T18:01:11+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin; si sale más baja, suelen subir.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
+   "importante": true,
+   "titulo_en": "Fed officials united on inflation fight, but keeping rate view cards close"
   },
   {
    "fuente": "Ámbito",
@@ -914,7 +902,7 @@
    "fecha": "2026-12-17T17:08:00+00:00",
    "nivel": 2,
    "grupo": "Cripto",
-   "por_que": "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba.",
+   "por_que": "El Bitcoin se movió 7% según la noticia. Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba.",
    "anticipa": false,
    "impacto": "+",
    "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
@@ -946,19 +934,6 @@
    "aprende": "Cuando hay miedo (guerras, crisis), los inversores venden lo que tiene más riesgo (acciones, cripto) y compran lo que consideran seguro: dólares, bonos del Tesoro de EE.UU., oro. A eso se le dice 'buscar refugio'.",
    "importante": true,
    "titulo_en": "Ethereum Foundation Found a 'Much More Devastating Attack' on Bitcoin's Cryptography"
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "El secretario de Comercio de EEUU confirmó ante el Senado que chips de Nvidia llegaron a China: “El contrabando existe” - Infobae",
-   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNNzh5TlZEeHNZZ3YzbnNiT3AxQllDVmZVdlNjeUJMRzBiODRIUkpqWEhVUVBtSm16eTB2VUlxT1VqeG1hR0F6OUxtd083ZHZLMnVsVktPcDk1bGc2cTJ5VWlXNWVLWkJZdHJhSTkxODVLaXRNVzVEcUJqV1NrMXlJUU5idUUxay1nZHpsNklQaHp6Y3JnSk1ST0M0c3ZIY2pEMEZGNFVIU0IwYTBnb0xXU1pGVzgtZEJSQkFXNFJfX3d5Z003VUhkQmNlckczdnFza1NINTRyd0JuNUV5YmdOTDJNdDBsU2ZoZVJJajdYTXpLcVM1OFEtUXR30gGUAkFVX3lxTE5zR2RfalAxWFB5OUY5YXp4WXlENmZfNGxucDhUaGpfVmVXakplYmUxYnhqblhxSmpHalo5akJlTUNheXFiZzkyUjk4dHFyY2k0SmJBVms2YXV3dUMteFNCOFlRZzF5d1JDWkVRTi1lWFpMQnp1ODd5WjFIQTdNNWNaSXg5bEVoSVJBR1pIb1RPdW8tdVN6cVROOGtfcm9JOHp5Yk9YZmltVFhyc0xzOEhYSER1bjFqNEJ5RGVJb2pRODE1SVBNaGczUmNDSXlYUHlqSlpQeFhscWhFSzRGQ2thN3pSRXFmUFh1SFVVSGZORVNWeHVseEZucmUtSUVYbHJNWGxIZ1pENkE2Z3QwOGhCZ0ItNA?oc=5",
-   "fecha": "2026-12-17T15:52:00+00:00",
-   "nivel": 3,
-   "grupo": "Tus inversiones",
-   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
-   "importante": true
   },
   {
    "fuente": "Infobae",
@@ -1001,15 +976,28 @@
    "importante": true
   },
   {
+   "fuente": "Google News",
+   "titulo": "Nvidia suma 300 mil millones de dólares después de que la audiencia de Lutnick disipa un temor clave sobre chips en China - Yahoo",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQRUNpNmYyMkJZQXRkWHE3SDlyRXR0bGtCQnI4MFdNVWxKMFoxV1UtZkVBNFpHQTMwZTA4QVZQWTFFTklfVjloU0R0RHNuM3AtQW5CUG40dmI2Nm9WS05oLUk4U2VDa09YYjVlbllzWWdwUC1YekE4VGt4b3d4VEhqVFR4WXRzWE9o?oc=5",
+   "fecha": "2026-12-17T15:16:19+00:00",
+   "nivel": 3,
+   "grupo": "Tus inversiones",
+   "por_que": "Se despeja un temor sobre las ventas de chips de Nvidia a China: eso suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
+   "importante": true
+  },
+  {
    "fuente": "CNBC Economía",
    "titulo": "El Banco Central Europeo sigue a la Reserva Federal con un aumento de las tasas de interés tras la inesperada decisión del Reino Unido de mantenerlas sin cambios",
    "link": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html",
    "fecha": "2026-12-17T15:09:51+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos Google, Nvidia (tus CEDEARs y el token rNVDA).",
+   "por_que": "El Banco Central Europeo mantiene su tasa. A tus inversiones casi no las afecta: importa más si anticipa subas o bajas, porque eso cambia cuánta plata hay para invertir en el mundo.",
    "anticipa": false,
-   "impacto": "-",
+   "impacto": "?",
    "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
    "importante": true,
    "titulo_en": "European Central Bank follows Fed with rate hike after surprise UK hold"
@@ -1021,7 +1009,7 @@
    "fecha": "2026-12-17T14:41:47+00:00",
    "nivel": 3,
    "grupo": "Tus inversiones",
-   "por_que": "Un fallo, una multa o una regulación puede cambiar el negocio de la empresa.",
+   "por_que": "Un fallo, una multa o una regulación puede cambiar el negocio de Nvidia.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
@@ -1066,6 +1054,20 @@
    "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
    "importante": true,
    "titulo_en": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin"
+  },
+  {
+   "fuente": "CNBC Economía",
+   "titulo": "Los principales bancos centrales de Europa están listos para seguir a la Fed con subas de tasas a fin de año",
+   "link": "https://www.cnbc.com/2026/12/16/bank-of-england-ecb-interest-rate-decisions-december-2026.html",
+   "fecha": "2026-12-17T00:01:01+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Bancos centrales del mundo subiendo tasas suelen enfriar a las acciones y al cripto, incluidos Google y Nvidia (tus CEDEARs y el token rNVDA).",
+   "anticipa": true,
+   "impacto": "-",
+   "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
+   "importante": true,
+   "titulo_en": "Europe’s major central banks poised to follow the Fed with year-end rate hikes"
   },
   {
    "fuente": "Decrypt",
@@ -1115,7 +1117,7 @@
    "fecha": "2026-12-14T13:08:20+00:00",
    "nivel": 2,
    "grupo": "Mundo",
-   "por_que": "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas.",
+   "por_que": "Warsh es uno de los que deciden la tasa en la Fed: lo que dice anticipa lo que pueden votar. Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas.",
    "anticipa": false,
    "impacto": "?",
    "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
@@ -1129,7 +1131,7 @@
    "fecha": "2026-12-14T11:07:32+00:00",
    "nivel": 1,
    "grupo": "Mundo",
-   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google, Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
    "anticipa": false,
    "impacto": "-",
    "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
@@ -6630,924 +6632,924 @@
   },
   "cripto": {
    "BTC": [
-    45994.16,
-    4.46
+    45843.35,
+    4.14
    ],
    "ETH": [
-    1492.63,
-    10.38
+    1488.78,
+    10.14
    ],
    "USDC": [
-    1.00105,
-    -0.02
+    1.00112,
+    -0.01
    ],
    "SOL": [
-    57.9,
-    6.93
+    57.78,
+    6.59
    ],
    "XRP": [
-    0.7807,
-    7.0
+    0.7781,
+    6.43
    ],
    "GEN": [
-    0.03082,
-    13.73
+    0.0296,
+    8.31
    ],
    "TAO": [
-    163.9,
-    10.52
+    163.4,
+    9.66
    ],
    "MTX": [
-    0.2899,
-    -9.04
+    0.289,
+    -8.02
    ],
    "TRX": [
-    0.28058,
-    -0.14
+    0.28073,
+    -0.18
    ],
    "GRVT": [
-    0.13,
-    -4.62
+    0.1304,
+    -7.98
    ],
    "USDGO": [
     1.0012,
     -0.01
    ],
    "HYPE": [
-    64.007,
-    2.77
+    63.78,
+    2.2
    ],
    "ENA": [
-    0.11935,
-    19.16
+    0.119,
+    18.76
    ],
    "O": [
-    1.07119,
-    -7.25
+    1.06886,
+    -7.7
    ],
    "DGAI": [
-    0.824324,
-    3.66
+    0.828357,
+    4.0
    ],
    "WLD": [
-    0.2259,
-    19.84
+    0.2261,
+    18.38
    ],
    "PEPE": [
-    3.882e-06,
-    7.77
+    3.875e-06,
+    7.7
    ],
    "BGB": [
-    1.2157,
-    1.71
+    1.2149,
+    1.66
    ],
    "SUI": [
-    0.578,
-    10.41
+    0.5764,
+    10.04
    ],
    "DOGE": [
-    0.04717,
-    7.87
+    0.0471,
+    7.63
    ],
    "POWER": [
-    0.128459,
-    6.73
+    0.129153,
+    8.25
    ],
    "NEAR": [
-    2.308,
-    3.68
+    2.304,
+    3.0
    ],
    "ZEC": [
-    676.42,
-    7.77
+    675.99,
+    6.68
    ],
    "COLLECT": [
-    0.028457,
-    -3.69
-   ],
-   "LTC": [
-    41.83,
-    3.72
+    0.028369,
+    -4.05
    ],
    "RIVER": [
-    1.0873,
-    26.7
+    1.0828,
+    25.94
+   ],
+   "LTC": [
+    41.78,
+    3.42
    ],
    "XAUT": [
-    3681.82,
-    1.01
+    3682.44,
+    1.1
    ],
    "PUMP": [
-    0.002577,
-    9.85
+    0.002579,
+    9.84
    ],
    "KII": [
-    0.085564,
-    8.36
+    0.08563,
+    8.37
    ],
    "STRN": [
-    0.057834,
-    0.85
-   ],
-   "BNB": [
-    446.12,
-    4.3
+    0.058662,
+    1.95
    ],
    "BR": [
-    0.3735,
-    11.36
+    0.3725,
+    10.34
+   ],
+   "BNB": [
+    444.68,
+    3.76
    ],
    "XLM": [
-    0.12168,
-    7.65
-   ],
-   "PREOPAI": [
-    827.45,
-    0.95
+    0.12146,
+    7.36
    ],
    "RT1": [
-    1.54e-05,
-    -29.68
+    1.5e-05,
+    -28.57
    ],
-   "ADA": [
-    0.1301,
-    8.78
+   "PREOPAI": [
+    827.58,
+    0.84
    ],
    "BLESS": [
-    0.0101624,
-    14.33
+    0.0101855,
+    14.31
+   ],
+   "ADA": [
+    0.1299,
+    8.52
    ],
    "FARTCOIN": [
-    0.0694,
-    9.64
+    0.069,
+    9.18
    ],
    "LINK": [
-    7.659,
-    11.24
+    7.655,
+    10.86
    ],
    "ICNT": [
-    0.4587,
-    4.35
+    0.4583,
+    3.92
    ],
    "STRK": [
-    0.04222,
-    9.49
+    0.04231,
+    9.16
    ],
    "MMT": [
-    0.1325,
-    21.23
+    0.1345,
+    22.61
    ],
    "FIL": [
-    0.4428,
-    13.6
+    0.443,
+    13.15
    ],
    "EDGE": [
-    0.1866,
-    1.69
+    0.1867,
+    3.38
    ],
    "AAVE": [
-    94.14,
-    10.7
+    93.96,
+    10.36
    ],
    "EVAA": [
-    0.5266,
-    6.73
-   ],
-   "PWT": [
-    0.026,
-    -40.06
+    0.5286,
+    7.61
    ],
    "IDOL": [
-    0.02552,
-    -5.1
+    0.0255,
+    -4.99
+   ],
+   "PWT": [
+    0.02688,
+    -35.36
    ],
    "XDC": [
     0.02522,
     7.23
    ],
    "ICP": [
-    1.488,
-    9.57
+    1.487,
+    9.18
    ],
    "EGL1": [
-    0.0079,
-    12.22
-   ],
-   "AEON": [
-    0.01575,
-    18.15
+    0.00788,
+    12.25
    ],
    "TRUST": [
-    0.0709,
-    2.27
+    0.07097,
+    2.32
+   ],
+   "AEON": [
+    0.0157,
+    16.73
    ],
    "B2": [
-    0.46898,
-    17.15
-   ],
-   "BTW": [
-    3.498953,
-    5.71
+    0.47128,
+    18.47
    ],
    "ARX": [
-    0.18193,
-    27.77
+    0.1854,
+    30.36
+   ],
+   "BTW": [
+    3.490701,
+    5.28
    ],
    "NOT": [
-    0.00033,
-    49.73
+    0.0003334,
+    51.0
    ],
    "ARB": [
-    0.10646,
-    7.16
+    0.10617,
+    7.32
    ],
    "LIGHT": [
-    0.23314,
-    -0.01
+    0.23453,
+    0.85
    ],
    "GRAM": [
-    0.767,
-    6.38
+    0.77,
+    6.21
    ],
    "ONDO": [
-    0.2121,
-    7.12
-   ],
-   "PONS": [
-    0.1446,
-    3.51
+    0.2115,
+    6.66
    ],
    "XPL": [
-    0.02541,
-    10.57
+    0.02535,
+    10.36
    ],
-   "LAT": [
-    0.0001087,
-    -73.1
-   ],
-   "LAB": [
-    0.02116,
-    15.31
-   ],
-   "AB": [
-    0.0005043,
-    -0.73
-   ],
-   "AVAX": [
-    6.037,
-    7.12
-   ],
-   "TRUMP": [
-    0.805,
-    3.74
+   "PONS": [
+    0.1452,
+    2.83
    ],
    "VELO": [
-    0.001774,
-    -7.7
+    0.001572,
+    -18.21
    ],
-   "UNI": [
-    4.123,
-    8.96
+   "LAT": [
+    0.0001109,
+    -72.52
+   ],
+   "LAB": [
+    0.02102,
+    14.55
+   ],
+   "AB": [
+    0.0005037,
+    -1.14
+   ],
+   "AVAX": [
+    6.019,
+    6.42
+   ],
+   "TRUMP": [
+    0.802,
+    2.69
    ],
    "LIT": [
-    2.4578,
-    9.28
+    2.4559,
+    9.04
    ],
-   "MON": [
-    0.0082,
-    15.01
-   ],
-   "CC": [
-    0.07594,
-    4.88
+   "UNI": [
+    4.114,
+    8.46
    ],
    "KAS": [
-    0.02282,
-    5.26
+    0.02284,
+    4.63
+   ],
+   "MON": [
+    0.00811,
+    14.55
+   ],
+   "CC": [
+    0.07596,
+    5.57
    ],
    "ETC": [
-    4.796,
-    8.26
+    4.785,
+    7.92
    ],
    "ACN": [
-    0.0022,
-    -1.34
+    0.002201,
+    -1.26
    ],
    "ILY": [
-    0.175287,
-    -0.0
-   ],
-   "WIF": [
-    0.1144,
-    9.89
-   ],
-   "SOON": [
-    0.2179,
-    -2.2
+    0.175429,
+    0.05
    ],
    "ALGO": [
-    0.104184,
-    8.09
+    0.104098,
+    7.52
+   ],
+   "WIF": [
+    0.1146,
+    10.51
+   ],
+   "SOON": [
+    0.2187,
+    -2.67
    ],
    "SKYAI": [
-    0.05119,
-    0.51
+    0.05118,
+    0.57
    ],
    "PORTAL": [
-    0.015407,
-    2.62
+    0.015437,
+    3.4
    ],
    "AERO": [
-    0.3594,
-    10.96
+    0.3588,
+    10.78
    ],
    "OPEN": [
-    0.07091,
-    11.32
+    0.07107,
+    11.36
    ],
    "PI": [
-    0.052005,
-    1.21
+    0.051932,
+    0.83
    ],
    "UAI": [
-    0.02828,
-    3.02
+    0.02839,
+    3.31
    ],
    "TAIKO": [
-    0.0488,
-    -0.81
-   ],
-   "GWEI": [
-    0.010129,
-    -2.53
+    0.0489,
+    -0.41
    ],
    "MOVR": [
-    0.2053,
-    -13.01
+    0.2069,
+    -11.2
+   ],
+   "GWEI": [
+    0.010159,
+    -3.76
    ],
    "ZBCN": [
-    0.001388,
-    -1.0
-   ],
-   "FET": [
-    0.0923,
-    16.84
-   ],
-   "VTHO": [
-    0.0003675,
-    2.57
+    0.001384,
+    -0.43
    ],
    "TIA": [
-    0.2501,
-    11.8
-   ],
-   "JUP": [
-    0.1993,
-    10.85
+    0.2496,
+    11.23
    ],
    "NIGHT": [
-    0.03542,
-    9.63
+    0.0357,
+    10.6
+   ],
+   "FET": [
+    0.0915,
+    15.38
+   ],
+   "VTHO": [
+    0.0003685,
+    3.42
+   ],
+   "JUP": [
+    0.1988,
+    10.26
    ],
    "INIT": [
-    0.23496,
-    29.68
+    0.23407,
+    33.48
    ],
    "DATA": [
-    0.05802,
-    -0.65
+    0.05822,
+    0.1
    ],
    "DOT": [
-    0.58512,
-    10.58
+    0.58484,
+    10.94
    ],
    "CT": [
-    0.14685,
-    0.33
+    0.14714,
+    0.14
    ],
    "PAXG": [
-    3680.18,
-    0.98
+    3682.65,
+    1.12
    ],
    "ETHFI": [
-    0.3816,
-    7.83
-   ],
-   "ZRO": [
-    0.677,
-    6.28
+    0.3798,
+    7.14
    ],
    "RAY": [
-    1.2259,
-    13.01
+    1.2286,
+    12.82
+   ],
+   "ZRO": [
+    0.676,
+    6.12
    ],
    "PROS": [
-    0.6839,
-    1.05
+    0.6846,
+    0.85
    ],
    "APT": [
-    0.3501,
-    10.41
+    0.3513,
+    10.82
    ],
    "FF": [
-    0.04559,
-    12.02
+    0.04563,
+    13.56
    ],
    "KAIA": [
-    0.02816,
-    -1.68
+    0.0283,
+    -1.84
    ],
    "JCT": [
     0.000808,
-    2.02
-   ],
-   "CRV": [
-    0.1329,
-    9.11
-   ],
-   "SKY": [
-    0.04872,
-    18.25
-   ],
-   "MORPHO": [
-    1.4712,
-    10.44
-   ],
-   "QNT": [
-    119.85,
-    8.6
-   ],
-   "BANK": [
-    0.01228,
-    11.13
-   ],
-   "XCX": [
-    0.001,
-    5.15
-   ],
-   "CFX": [
-    0.03298,
-    3.19
-   ],
-   "M": [
-    0.543807,
-    7.97
-   ],
-   "GOMINING": [
-    0.3227,
-    1.77
-   ],
-   "HBAR": [
-    0.04786,
-    8.11
-   ],
-   "WLFI": [
-    0.00658,
-    6.13
-   ],
-   "BCH": [
-    185.4,
-    6.0
-   ],
-   "BSV": [
-    14.29,
-    4.23
-   ],
-   "TAG": [
-    0.00074238,
-    3.7
-   ],
-   "ARIA": [
-    0.18111,
-    2.3
-   ],
-   "AIA": [
-    0.037346,
     2.15
    ],
-   "Q": [
-    0.024236,
-    1.19
+   "CRV": [
+    0.1326,
+    9.41
+   ],
+   "SKY": [
+    0.04849,
+    18.18
+   ],
+   "BANK": [
+    0.01234,
+    11.37
+   ],
+   "MORPHO": [
+    1.4675,
+    10.32
+   ],
+   "QNT": [
+    119.61,
+    8.03
+   ],
+   "XCX": [
+    0.001003,
+    5.25
+   ],
+   "CFX": [
+    0.03305,
+    3.57
+   ],
+   "M": [
+    0.543167,
+    7.73
+   ],
+   "GOMINING": [
+    0.3224,
+    1.64
+   ],
+   "HBAR": [
+    0.04807,
+    8.36
+   ],
+   "WLFI": [
+    0.00655,
+    4.47
+   ],
+   "BCH": [
+    184.7,
+    5.6
+   ],
+   "TAG": [
+    0.00074276,
+    3.89
+   ],
+   "BSV": [
+    14.28,
+    4.16
+   ],
+   "ARIA": [
+    0.18109,
+    1.79
    ],
    "NMR": [
-    9.068,
-    23.43
+    9.091,
+    23.3
    ],
-   "SAPIEN": [
-    0.04227,
-    5.83
+   "Q": [
+    0.024258,
+    1.48
    ],
-   "RENDER": [
-    1.059,
-    9.18
-   ],
-   "BSB": [
-    0.05974,
-    1.05
-   ],
-   "IN": [
-    0.01571,
-    6.29
+   "AIA": [
+    0.037355,
+    1.78
    ],
    "GRASS": [
     0.3022,
-    9.02
+    8.31
+   ],
+   "RENDER": [
+    1.057,
+    8.74
+   ],
+   "BSB": [
+    0.05993,
+    1.58
+   ],
+   "IN": [
+    0.01575,
+    6.85
    ],
    "FUEL": [
-    0.000471,
-    -0.4
+    0.0004704,
+    -0.89
    ],
    "UPC": [
-    0.06934,
-    -0.22
+    0.06926,
+    -0.2
    ],
-   "FLOKI": [
-    1.523e-05,
-    2.56
+   "SAPIEN": [
+    0.04258,
+    8.04
    ],
    "INJ": [
-    4.951,
-    5.41
+    4.95,
+    5.66
+   ],
+   "FLOKI": [
+    1.517e-05,
+    2.5
    ],
    "SENT": [
-    0.027899,
-    8.18
+    0.027952,
+    6.79
    ],
    "PENDLE": [
-    0.908,
-    12.38
+    0.906,
+    12.55
    ],
    "ARTX": [
-    0.09408,
-    -3.64
+    0.09411,
+    -3.55
    ],
    "NES": [
-    0.06369,
-    13.29
+    0.0649,
+    15.77
    ],
    "BIRB": [
-    0.07366,
-    4.17
-   ],
-   "SEI": [
-    0.03082,
-    8.33
+    0.07369,
+    4.33
    ],
    "TRADOOR": [
-    0.596,
-    1.08
+    0.5957,
+    1.05
    ],
    "CNPY": [
     0.04644,
-    3.99
+    3.75
    ],
    "LUNC": [
     3.806e-05,
-    8.25
+    8.28
+   ],
+   "SEI": [
+    0.03074,
+    7.97
    ],
    "PENGU": [
     0.003333,
-    6.45
+    6.42
    ],
    "ASTER": [
-    0.4027,
-    3.95
+    0.4025,
+    3.5
    ],
    "MHA": [
-    0.012267,
-    -8.5
+    0.012263,
+    -9.18
    ],
    "POL": [
-    0.06059,
-    5.78
+    0.06071,
+    5.95
    ],
    "SNEK": [
-    0.0003154,
-    4.54
+    0.0003158,
+    4.85
    ],
    "GENIUS": [
-    0.28426,
-    9.92
+    0.28389,
+    9.86
    ],
    "RSPY": [
-    717.9,
-    2.99
+    717.59,
+    2.94
    ],
    "RNVDA": [
-    136.5,
-    10.53
+    136.32,
+    10.26
    ],
    "RMU": [
-    810.0,
-    -0.07
+    817.29,
+    0.75
    ],
    "RQQQ": [
-    664.2,
+    664.29,
     3.78
    ],
    "RAAPL": [
-    328.45,
-    0.45
+    328.51,
+    0.47
    ],
    "RANT": [
-    137.4,
-    3.36
+    137.96,
+    4.25
    ],
    "RMSFT": [
-    440.65,
-    3.99
+    440.31,
+    3.87
    ],
    "RAVGO": [
-    386.0,
-    5.93
+    385.5,
+    5.98
    ],
    "RSPCX": [
-    151.56,
-    2.89
+    151.43,
+    2.79
    ],
    "RAMD": [
-    493.75,
-    7.83
+    496.88,
+    8.73
    ],
    "RAMZN": [
-    259.7,
-    3.67
+    259.24,
+    3.53
    ],
    "RMETA": [
-    699.52,
-    3.0
+    700.11,
+    3.16
    ],
    "RGOOGL": [
-    278.71,
-    4.56
+    278.31,
+    4.43
    ],
    "RSOXL": [
-    42.69,
-    16.89
+    42.96,
+    17.57
    ],
    "RSNDK": [
-    92.62,
-    0.04
+    93.21,
+    0.87
    ],
    "RIVV": [
-    718.0,
-    2.99
+    717.11,
+    2.8
    ],
    "RTSLA": [
-    375.62,
+    374.81,
     2.75
    ],
    "RVOO": [
-    659.86,
-    2.99
+    659.6,
+    2.93
    ],
    "RGOOG": [
-    274.42,
-    4.5
+    274.2,
+    4.42
    ],
    "RIWM": [
-    264.81,
-    2.35
-   ],
-   "RMRNA": [
-    244.6,
-    10.8
-   ],
-   "RSMH": [
-    459.8,
-    5.96
+    264.7,
+    2.3
    ],
    "RINTC": [
-    57.54,
-    6.56
+    57.71,
+    7.03
+   ],
+   "RSMH": [
+    460.5,
+    6.12
+   ],
+   "RMRNA": [
+    244.4,
+    10.84
    ],
    "RCSCO": [
-    125.18,
-    4.32
-   ],
-   "RSHOP": [
-    167.58,
-    -0.72
-   ],
-   "RTSM": [
-    350.0,
-    4.48
+    125.4,
+    4.55
    ],
    "RMRVL": [
-    172.23,
-    7.75
+    172.8,
+    8.27
    ],
-   "RSOXX": [
-    145.74,
-    5.99
+   "RSHOP": [
+    167.35,
+    -0.73
    ],
    "RORCL": [
-    117.93,
-    5.2
+    118.12,
+    5.41
+   ],
+   "RTSM": [
+    351.24,
+    4.77
+   ],
+   "RSOXX": [
+    146.24,
+    6.41
    ],
    "RLLY": [
-    1330.46,
+    1330.57,
     -0.07
    ],
-   "RPLTR": [
-    193.66,
-    5.85
-   ],
    "RSOXS": [
-    34.32,
-    -20.5
+    34.11,
+    -21.08
+   ],
+   "RPLTR": [
+    193.42,
+    5.86
    ],
    "RTLT": [
     80.67,
-    -0.96
-   ],
-   "RBRKB": [
-    567.94,
-    1.96
+    -0.97
    ],
    "RLQD": [
-    103.35,
-    -0.52
+    103.45,
+    -0.42
    ],
-   "RSTX": [
-    611.25,
-    7.42
+   "RBRKB": [
+    567.77,
+    1.87
    ],
    "RWDC": [
-    371.36,
-    6.56
+    372.55,
+    6.82
+   ],
+   "RSTX": [
+    618.93,
+    8.74
    ],
    "RHYG": [
     76.28,
     0.26
    ],
    "RAMAT": [
-    320.85,
-    4.78
-   ],
-   "RCRWV": [
-    50.6,
-    7.52
+    319.61,
+    4.71
    ],
    "RSKHY": [
-    132.21,
-    2.41
+    133.04,
+    3.23
    ],
-   "RJPM": [
-    301.01,
-    2.82
+   "RCRWV": [
+    50.44,
+    7.31
    ],
    "RSGOV": [
     100.59,
-    0.02
+    0.01
+   ],
+   "RJPM": [
+    301.22,
+    2.89
    ],
    "RTQQQ": [
-    50.78,
-    11.12
+    50.8,
+    11.14
+   ],
+   "RBE": [
+    208.3,
+    7.87
    ],
    "RLRCX": [
-    194.5,
-    4.83
+    194.86,
+    5.13
    ],
    "RTXN": [
-    289.2,
-    5.96
-   ],
-   "RV": [
-    425.0,
-    0.98
+    289.08,
+    5.9
    ],
    "RLITE": [
-    684.56,
-    8.14
+    685.0,
+    8.37
+   ],
+   "RV": [
+    423.33,
+    1.07
    ],
    "RPANW": [
-    468.5,
-    2.66
+    467.98,
+    2.43
    ],
    "RXLK": [
-    164.09,
+    163.98,
     4.54
    ],
    "RWMT": [
-    121.03,
-    1.36
+    120.52,
+    0.9
    ],
    "RNFLX": [
-    60.83,
-    2.15
+    60.94,
+    2.28
    ],
    "RQCOM": [
-    165.1,
-    4.83
+    165.44,
+    4.98
    ],
    "RBAC": [
-    46.13,
-    2.76
+    46.16,
+    2.81
    ],
    "REWY": [
-    126.27,
-    1.71
+    126.59,
+    2.05
    ],
    "RASML": [
-    1376.99,
-    3.36
+    1378.03,
+    3.38
    ],
    "RGLD": [
-    338.4,
-    0.98
-   ],
-   "RBE": [
-    207.54,
-    7.59
+    338.63,
+    1.08
    ],
    "RGEV": [
-    794.0,
-    3.52
+    795.77,
+    3.64
    ],
    "RGE": [
-    332.37,
-    3.54
+    330.1,
+    2.52
    ],
    "RMA": [
-    647.8,
-    0.67
+    647.95,
+    0.83
    ],
    "RARM": [
-    188.3,
-    9.27
+    188.69,
+    9.42
    ],
    "RIEFA": [
     90.77,
     1.73
    ],
    "RXLF": [
-    54.31,
-    2.11
+    54.29,
+    2.07
    ],
    "REEM": [
-    57.34,
-    2.37
+    57.47,
+    2.53
    ],
    "RJNJ": [
-    254.91,
-    0.47
+    253.88,
+    0.08
    ],
    "RMPWR": [
-    1510.0,
-    8.85
+    1503.69,
+    8.49
    ],
    "RADI": [
-    361.2,
-    6.58
+    360.26,
+    6.2
    ],
    "REFA": [
     97.34,
     2.28
    ],
    "RUNH": [
-    349.2,
-    3.01
+    348.9,
+    2.32
    ],
    "RXOM": [
-    150.74,
-    2.61
+    150.84,
+    2.91
+   ],
+   "RIBM": [
+    271.3,
+    1.34
    ],
    "RCOST": [
-    1025.73,
-    1.21
+    1026.06,
+    1.33
    ],
    "RKLAC": [
-    149.36,
-    6.0
+    148.6,
+    5.51
    ],
    "RCRWD": [
-    241.5,
-    2.47
-   ],
-   "RCAT": [
-    567.43,
-    3.69
-   ],
-   "RSPYM": [
-    84.17,
-    3.0
+    241.59,
+    2.44
    ],
    "RANET": [
-    216.81,
-    6.15
+    217.0,
+    6.21
+   ],
+   "RCAT": [
+    567.91,
+    3.89
+   ],
+   "RSPYM": [
+    84.05,
+    2.82
    ],
    "RXLV": [
-    178.45,
-    0.92
+    178.37,
+    0.88
    ],
    "RNBIS": [
-    99.8,
-    6.64
-   ],
-   "RACN": [
-    213.48,
-    -3.05
+    99.9,
+    7.06
    ]
   }
  },
