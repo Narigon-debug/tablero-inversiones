@@ -374,7 +374,7 @@ def agenda(prev, errors):
 def armar_resumen(p, a, noticias, ahora_ar, turno):
     """Un solo mensaje con precios, datos de EE.UU. que vienen y noticias importantes juntadas."""
     ar = timezone(timedelta(hours=-3))
-    icono = {9: "☀️", 13: "🕐", 16: "🕓"}.get(turno, "🗞")
+    icono = {"8:30": "☀️", "9": "☀️", "13": "🕐", "16": "🕓"}.get(turno, "🗞")
     L = [f"{icono} Resumen de las {turno} h", ""]
 
     def var(v):
@@ -397,7 +397,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
         extra = f" (se espera {e['esperado']})" if e.get("esperado") else ""
         if f.date() == ahora_ar.date() and f >= ahora_ar - timedelta(minutes=30):
             hoy.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
-        elif turno == 16 and f.date() == ahora_ar.date() + timedelta(days=1):
+        elif turno == "16" and f.date() == ahora_ar.date() + timedelta(days=1):
             man.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
     if hoy:
         L += ["Datos de EE.UU. que pueden mover el mercado hoy:"] + hoy + [""]
@@ -428,7 +428,7 @@ def main():
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
     if tg_on and not state.get("tg_ok"):
-        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, y te mando un resumen a las 9, 13 y 16 h.", errors):
+        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, y te mando un resumen a las 9, 13 y 16 h (fines de semana, 8:30 h).", errors):
             state["tg_ok"] = True
 
     # Avisos de precio: ±ALERT_PCT desde el último aviso.
@@ -463,12 +463,14 @@ def main():
     state["news_seen"] = list(seen)[-800:]
     state["news_pend"] = pend[-30:]
 
-    # Resúmenes: 9, 13 y 16 h (hora Argentina) los días hábiles; 13 h los fines de semana.
+    # Resúmenes: 9, 13 y 16 h (hora Argentina) los días hábiles; 8:30 h los fines de semana.
     ahora_ar = datetime.now(timezone(timedelta(hours=-3)))
-    turnos = (9, 13, 16) if ahora_ar.weekday() < 5 else (13,)
-    turno = max([t for t in turnos if t <= ahora_ar.hour], default=None)
+    turnos = ("9", "13", "16") if ahora_ar.weekday() < 5 else ("8:30",)
+    minutos = lambda t: int(t.split(":")[0]) * 60 + (int(t.split(":")[1]) if ":" in t else 0)
+    ahora_min = ahora_ar.hour * 60 + ahora_ar.minute
+    turno = max([t for t in turnos if minutos(t) <= ahora_min], key=minutos, default=None)
     clave = f"{ahora_ar.date().isoformat()} {turno}"
-    if tg_on and turno is not None and ahora_ar.hour < turno + 2 and state.get("ult_resumen") != clave:
+    if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
         if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno), errors):
             state["ult_resumen"] = clave
             state["news_pend"] = []
