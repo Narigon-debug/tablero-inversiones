@@ -15,7 +15,7 @@
 :root{--bg:#0e1116;--card:#161b22;--card2:#0f141a;--tx:#e9eef4;--mu:#93a0b0;--fa:#66727f;--bd:#232b36;--ok:#35c98a;--ko:#ff6b6b;--ac:#5aa9ff;--wa:#f1c27d}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0 auto;max-width:920px;padding:14px 14px 70px;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0 auto;max-width:920px;padding:14px 14px 100px;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1{font-size:18px;margin:0}
 h2{font-size:17px;font-weight:650;margin:0}
 h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
@@ -44,6 +44,12 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .stack i{display:block;height:100%}
 .grp{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
 .grp .n{font-weight:600}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:2px;background:rgba(22,27,34,.94);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:16px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:calc(100% - 16px)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 9px;border-radius:11px;color:var(--mu);text-decoration:none;font-size:11px;white-space:nowrap;min-width:58px}
+.nav a span{font-size:17px;line-height:1.2}
+.nav a.on{background:#232b36;color:var(--tx)}
+section[id],details[id]{scroll-margin-top:10px}
+@media(max-width:400px){.nav a{min-width:0;padding:5px 6px;font-size:10px}}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .pctIn{width:3.6em;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:3px 6px;font:inherit;font-weight:700;text-align:right;margin-right:2px}.pctIn:focus{outline:none;border-color:var(--ac)}
 .grp{cursor:pointer}.grp:hover .n{text-decoration:underline}.grp .n::after{content:' ›';color:var(--mu);font-weight:400}.grp.ab .n::after{content:' ⌄'}
@@ -130,7 +136,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </div>
 
 <!-- 1. RESUMEN -->
-<section class="card">
+<section class="card" id="secResumen">
   <div class="row"><span class="mu sm">Todo lo que tengo hoy</span><span class="sp"></span><span class="sm" id="estado">Cargando precios…</span></div>
   <div class="big" id="total" style="margin-top:6px">—</div>
   <div class="sm mu num" id="totalOtra"></div>
@@ -147,7 +153,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <div id="setup"></div>
 
 <!-- 2. DÓNDE ESTÁ MI PLATA -->
-<section class="card needData">
+<section class="card needData" id="secReparto">
   <div class="row"><h2>Dónde está mi plata</h2><span class="sp"></span>
     <div class="seg" id="vistas"><button data-v="cat">Por tipo</button><button data-v="emp">Por empresa</button><button data-v="cta">Por cuenta</button></div></div>
   <div class="exp" id="vistaExp"></div>
@@ -215,6 +221,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 
   <div id="p3" hidden>
     <div class="exp">Elegí qué porcentaje querés en cada tipo. Te digo cuánto comprar o vender para llegar y cómo te habría ido con ese reparto en el último año. Si te gusta, guardalo como tu objetivo y lo vas a ver arriba, en "Dónde está mi plata".</div>
+    <div class="sm mu" style="margin-bottom:6px">Niveles armados para probar (tocá uno):</div>
+    <div class="chips" style="margin-bottom:6px"><button onclick="objNivel('bajo')" title="Liquidez 50 · Conservador 25 · Consolidadas 10 · Crecimiento 10 · Cripto 5">🟢 Riesgo bajo</button><button onclick="objNivel('medio')" title="Liquidez 50 · Conservador 15 · Consolidadas 10 · Crecimiento 20 · Cripto 5">🟡 Riesgo medio</button><button onclick="objNivel('alto')" title="Liquidez 50 · Conservador 5 · Consolidadas 10 · Crecimiento 25 · Cripto 10">🔴 Riesgo alto</button></div>
     <div class="chips"><button onclick="objActual()">Empezar desde mi reparto actual</button><button onclick="objGuardado()" id="btnObjG">Ver mi objetivo guardado</button></div>
     <div id="sl3"></div>
     <div class="sm" id="r3Suma" style="margin:-6px 0 12px"></div>
@@ -356,6 +364,13 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </details>
 
 <div class="xs fa" style="text-align:center;margin-top:16px;line-height:1.6" id="pie"></div>
+<nav class="nav" aria-label="Ir a">
+ <a href="#secResumen" data-s="secResumen"><span>🏠</span>Resumen</a>
+ <a href="#secReparto" data-s="secReparto"><span>🥧</span>Mi plata</a>
+ <a href="#simulador" data-s="simulador"><span>🧪</span>Simulador</a>
+ <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Noticias</a>
+ <a href="#detTen" data-s="detTen" onclick="$('detTen').open=true"><span>💼</span>Mis inversiones</a>
+</nav>
 
 <script>
 "use strict";
@@ -774,6 +789,8 @@ let TG=LS('target5')||null;
 function repartoHoy(it){const g=porCat(it),t=total(it),r={};if(!t){CATS.forEach(c=>r[c.id]=20);return r}
  const raw=CATS.map(c=>({x:c.id,v:g[c.id]/t*100}));raw.forEach(o=>r[o.x]=Math.floor(o.v));
  let rest=100-CATS.reduce((s,c)=>s+r[c.id],0);raw.sort((a,b)=>(b.v%1)-(a.v%1)).forEach(o=>{if(rest>0){r[o.x]++;rest--}});return r}
+const NIVELES={bajo:{liquidez:50,conservador:25,consolidadas:10,crecimiento:10,cripto:5},medio:{liquidez:50,conservador:15,consolidadas:10,crecimiento:20,cripto:5},alto:{liquidez:50,conservador:5,consolidadas:10,crecimiento:25,cripto:10}};
+function objNivel(n){TG={...NIVELES[n]};armar3();sim3()}
 function objActual(){TG=repartoHoy(itemsCache);armar3();sim3()}
 function objGuardado(){if(ST.obj){TG={...ST.obj};armar3();sim3()}}
 function guardarObjetivo(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0);if(sum!==100){$('objEst').innerHTML=`<span class="dn">No se puede guardar: suma ${nf(sum)}% y tiene que sumar 100%. Cambiá algún número o tocá "Ajustar a 100%".</span>`;return}
@@ -1057,6 +1074,9 @@ $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input
 $('fFecha').max=hoyISO();
 tab(TAB);pintarTodo();cargar();cargarFNG();setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
+(function(){const links=[...document.querySelectorAll('.nav a')];
+ const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}links.forEach(a=>a.classList.toggle('on',a===act))};
+ addEventListener('scroll',marcar,{passive:true});marcar();})();
 setInterval(()=>{if(!document.hidden)cargar()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)preciosVivos().then(pintarTodo)});
 let rz=0,lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<20)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(pintarTodo,200)});
