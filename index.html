@@ -280,6 +280,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="row"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
   <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
+  <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
   <ul id="news" style="padding:0;margin:0"></ul>
 </section>
 
@@ -974,6 +975,7 @@ function hace(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso)
 // Así una 🔴 de hoy queda arriba de todo, pero una 🔴 de hace 3 días queda debajo de una 🟠 de recién.
 function puntaje(i){const h=i.fecha?Math.min(96,Math.max(0,(Date.now()-new Date(i.fecha))/36e5)):48;return i.nv*10+(i.grupo==='Tus inversiones'?2:0)+(i.impacto&&i.impacto!=='?'?1:0)-h/8}
 function pintarNoticias(){
+ const IA=D&&D.ia;$('iaGasto').textContent=IA&&IA.estado&&IA.estado!=='sin clave'?`Análisis con IA: ${IA.estado} · gastado este mes US$ ${nf(IA.usd||0,2)} de US$ ${nf(IA.tope||2,0)} (al llegar al tope, vuelve a los análisis automáticos sin IA)`:'';
  $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
  const mios=[...new Set(itemsCache.filter(x=>x.pos).flatMap(x=>[x.emp,x.pos.m.under]))].filter(s=>s&&s.length>2);
  const reM=mios.length?new RegExp('\\b('+mios.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i'):null;
@@ -981,7 +983,7 @@ function pintarNoticias(){
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
   .filter(i=>!SOLO||i.nv>=2).sort((a,b)=>SOLO?puntaje(b)-puntaje(a):0).slice(0,SOLO?20:60);
  $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
-  return `<li><span class="xs mu">${i.anticipa?'⏭ Expectativa · todavía no pasó':'📰 Dato · ya pasó o se publicó'}</span><br><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.titulo_en?`<div class="xs fa">Traducción automática · original: ${esc(i.titulo_en)}</div>`:''}${i.por_que?`<div class="sm" style="margin-top:3px">💭 <i>Análisis del tablero, no de la noticia:</i> ${esc(i.por_que)}</div>`:''}${i.aprende?`<details class="sm aprende"><summary>📚 Para entender</summary>${esc(i.aprende)}</details>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+  return `<li><span class="xs mu">${i.anticipa?'⏭ Expectativa · todavía no pasó':'📰 Dato · ya pasó o se publicó'}</span><br><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.titulo_en?`<div class="xs fa">Traducción automática · original: ${esc(i.titulo_en)}</div>`:''}${i.por_que?`<div class="sm" style="margin-top:3px">💭 <i>${i.ia?'Análisis del tablero con IA':'Análisis del tablero'}, no de la noticia:</i> ${esc(i.por_que)}</div>`:''}${i.aprende?`<details class="sm aprende"><summary>📚 Para entender</summary>${esc(i.aprende)}</details>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
 }
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';

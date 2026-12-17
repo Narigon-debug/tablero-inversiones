@@ -31,10 +31,15 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Instalar la librería de Anthropic (para el análisis con IA, si hay clave)
+        run: pip install -q anthropic || true
+
       - name: Traer precios, noticias y avisar por Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IA_TOPE_USD: ${{ vars.IA_TOPE_USD }}
           ALERT_PCT: ${{ vars.ALERT_PCT }}
         run: python scripts/update.py
 

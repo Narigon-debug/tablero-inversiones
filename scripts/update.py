@@ -494,8 +494,9 @@ def news(errors):
                 link = (it.findtext("link") or "").strip()
                 if not title or not link:
                     continue
+                desc = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", it.findtext("description") or ""))).strip()
                 out.append({"fuente": name, "titulo": title, "link": link,
-                            "fecha": parse_date(it.findtext("pubDate"))})
+                            "fecha": parse_date(it.findtext("pubDate")), "resumen": desc[:400]})
                 if len(out) >= 15:
                     break
             return out
@@ -813,12 +814,129 @@ def traducir(items, state, errors):
     state["trad"] = dict(list(cache.items())[-500:])
 
 
+# ---------------------------------------------------------------- Análisis con IA (opcional)
+# Si hay clave de Anthropic (secret ANTHROPIC_API_KEY), Claude Haiku escribe un análisis dirigido de cada noticia
+# importante nueva. Topes: IA_TOPE_USD por mes (default 2) y IA_MAX_DIA análisis por día. Si no hay clave, se
+# acaba el saldo, falla o se llega al tope, quedan los análisis por reglas.
+IA_MODELO = "claude-haiku-5-5"
+IA_PRECIO_IN, IA_PRECIO_OUT = 0.10 / 1e6, 0.50 / 1e6  # US$ por token (precios de la API para Haiku 5.5)
+IA_SISTEMA = """Sos un analista financiero que le explica a un inversor argentino que está aprendiendo cómo una noticia puede afectar SUS inversiones.
+Sus inversiones: CEDEARs de Google (GOOGL) y de Nvidia (NVDA) en IOL; el token rNVDA en Bitget, que sigue el precio de Nvidia; Bitcoin; y efectivo en pesos y en dólares.
+
+Para cada noticia escribí un análisis de 2 o 3 oraciones, en castellano rioplatense simple:
+- Específico de ESTA noticia: qué pasó, a quién afecta y por qué camino (por ejemplo: Nvidia deja de vender chips a China, China es una parte grande de sus ventas, menos ingresos, presión sobre el precio de la acción y de su CEDEAR).
+- Nombrá qué inversión suya se ve afectada y en qué dirección probable. Si no afecta a ninguna en forma directa, decilo y explicá el efecto indirecto si lo hay (dólar, tasas, humor del mercado).
+- Usá "puede" o "suele": no prometas nada. No recomiendes comprar ni vender.
+- No inventes datos que no estén en el título o el resumen.
+- Explicá en palabras simples cualquier término técnico.
+
+impacto: "+" si es probablemente positiva para sus inversiones, "-" si es probablemente negativa, "?" si es incierta, mixta o casi no las afecta."""
+IA_ESQUEMA = {
+    "type": "object",
+    "properties": {"analisis": {"type": "array", "items": {
+        "type": "object",
+        "properties": {"id": {"type": "integer"}, "analisis": {"type": "string"}, "impacto": {"type": "string", "enum": ["+", "-", "?"]}},
+        "required": ["id", "analisis", "impacto"], "additionalProperties": False}}},
+    "required": ["analisis"], "additionalProperties": False,
+}
+
+
+def ia_analizar(items, state, errors):
+    ia = state.setdefault("ia", {})
+    cache = state.setdefault("ia_cache", {})
+    ar = datetime.now(timezone(timedelta(hours=-3)))
+    mes, hoy = ar.strftime("%Y-%m"), ar.date().isoformat()
+    if ia.get("mes") != mes:
+        ia.update(mes=mes, usd=0.0)
+    if ia.get("dia") != hoy:
+        ia.update(dia=hoy, n_dia=0)
+    clave = lambda i: hashlib.md5(i["link"].encode()).hexdigest()[:12]
+
+    # Lo ya analizado se reusa (cada noticia se analiza una sola vez).
+    for i in items:
+        c = cache.get(clave(i))
+        if c and i.get("nivel"):
+            i["por_que"], i["impacto"], i["ia"] = c["a"], c["i"], True
+
+    tope = float(os.environ.get("IA_TOPE_USD") or 2)
+    max_dia = int(os.environ.get("IA_MAX_DIA") or 40)
+    ia["tope"] = tope
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        ia["estado"] = "sin clave"
+        return
+    if ia["usd"] >= tope:
+        ia["estado"] = "tope del mes alcanzado"
+        return
+    pend = [i for i in sorted(items, key=lambda i: -(i.get("nivel") or 0)) if i.get("nivel", 0) >= 2 and not i.get("ia")]
+    pend = pend[:max(0, min(15, max_dia - ia["n_dia"]))]
+    if not pend:
+        ia["estado"] = "al día" if ia["n_dia"] < max_dia else "tope del día alcanzado"
+        return
+    try:
+        import anthropic
+    except ImportError:
+        ia["estado"] = "falta instalar la librería"
+        return
+
+    texto = "\n\n".join(
+        f"id {k}\nTítulo: {i.get('titulo_en') or i['titulo']}\nResumen: {i.get('resumen') or '(sin resumen)'}\nFuente: {i['fuente']}"
+        for k, i in enumerate(pend))
+    try:
+        client = anthropic.Anthropic(timeout=60.0, max_retries=1)
+        r = client.messages.create(
+            model=IA_MODELO,
+            max_tokens=4000,
+            thinking={"type": "disabled"},
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": IA_ESQUEMA}},
+            system=IA_SISTEMA,
+            messages=[{"role": "user", "content": "Noticias:\n\n" + texto}],
+        )
+    except anthropic.AuthenticationError:
+        errors.append("IA: la clave de Anthropic no es válida")
+        ia["estado"] = "clave inválida"
+        return
+    except anthropic.APIStatusError as e:
+        msg = str(getattr(e, "message", e))
+        ia["estado"] = "sin saldo" if "credit" in msg.lower() else f"error {e.status_code}"
+        errors.append(f"IA: {ia['estado']} ({msg[:120]})")
+        return
+    except anthropic.APIConnectionError:
+        errors.append("IA: no se pudo conectar")
+        ia["estado"] = "sin conexión"
+        return
+
+    u = r.usage
+    ia["usd"] = round(ia["usd"] + u.input_tokens * IA_PRECIO_IN + u.output_tokens * IA_PRECIO_OUT, 5)
+    if r.stop_reason != "end_turn":
+        errors.append(f"IA: respuesta incompleta ({r.stop_reason})")
+        ia["estado"] = "respuesta incompleta"
+        return
+    try:
+        res = json.loads(next(b.text for b in r.content if b.type == "text"))["analisis"]
+    except Exception:
+        errors.append("IA: respuesta ilegible")
+        return
+    hechos = 0
+    for x in res:
+        k = x.get("id")
+        if not isinstance(k, int) or not 0 <= k < len(pend) or not (x.get("analisis") or "").strip():
+            continue
+        i = pend[k]
+        i["por_que"], i["impacto"], i["ia"] = x["analisis"].strip(), x["impacto"], True
+        cache[clave(i)] = {"a": i["por_que"], "i": i["impacto"]}
+        hechos += 1
+    ia["n_dia"] += hechos
+    ia["estado"] = "funcionando"
+    state["ia_cache"] = dict(list(cache.items())[-400:])
+
+
 def linea_noticia(i):
     """🟠 Argentina · título (fuente) + por qué importa + link."""
     em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
     cab = f"{em} {i.get('grupo') or 'Noticia'}" + (f" · {IMPACTO[i['impacto']]}" if i.get("impacto") in IMPACTO else "") 
     tipo = "⏭ Expectativa (todavía no pasó)" if i.get("anticipa") else "📰 Dato (ya pasó o se publicó)"
-    pq = f"\n   💭 Análisis del tablero (no es parte de la noticia): {i['por_que']}" if i.get("por_que") else ""
+    quien = "Análisis del tablero hecho con IA" if i.get("ia") else "Análisis del tablero"
+    pq = f"\n   💭 {quien} (no es parte de la noticia): {i['por_que']}" if i.get("por_que") else ""
     orig = f"\n   (Traducción automática. Original: {i['titulo_en']})" if i.get("titulo_en") else ""
     if i.get("aprende"):
         pq += f"\n   📚 Para entender: {i['aprende']}"
@@ -891,6 +1009,9 @@ def main():
     p = prices(prev, errors)
     n = news(errors) or prev.get("noticias") or []  # si fallan todas, quedan las últimas
     traducir(n, state, errors)
+    ia_analizar(n, state, errors)
+    for i in n:
+        i.pop("resumen", None)  # solo se usa para la IA; no hace falta publicarlo
     safe(lambda: history(p, errors), errors, "historial")
     lista = catalog(prev, errors) if not os.environ.get("SOLO_AVISOS") else (prev.get("lista") or {})
     ag = agenda(prev, errors)
@@ -929,7 +1050,7 @@ def main():
         if h not in seen:
             seen.add(h)
             if i["nivel"] and not first_run:
-                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende")})
+                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")})
     state["news_seen"] = list(seen)[-800:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
@@ -1002,6 +1123,7 @@ def main():
         "noticias": n,
         "lista": lista,
         "agenda": ag,
+        "ia": {k: state.get("ia", {}).get(k) for k in ("mes", "usd", "tope", "estado")},
         "telegram_activo": tg_on,
         "umbral_aviso": ALERT_PCT,
         "errores": errors,
