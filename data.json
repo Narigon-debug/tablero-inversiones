@@ -1,35 +1,35 @@
 {
- "actualizado": "2026-12-18T21:24:24+00:00",
+ "actualizado": "2026-12-18T21:56:40+00:00",
  "fx": {
   "oficial": {
    "compra": 1600,
    "venta": 1650,
-   "fecha": "2026-12-18T18:05:00.000Z"
+   "fecha": "2026-12-18T18:50:00.000Z"
   },
   "blue": {
    "compra": 1670,
    "venta": 1690,
-   "fecha": "2026-12-18T21:03:00.000Z"
+   "fecha": "2026-12-18T21:48:00.000Z"
   },
   "mep": {
    "compra": 1655.5,
    "venta": 1661.3,
-   "fecha": "2026-12-18T21:03:00.000Z"
+   "fecha": "2026-12-18T21:48:00.000Z"
   },
   "ccl": {
    "compra": 1746.3,
    "venta": 1748.2,
-   "fecha": "2026-12-18T21:03:00.000Z"
+   "fecha": "2026-12-18T21:48:00.000Z"
   },
   "cripto": {
-   "compra": 1740.22,
-   "venta": 1744.48,
-   "fecha": "2026-12-18T21:03:00.000Z"
+   "compra": 1740.11,
+   "venta": 1745.52,
+   "fecha": "2026-12-18T21:48:00.000Z"
   },
   "tarjeta": {
    "compra": 2080,
    "venta": 2145,
-   "fecha": "2026-12-18T18:05:00.000Z"
+   "fecha": "2026-12-18T18:50:00.000Z"
   }
  },
  "assets": {
@@ -62,24 +62,379 @@
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 45574.05,
+   "precio": 46114.76,
    "moneda": "USD",
-   "var_dia": -0.78,
+   "var_dia": 0.33,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 140.85,
+   "precio": 140.9,
    "moneda": "USD",
-   "var_dia": 2.61,
+   "var_dia": 3.6,
    "fuente": "Bitget"
   }
  },
  "noticias": [
   {
+   "fuente": "CNBC",
+   "titulo": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
+   "link": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
+   "fecha": "2026-12-18T21:54:44+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Los datos de inflación encabezan la semana acortada por las fiestas, mientras los inversores esperan el rally de Navidad",
+   "link": "https://www.investing.com/news/economy-news/inflation-data-headlines-holidayshortened-week-as-investors-hope-for-santa-rally-5094619",
+   "fecha": "2026-12-18T21:49:00+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
+   "importante": true,
+   "titulo_en": "Inflation data headlines holiday-shortened week as investors hope for Santa rally"
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Lawsuit seeks to undo Trump name change of Lake Ontario to 'Lake America'",
+   "link": "https://www.cnbc.com/2026/12/18/trump-lawsuit-lake-ontario-america-canada.html",
+   "fecha": "2026-12-18T21:47:27+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "MarketWatch",
+   "titulo": "Cómo las acciones de Nvidia pasaron de ser la operación de IA más popular del mercado a una de las que más se quedaron atrás",
+   "link": "https://www.marketwatch.com/story/how-nvidias-stock-faded-from-the-markets-hottest-ai-trade-to-one-of-its-biggest-laggards-120e2d34?mod=mw_rss_topstories",
+   "fecha": "2026-12-18T21:47:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "How Nvidia’s stock faded from the market’s hottest AI trade to one of its biggest laggards"
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El riesgo país cayó por cuarto día consecutivo y las acciones argentinas repuntaron con el impulso de Wall Street",
+   "link": "https://www.infobae.com/economia/2026/12/18/el-riesgo-pais-cayo-por-cuarto-dia-consecutivo-y-las-acciones-argentinas-repuntaron-con-el-impulso-de-wall-street/",
+   "fecha": "2026-12-18T21:45:05+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "Riesgo país más bajo suele hacer subir los bonos y las acciones argentinas y bajar la presión sobre el dólar.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
+   "importante": true
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Darden Restaurants, Inc. Q2 2027 Earnings Call Summary",
+   "link": "https://app.moby.co/home/research/tools/earningsCalendar/earnings-darden-restaurants-inc-q2-2027-earnings-call-summary?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "fecha": "2026-12-18T21:44:51+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "CSP Inc. Q4 2026 Earnings Call Summary",
+   "link": "https://app.moby.co/home/research/tools/earningsCalendar/earnings-csp-inc-q4-2026-earnings-call-summary?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "fecha": "2026-12-18T21:44:48+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Dow Jones Futures: Stock Market Keeps Running; CrowdStrike, Tesla, SpaceX Among 17 Buys",
+   "link": "https://finance.yahoo.com/m/1bf633b0-01d8-34d0-bb8b-ab2c3d19cc98/dow-jones-futures%3A-stock.html?.tsrc=rss",
+   "fecha": "2026-12-18T21:41:58+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las acciones de cannabis en EE.UU. caen un 20% tras rechazo judicial",
+   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-cannabis-en-eeuu-caen-un-20-tras-rechazo-judicial-3970527",
+   "fecha": "2026-12-18T21:41:17+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "S&P 500 Posts Weekly Gain as Consumer Sentiment Improves",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/p-500-posts-weekly-gain-214000023.html?.tsrc=rss",
+   "fecha": "2026-12-18T21:40:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Commerce blacklists Megaspeed Indonesia, dozens more entities after Lutnick Senate hearing",
+   "link": "https://www.cnbc.com/2026/12/18/commerce-megaspeed-indonesia-lutnick-nvidia.html",
+   "fecha": "2026-12-18T21:38:05+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "El directorio de Nvidia habló con la administración el día del regreso de Huang tras su destitución: NYT",
+   "link": "https://finance.yahoo.com/video/nvidia-board-talked-to-administration-on-huang-return-day-after-removal-nyt-213710445.html?.tsrc=rss",
+   "fecha": "2026-12-18T21:37:10+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "Nvidia board talked to administration on Huang return day after removal: NYT"
+  },
+  {
+   "fuente": "MarketWatch",
+   "titulo": "Marijuana stocks slide after judge recommends against rescheduling for recreational weed",
+   "link": "https://www.marketwatch.com/story/marijuana-stocks-plunge-after-judge-recommends-against-rescheduling-for-recreational-weed-4737e6f1?mod=mw_rss_topstories",
+   "fecha": "2026-12-18T21:37:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Bolivia passes investment law aimed at attracting private capital",
+   "link": "https://www.investing.com/news/economy-news/bolivia-passes-investment-law-aimed-at-attracting-private-capital-5095548",
+   "fecha": "2026-12-18T21:36:23+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Decrypt",
+   "titulo": "Los robos de criptomonedas alcanzaron un récord de 10 mil millones de dólares en 2026, y Corea del Norte estuvo detrás de la mayoría de ellos.",
+   "link": "https://decrypt.co/385400/crypto-thefts-record-10-billion-2026-north-korea",
+   "fecha": "2026-12-18T21:36:02+00:00",
+   "nivel": 2,
+   "grupo": "Cripto",
+   "por_que": "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+   "importante": true,
+   "titulo_en": "Crypto Thefts Topped a Record $10 Billion in 2026—With North Korea Behind Most of It"
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Por qué renovar un hotel puede ser tan estratégico como construir uno nuevo",
+   "link": "https://es.investing.com/news/stock-market-news/por-que-renovar-un-hotel-puede-ser-tan-estrategico-como-construir-uno-nuevo-3970518",
+   "fecha": "2026-12-18T21:33:35+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Nuevas boyas, identificación automática y conectividad satelital: el plan tecnológico de Vía Navegable Argentina",
+   "link": "https://www.infobae.com/economia/2026/12/18/nuevas-boyas-sistemas-de-identificacion-automatico-y-conectividad-satelital-el-plan-tecnologico-de-la-via-navegable-troncal/",
+   "fecha": "2026-12-18T21:31:47+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Nancy Pelosi’s Happy Retirement News: Databricks Stake Up Over 5.49x in New Funding Round",
+   "link": "https://www.benzinga.com/news/politics/26/12/64321910/nancy-pelosis-happy-retirement-news-databricks-stake-up-over-5-49x-in-new-funding-round?utm_source=yahooFinance&utm_campaign=partner_feed&utm_medium=referral&.tsrc=rss",
+   "fecha": "2026-12-18T21:30:42+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Canadian stocks close higher amid hopes for year-end rally",
+   "link": "https://www.investing.com/news/economy-news/canadian-stocks-extend-gains-amid-hopes-for-yearend-rally-5094907",
+   "fecha": "2026-12-18T21:30:09+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Los bonos argentinos subieron por quinta rueda seguida y el riesgo país quedó cerca de los 800 puntos básicos",
+   "link": "https://www.infobae.com/economia/2026/12/18/los-bonos-argentinos-suben-por-quinta-rueda-seguida-y-el-riesgo-pais-rompe-el-piso-de-los-800-puntos-basicos/",
+   "fecha": "2026-12-18T21:28:05+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "El riesgo país quedó en 800 puntos según la noticia. El riesgo país mide la confianza en Argentina: si baja suelen subir bonos y acciones locales y se calma el dólar; si sube, lo contrario.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
+   "importante": true
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
+   "link": "https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html",
+   "fecha": "2026-12-18T21:27:34+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet",
+   "link": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
+   "fecha": "2026-12-18T21:26:06+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "El nuevo mapa de la desocupación: cuáles son las ciudades con más y menos personas sin empleo",
+   "link": "https://www.infobae.com/economia/2026/12/18/el-nuevo-mapa-de-la-desocupacion-cuales-son-las-ciudades-con-mas-y-menos-personas-sin-empleo/",
+   "fecha": "2026-12-18T21:21:07+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
    "fuente": "Ámbito",
    "titulo": "Desempleo en máximos desde la pandemia: los 5 centros urbanos más afectados y dónde ya supera el 13%",
    "link": "https://www.ambito.com/economia/desempleo-maximos-la-pandemia-los-5-centros-urbanos-mas-afectados-y-donde-ya-supera-el-13-n6357582",
    "fecha": "2026-12-18T21:19:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "OpenAI says its researchers often can’t tell what their AI tools decided, even on key choices",
+   "link": "https://www.investing.com/news/economy-news/openai-says-its-researchers-often-cant-tell-what-their-ai-tools-decided-even-on-key-choices-5095643",
+   "fecha": "2026-12-18T21:18:39+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "US Justice Department watchdog to probe whether it can police its lawyers",
+   "link": "https://www.investing.com/news/economy-news/us-justice-department-watchdog-to-probe-whether-it-can-police-its-lawyers-5095629",
+   "fecha": "2026-12-18T21:18:27+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Prediction: Vertex Pharmaceuticals Stock Will Be Worth This Much in 1 Year (Hint: The FDA Delay Doesn't Change Much)",
+   "link": "https://www.fool.com/investing/2026/12/18/prediction-vertex-pharmaceuticals-stock-will-be-worth-this-much-in-1-year-hint-the-fda-delay-doesnt-change-much/?.tsrc=rss",
+   "fecha": "2026-12-18T21:17:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Anthropic’s Amodei Charms on 60 Minutes Before Nasdaq-100 Entry",
+   "link": "https://app.moby.co/home/news/news-amodei-charms-on-60-minutes-before-nasdaq-100-entry?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "fecha": "2026-12-18T21:16:43+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -103,6 +458,19 @@
    "titulo_en": "US Equity Indexes Rise This Week as Santa Rally in Big Tech Defies Higher Treasury Yields, Dollar's 21-Month High"
   },
   {
+   "fuente": "Yahoo Finance",
+   "titulo": "The Market Keeps Rebounding Led by the Cybersecurity Sector. Stocks Climbed For a Third Straight Session.",
+   "link": "https://www.ibtimes.com/stocks-rise-cybersecurity-nike-disney-micron-3811092?.tsrc=rss",
+   "fecha": "2026-12-18T21:16:18+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
    "fuente": "Ámbito",
    "titulo": "Tregua en el dólar: el minorista registró su primera baja semanal en más de dos meses",
    "link": "https://www.ambito.com/finanzas/el-dolar-mayorista-se-encamina-su-primera-baja-semanal-un-mes-y-se-aleja-del-techo-la-banda-n6357355",
@@ -116,44 +484,31 @@
    "importante": true
   },
   {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "US Justice Department watchdog to probe whether it can police its lawyers",
-   "link": "https://www.investing.com/news/economy-news/us-justice-department-watchdog-to-probe-whether-it-can-police-its-lawyers-5095629",
-   "fecha": "2026-12-18T21:12:26+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
+   "fuente": "Yahoo Finance",
+   "titulo": "“Apuesto a que será menos” de los 1,6 billones de dólares de inversión en IA, afirma el CEO de Marathon. Nvidia es la que más tiene que perder",
+   "link": "https://www.tikr.com/blog/im-taking-the-under-on-1-6-trillion-of-ai-capex-says-marathons-ceo-nvidia-has-the-most-to-lose?ref=yahoofinance&tlnk=yf-261218-gwcpcq56&.tsrc=rss",
+   "fecha": "2026-12-18T21:12:43+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Los problemas o cambios en la conducción de Nvidia generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa.",
    "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Nuevas boyas, identificación automática y conectividad satelital: el plan tecnológico de Vía Navegable Argentina",
-   "link": "https://www.infobae.com/economia/2026/12/18/nuevas-boyas-sistemas-de-identificacion-automatico-y-conectividad-satelital-el-plan-tecnologico-de-la-via-navegable-troncal/",
-   "fecha": "2026-12-18T21:08:45+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
+   "impacto": "-",
+   "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
+   "importante": true,
+   "titulo_en": "“I’m Taking the Under” on $1.6 Trillion of AI Capex, Says Marathon’s CEO. Nvidia Has the Most to Lose"
   },
   {
    "fuente": "Yahoo Finance",
-   "titulo": "Michael Burry ve un nuevo riesgo para las acciones de Nvidia y Oracle",
-   "link": "https://www.thestreet.com/investing/stocks/michael-burry-sees-new-risk-for-nvidia-and-oracle-stock?.tsrc=rss",
-   "fecha": "2026-12-18T21:07:00+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de Nvidia que tenés.",
+   "titulo": "Chips Reached Megaspeed via a Packager “Like Dell or Super Micro,” Says Trump’s Commerce Chief. Super Micro Holders Should Worry",
+   "link": "https://www.tikr.com/blog/chips-reached-megaspeed-via-a-packager-like-dell-or-super-micro-says-trumps-commerce-chief-super-micro-holders-should-worry?ref=yahoofinance&tlnk=yf-261218-mcg3qh78&.tsrc=rss",
+   "fecha": "2026-12-18T21:06:35+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
    "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "Michael Burry sees new risk for Nvidia and Oracle stock"
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Investing",
@@ -221,19 +576,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Sector Update: Financial Stocks Advance Late Afternoon",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/sector-financial-stocks-advance-afternoon-210055626.html?.tsrc=rss",
-   "fecha": "2026-12-18T21:00:55+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "Brazil sees 2027 opening to trim costly floating-rate debt",
    "link": "https://www.investing.com/news/economy-news/brazil-sees-federal-debt-climbing-as-much-as-16-in-2027-5095460",
@@ -245,47 +587,6 @@
    "impacto": "",
    "aprende": "",
    "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Coinbase Global vs. Morningstar: Which Stock Is a Better Buy for 2027?",
-   "link": "https://www.fool.com/coverage/better-buy/2026/12/18/coinbase-global-vs-morningstar-which-stock-is-a-better-buy-for-2027/?.tsrc=rss",
-   "fecha": "2026-12-18T20:58:02+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "El directorio de Nvidia habló con el gobierno de Trump antes de restablecer a Jensen Huang como CEO",
-   "link": "https://firstformoney.com/nvidias-board-talked-with-trump-administration-before-reinstating-jensen-huang-as-ceo/?.tsrc=rss",
-   "fecha": "2026-12-18T20:58:00+00:00",
-   "nivel": 2,
-   "grupo": "Tus inversiones",
-   "por_que": "Los problemas o cambios en la conducción de Nvidia generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
-   "importante": true,
-   "titulo_en": "Nvidia’s Board Talked With Trump Administration Before Reinstating Jensen Huang as CEO"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Se pronostica que el mercado de software de sistemas de procesamiento de datos de streaming crecerá de USD 9540 millones (2026) a USD 16 040 millones para 2030, con perfiles de Microsoft, Amazon Web Services, Google y otros 22 actores clave",
-   "link": "https://finance.yahoo.com/technology/articles/streaming-data-processing-system-software-205700167.html?.tsrc=rss",
-   "fecha": "2026-12-18T20:57:00+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de Google que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "Streaming Data Processing System Software Market Forecast to Grow from $9.54 Billion (2026) to $16.04 Billion by 2030, Profiling Microsoft, Amazon Web Services, Google & 22 Other Key Players"
   },
   {
    "fuente": "Ámbito",
@@ -340,36 +641,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "“Where Is the Money?” Meta and Microsoft Need More Cash to Fund the AI Buildout",
-   "link": "https://www.tikr.com/blog/where-is-the-money-meta-and-microsoft-need-more-cash-to-fund-the-ai-buildout?ref=yahoofinance&tlnk=yf-261218-x5mw24x4&.tsrc=rss",
-   "fecha": "2026-12-18T20:43:11+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "Yen lower after BOJ delivers expected hike, dollar on best run since 2023",
    "link": "https://www.investing.com/news/economy-news/yen-sags-as-markets-brace-for-boj-hike-dollar-eyes-best-run-since-2023-5093988",
    "fecha": "2026-12-18T20:42:49+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Why Vita Coco Stock Rallied Today",
-   "link": "https://www.fool.com/investing/2026/12/18/why-vita-coco-stock-rallied-today/?.tsrc=rss",
-   "fecha": "2026-12-18T20:41:50+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -392,36 +667,10 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Neoclouds grapple with debt reliance, their place in the AI ecosystem",
-   "link": "https://www.ciodive.com/news/neoclouds-debt-place-in-ai-ecosystem/886356/?.tsrc=rss",
-   "fecha": "2026-12-18T20:33:51+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing",
    "titulo": "El negocio de la nieve va mucho más allá de las pistas de esquí",
    "link": "https://es.investing.com/news/stock-market-news/el-negocio-de-la-nieve-va-mucho-mas-alla-de-las-pistas-de-esqui-3970473",
    "fecha": "2026-12-18T20:33:36+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "VOO Owns More Than 500 Stocks. Vanguard Sells a 0.05% ETF That Keeps Only About 170 of the Biggest",
-   "link": "https://247wallst.com/investing/etf/2026/12/18/voo-owns-more-than-500-stocks-vanguard-sells-a-0-05-etf-that-keeps-only-about-170-of-the-biggest/?.tsrc=rss",
-   "fecha": "2026-12-18T20:33:34+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -458,62 +707,10 @@
    "titulo_en": "Bitcoin likely to remain subdued next year after a painful 2026"
   },
   {
-   "fuente": "CNBC",
-   "titulo": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
-   "link": "https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html",
-   "fecha": "2026-12-18T20:27:28+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Infobae",
    "titulo": "Tras un nuevo récord exportador, noviembre cerró con un superávit comercial de 3.259 millones de dólares",
    "link": "https://www.infobae.com/economia/2026/12/18/tras-un-nuevo-record-exportador-noviembre-cerro-con-un-superavit-comercial-de-3259-millones-de-dolares/",
    "fecha": "2026-12-18T20:22:38+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Hive CEO says efficient machines keep mining margin near 18%",
-   "link": "https://www.thestreet.com/crypto/innovation/hive-ceo-says-efficient-machines-keep-mining-margin-near-18?.tsrc=rss",
-   "fecha": "2026-12-18T20:19:57+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Bolivia passes investment law aimed at attracting private capital",
-   "link": "https://www.investing.com/news/economy-news/bolivia-passes-investment-law-aimed-at-attracting-private-capital-5095548",
-   "fecha": "2026-12-18T20:19:17+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Anthropic’s Furious Stock Rally Is Outrunning Wall Street’s Bulls",
-   "link": "https://finance.yahoo.com/m/c7cd396d-be54-33f2-85b5-8face8b7c175/anthropic%E2%80%99s-furious-stock.html?.tsrc=rss",
-   "fecha": "2026-12-18T20:19:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -641,62 +838,10 @@
    "importante": false
   },
   {
-   "fuente": "CNBC",
-   "titulo": "Another hot IPO is fast-tracked into the Nasdaq 100 — plus, Micron moves up the AI food chain",
-   "link": "https://www.cnbc.com/investingclub/2026/12/18/another-hot-ipo-fast-tracked-into-the-ndx-micron-moves-up-ai-food-chain.html",
-   "fecha": "2026-12-18T19:31:31+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "Wall St rises as megacaps, financials offset Micron warning impact",
    "link": "https://www.investing.com/news/economy-news/us-stock-futures-dip-as-chip-rally-pauses-micron-nike-slide-after-results-5094715",
    "fecha": "2026-12-18T19:30:21+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "El superávit comercial volvió a superar los u$s3.000 millones en noviembre, pese a caída mensual en las exportaciones",
-   "link": "https://www.ambito.com/economia/el-superavit-comercial-volvio-superar-los-us3000-millones-noviembre-pese-caida-mensual-las-exportaciones-n6357530",
-   "fecha": "2026-12-18T19:30:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Amazon signs deal with rival Zipline to boost drone deliveries",
-   "link": "https://www.cnbc.com/2026/12/18/amazon-signs-deal-with-rival-zipline-to-boost-drone-deliveries.html",
-   "fecha": "2026-12-18T19:25:48+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "El BCRA explicitó la prohibición de capitalizar intereses en tarjetas de crédito: qué cambia para los usuarios - Economis",
-   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOVjVPdkpsOElTcGRobmZtRG5YYmZtakdzUjVXel92dXU0RTBocXNpWXMydHRlSjNTQW9WWEJEb2NuRWtsSy1IZDJveWhNQnQ5X2k5REk3SzZNTlhzb29HVnZrdmtuOHF5Y2RXdUtzNFNHeVljbklRV1pxX2dWU1FKQUZyRklpbHQxLTM0bkZkVW42VWRyZ3h5Q28zd3Bockt2VHdRRA?oc=5",
-   "fecha": "2026-12-18T19:23:06+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -719,45 +864,6 @@
    "importante": true
   },
   {
-   "fuente": "Ámbito",
-   "titulo": "El desempleo saltó a 8,3% en el tercer trimestre y afectó a 1,9 millones de argentinos",
-   "link": "https://www.ambito.com/economia/el-desempleo-salto-83-el-tercer-trimestre-y-toco-un-nuevo-maximo-la-pandemia-n6357526",
-   "fecha": "2026-12-18T19:08:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "¿Por qué sube hoy la acción de Apple?",
-   "link": "https://es.investing.com/news/stock-market-news/por-que-sube-hoy-la-accion-de-apple-93CH-3970450",
-   "fecha": "2026-12-18T19:02:31+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Lawsuit seeks to undo Trump name change of Lake Ontario to 'Lake America'",
-   "link": "https://www.cnbc.com/2026/12/18/trump-lawsuit-lake-ontario-america-canada.html",
-   "fecha": "2026-12-18T19:01:45+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "El Banco Central de Colombia aumenta inesperadamente la tasa de interés al 12,5 %",
    "link": "https://www.investing.com/news/economy-news/colombia-central-bank-seen-torn-between-rate-hold-or-hike-at-final-meeting-of-year-reuters-poll-5094229",
@@ -770,111 +876,6 @@
    "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
    "importante": true,
    "titulo_en": "Colombia central bank unexpectedly raises interest rate to 12.5%"
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Commerce blacklists Megaspeed Indonesia, dozens more entities after Lutnick Senate hearing",
-   "link": "https://www.cnbc.com/2026/12/18/commerce-megaspeed-indonesia-lutnick-nvidia.html",
-   "fecha": "2026-12-18T18:38:32+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "Warren Buffett’s will is full of information — but is it too much information?",
-   "link": "https://www.marketwatch.com/story/warren-buffetts-will-radical-transparency-or-tmi-453164b0?mod=mw_rss_topstories",
-   "fecha": "2026-12-18T18:37:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet",
-   "link": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
-   "fecha": "2026-12-18T18:25:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "This app gives strangers a veto over your impulse buys. More than 1 million users have signed up.",
-   "link": "https://www.marketwatch.com/story/this-app-gives-strangers-a-veto-over-your-impulse-buys-more-than-1-million-users-have-signed-up-ae254ebe?mod=mw_rss_topstories",
-   "fecha": "2026-12-18T18:25:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "My best friend paused paying off her $61,000 in student loans for years. Here’s what experts say she should do.",
-   "link": "https://www.marketwatch.com/story/my-best-friend-paused-paying-off-her-61-000-in-student-loans-for-years-heres-what-experts-say-she-should-do-86bbb067?mod=mw_rss_topstories",
-   "fecha": "2026-12-18T18:24:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "Are you wealthy for your age? Here’s the net worth that puts you in the top 10% for your age group.",
-   "link": "https://www.marketwatch.com/story/are-you-wealthy-for-your-age-heres-the-net-worth-that-puts-you-in-the-top-10-for-your-age-group-f1526928?mod=mw_rss_topstories",
-   "fecha": "2026-12-18T18:18:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Las acciones europeas suben mientras los inversores asimilan la decisión del BCE sobre los tipos de interés",
-   "link": "https://www.investing.com/news/economy-news/european-shares-steady-as-investors-digest-ecb-decision-novo-nordisk-gains-5094445",
-   "fecha": "2026-12-18T17:54:42+00:00",
-   "nivel": 1,
-   "grupo": "Mundo",
-   "por_que": "Afecta el clima de los mercados del mundo.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
-   "importante": true,
-   "titulo_en": "European shares gain as investors digest ECB rate decision"
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Los bonos argentinos suben por quinta rueda seguida y el riesgo país rompe el piso de los 800 puntos básicos",
-   "link": "https://www.infobae.com/economia/2026/12/18/los-bonos-argentinos-suben-por-quinta-rueda-seguida-y-el-riesgo-pais-rompe-el-piso-de-los-800-puntos-basicos/",
-   "fecha": "2026-12-18T17:21:03+00:00",
-   "nivel": 2,
-   "grupo": "Argentina",
-   "por_que": "El riesgo país quedó en 800 puntos según la noticia. El riesgo país mide la confianza en Argentina: si baja suelen subir bonos y acciones locales y se calma el dólar; si sube, lo contrario.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "El riesgo país mide cuánto más interés tiene que pagar Argentina que EE.UU. para pedir prestado. Más alto = menos confianza en que Argentina pague. Cuando baja, suben los bonos y las acciones argentinas.",
-   "importante": true
   },
   {
    "fuente": "Decrypt",
@@ -928,20 +929,6 @@
    "impacto": "?",
    "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
    "importante": true
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Según se desprende de algunos documentos, Nvidia está haciendo que los proveedores de servicios de IA en la nube controlen a los clientes de sus clientes.",
-   "link": "https://www.cnbc.com/2026/12/18/nvidia-ai-cloud-compliance.html",
-   "fecha": "2026-12-18T13:49:13+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de Nvidia que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "Nvidia is making AI cloud providers police their customers’ customers, documents show"
   },
   {
    "fuente": "Decrypt",
@@ -1094,6 +1081,19 @@
    "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
    "importante": true,
    "titulo_en": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin"
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Nvidia: Jensen Huang admitió en testimonio secreto más relaciones con extranjeras, según NYT - DW.com",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbXo3UDNFc1lnWlRtbmNuRks2RWpkVDFNdXVVdVVIWTRIN0c3YVZBVW1DbG54cS03TkdlWm9XVDVMTWNhZkxMY2lQTUlFWGI3RWZfb0c2RGNMN0laUVJMN3FmSUNha2J6Zkc4M2FnbDlpdmZnY0FRUWlSYU51N0lSVnoyWEg1ZzJQaDkxVDk3T2tSUUh5clRRM21JV29zMFg1cGtybGpwY1VTa3JXMV9PODl30gGyAUFVX3lxTE5WY202b3RaT2NIT3doZHZ4WXdTZmZzVEZzZG5sWmJxbnl4RlRFdzBlX0ZEYmFROXFnOTlFNkhhbTV0Q19XVmNleGhEOWkwTkNkMnB0SHpKTUpBdkU5OUpMMDJkLUxqSC1wNTFDNWRIMTV0Tk5jemNOSGVCd0o3TWFKenRWeDY1T2J2MDFwMTVRWkhjMGFhQ0xNSFQxZURrbjZZWWM5MXhSUVJTVE13YkNsREE?oc=5",
+   "fecha": "2026-12-16T10:34:35+00:00",
+   "nivel": 2,
+   "grupo": "Tus inversiones",
+   "por_que": "Los problemas o cambios en la conducción de Nvidia generan dudas: a corto plazo suelen pesar sobre su precio hasta que se aclara qué pasa.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "Los gobiernos pueden investigar, multar u obligar a cambiar su negocio a las empresas muy grandes (leyes antimonopolio). Mientras no se resuelve, es un riesgo que pesa en el precio.",
+   "importante": true
   },
   {
    "fuente": "CNBC Economía",
@@ -6627,924 +6627,924 @@
   },
   "cripto": {
    "BTC": [
-    45574.05,
-    -0.78
+    46103.32,
+    0.3
    ],
    "ETH": [
-    1496.28,
-    0.53
+    1530.75,
+    2.71
    ],
    "USDC": [
     1.00072,
-    -0.02
+    -0.03
    ],
    "SOL": [
-    57.3,
-    -1.12
+    58.34,
+    0.67
    ],
    "MTX": [
-    0.233,
-    -20.72
+    0.2311,
+    -19.73
    ],
    "GEN": [
-    0.02553,
-    -18.04
+    0.02559,
+    -14.39
    ],
    "XRP": [
-    0.7678,
-    -1.82
+    0.7783,
+    -0.24
    ],
    "USDGO": [
-    1.0009,
-    -0.01
+    1.001,
+    -0.02
    ],
    "O": [
-    0.7818,
-    -25.2
+    0.77511,
+    -27.65
    ],
    "ICNT": [
-    0.5179,
-    12.2
+    0.5192,
+    12.94
    ],
    "ZEC": [
-    662.6,
-    -2.15
-   ],
-   "HYPE": [
-    65.595,
-    2.41
+    677.66,
+    -0.15
    ],
    "DGAI": [
-    0.777223,
-    -5.25
+    0.778074,
+    -5.63
    ],
-   "XAUT": [
-    3636.61,
-    -1.34
+   "HYPE": [
+    66.372,
+    3.58
    ],
    "ENA": [
-    0.11905,
-    -0.04
+    0.12355,
+    3.74
+   ],
+   "XAUT": [
+    3644.2,
+    -1.01
    ],
    "TRX": [
-    0.28158,
-    0.27
+    0.28157,
+    0.37
    ],
    "MMT": [
     0.1549,
-    16.55
-   ],
-   "COLLECT": [
-    0.02929,
-    2.96
+    16.73
    ],
    "BGB": [
-    1.2134,
-    -0.18
+    1.2171,
+    0.11
+   ],
+   "COLLECT": [
+    0.029998,
+    5.46
    ],
    "NEAR": [
-    2.328,
-    0.91
+    2.38,
+    3.03
    ],
    "DOGE": [
-    0.04749,
-    0.46
+    0.04832,
+    2.48
    ],
    "RIVER": [
-    1.1838,
-    6.84
-   ],
-   "KII": [
-    0.087578,
-    10.32
+    1.18,
+    8.71
    ],
    "ARX": [
-    0.20306,
-    10.63
+    0.20313,
+    10.99
    ],
    "STRN": [
-    0.064231,
-    11.36
+    0.062111,
+    6.85
    ],
    "BLESS": [
-    0.0090092,
-    -8.6
-   ],
-   "VELO": [
-    0.001687,
-    -15.14
-   ],
-   "LTC": [
-    41.78,
-    -0.4
+    0.0090913,
+    -10.31
    ],
    "BNB": [
-    442.04,
-    -0.85
+    446.99,
+    0.22
+   ],
+   "LTC": [
+    42.23,
+    0.71
+   ],
+   "KII": [
+    0.087582,
+    2.13
+   ],
+   "VELO": [
+    0.001694,
+    -1.91
    ],
    "PUMP": [
-    0.002733,
-    6.3
+    0.002767,
+    7.21
    ],
    "PEPE": [
-    3.807e-06,
-    -1.06
+    3.888e-06,
+    -0.05
    ],
    "TAO": [
-    163.2,
-    0.06
-   ],
-   "SUI": [
-    0.5847,
-    1.3
+    165.5,
+    1.04
    ],
    "WLD": [
-    0.2344,
-    2.9
+    0.2368,
+    4.73
    ],
    "RT1": [
-    7.9e-06,
-    -44.76
+    8.3e-06,
+    -47.13
+   ],
+   "SUI": [
+    0.5945,
+    2.85
    ],
    "IDOL": [
-    0.0262,
-    3.11
+    0.02627,
+    3.22
    ],
    "PREOPAI": [
-    831.39,
-    0.49
+    838.08,
+    1.29
    ],
    "SKYAI": [
-    0.05287,
-    3.71
+    0.05292,
+    3.28
    ],
    "FARTCOIN": [
-    0.0671,
-    -2.75
+    0.0689,
+    -0.58
    ],
    "POWER": [
-    0.122411,
-    -4.3
+    0.122028,
+    -4.82
    ],
    "ADA": [
-    0.1299,
-    -0.08
+    0.1319,
+    1.38
    ],
    "EVAA": [
-    0.546,
-    3.27
-   ],
-   "EGL1": [
-    0.00814,
-    3.3
-   ],
-   "EDGE": [
-    0.1938,
-    3.14
-   ],
-   "STRK": [
-    0.04385,
-    3.84
+    0.5539,
+    5.3
    ],
    "ONDO": [
-    0.2155,
-    1.51
+    0.2195,
+    3.44
+   ],
+   "EDGE": [
+    0.1926,
+    3.27
    ],
    "LINK": [
-    7.704,
-    0.9
+    7.844,
+    2.42
    ],
-   "PI": [
-    0.052428,
-    1.48
+   "EGL1": [
+    0.00826,
+    4.69
    ],
-   "ICP": [
-    1.467,
-    -1.54
-   ],
-   "MON": [
-    0.00878,
-    6.55
-   ],
-   "PROS": [
-    0.548,
-    -20.0
+   "STRK": [
+    0.04406,
+    4.38
    ],
    "UNI": [
-    4.26,
-    3.45
+    4.389,
+    6.45
    ],
-   "GRAM": [
-    0.75,
-    -2.6
+   "ICP": [
+    1.488,
+    0.0
+   ],
+   "PI": [
+    0.052942,
+    1.86
+   ],
+   "MON": [
+    0.00895,
+    9.82
+   ],
+   "PROS": [
+    0.5446,
+    -20.31
    ],
    "RE": [
-    0.1573,
-    -9.55
+    0.15584,
+    -10.39
+   ],
+   "GRAM": [
+    0.758,
+    -1.17
+   ],
+   "ARB": [
+    0.11088,
+    4.13
    ],
    "JCT": [
     0.00084,
-    4.22
-   ],
-   "ARB": [
-    0.10853,
-    1.71
+    3.96
    ],
    "XLM": [
-    0.1166,
-    -3.4
+    0.11821,
+    -2.76
    ],
    "CP": [
-    0.00464,
-    10.48
+    0.00472,
+    12.38
    ],
    "FLOKI": [
-    1.553e-05,
-    2.51
+    1.568e-05,
+    2.96
    ],
    "ACN": [
-    0.002213,
-    0.18
+    0.002219,
+    0.59
    ],
    "EDEN": [
-    0.07925,
-    35.66
+    0.07721,
+    30.71
    ],
    "SOON": [
-    0.2183,
-    0.37
+    0.2209,
+    1.38
    ],
    "TRUST": [
-    0.06673,
-    -6.29
-   ],
-   "BR": [
-    0.3457,
-    -7.71
-   ],
-   "APR": [
-    0.01857,
-    -6.21
+    0.06663,
+    -6.05
    ],
    "FIL": [
-    0.4548,
-    2.66
+    0.4689,
+    5.89
+   ],
+   "APR": [
+    0.01886,
+    -4.41
+   ],
+   "BR": [
+    0.3448,
+    -7.68
    ],
    "PONS": [
-    0.1435,
-    0.28
+    0.1445,
+    -0.07
    ],
    "LISTA": [
-    0.12123,
-    30.64
+    0.11788,
+    25.51
    ],
    "CC": [
-    0.07623,
-    0.66
+    0.07672,
+    0.71
    ],
    "VTHO": [
-    0.0003597,
-    -1.91
+    0.0003631,
+    -1.36
    ],
    "ILY": [
-    0.175598,
-    0.13
+    0.175449,
+    0.14
    ],
    "NAORIS": [
-    0.01738,
-    -9.81
+    0.01757,
+    -9.01
    ],
    "AIA": [
-    0.036461,
-    -2.79
+    0.036464,
+    -2.35
    ],
    "AVAX": [
-    6.01,
-    -0.4
-   ],
-   "BTW": [
-    3.564511,
-    2.11
-   ],
-   "AB": [
-    0.0005121,
-    1.35
-   ],
-   "LAB": [
-    0.01988,
-    -5.51
-   ],
-   "OPEN": [
-    0.07754,
-    9.03
+    6.088,
+    0.86
    ],
    "KAS": [
-    0.02191,
-    -3.9
+    0.02219,
+    -2.76
    ],
-   "BSV": [
-    13.76,
-    -3.71
+   "BTW": [
+    3.5698,
+    2.04
+   ],
+   "AB": [
+    0.0005129,
+    1.69
    ],
    "AAVE": [
-    94.46,
-    0.4
+    96.45,
+    2.51
    ],
-   "GRVT": [
-    0.1385,
-    6.29
+   "OPEN": [
+    0.07718,
+    8.84
+   ],
+   "LAB": [
+    0.02029,
+    -4.11
+   ],
+   "BSV": [
+    13.93,
+    -2.52
    ],
    "PEAQ": [
-    0.01721,
-    -7.17
+    0.01717,
+    -7.24
    ],
    "PORTAL": [
-    0.015128,
-    -2.4
-   ],
-   "XDC": [
-    0.02524,
-    0.04
+    0.015236,
+    -1.24
    ],
    "Q": [
-    0.0243098,
-    0.13
-   ],
-   "PAXG": [
-    3633.47,
-    -1.37
+    0.0243255,
+    0.19
    ],
    "ALGO": [
-    0.104907,
-    1.0
-   ],
-   "PRL": [
-    0.05502,
-    -1.13
-   ],
-   "GRASS": [
-    0.3184,
-    5.36
-   ],
-   "VET": [
-    0.00401,
-    0.78
-   ],
-   "QNT": [
-    121.34,
-    1.28
-   ],
-   "UAI": [
-    0.02808,
-    -0.43
-   ],
-   "FF": [
-    0.05149,
-    13.02
-   ],
-   "TRUMP": [
-    0.764,
-    -4.74
-   ],
-   "INIT": [
-    0.25634,
-    8.14
-   ],
-   "POL": [
-    0.05956,
-    -1.68
-   ],
-   "XPL": [
-    0.02493,
-    -3.18
-   ],
-   "NIGHT": [
-    0.03495,
-    -1.21
-   ],
-   "ZBCN": [
-    0.001396,
-    -0.71
-   ],
-   "ETHFI": [
-    0.3847,
-    0.23
-   ],
-   "WLFI": [
-    0.00667,
-    1.52
-   ],
-   "AEON": [
-    0.01584,
-    1.54
-   ],
-   "FET": [
-    0.0881,
-    -5.07
-   ],
-   "LIGHT": [
-    0.23466,
-    0.69
-   ],
-   "TAIKO": [
-    0.0475,
-    -3.06
-   ],
-   "LIT": [
-    2.5142,
-    1.92
-   ],
-   "TAG": [
-    0.00070845,
-    -4.9
-   ],
-   "DOT": [
-    0.58115,
-    -0.71
-   ],
-   "GOMINING": [
-    0.3179,
-    -1.4
-   ],
-   "AERO": [
-    0.3656,
-    1.78
-   ],
-   "APT": [
-    0.3613,
-    2.93
-   ],
-   "WIF": [
-    0.1147,
-    0.0
-   ],
-   "BANK": [
-    0.01187,
-    -5.64
-   ],
-   "MGO": [
-    0.0096005,
-    -0.2
-   ],
-   "INJ": [
-    4.861,
-    -2.04
-   ],
-   "ZRO": [
-    0.67,
-    -1.18
-   ],
-   "NOT": [
-    0.0002847,
-    -12.91
-   ],
-   "SONIC": [
-    0.018117,
-    6.52
-   ],
-   "UPC": [
-    0.06924,
-    -0.27
-   ],
-   "CT": [
-    0.14774,
-    0.41
-   ],
-   "TIA": [
-    0.2499,
-    -0.16
-   ],
-   "ASTER": [
-    0.4015,
-    0.0
-   ],
-   "BCH": [
-    178.2,
-    -3.78
-   ],
-   "BIRB": [
-    0.07413,
-    1.19
-   ],
-   "JUP": [
-    0.1997,
-    0.1
-   ],
-   "FUEL": [
-    0.0004733,
-    0.57
-   ],
-   "ARIA": [
-    0.17437,
-    -3.05
-   ],
-   "RAY": [
-    1.2719,
-    4.95
-   ],
-   "MHA": [
-    0.012101,
-    -0.99
-   ],
-   "M": [
-    0.576408,
-    6.05
-   ],
-   "DATA": [
-    0.05805,
-    -0.7
-   ],
-   "GWEI": [
-    0.010396,
-    2.64
-   ],
-   "SKY": [
-    0.04572,
-    -5.52
-   ],
-   "DOS": [
-    0.0518,
-    -1.33
-   ],
-   "SEI": [
-    0.03038,
-    -1.11
-   ],
-   "CYS": [
-    0.03757,
-    1.46
-   ],
-   "AIO": [
-    0.021678,
-    2.49
-   ],
-   "RENDER": [
-    1.053,
-    -0.94
-   ],
-   "NMR": [
-    9.218,
-    1.71
-   ],
-   "HBAR": [
-    0.0473,
-    -0.59
-   ],
-   "ARTX": [
-    0.09628,
-    2.33
-   ],
-   "KAIA": [
-    0.02761,
-    -1.22
-   ],
-   "AWE": [
-    0.04169,
+    0.105629,
     1.07
    ],
-   "MAXEXCHANGE": [
-    0.0827,
+   "PAXG": [
+    3638.65,
+    -1.12
+   ],
+   "XDC": [
+    0.02521,
+    -0.04
+   ],
+   "GRVT": [
+    0.1374,
+    5.69
+   ],
+   "VET": [
+    0.00407,
+    2.13
+   ],
+   "GRASS": [
+    0.3242,
+    7.28
+   ],
+   "QNT": [
+    122.85,
+    2.35
+   ],
+   "UAI": [
+    0.02854,
+    0.56
+   ],
+   "PRL": [
+    0.0553,
+    -0.5
+   ],
+   "FF": [
+    0.05245,
+    15.0
+   ],
+   "TRUMP": [
+    0.777,
+    -3.6
+   ],
+   "POL": [
+    0.06056,
+    -0.36
+   ],
+   "NIGHT": [
+    0.0354,
+    -0.06
+   ],
+   "INIT": [
+    0.26353,
+    12.16
+   ],
+   "FET": [
+    0.0893,
+    -3.25
+   ],
+   "ZBCN": [
+    0.001423,
+    2.23
+   ],
+   "XPL": [
+    0.02534,
+    -0.27
+   ],
+   "ETHFI": [
+    0.3888,
+    1.89
+   ],
+   "WLFI": [
+    0.00673,
+    2.28
+   ],
+   "AEON": [
+    0.01579,
+    0.06
+   ],
+   "LIGHT": [
+    0.23499,
+    0.73
+   ],
+   "TAIKO": [
+    0.048,
+    -1.84
+   ],
+   "BCH": [
+    180.6,
+    -2.59
+   ],
+   "TAG": [
+    0.00071757,
+    -3.38
+   ],
+   "APT": [
+    0.3675,
+    4.7
+   ],
+   "DOT": [
+    0.592,
+    1.08
+   ],
+   "WIF": [
+    0.1167,
+    1.48
+   ],
+   "GOMINING": [
+    0.3187,
+    -1.15
+   ],
+   "MGO": [
+    0.0096023,
+    -0.17
+   ],
+   "ZRO": [
+    0.687,
+    1.48
+   ],
+   "AERO": [
+    0.3729,
+    3.93
+   ],
+   "INJ": [
+    4.952,
+    -0.14
+   ],
+   "LIT": [
+    2.5407,
+    3.23
+   ],
+   "NOT": [
+    0.0002872,
+    -13.99
+   ],
+   "BANK": [
+    0.01194,
+    -1.89
+   ],
+   "SONIC": [
+    0.018225,
+    7.04
+   ],
+   "UPC": [
+    0.06947,
+    0.11
+   ],
+   "JUP": [
+    0.2028,
+    1.76
+   ],
+   "CT": [
+    0.14869,
+    0.98
+   ],
+   "ASTER": [
+    0.4055,
+    0.77
+   ],
+   "TIA": [
+    0.2551,
+    1.96
+   ],
+   "BIRB": [
+    0.0749,
+    1.46
+   ],
+   "RAY": [
+    1.2937,
+    5.23
+   ],
+   "FUEL": [
+    0.000474,
+    0.59
+   ],
+   "M": [
+    0.576751,
+    6.2
+   ],
+   "MHA": [
+    0.012086,
+    -1.33
+   ],
+   "ARIA": [
+    0.17401,
+    -4.0
+   ],
+   "DATA": [
+    0.05929,
+    2.01
+   ],
+   "GWEI": [
+    0.010358,
+    1.86
+   ],
+   "DOS": [
+    0.0524,
+    0.0
+   ],
+   "SEI": [
+    0.03091,
     0.36
    ],
-   "2U2": [
-    0.003856,
-    -8.17
+   "RENDER": [
+    1.07,
+    0.94
+   ],
+   "CYS": [
+    0.03795,
+    2.43
+   ],
+   "AIO": [
+    0.021904,
+    3.7
+   ],
+   "SKY": [
+    0.04627,
+    -4.75
+   ],
+   "NMR": [
+    9.206,
+    1.52
+   ],
+   "ARTX": [
+    0.0961,
+    2.12
+   ],
+   "KAIA": [
+    0.02783,
+    -1.35
+   ],
+   "AWE": [
+    0.04188,
+    1.23
+   ],
+   "MAXEXCHANGE": [
+    0.0828,
+    -2.7
    ],
    "BILL": [
-    0.003671,
-    0.52
+    0.003691,
+    0.9
    ],
    "GALA": [
-    0.00101,
-    -10.86
+    0.001011,
+    -10.45
+   ],
+   "HBAR": [
+    0.04811,
+    0.1
+   ],
+   "COAI": [
+    0.1875,
+    5.4
+   ],
+   "2U2": [
+    0.003846,
+    -8.28
    ],
    "STX": [
-    0.1965,
-    11.14
-   ],
-   "AXIS": [
-    0.06478,
-    11.34
-   ],
-   "RSPY": [
-    727.29,
-    1.24
+    0.1993,
+    12.73
    ],
    "RANT": [
-    155.36,
-    12.91
+    155.1,
+    12.96
    ],
-   "RSPCX": [
-    154.34,
-    1.64
-   ],
-   "RAAPL": [
-    337.69,
-    3.12
-   ],
-   "RNVDA": [
-    140.85,
-    2.61
-   ],
-   "RMU": [
-    805.46,
-    -2.01
-   ],
-   "RAVGO": [
-    389.62,
+   "RSPY": [
+    727.16,
     1.33
    ],
+   "RSPCX": [
+    154.54,
+    2.01
+   ],
+   "RAAPL": [
+    337.89,
+    2.91
+   ],
+   "RNVDA": [
+    140.9,
+    3.6
+   ],
+   "RMU": [
+    805.5,
+    -0.31
+   ],
+   "RAVGO": [
+    390.19,
+    1.08
+   ],
    "RQQQ": [
-    677.32,
-    1.91
+    677.57,
+    2.06
    ],
    "RMSFT": [
-    451.23,
+    451.85,
     2.55
    ],
    "RAMZN": [
-    264.65,
-    2.08
-   ],
-   "RTSLA": [
-    393.16,
-    4.61
+    264.98,
+    2.01
    ],
    "RLNG": [
-    307.05,
-    0.04
+    307.0,
+    0.31
+   ],
+   "RTSLA": [
+    393.3,
+    4.74
    ],
    "RAMD": [
-    512.49,
-    3.13
-   ],
-   "RWMT": [
-    121.8,
-    0.98
-   ],
-   "RGOOGL": [
-    282.63,
-    1.18
+    512.93,
+    3.77
    ],
    "RBRKB": [
-    576.4,
-    1.66
-   ],
-   "RGOOG": [
-    278.63,
+    575.48,
     1.35
    ],
+   "RWMT": [
+    121.82,
+    0.68
+   ],
+   "RGOOGL": [
+    282.83,
+    1.52
+   ],
+   "RGOOG": [
+    278.94,
+    1.66
+   ],
    "RMETA": [
-    712.55,
-    1.79
+    713.3,
+    1.94
    ],
    "RCSCO": [
-    130.6,
-    4.47
+    130.92,
+    4.55
    ],
    "RVOO": [
-    670.68,
-    1.57
+    670.56,
+    1.67
    ],
    "RTXN": [
-    299.0,
-    3.14
-   ],
-   "RIVV": [
-    729.92,
-    1.56
+    299.27,
+    3.55
    ],
    "RIWM": [
-    266.52,
-    0.63
+    266.76,
+    0.73
+   ],
+   "RIVV": [
+    729.8,
+    1.78
    ],
    "RKMB": [
-    102.83,
-    0.32
+    102.87,
+    0.17
    ],
    "RSNDK": [
-    92.25,
-    -0.83
+    92.1,
+    -0.59
    ],
    "RHLT": [
-    351.84,
-    0.05
+    351.52,
+    -0.04
    ],
    "RINTC": [
     58.62,
-    1.31
+    1.91
    ],
    "RGM": [
-    85.28,
-    1.83
+    85.36,
+    2.42
    ],
    "RPLTR": [
-    204.8,
-    5.56
-   ],
-   "RPANW": [
-    489.42,
-    5.28
-   ],
-   "RAPP": [
-    493.29,
-    10.02
-   ],
-   "RCVX": [
-    200.85,
-    2.08
-   ],
-   "RLLY": [
-    1318.0,
-    -1.0
+    205.0,
+    5.87
    ],
    "RROIV": [
     41.51,
     -2.21
    ],
+   "RPANW": [
+    489.5,
+    4.59
+   ],
+   "RCVX": [
+    200.97,
+    1.77
+   ],
+   "RAPP": [
+    489.63,
+    8.87
+   ],
+   "RLLY": [
+    1317.5,
+    -0.94
+   ],
    "RCRWD": [
-    255.04,
-    5.28
+    254.97,
+    5.56
    ],
    "RV": [
-    428.47,
-    1.47
+    428.88,
+    1.2
    ],
    "RMRVL": [
-    175.03,
-    1.07
-   ],
-   "RNFLX": [
-    61.3,
-    0.98
+    174.96,
+    1.78
    ],
    "RSOXL": [
-    45.16,
-    4.34
+    45.14,
+    5.79
+   ],
+   "RNFLX": [
+    61.31,
+    0.76
    ],
    "RXOM": [
-    154.06,
-    2.27
+    154.25,
+    2.25
    ],
    "RACN": [
     222.15,
-    3.84
+    3.58
    ],
    "RCOST": [
-    1041.0,
-    1.64
-   ],
-   "RMA": [
-    654.81,
-    1.4
-   ],
-   "RAMAT": [
-    328.03,
-    1.85
-   ],
-   "RIBM": [
-    278.31,
-    2.76
-   ],
-   "RLRCX": [
-    196.77,
-    0.42
-   ],
-   "RSHOP": [
-    165.13,
-    -1.3
-   ],
-   "RCRWV": [
-    55.95,
-    10.31
-   ],
-   "RORCL": [
-    120.64,
-    1.93
-   ],
-   "RMRNA": [
-    240.93,
-    -2.22
-   ],
-   "RPG": [
-    174.41,
-    1.14
-   ],
-   "RWDC": [
-    364.6,
-    -1.41
-   ],
-   "RMCHP": [
-    64.63,
-    1.19
-   ],
-   "RSTX": [
-    613.5,
-    -0.95
-   ],
-   "RADI": [
-    367.15,
-    1.84
-   ],
-   "RAMGN": [
-    478.0,
-    0.76
-   ],
-   "RQCOM": [
-    168.79,
+    1040.18,
     1.44
    ],
-   "RJPM": [
-    304.99,
-    1.29
-   ],
-   "RPEP": [
-    139.4,
-    1.56
-   ],
-   "RMDLN": [
-    41.65,
-    -0.64
-   ],
-   "RBAC": [
-    46.63,
+   "RMA": [
+    655.0,
     1.11
    ],
+   "RAMAT": [
+    327.29,
+    2.21
+   ],
+   "RIBM": [
+    278.06,
+    2.46
+   ],
+   "RLRCX": [
+    194.99,
+    0.29
+   ],
+   "RSHOP": [
+    166.0,
+    -0.94
+   ],
+   "RCRWV": [
+    56.32,
+    11.53
+   ],
+   "RORCL": [
+    120.54,
+    2.31
+   ],
+   "RWDC": [
+    365.08,
+    -1.71
+   ],
+   "RPG": [
+    174.09,
+    0.93
+   ],
+   "RMRNA": [
+    239.8,
+    -2.04
+   ],
+   "RMCHP": [
+    64.61,
+    2.23
+   ],
+   "RSTX": [
+    612.99,
+    -0.08
+   ],
+   "RADI": [
+    367.57,
+    1.76
+   ],
+   "RAMGN": [
+    475.88,
+    0.22
+   ],
+   "RQCOM": [
+    168.6,
+    2.03
+   ],
+   "RJPM": [
+    304.66,
+    1.17
+   ],
+   "RPEP": [
+    139.08,
+    1.07
+   ],
    "RHYG": [
-    76.04,
+    76.0,
     -0.32
    ],
-   "RSMH": [
-    469.88,
-    1.7
+   "RBAC": [
+    46.64,
+    1.13
    ],
-   "RODFL": [
-    168.06,
-    0.24
+   "RMDLN": [
+    41.8,
+    -0.09
+   ],
+   "RJNJ": [
+    254.52,
+    -0.12
    ],
    "RCOP": [
-    129.81,
-    1.92
+    129.82,
+    1.89
    ],
-   "RTSM": [
-    355.29,
-    1.15
+   "RODFL": [
+    168.94,
+    0.76
    ],
    "RKO": [
     93.46,
-    0.43
-   ],
-   "RJNJ": [
-    254.68,
-    1.05
-   ],
-   "RVZ": [
-    50.08,
-    3.78
-   ],
-   "RDXCM": [
-    79.83,
-    0.21
-   ],
-   "RKLAC": [
-    152.75,
-    2.43
-   ],
-   "RDELL": [
-    353.95,
-    4.88
-   ],
-   "RASML": [
-    1435.0,
-    3.73
-   ],
-   "RFTNT": [
-    190.89,
-    6.38
-   ],
-   "RLIN": [
-    497.15,
-    0.26
-   ],
-   "RGILD": [
-    156.41,
     0.39
    ],
-   "RCAT": [
-    572.5,
-    0.68
+   "RSMH": [
+    470.02,
+    2.29
    ],
-   "RANET": [
-    226.5,
-    3.66
+   "RTSM": [
+    355.13,
+    1.47
+   ],
+   "RVZ": [
+    49.95,
+    3.36
+   ],
+   "RDXCM": [
+    79.26,
+    -0.92
+   ],
+   "RDELL": [
+    354.31,
+    5.45
+   ],
+   "RKLAC": [
+    153.47,
+    3.16
+   ],
+   "RFTNT": [
+    190.17,
+    6.0
+   ],
+   "RASML": [
+    1433.08,
+    4.22
+   ],
+   "RLIN": [
+    495.29,
+    -0.0
+   ],
+   "RCAT": [
+    571.67,
+    1.0
+   ],
+   "RGILD": [
+    156.19,
+    0.33
    ],
    "RGEV": [
-    818.5,
-    2.6
+    819.9,
+    3.36
    ],
-   "RALNY": [
-    172.29,
-    0.02
+   "RANET": [
+    226.1,
+    4.29
+   ],
+   "RABBV": [
+    285.5,
+    0.18
    ]
   }
  },
