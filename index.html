@@ -356,6 +356,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 
   <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
   <div class="sm mu" id="linkEst" style="margin-top:6px">El link lleva tus datos adentro. Abrilo en el celu y quedan cargados. No lo compartas.</div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="descargarHistorial()">⬇ Descargar mi historial (planilla)</button></div>
+  <div class="sm mu" id="histEst" style="margin-top:6px"></div>
 </details>
 
 <!-- 8. DÓLARES -->
@@ -469,7 +471,7 @@ function meta(k){
 /* ================= Datos del usuario (solo en este dispositivo) ================= */
 let ST=null;
 const uid=()=>Math.random().toString(36).slice(2,10);
-function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null}}
+function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null,hist:{fotos:[],mov:[]}}}
 function desdeViejo(h){ // formato anterior: {GOOGL:{q,cost},...}
  const s=nuevoST();const map={GOOGL:'cedear:GOOGL',NVDA:'cedear:NVDA',rNVDA:'cripto:RNVDA',BTC:'cripto:BTC'};
  for(const [old,k] of Object.entries(map)){const h0=h[old];if(h0&&+h0.q>0)s.ops.push({id:uid(),k,tipo:'compra',fecha:'',q:+h0.q,precio:+h0.cost>0?+h0.cost:null,com:0})}
@@ -485,12 +487,19 @@ function validar(s){
   .map(x=>({id:String(x.id||uid()),k:x.k,tipo:x.tipo==='venta'?'venta':'compra',fecha:/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||'')?x.fecha:'',q:+x.q,precio:+x.precio>0?+x.precio:null,com:+x.com>0?+x.com:0}));
  o.cash=(Array.isArray(s.cash)?s.cash:[]).filter(x=>x&&(x.cur==='ARS'||x.cur==='USD')).map(x=>({id:String(x.id||uid()),n:String(x.n||'Efectivo').slice(0,40),cur:x.cur,q:+x.q>0?+x.q:0}));
  o.cats={};for(const [k,v] of Object.entries(s.cats||{}))if(CAT[v]&&v!=='liquidez')o.cats[k]=v;
+ const hs=s.hist||{},n2=v=>fin(+v)?Math.round(+v*100)/100:0,fe=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+ o.hist.fotos=(Array.isArray(hs.fotos)?hs.fotos:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.m)).map(x=>{const c={};CATS.forEach(k=>c[k.id]=n2((x.cats||{})[k.id]));return{m:x.m,f:fe(x.f),tot:n2(x.tot),inv:n2(x.inv),costo:n2(x.costo),real:n2(x.real),caja:n2(x.caja),mep:n2(x.mep),cats:c}}).slice(-240);
+ o.hist.mov=(Array.isArray(hs.mov)?hs.mov:[]).filter(x=>x&&(x.cur==='ARS'||x.cur==='USD')&&fin(+x.d)).map(x=>({f:fe(x.f),n:String(x.n||'Efectivo').slice(0,40),cur:x.cur,d:n2(x.d),q:n2(x.q)})).slice(-2000);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,Math.round(+s.obj[c.id])):0);if(CATS.reduce((a,c)=>a+o.obj[c.id],0)!==100)o.obj=null}
  return o;
 }
 (function cargarST(){
  const m=location.hash.match(/[#&]d=([^&]+)/);
- if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));SV('cartera5',validar(raw))}catch(e){}
+ if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5');
+   if(prev&&prev.v){const vh=validar(prev).hist; // no perder historial: junta el del link con el que ya había en este dispositivo
+    const F={};[...vh.fotos,...nu.hist.fotos].forEach(x=>{if(!F[x.m]||x.f>=F[x.m].f)F[x.m]=x});nu.hist.fotos=Object.values(F).sort((a,b)=>a.m.localeCompare(b.m));
+    const vis=new Set(),M=[];[...vh.mov,...nu.hist.mov].forEach(x=>{const k=JSON.stringify(x);if(!vis.has(k)){vis.add(k);M.push(x)}});nu.hist.mov=M.sort((a,b)=>a.f.localeCompare(b.f))}
+   SV('cartera5',nu)}catch(e){}
   history.replaceState(null,'',location.pathname+location.search)}
  ST=LS('cartera5');
  if(!ST){const old=LS('hold2');ST=old?desdeViejo(old):nuevoST();SV('cartera5',ST)}
@@ -948,8 +957,8 @@ function pintarTabla(P){
  const C=id=>ST.cash.find(c=>c.id===id);
  $('cajaT').querySelectorAll('[data-cn]').forEach(e=>e.onchange=()=>{C(e.dataset.cn).n=e.value.slice(0,40)||'Efectivo';guardarST();pintarTodo()});
  $('cajaT').querySelectorAll('[data-cc]').forEach(e=>e.onchange=()=>{C(e.dataset.cc).cur=e.value;guardarST();armarSerie();pintarTodo()});
- $('cajaT').querySelectorAll('[data-cq]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value);C(e.dataset.cq).q=fin(v)&&v>0?v:0;guardarST();armarSerie();pintarTodo()});
- $('cajaT').querySelectorAll('[data-cx]').forEach(e=>e.onclick=()=>{const c=C(e.dataset.cx);if(c&&c.q>0&&!confirm(`¿Borrar "${c.n}"?`))return;ST.cash=ST.cash.filter(x=>x.id!==e.dataset.cx);guardarST();armarSerie();pintarTodo()});
+ $('cajaT').querySelectorAll('[data-cq]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value),c=C(e.dataset.cq),nq=fin(v)&&v>0?v:0;movCaja(c,nq-c.q);c.q=nq;guardarST();armarSerie();pintarTodo()});
+ $('cajaT').querySelectorAll('[data-cx]').forEach(e=>e.onclick=()=>{const c=C(e.dataset.cx);if(c&&c.q>0&&!confirm(`¿Borrar "${c.n}"?`))return;if(c&&c.q>0)movCaja(c,-c.q);ST.cash=ST.cash.filter(x=>x.id!==e.dataset.cx);guardarST();armarSerie();pintarTodo()});
  const ops=[...ST.ops].sort((a,b)=>(b.fecha||'9')<(a.fecha||'9')?-1:1);
  $('opsT').innerHTML=ops.length?'<tr><th>Fecha</th><th>Qué</th><th>Operación</th><th>Cantidad</th><th>Precio</th><th>Comisión</th><th></th></tr>'+ops.map(o=>{const m=meta(o.k),s=m.cur==='ARS'?'$ ':'US$ ';
   return `<tr><td><input class="in" type="date" value="${o.fecha}" max="${hoyISO()}" data-of="${o.id}" style="width:140px;text-align:left" aria-label="Fecha">${o.fecha?'':'<div class="xs wa">sin fecha</div>'}</td>
@@ -961,6 +970,7 @@ function pintarTabla(P){
  $('opsT').querySelectorAll('[data-op]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value);if(fin(v)&&v>0){O(e.dataset.op).precio=v;guardarST();pintarTodo()}});
  $('opsT').querySelectorAll('[data-ox]').forEach(e=>e.onclick=()=>{const o=O(e.dataset.ox);if(!confirm(`¿Borrar esta ${o.tipo} de ${meta(o.k).n}?`))return;ST.ops=ST.ops.filter(x=>x.id!==o.id);guardarST();armarSerie();pintarTodo()});
 }
+function pintarHist(){const F=ST.hist.fotos;if(!$('histEst'))return;$('histEst').textContent=`Se guarda solo: una foto de tu plata por mes${F.length?` (${F.length} ${F.length===1?'foto':'fotos'}, desde ${F[0].m.split('-').reverse().join('/')})`:''}, tus compras y ventas, y cada cambio de efectivo. Baja un archivo para Google Sheets o Excel: guardalo en tu Drive como copia.`}
 function agregarCaja(){ST.cash.push({id:uid(),n:'Efectivo',cur:'USD',q:0});guardarST();pintarTodo();const a=document.querySelectorAll('[data-cq]');if(a.length)a[a.length-1].focus()}
 function guardarOp(){
  const k=claveDesdeTexto($('fAct').value),tipo=$('fTipo').value,fecha=$('fFecha').value,q=parseNum($('fQ').value),pr=parseNum($('fP').value),com=parseNum($('fCom').value);
@@ -978,6 +988,36 @@ function ayudaForm(){
  const k=claveDesdeTexto($('fAct').value);if(!k){$('fPLbl').textContent='Precio por unidad';$('fP').placeholder='Ej: 7.900';return}
  const m=meta(k),px=precioDe(k);$('fPLbl').textContent=`Precio ${m.div===100?'cada 100 nominales':'por unidad'}, en ${m.cur==='ARS'?'pesos':'dólares'}`;
  $('fP').placeholder=px?'hoy: '+nf(px.precio,2):'';
+}
+/* ================= Historial: fotos mensuales, movimientos de efectivo y planilla ================= */
+// Se guarda solo, sin pantallas: una foto por mes (la del último día que abriste la app ese mes) y cada cambio de efectivo.
+function movCaja(c,d){if(!c||!fin(d)||Math.abs(d)<0.005)return;ST.hist.mov.push({f:hoyISO(),n:c.n,cur:c.cur,d:Math.round(d*100)/100,q:Math.round((c.q+d)*100)/100})}
+function fotoMensual(P,it){
+ if(!it.length||!fin(mep())||Object.values(P).some(p=>p.q>0&&!p.px))return;
+ const f=hoyISO(),m=f.slice(0,7),F=ST.hist.fotos,ult=F[F.length-1];
+ if(ult&&ult.f===f)return; // ya se sacó hoy
+ const r=v=>Math.round(v*100)/100,g=porCat(it);let costo=0,real=0,inv=0;
+ Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q>0){costo+=p.costoUsd;inv+=p.valUsd||0}});
+ const foto={m,f,tot:r(total(it)),inv:r(inv),costo:r(costo),real:r(real),caja:r(g.liquidez),mep:r(mep()),cats:Object.fromEntries(CATS.map(c=>[c.id,r(g[c.id])]))};
+ if(ult&&ult.m===m)F[F.length-1]=foto;else F.push(foto);
+ guardarST();
+}
+function descargarHistorial(){
+ const n=(v,d=2)=>fin(v)?(+v).toFixed(d).replace('.',','):'',q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',L=[];
+ L.push(q('MIS INVERSIONES · HISTORIAL')+';'+q('Descargado el '+hoyISO()),'');
+ L.push(q('FOTOS MENSUALES (en dólares; cada mes queda la del último día que abriste la app)'));
+ L.push(['Mes','Fecha','Total','Invertido (valor)','Lo que pagaste por lo invertido','Ganancia ya realizada en ventas','Efectivo',...CATS.filter(c=>c.id!=='liquidez').map(c=>c.n),'Dólar MEP'].map(q).join(';'));
+ ST.hist.fotos.forEach(x=>L.push([q(x.m),q(x.f),n(x.tot),n(x.inv),n(x.costo),n(x.real),n(x.caja),...CATS.filter(c=>c.id!=='liquidez').map(c=>n(x.cats[c.id])),n(x.mep)].join(';')));
+ L.push('',q('COMPRAS Y VENTAS'));
+ L.push(['Fecha','Operación','Activo','Cantidad','Precio por unidad','Moneda','Comisión','Monto'].map(q).join(';'));
+ [...ST.ops].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const m=meta(o.k);L.push([q(o.fecha||'sin fecha'),q(o.tipo==='venta'?'Venta':'Compra'),q(m.n+' ('+o.k.split(':')[1]+')'),n(o.q,8),n(o.precio,4),q(m.cur==='USD'?'US$':'$'),n(o.com),n(o.precio!=null?o.q*o.precio/m.div:null)].join(';'))});
+ L.push('',q('MOVIMIENTOS DE EFECTIVO (ingresos, retiros o plata usada para comprar)'));
+ L.push(['Fecha','Cuenta','Moneda','Cambio (+ entró / − salió)','Saldo después'].map(q).join(';'));
+ ST.hist.mov.forEach(x=>L.push([q(x.f),q(x.n),q(x.cur==='USD'?'US$':'$'),n(x.d),n(x.q)].join(';')));
+ L.push('',q('EFECTIVO HOY'));
+ ST.cash.forEach(c=>L.push([q(c.n),q(c.cur==='USD'?'US$':'$'),n(c.q)].join(';')));
+ const blob=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=`mis-inversiones-historial-${hoyISO()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 function copiarLink(){
  const url=location.origin+location.pathname+'#d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ST)))));
@@ -1140,7 +1180,7 @@ function pintarTodo(){
  pintarSetup();document.querySelectorAll('.needData').forEach(e=>e.hidden=!tieneDatos());
  if(!D)return;
  const P=posiciones(),it=items(P);itemsCache=it;
- pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
+ fotoMensual(P,it);pintarHist();pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
  if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4();
  pintarTabla(P);pintarDolares();pintarPD();pintarTg();pintarNoticias();pintarEstado();pintarMercados();pintarFNG();pintarEventos();
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a> · <a href="como-esta-hecha.html" style="color:var(--ac)">🛠 Cómo está hecha</a>`;
