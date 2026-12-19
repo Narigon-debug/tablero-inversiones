@@ -59,6 +59,28 @@ body.oculto #detTen input.in,body.oculto #detTen td input{filter:blur(6px)}
 section[id],details[id]{scroll-margin-top:10px}
 @media(max-width:400px){.nav a{min-width:0;padding:5px 6px;font-size:10px}}
 .btn:disabled{opacity:.4;cursor:not-allowed}
+.mcorto{display:none}
+/* Zonas: separan bloques grandes, igual que el menú de abajo */
+.zona{display:flex;align-items:center;gap:10px;margin:34px 4px 12px;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#c9d3df}
+.zona span{font-size:15px;letter-spacing:0;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(90,169,255,.12);border:1px solid rgba(90,169,255,.25)}
+.zona::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(90,169,255,.35),transparent)}
+.zona[hidden]{display:none}
+.card{margin-bottom:10px}
+section.card>h2,section.card>.cab h2,section.card>.row h2,details.card>summary h2{font-size:18px}
+/* Noticias compactas */
+#news li.nw{padding:13px 0;border-bottom:1px solid var(--bd);list-style:none}
+#news li.nw>a{font-size:15px;font-weight:600;line-height:1.35;color:var(--tx);text-decoration:none}
+.nmeta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;margin-top:6px}.nmeta .tag{margin:0}
+.nexp{font-size:13.5px}.nexp p{margin:6px 0 0;line-height:1.5}
+/* Agenda compacta */
+.ev{padding:10px 0;border-bottom:1px solid var(--bd)}.ev:last-child{border-bottom:0}.evf{font-size:12px;color:var(--mu);margin-bottom:2px}.ev .aprende p{margin:5px 0 0;line-height:1.5}
+/* Calendarios legibles */
+details.cals{margin-top:12px;background:rgba(8,11,15,.45);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+details.cals>summary{margin:0!important;font-weight:600}
+details.cals .sm,details.cals .sm .mu{color:#c9d3df}details.cals a{color:#8cc4ff;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+/* Precios con gráfico */
+.fxline a.pl{background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:99px;padding:3px 10px;white-space:nowrap;color:var(--mu);text-decoration:none}
+.fxline a.pl:hover{border-color:var(--ac)}.fxline .tv{font-style:normal;font-size:11px;opacity:.8}
 body.soloinv .sl[data-k="liquidez"],body.soloinv #invSplit,body.soloinv #invTxt,body.soloinv .sinSolo{display:none!important}
 .solo{background:none;border:1px solid var(--bd);color:var(--mu);border-radius:99px;padding:5px 11px;font:600 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .solo .l2{display:none}.solo.on{background:var(--ac);border-color:var(--ac);color:#06121f}
@@ -152,7 +174,7 @@ ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:5px 0}
 code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:640px){
- .verEn,.marca .t small{display:none}.top{gap:6px}.top .sm[href]{margin-left:4px!important}.seg button{padding:5px 8px}
+ .verEn,.marca .t small,.mtx{display:none}.mcorto{display:inline!important}h1{white-space:nowrap;font-size:16px!important}.top a[href="manual.html"]{display:none}.marca svg{width:28px;height:28px}.top .ojo{margin-right:0}.solo{padding:5px 9px}.top{gap:6px}.top .sm[href]{margin-left:4px!important}.seg button{padding:5px 8px}
  .marca svg{width:30px;height:30px}h1{font-size:17px}
  body{padding:10px 10px 100px}.card{padding:15px;border-radius:14px}
  .big{font-size:34px}
@@ -169,11 +191,11 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <body>
 
 <div class="top">
-  <div class="marca"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2635"/><stop offset="1" stop-color="#0e1420"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><rect x="12" y="34" width="9" height="18" rx="2.5" fill="#5aa9ff"/><rect x="27.5" y="24" width="9" height="28" rx="2.5" fill="#76b900"/><rect x="43" y="14" width="9" height="38" rx="2.5" fill="#f7a531"/></svg><div class="t"><h1>Mis inversiones</h1><small>Tablero personal</small></div></div><a href="manual.html" class="sm" style="color:var(--ac);margin-left:10px;text-decoration:none" title="Cómo se usa">📖 Manual</a><span class="sp"></span>
+  <div class="marca"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2635"/><stop offset="1" stop-color="#0e1420"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><rect x="12" y="34" width="9" height="18" rx="2.5" fill="#5aa9ff"/><rect x="27.5" y="24" width="9" height="28" rx="2.5" fill="#76b900"/><rect x="43" y="14" width="9" height="38" rx="2.5" fill="#f7a531"/></svg><div class="t"><h1>Mis inversiones</h1><small>Tablero personal</small></div></div><a href="manual.html" class="sm" style="color:var(--ac);margin-left:10px;text-decoration:none" title="Cómo se usa">📖<span class="mtx"> Manual</span></a><span class="sp"></span>
   <button id="soloInv" class="solo" onclick="toggleSoloInv()" title="Mostrar solo lo invertido, sin el efectivo" aria-pressed="false"><span class="l1">Solo invertido</span><span class="l2">Invertido</span></button>
   <button id="ojo" class="ojo" onclick="toggleOculto()" title="Mostrar u ocultar los montos" aria-label="Mostrar u ocultar los montos"></button>
   <span class="sm mu verEn">Ver en</span>
-  <div class="seg" role="group" aria-label="Moneda"><button id="mUSD" onclick="setMon('USD')">Dólares</button><button id="mARS" onclick="setMon('ARS')">Pesos</button></div>
+  <div class="seg" role="group" aria-label="Moneda"><button id="mUSD" onclick="setMon('USD')" title="Ver en dólares"><span class="mtx">Dólares</span><span class="mcorto">US$</span></button><button id="mARS" onclick="setMon('ARS')" title="Ver en pesos"><span class="mtx">Pesos</span><span class="mcorto">$</span></button></div>
 </div>
 
 <!-- 1. RESUMEN -->
@@ -194,6 +216,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <div id="setup"></div>
 
 <!-- 2. DÓNDE ESTÁ MI PLATA -->
+<div class="zona needData"><span>🥧</span>Mi plata</div>
 <section class="card needData" id="secReparto">
   <div class="row"><h2>Dónde está mi plata</h2><span class="sp"></span>
     <div class="seg" id="vistas"><button data-v="cat">Por tipo</button><button data-v="emp">Por empresa</button><button data-v="cta">Por cuenta</button></div></div>
@@ -226,6 +249,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 5. SIMULADOR -->
+<div class="zona needData"><span>🧪</span>Simulador</div>
 <section class="card needData" id="simulador">
   <h2>Simulador</h2>
   <div class="exp" style="margin-bottom:8px">Para probar ideas. No cambia tus datos.</div>
@@ -301,6 +325,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 5b. AGENDA -->
+<div class="zona"><span>📰</span>Noticias y agenda</div>
 <section class="card" id="agendaCard">
   <div class="row cab"><h2>Qué está pasando y qué viene</h2></div>
   <div class="exp">Qué mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
@@ -328,6 +353,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 7. MIS INVERSIONES -->
+<div class="zona"><span>💼</span>Mis inversiones y ajustes</div>
 <details class="card" id="detTen">
   <summary class="row"><h2>Mis inversiones y efectivo</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Todo lo que cargás acá se guarda solo en este dispositivo: no se sube a internet.</div>
@@ -706,9 +732,10 @@ function pintarResumen(P,it){
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
- $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?`<span>Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}</span>`:'')
-  +[['CEDEAR Nvidia','NVDAD'],['CEDEAR Google','GOGLD']].map(([n,k])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?`<span>${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}</span>`:''}).join('')
-  +(CEDP&&CEDP.SPYD&&fin(CEDP.SPYD.pct_change)?`<span title="Variación de hoy del CEDEAR SPY, que sigue al índice S&amp;P 500 (las 500 empresas más grandes de EE.UU.)">S&amp;P 500 hoy <span class="${CEDP.SPYD.pct_change>=0?'up':'dn'}">${pct(CEDP.SPYD.pct_change)}</span></span>`:'');
+ const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
+ $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?pill('BITGET:BTCUSDT',`Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}`):'')
+  +[['CEDEAR Nvidia','NVDAD','NASDAQ:NVDA'],['CEDEAR Google','GOGLD','NASDAQ:GOOGL']].map(([n,k,s])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?pill(s,`${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}`,`Ver el gráfico de velas de la acción en Wall Street (${s.split(':')[1]}) en TradingView`):''}).join('')
+  +(CEDP&&CEDP.SPYD&&fin(CEDP.SPYD.pct_change)?pill('SP:SPX',`S&amp;P 500 hoy <span class="${CEDP.SPYD.pct_change>=0?'up':'dn'}">${pct(CEDP.SPYD.pct_change)}</span>`,'Las 500 empresas más grandes de EE.UU. Ver el gráfico de velas en TradingView'):'');
 }
 
 /* ================= 2. Dónde está mi plata ================= */
@@ -1091,8 +1118,9 @@ function pintarNoticias(){
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
   .filter(i=>!SOLO||i.nv>=2).sort((a,b)=>SOLO?puntaje(b)-puntaje(a):0).slice(0,SOLO?20:60);
  const total_=it.length;if(!NEWS_TODAS)it.splice(8);
- $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo?[`<span class="tag">${esc(i.grupo)}</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo: ${esc(i.mine)}</span>`]:[]).join('');
-  return `<li><span class="xs mu">${i.anticipa?'⏭ Expectativa · todavía no pasó':'📰 Dato · ya pasó o se publicó'}</span><br><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a>${i.titulo_en?`<div class="xs fa">Traducción automática · original: ${esc(i.titulo_en)}</div>`:''}${i.por_que?`<div class="sm" style="margin-top:3px">💭 <i>${i.ia?'Análisis del tablero con IA':'Análisis del tablero'}, no de la noticia:</i> ${esc(i.por_que)}</div>`:''}${i.aprende?`<details class="sm aprende"><summary>📚 Para entender</summary>${esc(i.aprende)}</details>`:''}<div class="sm mu" style="margin-top:3px">${tags}${esc(i.fuente)} · ${hace(i.fecha)}</div></li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+ $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo==='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).join('');
+  const afecta=[i.por_que?esc(i.por_que):'',i.aprende?`<span class="mu"><b>Para entender:</b> ${esc(i.aprende)}</span>`:'',i.titulo_en?`<span class="xs fa">Título original: ${esc(i.titulo_en)}</span>`:'',i.ia?'<span class="xs fa">Explicación hecha con IA.</span>':''].filter(Boolean);
+  return `<li class="nw"><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="nmeta">${i.anticipa?'<span class="tag" style="color:var(--wa)">⏭ Todavía no pasó</span>':''}${tags}<span class="fa">${esc(i.fuente)} · ${hace(i.fecha)}</span></div>${afecta.length?`<details class="aprende nexp"><summary>En qué te afecta</summary>${afecta.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
  $('newsMas').innerHTML=total_>8?`<button class="btn ghost sm" onclick="NEWS_TODAS=!NEWS_TODAS;pintarNoticias()">${NEWS_TODAS?'Ver menos':`Ver ${total_-8} más`}</button>`:'';
 }
 function pintarTg(){
@@ -1138,9 +1166,11 @@ function pintarEventos(){
  const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
   const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
   const det=[esc(e.que)];if(e.esperado)det.push(`<span class="tag">Expectativa</span>se espera ${esc(e.esperado)}`);if(e.anterior)det.push(`<span class="tag">Dato</span>el anterior fue ${esc(e.anterior)}`);
-  return `<tr style="${pasado?'opacity:.45':''}"><td style="white-space:nowrap;vertical-align:top">${esHoy&&!pasado?'<b class="wa">HOY</b> ':''}${esc(f)}<div class="xs mu">${e.pais==='AR'?'🇦🇷 Argentina':'🇺🇸 EE.UU.'} · fecha confirmada</div></td><td style="text-align:left"><b>${esc(e.nombre)}</b><div class="xs mu">${det.join(' · ')}${pasado?' · Ya salió':''}</div>${e.aprende?`<details class="xs aprende"><summary>📚 Para entender</summary>${esc(e.aprende)}</details>`:''}</td></tr>`});
- const res=(A.resultados||[]).map(r=>`<tr><td style="white-space:nowrap;vertical-align:top">${esc(r.cuando)}<div class="xs mu">fecha estimada</div></td><td style="text-align:left"><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu">Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: estimada según otros años.</div><details class="xs aprende"><summary>📚 Para entender</summary>Cada 3 meses las empresas publican cuánto vendieron y ganaron (resultados trimestrales). El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</details></td></tr>`);
- $('eventos').innerHTML=filas.length||res.length?'<div class="scroll"><table>'+filas.join('')+res.join('')+'</table></div>':'<div class="sm mu">No hay datos importantes cargados.</div>';
+  const que=[esc(e.que),e.aprende?esc(e.aprende):''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+  const cifras=[e.esperado?`se espera <b>${esc(e.esperado)}</b>`:'',e.anterior?`anterior ${esc(e.anterior)}`:''].filter(Boolean).join(' · ');
+  return `<div class="ev" style="${pasado?'opacity:.5':''}"><div class="evf">${esHoy&&!pasado?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${pasado?' · ya salió':''}</div><b>${esc(e.nombre)}</b>${cifras?`<div class="xs mu">${cifras}</div>`:''}<details class="aprende xs"><summary>Qué es</summary>${que}</details></div>`});
+ const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} · fecha estimada</div><b>Resultados de ${esc(r.empresa)}</b><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
+ $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
 /* ================= Precios en vivo (desde la página) ================= */
