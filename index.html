@@ -474,11 +474,11 @@ const CATS=[
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const RIESGO=['conservador','consolidadas','crecimiento','cripto'];
 const dotC=id=>`<span class="dot" style="background:${CAT[id]?CAT[id].c:'#888'}"></span>`;
-const NAMES={GOOGL:'Google',GOOG:'Google',NVDA:'Nvidia',AAPL:'Apple',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',TSLA:'Tesla',AMD:'AMD',NFLX:'Netflix',MELI:'Mercado Libre',KO:'Coca-Cola',
+const NAMES={ANT:'Anthropic',SPY:'S&P 500 (SPY)',GOOGL:'Google',GOOG:'Google',NVDA:'Nvidia',AAPL:'Apple',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',TSLA:'Tesla',AMD:'AMD',NFLX:'Netflix',MELI:'Mercado Libre',KO:'Coca-Cola',
  SPY:'S&P 500 (SPY)',QQQ:'Nasdaq 100 (QQQ)',DIA:'Dow Jones (DIA)',IWM:'Russell 2000 (IWM)',EEM:'Emergentes (EEM)',BRKB:'Berkshire',JPM:'JPMorgan',V:'Visa',WMT:'Walmart',DIS:'Disney',PLTR:'Palantir',AVGO:'Broadcom',
  TSM:'TSMC',ARM:'ARM',COIN:'Coinbase',MSTR:'Strategy',SMCI:'Supermicro',MU:'Micron',INTC:'Intel',BABA:'Alibaba',GGAL:'Galicia',YPFD:'YPF',PAMP:'Pampa',BMA:'Macro',
  BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',BNB:'BNB',DOGE:'Dogecoin',ADA:'Cardano',BGB:'Bitget Token',AL30:'Bonar 2030',GD30:'Global 2030',AL35:'Bonar 2035',GD35:'Global 2035'};
-const GROWTH=new Set(['GOOGL','GOOG','NVDA','AMD','TSLA','PLTR','SHOP','COIN','MSTR','SMCI','ARM','SNOW','CRWD','NET','MU','U','SQ','HOOD','RBLX','UBER','ABNB','AVGO','TSM','MELI','NU']);
+const GROWTH=new Set(['ANT','GOOGL','GOOG','NVDA','AMD','TSLA','PLTR','SHOP','COIN','MSTR','SMCI','ARM','SNOW','CRWD','NET','MU','U','SQ','HOOD','RBLX','UBER','ABNB','AVGO','TSM','MELI','NU']);
 const TIPOS={cedear:'CEDEAR',accion:'Acción argentina',bono:'Bono',letra:'Letra',on:'Obligación negociable',cripto:'Cripto / token'};
 const PANEL={cedear:'arg_cedears',accion:'arg_stocks',bono:'arg_bonds',letra:'arg_notes',on:'arg_corp'};
 const HISTP={cedear:'cedears',accion:'stocks',bono:'bonds'};
@@ -734,8 +734,8 @@ function pintarResumen(P,it){
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
  const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
  $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?pill('BITGET:BTCUSDT',`Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}`):'')
-  +[['CEDEAR Nvidia','NVDAD','NASDAQ:NVDA'],['CEDEAR Google','GOGLD','NASDAQ:GOOGL']].map(([n,k,s])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?pill(s,`${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}`,`Ver el gráfico de velas de la acción en Wall Street (${s.split(':')[1]}) en TradingView`):''}).join('')
-  +(CEDP&&CEDP.SPYD&&fin(CEDP.SPYD.pct_change)?pill('SP:SPX',`S&amp;P 500 hoy <span class="${CEDP.SPYD.pct_change>=0?'up':'dn'}">${pct(CEDP.SPYD.pct_change)}</span>`,'Las 500 empresas más grandes de EE.UU. Ver el gráfico de velas en TradingView'):'');
+  +[['CEDEAR Nvidia','NVDAD','NASDAQ:NVDA'],['CEDEAR Google','GOGLD','NASDAQ:GOOGL'],['CEDEAR Anthropic','ANTD','NASDAQ:ANT'],['CEDEAR S&amp;P 500','SPYD','AMEX:SPY']].map(([n,k,s])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?pill(s,`${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}`,`Ver el gráfico de velas de la acción en Wall Street (${s.split(':')[1]}) en TradingView`):''}).join('')
+  ;
 }
 
 /* ================= 2. Dónde está mi plata ================= */
@@ -1180,7 +1180,7 @@ async function preciosVivos(){
  const tareas=[];let ok=0;
  const J=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
  tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0)FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
- const ks=[...new Set(ST.ops.map(o=>o.k))],tipos=new Set(ks.map(k=>k.split(':')[0]));
+ const ks=[...new Set(ST.ops.map(o=>o.k))],tipos=new Set(['cedear',...ks.map(k=>k.split(':')[0])]); // CEDEARs siempre: precios de referencia de arriba
  for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);if(t==='cedear')CEDP=by;ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
  ks.filter(k=>k.startsWith('cripto:')).forEach(k=>tareas.push(J(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${encodeURIComponent(k.split(':')[1])}USDT`).then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)PX[k]={precio:+d.lastPr,var:Math.round(+d.change24h*10000)/100};ok++}).catch(()=>{})));
  await Promise.all(tareas);vivoCorriendo=false;
