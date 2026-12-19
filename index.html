@@ -780,7 +780,7 @@ function pintarResumen(P,it){pintarClaves(P,it);
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
  const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
  $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+(btc?pill('BITGET:BTCUSDT',`Bitcoin <b>US$ ${nf(btc.precio)}</b>${fin(btc.var)?` <span class="${btc.var>=0?'up':'dn'}">${pct(btc.var)}</span>`:''}`):'')
-  +(EURUSD?pill('FX:EURUSD',`EUR/USD <b>${nf(EURUSD.v,4)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`Cuántos dólares vale un euro (tasa oficial del Banco Central Europeo del ${fFecha(EURUSD.f)}). Si sube, el dólar se debilita. Tocá para ver el gráfico en TradingView`):'')
+  +(EURUSD?pill('TVC:DXY',`Índice dólar (DXY) <b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'')
   +[['CEDEAR Nvidia','NVDAD','NASDAQ:NVDA'],['CEDEAR Google','GOGLD','NASDAQ:GOOGL'],['CEDEAR Anthropic','ANTD','NASDAQ:ANT'],['CEDEAR S&amp;P 500','SPYD','AMEX:SPY']].map(([n,k,s])=>{const x=CEDP&&CEDP[k];return x&&x.c>0?pill(s,`${n} <b>US$ ${nf(x.c,2)}</b>${fin(x.pct_change)?` <span class="${x.pct_change>=0?'up':'dn'}">${pct(x.pct_change)}</span>`:''}`,`Ver el gráfico de velas de la acción en Wall Street (${s.split(':')[1]}) en TradingView`):''}).join('')
   ;
 }
@@ -1210,8 +1210,10 @@ function pintarMercados(){
 }
 const FNG_ES={'Extreme Fear':'Miedo extremo','Fear':'Miedo','Neutral':'Neutral','Greed':'Codicia','Extreme Greed':'Codicia extrema'};
 let FNG=null,EURUSD=null;
-// Euro / dólar: tasa de referencia oficial del Banco Central Europeo (una por día hábil), vía frankfurter.dev
-async function cargarEUR(){try{const d=new Date(Date.now()-12*864e5).toISOString().slice(0,10),j=await (await fetch(`https://api.frankfurter.dev/v1/${d}..?from=EUR&to=USD`)).json(),ks=Object.keys(j.rates||{}).sort();if(ks.length){const a=j.rates[ks[ks.length-1]].USD,b=ks.length>1?j.rates[ks[ks.length-2]].USD:null;EURUSD={v:a,var:b?(a/b-1)*100:null,f:ks[ks.length-1]};pintarTodo()}}catch(e){}}
+// Índice dólar (DXY): el dólar contra 6 monedas. Lo calculo con la fórmula pública del índice y las tasas oficiales del Banco Central Europeo (una por día hábil), vía frankfurter.dev
+const dxyDe=r=>50.14348112*Math.pow(1/r.EUR,-0.576)*Math.pow(r.JPY,0.136)*Math.pow(1/r.GBP,-0.119)*Math.pow(r.CAD,0.091)*Math.pow(r.SEK,0.042)*Math.pow(r.CHF,0.036);
+async function cargarEUR(){try{const d=new Date(Date.now()-40*864e5).toISOString().slice(0,10),j=await (await fetch(`https://api.frankfurter.dev/v1/${d}..?from=USD&to=EUR,JPY,GBP,CAD,SEK,CHF`)).json(),ks=Object.keys(j.rates||{}).sort();
+ if(ks.length>1){const s=ks.map(k=>dxyDe(j.rates[k])),a=s[s.length-1],b=s[s.length-2],m=s[Math.max(0,s.length-22)];EURUSD={v:a,var:(a/b-1)*100,mes:(a/m-1)*100,f:ks[ks.length-1]};pintarTodo()}}catch(e){}}
 async function cargarFNG(){try{const j=await (await fetch('https://api.alternative.me/fng/?limit=8')).json();FNG=j.data}catch(e){}pintarFNG()}
 function pintarFNG(){
  if(!FNG||!FNG.length){$('fng').innerHTML='';return}
