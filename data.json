@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T21:22:21+00:00",
+ "actualizado": "2026-12-20T22:03:34+00:00",
  "fx": {
   "oficial": {
    "compra": 1600,
@@ -9,22 +9,22 @@
   "blue": {
    "compra": 1670,
    "venta": 1690,
-   "fecha": "2026-12-20T21:03:00.000Z"
+   "fecha": "2026-12-20T21:23:00.000Z"
   },
   "mep": {
    "compra": 1655.5,
    "venta": 1661.3,
-   "fecha": "2026-12-20T21:03:00.000Z"
+   "fecha": "2026-12-20T21:23:00.000Z"
   },
   "ccl": {
    "compra": 1746.3,
    "venta": 1748.2,
-   "fecha": "2026-12-20T21:03:00.000Z"
+   "fecha": "2026-12-20T21:23:00.000Z"
   },
   "cripto": {
-   "compra": 1744.76,
-   "venta": 1747.97,
-   "fecha": "2026-12-20T21:03:00.000Z"
+   "compra": 1745.06,
+   "venta": 1748.64,
+   "fecha": "2026-12-20T21:23:00.000Z"
   },
   "tarjeta": {
    "compra": 2080,
@@ -62,19 +62,58 @@
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 46638.26,
+   "precio": 46441.7,
    "moneda": "USD",
-   "var_dia": -1.32,
+   "var_dia": -1.39,
    "fuente": "Bitget"
   },
   "rNVDA": {
    "precio": 139.88,
    "moneda": "USD",
-   "var_dia": -0.64,
+   "var_dia": -0.65,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "Infobae",
+   "titulo": "Más allá de Vaca Muerta: el futuro del petróleo y el gas convencionales y el temor por su impacto sobre la actividad y el empleo",
+   "link": "https://www.infobae.com/economia/2026/12/20/mas-alla-de-vaca-muerta-el-futuro-del-petroleo-y-el-gas-no-convencionales-y-el-temor-por-su-impacto-sobre-la-actividad-y-el-empleo/",
+   "fecha": "2026-12-20T21:38:38+00:00",
+   "nivel": 1,
+   "grupo": "Argentina",
+   "por_que": "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "El informe de empleo dice cuántos trabajos se crearon en EE.UU. Mucho empleo = economía fuerte = la Fed no tiene apuro en bajar tasas. Poco empleo = puede bajar tasas, pero da miedo a una recesión.",
+   "importante": true
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "SpaceX aborts test flight of Starship, largest rocket ever flown",
+   "link": "https://www.cnbc.com/2026/12/20/spacex-elon-musk-starship-test-flight.html",
+   "fecha": "2026-12-20T21:30:01+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "SpaceX's 2 Biggest AI Customers Pay It Billions of Dollars a Year. Here's What Happens to the Stock if AI Spending Stalls.",
+   "link": "https://www.fool.com/investing/2026/12/20/spacexs-2-biggest-ai-customers-pay-it-billions-of-dollars-a-year-heres-what-happens-to-the-stock-if-ai-spending-stalls/?.tsrc=rss",
+   "fecha": "2026-12-20T21:20:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
   {
    "fuente": "Google News",
    "titulo": "El senado de EE UU aprueba nuevos controles a la exportación de chips tras el escándalo de Nvidia - EL PAÍS",
@@ -90,7 +129,7 @@
   },
   {
    "fuente": "Yahoo Finance",
-   "titulo": "Nvidia (NVDA) Unveils AI Chip Revenue Sharing As Senate Passes Export Curbs",
+   "titulo": "Nvidia (NVDA) presenta el reparto de ingresos de los chips de IA mientras el Senado aprueba las restricciones a la exportación",
    "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-nvda-unveils-ai-chip-210703562.html?.tsrc=rss",
    "fecha": "2026-12-20T21:07:03+00:00",
    "nivel": 3,
@@ -99,7 +138,8 @@
    "anticipa": false,
    "impacto": "-",
    "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
-   "importante": true
+   "importante": true,
+   "titulo_en": "Nvidia (NVDA) Unveils AI Chip Revenue Sharing As Senate Passes Export Curbs"
   },
   {
    "fuente": "Yahoo Finance",
@@ -126,32 +166,6 @@
    "impacto": "",
    "aprende": "",
    "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "SpaceX aborts test flight of Starship, largest rocket ever flown",
-   "link": "https://www.cnbc.com/2026/12/20/spacex-elon-musk-starship-test-flight.html",
-   "fecha": "2026-12-20T21:03:41+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Más allá de Vaca Muerta: el futuro del petróleo y el gas no convencionales y el temor por su impacto sobre la actividad y el empleo",
-   "link": "https://www.infobae.com/economia/2026/12/20/mas-alla-de-vaca-muerta-el-futuro-del-petroleo-y-el-gas-no-convencionales-y-el-temor-por-su-impacto-sobre-la-actividad-y-el-empleo/",
-   "fecha": "2026-12-20T21:01:50+00:00",
-   "nivel": 1,
-   "grupo": "Argentina",
-   "por_que": "Si el empleo de EE.UU. sale fuerte, la Fed tarda más en bajar tasas (malo a corto plazo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin). Si sale muy débil, ayuda a que baje tasas, pero también da miedo a una recesión.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "El informe de empleo dice cuántos trabajos se crearon en EE.UU. Mucho empleo = economía fuerte = la Fed no tiene apuro en bajar tasas. Poco empleo = puede bajar tasas, pero da miedo a una recesión.",
-   "importante": true
   },
   {
    "fuente": "Google News",
@@ -285,19 +299,6 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "Alphabet paga 362 millones de dólares en impuestos en la UE fuera de Irlanda sobre 100.000 millones de dólares en ventas en Europa - TradingView",
-   "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5Ra1lpV0JxeE1NRFhOMzVqRzRDYnRCUlhVSEdPcDdWb1R6MmNPbXJtNkozc2NZZVdFT2FmYTZ6YnRNUU41ZzRNNGxnV3VLNThmQnppRTBWb1RzTHBVMTlENnVYQ2RmaE1wVWRzQlJ6R05pY25lUVRr?oc=5",
-   "fecha": "2026-12-20T19:17:23+00:00",
-   "nivel": 2,
-   "grupo": "Argentina",
-   "por_que": "Puede cambiar cómo operás o cuánto pagás al comprar o vender. Conviene leer el detalle.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Tus CEDEARs están en pesos, pero siguen a la acción en dólares: si el dólar sube, el CEDEAR sube en pesos y en dólares queda igual. Por eso protegen del dólar; tus pesos en efectivo, no.",
-   "importante": true
-  },
-  {
    "fuente": "Yahoo Finance",
    "titulo": "Strategy (MSTR) Drew A Death Spiral Warning Over Its 2027 Survival",
    "link": "https://finance.yahoo.com/markets/stocks/articles/strategy-mstr-drew-death-spiral-190813699.html?.tsrc=rss",
@@ -341,19 +342,6 @@
    "titulo": "Bajó la carne en noviembre: cuánto cuesta hacer vitel toné para las Fiestas",
    "link": "https://www.ambito.com/economia/bajo-la-carne-noviembre-cuanto-cuesta-hacer-vitel-tone-las-fiestas-n6357468",
    "fecha": "2026-12-20T19:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "3 Things to Know About Twenty One Capital's Q3",
-   "link": "https://www.fool.com/earnings/takeaways/2026/12/20/twenty-one-capital-3-key-takeaways-for-long-term-investors/?.tsrc=rss",
-   "fecha": "2026-12-20T18:44:48+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -559,6 +547,19 @@
    "importante": false
   },
   {
+   "fuente": "CNBC",
+   "titulo": "I retired at 40 and felt like I lost my identity—the cure was returning to what I loved at 16",
+   "link": "https://www.cnbc.com/make-it/2026/12/20/early-retirement-40-rediscovering-teenage-passions.html",
+   "fecha": "2026-12-20T16:30:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
    "fuente": "Google News",
    "titulo": "Abren convocatoria de empleo para el BCRA este lunes: quiénes podrán postularse y cuántos ingresan - Diario Río Negro",
    "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQd25yZFV2d0xhTVRQWVZzSTdndUlCbWhrNGZpMEV6R1U3aWtCTjVYSTFhYjVrSlpqLXg4SkkzaGN6YjdJNlM0RTBfYkRNYUZ0TG9jSUN4WmJ6VzJOUUpYc2J4cWxTSy1wU1h2aGpoNTMxMHZOQUppU1MzSkJxTFI0XzNMMzExdGpQMjE2SGx3T0l1YUdtMG03TVowU2h0cWZRcjk1SFlET0h2N19iTnhwZUtOZ3VGZG11dHd0b1ZRT0RNcHp5T05NR25VSUFHXzhVWDZOTUpwck5rT3U1?oc=5",
@@ -599,7 +600,7 @@
   },
   {
    "fuente": "Investing",
-   "titulo": "Acciones a seguir esta semana: del 21 al 25 de diciembre de 2026",
+   "titulo": "Acciones a seguir esta semana: 21–25 de diciembre de 2026",
    "link": "https://es.investing.com/news/stock-market-news/acciones-a-seguir-esta-semana-del-21-al-25-de-diciembre-de-2026-3970915",
    "fecha": "2026-12-20T15:48:08+00:00",
    "nivel": 0,
@@ -621,6 +622,19 @@
    "anticipa": false,
    "impacto": "+",
    "aprende": "La inflación argentina mide cuánto suben los precios en pesos por mes. Si tus pesos rinden menos que la inflación, cada mes compran menos cosas.",
+   "importante": true
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Las GPU Blackwell de Nvidia podrían caer otro 48% y seguir siendo rentables - Investing.com España",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQRU9VeklRcEtSWEVRWGozaFJmTHBZa2htUWg4dzh0UnNnRkgyRmRYNWhFTGdiNGJ1QnNNOTcwWTRSbC0xeXJaS1c3RVd3RjNHUTdjY2QwSTNueVFlN3E2VmJjaXNlVFVGcm93UHp2eEdEVXhGWFRTY0h0QmZPOXV0ZWVnWG5Jdk5ZTjdrSG5fNFlRYi1ZemhjZ3RpUjhWQ0VRSjlyRVNrWV84d3RoUTlYOXZBWFpuNjRvWlNZLTl4anBKSk1MakE0?oc=5",
+   "fecha": "2026-12-20T15:34:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
    "importante": true
   },
   {
@@ -690,32 +704,6 @@
   },
   {
    "fuente": "Investing (EE.UU.)",
-   "titulo": "US Senate Republicans cap judge approvals race with Trump’s appeals court nominee",
-   "link": "https://www.investing.com/news/economy-news/us-senate-republicans-cap-judge-approvals-race-with-trumps-appeals-court-nominee-5097096",
-   "fecha": "2026-12-20T14:06:18+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "¿Es Wall Street demasiado optimista para 2027?",
-   "link": "https://es.investing.com/news/stock-market-news/es-wall-street-demasiado-optimista-para-2027-3970891",
-   "fecha": "2026-12-20T14:01:42+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
    "titulo": "Los datos de inflación encabezan la semana acortada por las fiestas, mientras los inversores esperan el rally de Navidad",
    "link": "https://www.investing.com/news/economy-news/inflation-data-headlines-holidayshortened-week-as-investors-hope-for-santa-rally-5097086",
    "fecha": "2026-12-20T14:00:20+00:00",
@@ -727,6 +715,19 @@
    "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
    "importante": true,
    "titulo_en": "Inflation data headlines holiday-shortened week as investors hope for Santa rally"
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Datos clave: Los ETF de Bitcoin captaron $12.6 millones; las salidas semanales alcanzaron $902 millones y Morgan Stanley añadió 57 BTC - TradingView",
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE52Nmw5VDdUdi0xLTFxSFZmU2kxb1o4c1lnWFpFN0RVR3hhNjZSeHAyLThEUDhOZS1TRlJvbDM3UmZlNGJYeXhHd3l3QlNYamdhOURIRzRwRVZ0RHJjT1lQbk5KVDA5eUNWQkd3LQ?oc=5",
+   "fecha": "2026-12-20T12:00:00+00:00",
+   "nivel": 2,
+   "grupo": "Cripto",
+   "por_que": "Plata saliendo de los fondos de Bitcoin suele presionar su precio a la baja.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "Un ETF de Bitcoin es un fondo que se compra en la bolsa de EE.UU. y compra Bitcoin de verdad. Si entra plata a esos fondos, compran Bitcoin y empujan el precio; si sale, venden.",
+   "importante": true
   },
   {
    "fuente": "Google News",
@@ -6625,604 +6626,604 @@
   },
   "cripto": {
    "BTC": [
-    46638.26,
-    -1.32
+    46441.79,
+    -1.39
    ],
    "ETH": [
-    1547.96,
-    -0.77
+    1538.17,
+    -1.2
    ],
    "SOL": [
-    60.08,
-    -0.23
+    59.58,
+    -1.1
    ],
    "XRP": [
-    0.7831,
-    -1.36
+    0.7791,
+    -1.9
    ],
    "USDC": [
-    1.0006,
-    -0.0
-   ],
-   "BTW": [
-    2.03003,
-    -39.26
-   ],
-   "GEN": [
-    0.02504,
-    0.2
-   ],
-   "SKYAI": [
-    0.11022,
-    55.46
-   ],
-   "MTX": [
-    0.2152,
-    -16.88
-   ],
-   "ENA": [
-    0.127,
-    -4.12
-   ],
-   "TRX": [
-    0.28075,
-    -0.83
-   ],
-   "USDGO": [
-    1.0007,
+    1.00065,
     0.01
    ],
-   "DGAI": [
-    0.72803,
-    -2.34
+   "BTW": [
+    2.040198,
+    -37.43
+   ],
+   "GEN": [
+    0.02508,
+    0.72
+   ],
+   "SKYAI": [
+    0.10948,
+    51.15
+   ],
+   "MTX": [
+    0.2125,
+    -10.75
+   ],
+   "TRX": [
+    0.28036,
+    -1.01
+   ],
+   "ENA": [
+    0.1255,
+    -7.69
    ],
    "DOGE": [
-    0.04917,
-    -1.34
+    0.04886,
+    -2.36
+   ],
+   "USDGO": [
+    1.0008,
+    0.02
+   ],
+   "DGAI": [
+    0.726896,
+    -2.45
    ],
    "HYPE": [
-    67.531,
-    1.3
-   ],
-   "COLLECT": [
-    0.032526,
-    7.36
+    67.007,
+    0.76
    ],
    "BNB": [
-    451.01,
-    -0.73
+    451.65,
+    -0.46
+   ],
+   "COLLECT": [
+    0.032541,
+    7.79
    ],
    "BGB": [
-    1.2091,
+    1.2083,
     -1.61
    ],
    "ZEC": [
-    673.87,
-    -1.17
+    666.27,
+    -3.23
    ],
    "SUI": [
-    0.59,
-    -2.3
-   ],
-   "NEAR": [
-    2.333,
-    -2.79
+    0.5859,
+    -3.6
    ],
    "ONDO": [
-    0.1916,
-    -13.58
+    0.1897,
+    -14.93
    ],
-   "ICNT": [
-    0.4948,
-    -4.97
+   "NEAR": [
+    2.334,
+    -4.03
    ],
    "STRK": [
-    0.05336,
+    0.05266,
     18.05
    ],
-   "STRN": [
-    0.058612,
-    -6.09
+   "ICNT": [
+    0.4942,
+    -5.87
    ],
    "UNI": [
-    4.452,
-    -1.24
+    4.426,
+    -1.95
+   ],
+   "STRN": [
+    0.057691,
+    -7.46
    ],
    "RIVER": [
-    1.1968,
-    2.3
+    1.1934,
+    -0.03
    ],
    "XAUT": [
-    3641.44,
-    -0.07
+    3640.64,
+    -0.09
    ],
    "WLD": [
-    0.243,
-    -6.97
-   ],
-   "LTC": [
-    43.7,
-    -0.64
+    0.2421,
+    -6.92
    ],
    "PEPE": [
-    4.041e-06,
-    -2.3
+    4.028e-06,
+    -3.48
    ],
-   "O": [
-    0.42838,
-    -23.27
+   "LTC": [
+    43.74,
+    -0.09
    ],
    "TRUST": [
-    0.08,
-    1.99
+    0.08012,
+    1.95
    ],
    "KII": [
-    0.086891,
-    0.23
+    0.086968,
+    0.24
    ],
-   "APR": [
-    0.02275,
-    9.64
+   "O": [
+    0.42741,
+    -23.72
    ],
    "TAO": [
-    171.5,
-    -3.87
+    170.6,
+    -4.32
    ],
-   "MMT": [
-    0.1309,
-    -24.77
+   "APR": [
+    0.02283,
+    10.13
    ],
    "JCT": [
-    0.000793,
-    -4.34
+    0.000789,
+    -4.48
    ],
    "AB": [
-    0.0005102,
-    0.81
-   ],
-   "AVAX": [
-    6.007,
-    -2.1
+    0.0005099,
+    0.73
    ],
    "ARB": [
-    0.11067,
-    1.57
+    0.11026,
+    0.63
    ],
-   "EDGE": [
-    0.2074,
-    1.67
+   "AVAX": [
+    5.989,
+    -2.3
+   ],
+   "MMT": [
+    0.1334,
+    -18.41
    ],
    "LINK": [
-    7.93,
-    0.3
+    7.894,
+    -0.13
    ],
    "VET": [
-    0.004615,
-    3.9
+    0.004635,
+    2.73
+   ],
+   "EDGE": [
+    0.2052,
+    -0.92
    ],
    "ADA": [
-    0.1332,
-    -0.45
+    0.1324,
+    -0.97
    ],
    "VTHO": [
-    0.0003658,
-    -2.09
+    0.0003652,
+    -2.33
    ],
    "FET": [
-    0.0822,
-    -7.95
+    0.0815,
+    -10.64
    ],
    "CYS": [
-    0.04284,
-    15.04
+    0.04355,
+    16.57
    ],
    "PROS": [
-    0.6593,
-    9.77
+    0.6615,
+    9.74
    ],
    "EVAA": [
-    0.4738,
-    -8.6
-   ],
-   "PUMP": [
-    0.002854,
-    -1.79
-   ],
-   "PONS": [
-    0.1552,
-    -0.64
-   ],
-   "GRAM": [
-    0.76,
-    -1.17
+    0.4729,
+    -9.07
    ],
    "XLM": [
-    0.11726,
-    -1.87
+    0.1168,
+    -3.15
+   ],
+   "PUMP": [
+    0.002834,
+    -3.11
+   ],
+   "GRAM": [
+    0.756,
+    -2.07
+   ],
+   "PONS": [
+    0.1544,
+    -1.84
    ],
    "SOON": [
-    0.197,
-    -10.21
+    0.1957,
+    -10.96
    ],
    "POWER": [
-    0.13335,
-    17.43
-   ],
-   "BIRB": [
-    0.0865,
-    -1.33
-   ],
-   "BLESS": [
-    0.0092726,
-    -0.6
-   ],
-   "EGL1": [
-    0.00875,
-    3.43
+    0.136077,
+    19.01
    ],
    "BCH": [
-    183.3,
-    0.16
+    182.6,
+    -0.71
+   ],
+   "BLESS": [
+    0.0093272,
+    -0.23
+   ],
+   "EGL1": [
+    0.00876,
+    3.91
+   ],
+   "BIRB": [
+    0.08635,
+    -1.58
    ],
    "ALGO": [
-    0.111279,
-    6.78
+    0.108344,
+    3.69
    ],
    "ASTER": [
-    0.395,
-    -2.59
+    0.3949,
+    -3.04
    ],
    "KAS": [
-    0.02133,
-    -4.69
-   ],
-   "PREOPAI": [
-    888.65,
-    -0.79
-   ],
-   "ILY": [
-    0.177116,
-    0.04
-   ],
-   "ACN": [
-    0.002205,
-    0.92
+    0.02131,
+    -4.82
    ],
    "FARTCOIN": [
     0.0659,
-    -3.23
+    -4.21
    ],
-   "INJ": [
-    4.97,
-    -3.27
+   "ILY": [
+    0.17689,
+    -0.26
    ],
-   "LUNA": [
-    0.02907,
-    5.44
+   "PREOPAI": [
+    889.24,
+    -0.83
    ],
-   "ICP": [
-    1.505,
-    -4.2
-   ],
-   "UP": [
-    0.03787,
-    3.98
-   ],
-   "NIGHT": [
-    0.04099,
-    4.89
-   ],
-   "2U2": [
-    0.004197,
-    6.04
-   ],
-   "DODO": [
-    0.04358,
-    4.73
+   "ACN": [
+    0.002197,
+    1.06
    ],
    "FIL": [
-    0.4492,
-    -2.41
+    0.4475,
+    -2.89
    ],
-   "MON": [
-    0.00813,
-    -7.4
+   "ICP": [
+    1.496,
+    -5.73
+   ],
+   "INJ": [
+    4.955,
+    -4.55
    ],
    "HBAR": [
-    0.04726,
-    -2.58
+    0.04744,
+    -2.61
    ],
-   "XPL": [
-    0.02493,
-    -3.63
+   "LUNA": [
+    0.02922,
+    5.75
+   ],
+   "NIGHT": [
+    0.04091,
+    5.66
+   ],
+   "UP": [
+    0.03714,
+    1.89
+   ],
+   "2U2": [
+    0.004192,
+    5.88
+   ],
+   "DODO": [
+    0.04362,
+    5.11
    ],
    "AIA": [
-    0.036981,
-    -5.01
+    0.036734,
+    -5.0
    ],
    "CT": [
     0.1553,
-    3.27
-   ],
-   "PI": [
-    0.052223,
-    0.6
+    2.58
    ],
    "PORTAL": [
-    0.015133,
-    -2.13
+    0.015166,
+    -1.91
    ],
-   "QNT": [
-    122.93,
-    0.66
+   "XPL": [
+    0.02485,
+    -6.12
    ],
-   "KITE": [
-    0.06248,
-    -3.58
-   ],
-   "ZBCN": [
-    0.001467,
-    0.0
+   "PI": [
+    0.052083,
+    0.64
    ],
    "RLUSD": [
     1.0008,
-    0.0
+    0.01
    ],
-   "IDOL": [
-    0.026,
-    -1.06
+   "MON": [
+    0.00812,
+    -8.66
    ],
    "OPEN": [
-    0.07715,
-    -4.66
+    0.07721,
+    -4.83
+   ],
+   "ZBCN": [
+    0.001448,
+    -0.96
+   ],
+   "IDOL": [
+    0.02607,
+    -0.19
+   ],
+   "QNT": [
+    122.95,
+    -1.45
+   ],
+   "KITE": [
+    0.06222,
+    -4.6
    ],
    "BLUAI": [
-    0.006519,
-    3.99
-   ],
-   "BR": [
-    0.3327,
-    -1.39
+    0.006453,
+    3.65
    ],
    "MORPHO": [
-    1.725,
-    0.09
+    1.7103,
+    0.28
    ],
-   "RESOLV": [
-    0.01147,
-    28.88
+   "BR": [
+    0.3353,
+    -0.33
+   ],
+   "TRUMP": [
+    0.745,
+    -4.24
    ],
    "UAI": [
-    0.02792,
-    1.38
+    0.02783,
+    0.51
+   ],
+   "RESOLV": [
+    0.01075,
+    19.44
    ],
    "CGN": [
     0.001865,
-    -0.16
-   ],
-   "GRASS": [
-    0.3135,
-    -0.35
-   ],
-   "PEAQ": [
-    0.0165,
-    -4.01
-   ],
-   "XDC": [
-    0.0246,
-    -1.09
-   ],
-   "ARX": [
-    0.20308,
-    0.62
+    -0.27
    ],
    "WLFI": [
-    0.00676,
-    -4.38
+    0.00675,
+    -4.25
+   ],
+   "ARX": [
+    0.20437,
+    1.66
    ],
    "CNPY": [
-    0.04295,
-    1.68
+    0.0432,
+    2.03
    ],
-   "PWT": [
-    0.016105,
-    -0.48
-   ],
-   "GOMINING": [
-    0.322,
-    -0.49
+   "GRASS": [
+    0.3108,
+    -2.33
    ],
    "LISTA": [
-    0.09406,
-    -2.81
+    0.09601,
+    0.95
    ],
-   "TAG": [
-    0.00070977,
-    -0.03
+   "PEAQ": [
+    0.01632,
+    -4.06
+   ],
+   "PWT": [
+    0.016072,
+    -0.67
    ],
    "LAB": [
-    0.01931,
-    -4.41
+    0.01947,
+    -4.18
    ],
-   "Q": [
-    0.0239433,
-    0.51
+   "GOMINING": [
+    0.3215,
+    -0.62
+   ],
+   "TAG": [
+    0.00070855,
+    -0.48
    ],
    "PAXG": [
-    3633.37,
-    -0.1
+    3632.69,
+    -0.12
    ],
-   "LIT": [
-    2.5066,
-    -3.03
+   "XDC": [
+    0.02456,
+    -1.68
+   ],
+   "Q": [
+    0.0237575,
+    -0.43
    ],
    "LUNC": [
-    3.807e-05,
-    1.14
-   ],
-   "AAVE": [
-    94.95,
-    -1.08
+    3.769e-05,
+    -0.32
    ],
    "LIGHT": [
     0.25006,
-    3.6
+    3.57
    ],
-   "TRUMP": [
-    0.749,
-    -3.48
+   "AAVE": [
+    94.42,
+    -1.55
    ],
-   "AEON": [
-    0.01478,
-    1.51
+   "LIT": [
+    2.4974,
+    -4.05
    ],
    "CC": [
-    0.0758,
-    -3.56
+    0.07592,
+    -3.87
+   ],
+   "AEON": [
+    0.01491,
+    1.77
+   ],
+   "ETHFI": [
+    0.3797,
+    -2.72
+   ],
+   "ZRO": [
+    0.689,
+    -5.23
    ],
    "POL": [
-    0.05879,
-    -2.42
+    0.0588,
+    -2.83
    ],
    "CP": [
-    0.00448,
-    -5.88
-   ],
-   "FHE": [
-    0.02026,
-    2.43
-   ],
-   "TIA": [
-    0.2478,
-    -3.16
+    0.00451,
+    -4.65
    ],
    "ETC": [
-    5.029,
-    0.74
-   ],
-   "FUEL": [
-    0.0004806,
-    0.04
+    5.025,
+    0.18
    ],
    "DATA": [
-    0.05973,
-    -2.94
+    0.05974,
+    -3.22
+   ],
+   "FHE": [
+    0.02038,
+    1.65
+   ],
+   "TIA": [
+    0.2469,
+    -4.34
+   ],
+   "RENDER": [
+    1.053,
+    -4.19
    ],
    "TAIKO": [
     0.0441,
     -8.7
    ],
-   "ETHFI": [
-    0.3817,
-    -0.99
-   ],
-   "AERO": [
-    0.412,
-    0.56
-   ],
-   "ZRO": [
-    0.699,
-    -3.32
-   ],
-   "UPC": [
-    0.0692,
-    0.23
-   ],
-   "GRVT": [
-    0.1348,
-    0.52
+   "FUEL": [
+    0.0004809,
+    0.04
    ],
    "PENDLE": [
-    0.916,
-    -4.68
+    0.914,
+    -4.89
    ],
-   "NAORIS": [
-    0.01705,
-    -1.27
-   ],
-   "KAIA": [
-    0.02733,
-    -0.26
-   ],
-   "EIGEN": [
-    0.0811,
-    -0.12
-   ],
-   "RENDER": [
-    1.061,
-    -2.93
-   ],
-   "VELO": [
-    0.001803,
-    -4.4
-   ],
-   "SKY": [
-    0.0449,
-    -3.32
-   ],
-   "PYUSD": [
-    1.0003,
-    0.47
-   ],
-   "ARTX": [
-    0.10132,
-    0.42
+   "UPC": [
+    0.06906,
+    -0.06
    ],
    "CRV": [
-    0.1333,
-    -1.62
+    0.1328,
+    -2.71
+   ],
+   "GRVT": [
+    0.1358,
+    1.95
+   ],
+   "KAIA": [
+    0.02717,
+    -1.02
+   ],
+   "AERO": [
+    0.4089,
+    -0.61
+   ],
+   "NAORIS": [
+    0.01695,
+    -2.31
+   ],
+   "EIGEN": [
+    0.0804,
+    -4.4
+   ],
+   "VELO": [
+    0.001775,
+    -5.99
+   ],
+   "SKY": [
+    0.0448,
+    -3.99
+   ],
+   "ARTX": [
+    0.10134,
+    0.92
    ],
    "APT": [
-    0.358,
-    -3.97
+    0.3572,
+    -4.24
    ],
    "RAY": [
-    1.2745,
-    -0.78
-   ],
-   "MGO": [
-    0.0099828,
-    2.01
+    1.27,
+    -1.71
    ],
    "SEI": [
-    0.0309,
-    -1.28
+    0.03078,
+    -2.47
+   ],
+   "MGO": [
+    0.0099827,
+    2.05
    ],
    "EDEN": [
-    0.0639,
-    -15.58
-   ],
-   "MOEW": [
-    0.0001078,
-    0.75
+    0.06446,
+    -13.87
    ],
    "LDO": [
-    0.2185,
-    -2.33
+    0.218,
+    -3.28
+   ],
+   "MOEW": [
+    0.0001075,
+    0.37
    ],
    "PHA": [
-    0.02935,
-    17.87
+    0.02794,
+    11.23
    ],
    "VIRTUAL": [
-    0.3076,
-    -3.72
+    0.3042,
+    -5.88
    ],
    "BANK": [
-    0.01172,
-    -2.33
+    0.01175,
+    -2.08
    ],
    "DTEC": [
     0.001986,
-    1.79
+    1.85
    ],
    "XCX": [
     0.000771,
     -1.41
    ],
-   "MHA": [
-    0.010024,
-    -14.11
+   "BSB": [
+    0.05718,
+    -2.59
+   ],
+   "AR": [
+    2.123,
+    -1.16
    ],
    "RLNG": [
     307.0,
@@ -7609,7 +7610,7 @@
     "confirmado": true
    }
   ],
-  "fed_t": "2026-12-19T21:39:42+00:00"
+  "fed_t": "2026-12-20T22:03:33+00:00"
  },
  "ia": {
   "mes": "2026-12",
@@ -7619,7 +7620,5 @@
  },
  "telegram_activo": true,
  "umbral_aviso": 3.0,
- "errores": [
-  "traductor: no respondió (las noticias quedan en inglés)"
- ]
+ "errores": []
 }
