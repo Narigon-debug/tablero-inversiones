@@ -49,8 +49,8 @@ HOT = re.compile(
 
 # Qué precios vigilar para los avisos: clave -> (nombre, moneda)
 WATCH = {
-    "GOOGL": ("Google (CEDEAR)", "US$"),
-    "NVDA": ("Nvidia (CEDEAR)", "US$"),
+    "GOOGL_US": ("Google", "US$"),  # la acción en Wall Street, igual que en la app
+    "NVDA_US": ("Nvidia", "US$"),
     "rNVDA": ("Token rNVDA (Bitget)", "US$"),
     "BTC": ("Bitcoin", "US$"),
     "mep": ("Dólar MEP", "$"),
@@ -601,16 +601,12 @@ def value_of(p, key):
         v = p["fx"].get(key)
         return v and not v.get("viejo") and v.get("venta")
     v = p["assets"].get(key)
-    x = v and not v.get("viejo") and v.get("precio")
-    if x and v.get("moneda") == "ARS":  # CEDEARs: todo en dólares, al MEP
-        mep = (p["fx"].get("mep") or {}).get("venta")
-        return x / mep if mep else None
-    return x
+    return v and not v.get("viejo") and v.get("precio")  # en su moneda original: el historial lo necesita así
 
 
 def num(n, d=0):
     """Número corto a la argentina: 45.605 · 6,19."""
-    if abs(n) < 100:
+    if abs(n) < 1000:
         d = max(d, 2)
     return f"{n:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -1077,7 +1073,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
     ar = timezone(timedelta(hours=-3))
     icono = {"8:30": "☀️", "9": "☀️", "13": "🕐", "16": "🕓"}.get(turno, "🗞")
     pr = []
-    for k, nom in (("BTC", "BTC"), ("NVDA", "NVDA"), ("GOOGL", "GOOGL")):
+    for k, nom in (("BTC", "BTC"), ("NVDA_US", "NVDA"), ("GOOGL_US", "GOOGL")):
         v, x = value_of(p, k), (p["assets"].get(k) or {}).get("var_dia")
         if v:
             pr.append(f"{nom} US$ {num(v)}" + (f" ({signo(x)}%)" if isinstance(x, (int, float)) else ""))

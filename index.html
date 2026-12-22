@@ -786,6 +786,7 @@ function pintarResumen(P,it){pintarClaves(P,it);
  const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
  const btn=a=>{const r=pxReal(a),cd=a.cedD&&CEDP&&CEDP[a.cedD],meta=ST.metas[a.s];let precio;
   if(a.s==='BTC'){if(!r)return'';precio=`Bitcoin <b>US$ ${nf(r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
+  else if(r)precio=`${a.n.replace(' (SPY)','')} <b>US$ ${nf(r.v,2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`;
   else{if(!(cd&&cd.c>0))return'';precio=`CEDEAR ${a.n.replace(' (SPY)','')} <b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
   const tag=meta&&r?` <i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':nf((meta/r.v-1)*100,0)+'%'}</i>`:'';
   return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico">${precio}${tag}</button>`};
@@ -1210,10 +1211,10 @@ function pintarMercados(){
   fila('Cripto',true,'Bitget: abierto siempre, las 24 horas.')+'</div>';
 }
 const FNG_ES={'Extreme Fear':'Miedo extremo','Fear':'Miedo','Neutral':'Neutral','Greed':'Codicia','Extreme Greed':'Codicia extrema'};
-let FNG=null,EURUSD=null,USP={},PXSEL=null;
+let FNG=null,EURUSD=null,USP={},SPYB=null,PXSEL=null; // SPYB: S&P 500 por el token de Bitget (la fuente de Wall Street no lo trae)
 // Activos que sigo arriba: precio, gráfico, última compra y objetivo de compra
 const ACTS=[{s:'BTC',n:'Bitcoin',tv:'BITGET:BTCUSDT',keys:['cripto:BTC']},{s:'NVDA',n:'Nvidia',tv:'NASDAQ:NVDA',ced:'NVDA',cedD:'NVDAD',keys:['cedear:NVDA','cripto:RNVDA']},{s:'GOOGL',n:'Google',tv:'NASDAQ:GOOGL',ced:'GOOGL',cedD:'GOGLD',keys:['cedear:GOOGL']},{s:'ANT',n:'Anthropic',tv:'NASDAQ:ANT',ced:'ANT',cedD:'ANTD',keys:['cedear:ANT']},{s:'SPY',n:'S&amp;P 500 (SPY)',tv:'AMEX:SPY',ced:'SPY',cedD:'SPYD',keys:['cedear:SPY']}];
-function pxReal(a){if(a.s==='BTC'){const b=precioDe('cripto:BTC');return b?{v:b.precio,var:b.var}:null}const x=USP[a.s];return x&&x.c>0?{v:x.c,var:x.pct_change}:null}
+function pxReal(a){if(a.s==='BTC'){const b=precioDe('cripto:BTC');return b?{v:b.precio,var:b.var}:null}const x=USP[a.s];return x&&x.c>0?{v:x.c,var:x.pct_change}:a.s==='SPY'?SPYB:null}
 function ratioCed(a){const r=pxReal(a),c=CEDP&&CEDP[a.ced],M=mep();return r&&c&&c.c>0&&M?r.v/(c.c/M):null}
 function selPx(s){PXSEL=PXSEL===s?null:s;pintarPx()}
 function guardarMeta(s){const v=parseNum($('metaIn').value);if(fin(v)&&v>0)ST.metas[s]=Math.round(v*100)/100;else delete ST.metas[s];guardarST();pintarTodo()}
@@ -1227,7 +1228,7 @@ function pintarPx(){const el=$('pxPanel');document.querySelectorAll('#fxline [da
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
  const dist=mt&&r?(mt/r.v-1)*100:null;
  el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
- <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>US$ ${nf(r.v,a.s==='BTC'?0:2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?' <span class="fa">en Wall Street</span>':''}`:'—'}${cd&&cd.c>0?`<br><span class="fa">CEDEAR en dólares: US$ ${nf(cd.c,2)}</span>`:''}</span>
+ <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>US$ ${nf(r.v,a.s==='BTC'?0:2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}`:'—'}${cd&&cd.c>0?`<br><span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
  <span class="mu">Tu última compra</span><span>${ult}</span>
  <span class="mu">Objetivo de compra</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?nf(Math.round(r.v*0.92),0):'260'}" value="${mt?nf(mt,2):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${a.s}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${a.s}')">Quitar</button>`:''}
  <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (US$ ${nf(r.v,2)} ≤ US$ ${nf(mt,2)})</span>`:`<span class="wa">Tiene que bajar ${nf(-dist,1)}% (US$ ${nf(r.v-mt,2)}) para llegar a tu objetivo</span>`):`<span class="fa">En dólares, ${a.s==='BTC'?'precio de Bitcoin':'precio de la acción en Wall Street'} (el mismo que ves en TradingView).</span>`}</div></span></div>`;
@@ -1279,6 +1280,7 @@ async function preciosVivos(){
  tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0)FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
  const ks=[...new Set(ST.ops.map(o=>o.k))],tipos=new Set(['cedear',...ks.map(k=>k.split(':')[0])]); // CEDEARs siempre: precios de referencia de arriba
  tareas.push(J('https://data912.com/live/usa_stocks').then(j=>{const by={};j.forEach(x=>{if(['NVDA','GOOGL','ANT','SPY'].includes(x.symbol))by[x.symbol]=x});USP=by;ok++}).catch(()=>{}));
+ tareas.push(J('https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSPYUSDT').then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)SPYB={v:+d.lastPr,var:Math.round(+d.change24h*10000)/100,bg:true}}).catch(()=>{}));
  for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);if(t==='cedear')CEDP=by;ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
  ks.filter(k=>k.startsWith('cripto:')).forEach(k=>tareas.push(J(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${encodeURIComponent(k.split(':')[1])}USDT`).then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)PX[k]={precio:+d.lastPr,var:Math.round(+d.change24h*10000)/100};ok++}).catch(()=>{})));
  await Promise.all(tareas);vivoCorriendo=false;
