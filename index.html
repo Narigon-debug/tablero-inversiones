@@ -66,6 +66,8 @@ section[id],details[id]{scroll-margin-top:10px}
 /* Resumen para invertir */
 .stats.claves{grid-template-columns:1fr}
 #eventos details.aprende,#pd details.aprende{display:none}.verAyuda #eventos details.aprende,.verAyuda #pd details.aprende{display:block}#eventos .ev{padding:7px 0}
+.stat.sel{border-color:var(--ac);background:rgba(90,169,255,.12)!important}.fle{font-style:normal;color:var(--fa);font-size:11px}.stat.sel .fle{transform:rotate(180deg);color:var(--ac)}
+.dt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(50px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.dt:first-of-type{margin-top:8px}.dbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.05)}.dbar i{position:absolute;top:0;bottom:0;border-radius:4px}.dv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pdt th{font:600 11.5px system-ui,sans-serif;color:var(--mu);text-align:left;padding:4px 0}.pdt td{padding:8px 0;border-top:1px solid var(--bd)}
 .pdc{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}.pdc.ars{background:rgba(90,169,255,.15);color:#8cc4ff}.pdc.usd{background:rgba(53,201,138,.15);color:var(--ok)}.pdc.igual{background:rgba(255,255,255,.06);color:var(--mu)}
 .irsim{margin-top:8px;background:var(--ac);color:#06121f;border:0;border-radius:99px;padding:6px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}.stat.clave .v{font-size:17px}.stat.clave .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
@@ -233,10 +235,11 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
     <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Estoy donde quiero?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kObj">—</div><div class="s" id="kObjS"></div><div class="e">Qué tan lejos está tu reparto de tu objetivo: el % de tu plata que tendrías que mover para llegar. Tu objetivo lo armás en Simulador → ¿Y si reparto distinto? Si cargaste compras planeadas, te muestro cómo quedarías con ellas.</div></div>
   </div>
   <div class="stats mini">
-    <div class="stat" onclick="this.classList.toggle('abierta')"><div class="l"><span>Hoy</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="stHoy">—</div><div class="e">Cuánto ganaron o perdieron hoy tus inversiones por el precio, contra el cierre de ayer. No cuenta el efectivo.</div></div>
-    <div class="stat" onclick="this.classList.toggle('abierta')"><div class="l"><span>Últimos 30 días</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="stMes">—</div><div class="e" id="stMesE">Cuánto ganaron o perdieron tus inversiones en 30 días. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.</div></div>
-    <div class="stat" onclick="this.classList.toggle('abierta')"><div class="l"><span>Desde que compré</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
+    <div class="stat" role="button" tabindex="0" data-det="hoy" aria-expanded="false" onclick="verDet('hoy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('hoy')}"><div class="l"><span>Hoy</span><i class="fle">▾</i></div><div class="v" id="stHoy">—</div><div class="e">Cuánto ganaron o perdieron hoy tus inversiones por el precio, contra el cierre de ayer. No cuenta el efectivo.</div></div>
+    <div class="stat" role="button" tabindex="0" data-det="mes" aria-expanded="false" onclick="verDet('mes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('mes')}"><div class="l"><span>Últimos 30 días</span><i class="fle">▾</i></div><div class="v" id="stMes">—</div><div class="e" id="stMesE">Cuánto ganaron o perdieron tus inversiones en 30 días. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.</div></div>
+    <div class="stat" role="button" tabindex="0" data-det="gan" aria-expanded="false" onclick="verDet('gan')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('gan')}"><div class="l"><span>Desde que compré</span><i class="fle">▾</i></div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
   </div>
+  <div class="pxpanel" id="detPanel" hidden></div>
   <div class="fxline" id="fxline"></div>
   <div class="pxpanel" id="pxPanel" hidden></div>
 </section>
@@ -689,7 +692,7 @@ function armarSerie(){
 // Ganancia o pérdida de tus inversiones en los últimos 30 días (sin efectivo). Lo que compraste dentro de esos 30 días
 // cuenta desde el precio que pagaste; lo que vendiste suma lo que cobraste.
 function gananciaMes(){
- if(!SER)return null;const i30=idxDesde(30),d30=SER.dates[i30];let base=0,fin_=0;
+ if(!SER)return null;const i30=idxDesde(30),d30=SER.dates[i30];let base=0,fin_=0;const filas=[];
  const P=posiciones(),it=items(P);
  for(const x of it){
   if(!x.pos)continue;const p=x.pos,m=p.m,serie=SER.porItem[x.id];
@@ -699,9 +702,9 @@ function gananciaMes(){
    const usd=(o.precio==null?0:o.q*o.precio/m.div)/(fx||1);
    if(!o.fecha||o.fecha<=d30)q30+=o.tipo==='compra'?o.q:-o.q;
    else if(o.tipo==='compra')dentro+=usd+(o.com||0)/(fx||1);else cobro+=usd-(o.com||0)/(fx||1)}
-  base+=Math.max(0,q30)*unit+dentro;fin_+=x.usd+cobro;
+  const b=Math.max(0,q30)*unit+dentro,f=x.usd+cobro;base+=b;fin_+=f;filas.push({n:x.n,g:f-b,base:b});
  }
- return {g:fin_-base,base};
+ return {g:fin_-base,base,filas};
 }
 function idxDesde(dias){if(!SER)return 0;const t=new Date();t.setUTCDate(t.getUTCDate()-dias);const iso=t.toISOString().slice(0,10);const i=SER.dates.findIndex(d=>d>=iso);return Math.max(0,i)}
 const fFecha=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
@@ -768,6 +771,27 @@ function pintarClaves(P,it){pintarMetas();
   $('kObj').innerHTML=D0.d<5?'<span class="up">Sí, cerca</span>':`<span class="wa">Te falta mover ${nf(D0.d)}%</span>`;
   $('kObjS').innerHTML=[sob?`Te sobra ${sob.c.n} (${nf(sob.a)}% vs ${nf(sob.o)}%)`:'',fal?`te falta ${fal.c.n} (${nf(fal.a)}% vs ${nf(fal.o)}%)`:''].filter(Boolean).join(' · ')+(hayPlan?(()=>{const D1=distObj(gp);return D1?`<br>Con tus compras planeadas: ${nf(D1.d)}% <span class="${D1.d<D0.d?'up':'dn'}">${D1.d<D0.d?'(te acercás)':'(te alejás)'}</span>`:''})():'')}
  if(D0)$('kObjS').insertAdjacentHTML('beforeend','<br><button class="irsim" onclick="event.stopPropagation();irSim(3)">Ver de dónde mover en el simulador →</button>');
+}
+// Detalle por inversión de Hoy / 30 días / Desde que compré. Usa las mismas cuentas que los números de arriba.
+let DETSEL=null;
+function verDet(k){DETSEL=DETSEL===k?null:k;pintarDet()}
+function filasDet(k){
+ const P=posiciones();
+ if(k==='hoy')return items(P).filter(x=>x.pos).map(x=>{if(!fin(x.var))return{n:x.n,nota:'sin dato de hoy'};const b=x.usd/(1+x.var/100);return{n:x.n,g:x.usd-b,base:b}});
+ if(k==='mes'){const m=gananciaMes();return m?m.filas:null}
+ return Object.values(P).map(p=>{if(p.q<=0)return p.realUsd?{n:p.m.n+' (vendida)',g:p.realUsd,base:0}:null;if(p.sinPrecio)return{n:p.m.n,nota:'falta lo que pagaste',g:p.realUsd||undefined,base:0};return{n:p.m.n,g:p.valUsd-p.costoUsd+p.realUsd,base:p.costoUsd}}).filter(Boolean);
+}
+function pintarDet(){
+ const el=$('detPanel');document.querySelectorAll('[data-det]').forEach(b=>{const on=b.dataset.det===DETSEL;b.classList.toggle('sel',on);b.setAttribute('aria-expanded',on)});
+ if(!DETSEL||!tieneDatos()){el.hidden=true;el.innerHTML='';return}el.hidden=false;
+ const [tit,exp]={hoy:['Hoy','Contra el cierre anterior (Bitcoin y rNVDA: últimas 24 horas). No cuenta el efectivo.'],mes:['Últimos 30 días',$('stMesE').textContent],gan:['Desde que compré',$('stGanE').textContent]}[DETSEL];
+ const F=filasDet(DETSEL);
+ if(!F||!F.length){el.innerHTML=`<b>${tit}</b><div class="sm mu" style="margin-top:6px">${F?'No hay inversiones para mostrar.':'Todavía estoy cargando el historial de precios.'}</div>`;return}
+ F.sort((a,b)=>(fin(b.g)?b.g:-1e15)-(fin(a.g)?a.g:-1e15));
+ const mx=Math.max(...F.map(f=>Math.abs(f.g||0)),1e-9),tot=F.reduce((s,f)=>s+(f.g||0),0);
+ el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${tit}</b><span class="sp"></span><b class="${clsM(tot)}">${moneyS(tot)}</b></div>`+
+ F.map(f=>`<div class="dt"><span class="dn1">${esc(f.n)}</span><span class="dbar">${fin(f.g)?`<i style="${f.g>=0?'left:50%':'right:50%'};width:${Math.abs(f.g)/mx*50}%;background:var(--${f.g>=0?'ok':'ko'})"></i>`:''}</span><span class="dv">${fin(f.g)?`<b class="${clsM(f.g)}">${moneyS(f.g)}</b>${f.base>0?` <span class="sm ${cls(f.g)}">${pct(f.g/f.base*100)}</span>`:''}`:''}${f.nota?` <span class="xs fa">${f.nota}</span>`:''}</span></div>`).join('')+
+ `<details class="aprende xs"><summary>Cómo se calcula</summary><p>${esc(exp)}</p></details>`;
 }
 function pintarResumen(P,it){pintarClaves(P,it);
  const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez;
@@ -1321,7 +1345,7 @@ function pintarTodo(){
  const P=posiciones(),it=items(P);itemsCache=it;
  // cada parte por separado: si una falla, el resto de la página sigue andando
  const S=f=>{try{f()}catch(e){console.error('Falló una parte de la página:',e)}};
- S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
+ S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(pintarDet);S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
  S(()=>{if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4()});
  S(()=>pintarTabla(P));S(pintarEstado);S(pintarMercados);S(pintarFNG);if(D){S(pintarDolares);S(pintarPD);S(pintarTg);S(pintarNoticias);S(pintarEventos)} // estas necesitan data.json
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a> · <a href="como-esta-hecha.html" style="color:var(--ac)">🛠 Cómo está hecha</a>`;
