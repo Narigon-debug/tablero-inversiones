@@ -238,8 +238,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 
 <!-- 2. DÓNDE ESTÁ MI PLATA -->
 <div class="zona needData"><span>🥧</span>Mi plata</div>
-<section class="card needData" id="secReparto">
-  <div class="row"><h2>Dónde está mi plata</h2><span class="sp"></span>
+<section class="card needData plegable" id="secReparto">
+  <div class="row cab"><h2>Dónde está mi plata</h2><span class="sp"></span>
     <div class="seg" id="vistas"><button data-v="cat">Por tipo</button><button data-v="emp">Por empresa</button><button data-v="cta">Por cuenta</button></div></div>
   <div class="exp" id="vistaExp"></div>
   <div id="alertas"></div>
@@ -270,9 +270,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 5. SIMULADOR -->
-<div class="zona needData"><span>🧪</span>Simulador</div>
-<section class="card needData" id="simulador">
-  <h2>Simulador</h2>
+<section class="card needData plegable" id="simulador">
+  <div class="row cab"><h2>🧪 Simulador</h2></div>
   <div class="exp" style="margin-bottom:8px">Para probar ideas. No cambia tus datos.</div>
   <div class="tabs" role="tablist">
     <button id="t1" onclick="tab(1)">¿Y si cambian los precios?</button>
@@ -349,14 +348,11 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 
 <!-- 5b. AGENDA -->
 <div class="zona"><span>📰</span>Noticias y agenda</div>
-<section class="card" id="agendaCard">
+<section class="card plegable" id="agendaCard">
   <div class="row cab"><h2>Qué está pasando y qué viene</h2></div>
   <div class="exp">Qué mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
   <div id="mercados"></div>
   <div id="fng" style="margin-top:12px"></div>
-  <h3>Los 4 datos que sigo</h3>
-  <div class="sm mu ayuda">Para cada uno: cuándo sale, qué espera el mercado y qué salió de verdad. Lo que mueve el precio no es el dato en sí, sino la diferencia con lo esperado. Fuentes: fechas y datos reales de la BLS (oficina de estadísticas de EE.UU.), tasa de la Reserva Federal de Nueva York, expectativas de ForexFactory (aparecen la semana del dato).</div>
-  <div id="seg4"></div>
   <h3>Datos y fechas que pueden mover tus inversiones</h3>
   <div class="sm mu ayuda">Inflación, empleo y tasas de EE.UU., la inflación argentina y los resultados de Google y Nvidia, en hora de Argentina. A esa hora el precio puede moverse fuerte: conviene no apurarse. <b>Dato</b> = ya publicado; <b>Expectativa</b> = lo que espera el mercado.</div>
   <div id="eventos" style="margin-top:6px"></div>
@@ -369,8 +365,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 6. NOTICIAS -->
-<section class="card news">
-  <div class="row"><h2>Noticias</h2><span class="sp"></span>
+<section class="card news plegable" id="secNews">
+  <div class="row cab"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
   <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
   <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
@@ -1256,33 +1252,31 @@ function pintarFNG(){
  <div class="objbar" style="height:8px;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div>
  ${sem!=null?`<div class="xs fa">Hace una semana: ${sem}</div>`:''}<div class="sm mu ayuda">De 0 (miedo, todos venden asustados) a 100 (codicia, todos compran entusiasmados). Cuando hay miedo extremo, algunos lo ven como oportunidad para comprar de a poco. Cuando hay codicia extrema, como señal de cuidado. No es una señal de compra o venta por sí sola.</div>`;
 }
-function pintarSeg(){const el=$('seg4');if(!el)return;const A=(D&&D.agenda)||{},S=A.seg;if(!S){el.innerHTML='<div class="sm mu">Cargando…</div>';return}
- const hoy=hoyISO(),MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mN=m=>MES[+m.slice(5)-1]+' '+m.slice(0,4);
- const hora=f=>{const d=new Date(f+'T12:00:00Z'),y=d.getUTCFullYear(),dom=(mes,n)=>{const x=new Date(Date.UTC(y,mes,1));x.setUTCDate(1+(7-x.getUTCDay())%7+7*(n-1));return x},ver=d>=dom(2,2)&&d<dom(10,1);return ver?'9:30 h':'10:30 h'};
- const fF=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
- const num=s=>{if(s==null||s==='')return null;const m=String(s).replace(',','.').match(/-?[\d.]+/);if(!m)return null;return /k/i.test(s)?+m[0]:+m[0]};
- const fila=(nom,prox,esp,ult,ayuda)=>`<div class="ev"><b>${nom}</b><div class="segg"><span class="mu">Próximo</span><span>${prox}</span><span class="mu">Esperado</span><span>${esp}</span><span class="mu">Último real</span><span>${ult}</span></div>${ayuda?`<details class="aprende xs"><summary>Qué es</summary><p>${ayuda}</p></details>`:''}</div>`;
- const dato=(k,nom,fmt,ayuda,comp)=>{const L=(S.fechas||{})[k]||[],px=L.find(([f])=>f>=hoy),serie=S[k]||{},ult=Object.keys(serie).sort().pop();
-  const espP=px&&S.esperados&&S.esperados[k+':'+px[0]],relU=ult&&L.find(([,m])=>m===ult),espU=relU&&S.esperados&&S.esperados[k+':'+relU[0]];
-  let u=ult?`<b>${fmt(serie[ult])}</b> <span class="fa">(${mN(ult)})</span>`:'—';
-  if(ult&&espU!=null){const e=num(espU),r=serie[ult];if(e!=null)u+=` · esperado ${esc(espU)} → <b class="${comp(r,e)}">${r>e?'salió más alto':r<e?'salió más bajo':'igual a lo esperado'}</b>`}
-  return fila(nom,px?`${fF(px[0])} · ${hora(px[0])} <span class="fa">(datos de ${mN(px[1])})</span>`:'—',espP?`<b>${esc(espP)}</b>`:'<span class="fa">aparece la semana del dato</span>',u,ayuda)};
- const fed=(A.fed||[]).find(e=>e.fecha.slice(0,10)>=hoy),T=S.tasa;
- el.innerHTML=dato('cpi','Inflación de EE.UU. (IPC / CPI)',v=>`${v>0?'+':''}${nf(v,1)}% en el mes`,'Cuánto subieron los precios en el mes. Si sale más alta de lo esperado, la Fed tiende a no bajar la tasa y suelen bajar las acciones y el Bitcoin.',(r,e)=>r>e?'dn':r<e?'up':'')
-  +dato('nfp','Empleo de EE.UU. (Nonfarm Payrolls)',v=>`${v>0?'+':''}${nf(v,0)} mil empleos`,'Cuántos empleos se crearon en el mes fuera del campo. Mucho empleo = economía fuerte, pero puede frenar las bajas de tasa; muy poco asusta por recesión.','')
-  +fila('Decisión de tasas de la Fed (FOMC)',fed?`${fFecha(fed.fecha.slice(0,10))} · ${new Date(fed.fecha).toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})} h`:'—','<a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">Ver qué espera el mercado (CME FedWatch)</a>',T?`Tasa actual <b>${nf(T.desde,2)}–${nf(T.hasta,2)}%</b>`:'—','La Reserva Federal decide la tasa base del dólar. Si baja, suele ayudar a acciones y Bitcoin; si sube o no baja cuando se esperaba, suele pesar.')
-  +(A.resultados||[]).map(r=>fila(`Resultados de ${esc(r.empresa)}`,`${esc(r.cuando)} <span class="fa">(estimado)</span>`,`<a href="https://es.investing.com/equities/${r.empresa==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings" target="_blank" rel="noopener" style="color:var(--ac)">Ver en Investing</a>`,`<a href="https://es.investing.com/equities/${r.empresa==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings" target="_blank" rel="noopener" style="color:var(--ac)">Ver en Investing</a>`,'Cada 3 meses la empresa publica cuánto vendió y ganó. El precio reacciona a si ganó más o menos de lo que el mercado esperaba (ganancia por acción e ingresos).')).join('');
-}
-function pintarEventos(){pintarSeg();
- const A=(D&&D.agenda)||{},ev=[...(A.eventos||[]),...(A.indec||[]),...(A.fed||[]).filter(f=>!(A.eventos||[]).some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))].sort((a,b)=>a.fecha<b.fecha?-1:1).filter((e,i,arr)=>!arr.slice(0,i).some(x=>x.fecha===e.fecha&&x.nombre===e.nombre));
- const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now();
- const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
+function pintarEventos(){
+ const A=(D&&D.agenda)||{},S=A.seg||{},F=S.fechas||{},hoyD=hoyISO();
+ // IPC y empleo: próxima fecha oficial de la BLS (8:30 de Nueva York), aunque todavía no esté en el calendario de la semana
+ const utc830=f=>{const d=new Date(f+'T12:00:00Z'),y=d.getUTCFullYear(),dom=(m,n)=>{const x=new Date(Date.UTC(y,m,1));x.setUTCDate(1+(7-x.getUTCDay())%7+7*(n-1));return x};return f+(d>=dom(2,2)&&d<dom(10,1)?'T12:30+00:00':'T13:30+00:00')};
+ const NOM={cpi:['Inflación de EE.UU. (IPC)','Cuánto subieron los precios en el mes.','Si sale más alta de lo esperado, la Fed tiende a no bajar la tasa y suelen bajar las acciones y el Bitcoin.'],nfp:['Empleo de EE.UU. (Nonfarm Payrolls)','Cuántos empleos se crearon en el mes.','Mucho empleo = economía fuerte, pero puede frenar las bajas de tasa; muy poco asusta por recesión.']};
+ const tipo=e=>e.k||(/^CPI m\/m$/.test(e.original||'')?'cpi':/^Non-Farm Employment Change$/.test(e.original||'')?'nfp':/FOMC/.test(e.original||'')?'fed':null);
+ const extra=[];for(const k of ['cpi','nfp']){const px=(F[k]||[]).find(([f])=>f>=hoyD);if(px&&!(A.eventos||[]).some(e=>e.fecha.slice(0,10)===px[0]&&tipo(e)===k))extra.push({k,fecha:utc830(px[0]),nombre:NOM[k][0],que:NOM[k][1],aprende:NOM[k][2],esperado:'',anterior:''})}
+ const ev=[...(A.eventos||[]),...extra,...(A.indec||[]),...(A.fed||[]).filter(f=>!(A.eventos||[]).some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))].sort((a,b)=>a.fecha<b.fecha?-1:1).filter((e,i,arr)=>!arr.slice(0,i).some(x=>x.fecha===e.fecha&&x.nombre===e.nombre));
+ const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now(),MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mN=m=>MES[+m.slice(5)-1]+' '+m.slice(0,4);
+ const num=s=>{const m=String(s??'').replace(',','.').match(/-?[\d.]+/);return m?+m[0]:null};
+ const fmt={cpi:v=>`${v>0?'+':''}${nf(v,1)}%`,nfp:v=>`${v>0?'+':''}${nf(v,0)} mil`};
+ const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy,k=tipo(e);
   const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
-  const det=[esc(e.que)];if(e.esperado)det.push(`<span class="tag">Expectativa</span>se espera ${esc(e.esperado)}`);if(e.anterior)det.push(`<span class="tag">Dato</span>el anterior fue ${esc(e.anterior)}`);
   const que=[esc(e.que),e.aprende?esc(e.aprende):''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
-  const cifras=[e.esperado?`se espera <b>${esc(e.esperado)}</b>`:'',e.anterior?`anterior ${esc(e.anterior)}`:''].filter(Boolean).join(' · ');
-  return `<div class="ev" style="${pasado?'opacity:.5':''}"><div class="evf">${esHoy&&!pasado?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${pasado?' · ya salió':''}</div><b>${esc(e.nombre)}</b>${cifras?`<div class="xs mu">${cifras}</div>`:''}<details class="aprende xs"><summary>Qué es</summary>${que}</details></div>`});
- const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} · fecha estimada</div><b>Resultados de ${esc(r.empresa)}</b><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
+  let cif=[];
+  if(k==='cpi'||k==='nfp'){const fd=e.fecha.slice(0,10),ref=((F[k]||[]).find(([x])=>x===fd)||[])[1],esp=e.esperado||(S.esperados||{})[k+':'+fd]||'',serie=S[k]||{},real=ref!=null?serie[ref]:null,ult=Object.keys(serie).sort().pop();
+   if(ref)cif.push(`datos de ${mN(ref)}`);
+   cif.push(esp?`se espera <b>${esc(esp)}</b>`:'<span class="fa">lo esperado aparece la semana del dato</span>');
+   if(real!=null){const en=num(esp);cif.push(`salió <b>${fmt[k](real)}</b>`+(en!=null?` → <b class="${k==='cpi'?(real>en?'dn':real<en?'up':''):''}">${real>en?'más alto':real<en?'más bajo':'igual'} que lo esperado</b>`:''))}
+   else if(ult)cif.push(`último real ${fmt[k](serie[ult])} (${mN(ult)})`)}
+  else{if(e.esperado)cif.push(`se espera <b>${esc(e.esperado)}</b>`);if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`)}
+  if(k==='fed'&&S.tasa)cif.push(`tasa actual <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b> · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">qué espera el mercado</a>`);
+  return `<div class="ev" style="${pasado?'opacity:.5':''}"><div class="evf">${esHoy&&!pasado?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${pasado?' · ya salió':''}</div><b>${esc(e.nombre)}</b>${cif.length?`<div class="xs mu">${cif.join(' · ')}</div>`:''}<details class="aprende xs"><summary>Qué es</summary>${que}</details></div>`});
+ const inv=e=>`https://es.investing.com/equities/${e==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings`;
+ const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} · fecha estimada</div><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu"><a href="${inv(r.empresa)}" target="_blank" rel="noopener" style="color:var(--ac)">Esperado y resultado real en Investing</a></div><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
@@ -1360,6 +1354,7 @@ $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input
 $('fFecha').max=hoyISO();
 armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
+document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
 (function(){const links=[...document.querySelectorAll('.nav a')];
  const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}links.forEach(a=>a.classList.toggle('on',a===act))};
  addEventListener('scroll',marcar,{passive:true});marcar();})();
