@@ -26,6 +26,7 @@ UA = {"User-Agent": "Mozilla/5.0 (tablero-inversiones; GitHub Actions)"}
 ALERT_PCT = float(os.environ.get("ALERT_PCT") or 3)
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+FINNHUB_KEY = os.environ.get("FINNHUB_KEY", "").strip()
 
 FEEDS = [
     ("Ámbito", "https://www.ambito.com/rss/pages/finanzas.xml"),
@@ -807,11 +808,59 @@ def agenda(prev, errors):
             if elegido:
                 res.append(elegido)
                 break
-    a["resultados"] = res
+    a["resultados"] = resultados_empresas(a, res, now, errors)
     a.pop("resultados_t", None)
     seguimiento(a, now, errors)
     resultados_reales(a, now, errors)
     return a
+
+
+# Google y Nvidia: fecha, esperado y lo que dio (Finnhub, con la clave gratis del secret FINNHUB_KEY).
+FINNHUB_SYM = {"Google": "GOOGL", "Nvidia": "NVDA"}
+
+
+def finnhub(ruta):
+    """La clave va en un encabezado, nunca en la dirección: los errores se publican en data.json y no deben mostrarla."""
+    req = urllib.request.Request("https://finnhub.io/api/v1/" + ruta, headers={**UA, "X-Finnhub-Token": FINNHUB_KEY})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def resultados_empresas(a, estimados, now, errors):
+    """Mejora los períodos estimados con los datos de Finnhub. Sin clave o si falla, quedan los estimados."""
+    if not FINNHUB_KEY:
+        return estimados
+    fh = dict(a.get("fh") or {})
+    hoy = now.date()
+    # Cada 6 h; cerca del día de la presentación, cada 25 min hasta que esté el resultado.
+    cerca = any(x["fecha"] and abs((date.fromisoformat(x["fecha"]) - hoy).days) <= 1 and x["real"] is None for v in (fh.get("cal") or {}).values() for x in v)
+    if _viejo(fh, "t", 0.4 if cerca or not any((fh.get("cal") or {}).values()) else 6, now):
+        cal, ant = dict(fh.get("cal") or {}), dict(fh.get("ant") or {})
+        for emp, sym in FINNHUB_SYM.items():
+            j = safe(lambda: finnhub(f"calendar/earnings?symbol={sym}&from={hoy - timedelta(days=12)}&to={hoy + timedelta(days=120)}"), errors, f"Finnhub {emp}")
+            if j is not None:
+                cal[emp] = sorted(({"fecha": x["date"], "hora": x.get("hour") or "", "esp": x.get("epsEstimate"), "real": x.get("epsActual"),
+                                    "v_esp": x.get("revenueEstimate"), "v_real": x.get("revenueActual")}
+                                   for x in j.get("earningsCalendar") or [] if x.get("date") and x.get("symbol") == sym), key=lambda x: x["fecha"])
+            h = safe(lambda: finnhub(f"stock/earnings?symbol={sym}"), errors, f"Finnhub {emp} (anterior)")
+            h = sorted((x for x in h or [] if x.get("actual") is not None and x.get("period")), key=lambda x: x["period"])
+            if h:
+                ant[emp] = {"real": h[-1]["actual"], "esp": h[-1].get("estimate"), "periodo": h[-1]["period"]}
+        fh = {"cal": cal, "ant": ant, "t": now.isoformat(timespec="seconds")}
+    a["fh"] = fh
+    out = []
+    for r in estimados:
+        emp = r["empresa"]
+        xs = (fh.get("cal") or {}).get(emp) or []
+        salio = [x for x in xs if x["real"] is not None and (hoy - date.fromisoformat(x["fecha"])).days <= 10][-1:]
+        prox = [x for x in xs if x["real"] is None and date.fromisoformat(x["fecha"]) >= hoy - timedelta(days=2)][:1]
+        for x in salio + prox:
+            f = date.fromisoformat(x["fecha"])
+            out.append({"empresa": emp, "cuando": f"{f.day} de {MESES[f.month - 1]}", "desde": x["fecha"], "hasta": x["fecha"], **x,
+                        **({"ant": fh["ant"][emp]} if x["real"] is None and (fh.get("ant") or {}).get(emp) else {})})
+        if not prox and not (salio and r["desde"] <= hoy.isoformat()):  # sin fecha en Finnhub: queda la estimada
+            out.append({**r, **({"ant": fh["ant"][emp]} if (fh.get("ant") or {}).get(emp) else {})})
+    return sorted(out, key=lambda r: r["desde"])
 
 
 # Cuánto dio cada dato: FRED (Reserva Federal de St. Louis). Serie y cómo leerla:
@@ -1171,7 +1220,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
             ev.append(f"📅 Mañana {f:%H:%M} · {e['nombre']}{esp}")
     if turno in ("9", "8:30"):
         hoy_s = ahora_ar.date().isoformat()
-        ev += [f"📅 {r['empresa']} presenta resultados por estos días (estimado)" for r in a.get("resultados") or [] if r["desde"] <= hoy_s <= r["hasta"]]
+        ev += [f"📅 {r['empresa']} presenta resultados " + ("hoy" if r.get("fecha") else "por estos días (estimado)") for r in a.get("resultados") or [] if r["desde"] <= hoy_s <= r["hasta"] and r.get("real") is None]
     if ev:
         L += ev + [""]
 
@@ -1288,8 +1337,14 @@ def main():
         hoy_s = ahora_ar.date().isoformat()
         for r in ag.get("resultados") or []:
             clave_r = "res " + r["empresa"] + " " + r["desde"]
-            if r["desde"] == hoy_s and clave_r not in avisados and ahora_ar.hour >= 9:
-                if telegram(f"📅 {r['empresa']} presenta resultados por estos días (estimado)\nEse día el precio se mueve fuerte. Fecha exacta: https://es.investing.com/earnings-calendar/", errors):
+            if r["desde"] == hoy_s and r.get("real") is None and clave_r not in avisados and ahora_ar.hour >= 9:
+                cu = {"amc": "hoy, después del cierre", "bmo": "hoy, antes de la apertura"}.get(r.get("hora"), "hoy")
+                if r.get("fecha"):
+                    esp = f" · esperado US$ {num(r['esp'])} por acción" if r.get("esp") is not None else ""
+                    msg_r = f"📅 {r['empresa']} presenta resultados {cu}{esp}\nEl precio puede moverse fuerte."
+                else:
+                    msg_r = f"📅 {r['empresa']} presenta resultados por estos días (estimado)\nEse día el precio se mueve fuerte. Fecha exacta: https://es.investing.com/earnings-calendar/"
+                if telegram(msg_r, errors):
                     avisados.add(clave_r)
                     sent += 1
         # Salió el dato real de IPC o empleo: lo comparo con lo esperado.

@@ -1305,7 +1305,13 @@ function pintarEventos(){
   const links=[[url,salio?'Ver resultado':'Dónde va a salir']];if(k==='fed'&&!salio)links.push(['https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html','Qué se espera']);
   return evFila(e.fecha+e.nombre+(e.original||''),`${esHoy&&!salio?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${salio?' · ya salió':''}`,e.nombre,cif.join(' · '),`<p>${esc(e.que)}</p>`,links,pasado&&!real)});
  const inv=e=>`https://es.investing.com/equities/${e==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings`;
- const res=(A.resultados||[]).map(r=>evFila('res'+r.empresa,`${esc(r.cuando)} (estimado)`,'Resultados de '+r.empresa,'','<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>',[[inv(r.empresa),'Ver esperado y resultado']],false));
+ const u2=v=>'US$ '+nf(v,2),mil=v=>'US$ '+nf(v/1e9,1)+' mil millones',vs=(r,e)=>r>e?'<b class="up">más que lo esperado</b>':r<e?'<b class="dn">menos que lo esperado</b>':'<b>igual a lo esperado</b>';
+ const res=(A.resultados||[]).map(r=>{const c=[],hs=v=>v!=null&&fin(+v),lejos=r.fecha&&new Date(r.fecha)-Date.now()>21*864e5;
+  if(hs(r.real))c.push(`salió <b style="color:var(--tx)">${u2(r.real)}</b>${hs(r.esp)?' · '+vs(r.real,r.esp):''}`);
+  if(hs(r.esp))c.push(`esperado <b>${u2(r.esp)}</b>`);if(r.ant&&hs(r.ant.real))c.push(`anterior ${u2(r.ant.real)}`);
+  const cu=r.fecha?new Date(r.fecha+'T12:00:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+({amc:' · después del cierre',bmo:' · antes de la apertura'}[r.hora]||'')+(hs(r.real)?' · ya salió':lejos?' (a confirmar)':''):`${esc(r.cuando)} (estimado)`;
+  const ven=hs(r.v_real)?`<p>Ventas: ${mil(r.v_real)}${hs(r.v_esp)?` (esperado ${mil(r.v_esp)}) · ${vs(r.v_real,r.v_esp)}`:''}</p>`:hs(r.v_esp)?`<p>Ventas esperadas: ${mil(r.v_esp)}</p>`:'';
+  return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],false)});
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
