@@ -152,6 +152,9 @@ details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.ca
 .sl{margin:2px 0 14px}
 .sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px}
 .sl .h b{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.s1b{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.s1b.lk{color:var(--ac);font-size:13px;padding:5px 0}.s1b.lk::after{content:' ▾'}.s1b.lk[aria-expanded=true]::after{content:' ▴'}
+.s1i{margin:6px 0 0 6px;padding:8px 0 8px 12px;border-left:2px solid var(--bd)}.s1i .h{font-size:14px}.s1i .h b{color:var(--tx);font-size:14px}.s1i .h .mu{font-size:13px;white-space:nowrap}
+.s1f{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mu)}.s1f label{white-space:nowrap}.s1f .pctIn{width:4.4em;font-size:16px}.s1f .pr{width:6.2em}
 .sl .e{font-size:12px;color:var(--fa);margin-top:-1px}
 input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
@@ -323,7 +326,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 
   <div id="p1">
-    <div class="exp">Mové las barras o elegí un caso: qué pasa si cambian los precios o el dólar.</div>
+    <div class="exp">Mové las barras o tocá una categoría para elegir cada inversión, en % o por precio.</div>
     <div class="chips" id="escenarios"></div>
     <div id="sl1"></div>
     <div class="result">
@@ -908,26 +911,58 @@ const ESC=[['Caída fuerte de todo',{conservador:-5,consolidadas:-30,crecimiento
  ['El cripto se duplica',{conservador:0,consolidadas:0,crecimiento:0,cripto:100,dolar:0}],['Volver a hoy',{conservador:0,consolidadas:0,crecimiento:0,cripto:0,dolar:0}]];
 function slider(id,k,label,mn,mx,st,val,exp,dot){return `<div class="sl" data-k="${k}"><div class="h"><span>${dot?dotC(k)+' ':''}${label}</span><b id="${id}v_${k}"></b></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${val}" id="${id}_${k}" aria-label="${label.replace(/<[^>]*>/g,'').replace(/"/g,'')}">${exp?`<div class="e">${exp}</div>`:''}</div>`}
 let SL1_SIG='';
+/* Cambio por inversión: SI[clave]={v:% de cambio, p:precio elegido, c:moneda del precio}. Sin nada elegido, vale el % de su categoría. */
+let SI=LS('simI')||{},ABR1=new Set();
+const RNG1={conservador:[-30,30],consolidadas:[-60,100],crecimiento:[-70,150],cripto:[-80,200]};
+const actDe=id=>ACTS.find(a=>a.keys.includes(id)),claveI=x=>x.cat+'|'+(actDe(x.id)||{s:x.id}).s; // NVDA y rNVDA son la misma acción: se mueven juntas
+function gruposI(it,cat){const o={};it.filter(x=>x.cat===cat&&!x.caja).forEach(x=>{const k=claveI(x);(o[k]=o[k]||{k,n:(actDe(x.id)||{}).n||esc(x.n),xs:[]}).xs.push(x)});return Object.values(o)}
+function refI(g){ // precio de hoy: el de Wall Street si es una acción de afuera
+ const x=g.xs[0],a=actDe(x.id),r=a&&pxReal(a);if(r&&r.v>0)return{v:r.v,c:'US$ '};
+ const m=x.pos.m,u=m.cedLike&&USP[m.sym];if(u&&u.c>0)return{v:u.c,c:'US$ '};
+ return x.pos.px&&x.pos.px.precio>0?{v:x.pos.px.precio,c:m.cur==='USD'?'US$ ':'$ '}:null}
+const pctI=x=>{const o=SI[claveI(x)];return o&&fin(o.v)?o.v:(S[x.cat]||0)},decP=v=>v>=1000?0:v>=1?2:6;
+function precioTxt(s,ref){let v=parseNum(s);if(fin(v)&&/^\D*\d{1,3},\d{3}\D*$/.test(s)&&v*100<ref)v*=1000;return v} // "48,900" también vale como 48.900
+function armarI(it,cat){
+ const el=$('s1d_'+cat);if(!el)return;const gs=gruposI(it,cat);
+ el.innerHTML=gs.map((g,i)=>`<div class="s1i sl" data-i="${i}"><div class="h"><b>${g.n}</b><span class="mu num"></span></div><input type="range" min="${RNG1[cat][0]}" max="${RNG1[cat][1]}" step="1" aria-label="Cuánto cambia ${g.n}"><div class="s1f"><label>Cambia <input class="pctIn pc" inputmode="text" autocomplete="off" aria-label="Cambio en % de ${g.n}"> %</label><label class="lp">o a <span></span><input class="pctIn pr" inputmode="decimal" autocomplete="off" aria-label="Precio de ${g.n}"></label></div></div>`).join('');
+ el.querySelectorAll('.s1i').forEach((d,i)=>{const k=gs[i].k,pon=v=>{SI[k]={v:Math.max(-100,Math.min(10000,v))};sim1()};
+  d.querySelector('[type=range]').oninput=e=>pon(+e.target.value);
+  d.querySelector('.pc').oninput=e=>{const v=parseNum(e.target.value.replace('%','').replace('−','-'));if(fin(v)&&e.target.value.trim())pon(v)};
+  d.querySelector('.pr').oninput=e=>{const g=gruposI(itemsCache,cat).find(g=>g.k===k),r=g&&refI(g);if(!r)return;const p=precioTxt(e.target.value,r.v);if(fin(p)&&p>0){SI[k]={p,c:r.c,v:(p/r.v-1)*100};sim1()}};
+  d.querySelectorAll('.pctIn').forEach(n=>{n.onfocus=()=>n.select();n.onblur=()=>sim1();n.onkeydown=e=>{if(e.key==='Enter')n.blur()}})})}
+function verI(cat){ABR1.has(cat)?ABR1.delete(cat):ABR1.add(cat);sincro1()}
+function sincro1(){ // pone las barras y los casilleros al día, sin pisar lo que estás escribiendo
+ const it=itemsCache,val=(n,v)=>{if(n&&document.activeElement!==n)n.value=v};
+ RIESGO.forEach(cat=>{const b=$('s1_'+cat);if(!b)return;const xs=it.filter(x=>x.cat===cat&&!x.caja),T=total(xs),gs=gruposI(it,cat),propio=gs.some(g=>SI[g.k]),av=propio&&T?xs.reduce((s,x)=>s+x.usd*pctI(x),0)/T:S[cat];
+  if(document.activeElement!==b||propio)b.value=av;$('s1v_'+cat).innerHTML=`${propio&&gs.length>1?'<span class="sm mu">promedio</span> ':''}<span class="${cls(av)}">${pct(av,propio?1:0)}</span>`;
+  const el=$('s1d_'+cat),ab=ABR1.has(cat);el.hidden=!ab;b.closest('.sl').querySelectorAll('.s1b').forEach(n=>n.setAttribute('aria-expanded',ab));
+  el.querySelectorAll('.s1i').forEach((d,i)=>{const g=gs[i];if(!g)return;const r=refI(g),o=SI[g.k],v=pctI(g.xs[0]),pr=d.querySelector('.pr');
+   val(d.querySelector('[type=range]'),v);val(d.querySelector('.pc'),(v>0?'+':'')+nf(v,Math.abs(v-Math.round(v))<.05?0:1));
+   d.querySelector('.lp').hidden=!r;d.querySelector('.h .mu').textContent=r?'hoy '+r.c+nf(r.v,decP(r.v)):'';
+   if(r){d.querySelector('.lp span').textContent=r.c;const p=o&&o.p&&o.c===r.c?o.p:r.v*(1+v/100);val(pr,nf(p,decP(p)))}})})}
 function armar1(it){
  const g=porCat(it),keys=RIESGO.filter(c=>g[c]>0),sig=keys.map(k=>k+':'+it.filter(x=>x.cat===k).map(x=>x.n).join(',')).join('|');
  if(sig===SL1_SIG&&$('sl1').children.length)return;SL1_SIG=sig;
  $('escenarios').innerHTML=ESC.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
- $('escenarios').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(S,ESC[+b.dataset.i][1]);[...keys,'dolar'].forEach(k=>$('s1_'+k).value=S[k]);sim1()});
- const rng={conservador:[-30,30],consolidadas:[-60,100],crecimiento:[-70,150],cripto:[-80,200]};
- $('sl1').innerHTML=keys.map(k=>slider('s1',k,CAT[k].n,rng[k][0],rng[k][1],1,S[k],'Cuánto suben o bajan: '+esc(it.filter(x=>x.cat===k).map(x=>x.n).join(', ')),true)).join('')+
+ const borrarI=k=>Object.keys(SI).forEach(q=>{if(!k||q.startsWith(k+'|'))delete SI[q]});
+ $('escenarios').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(S,ESC[+b.dataset.i][1]);borrarI();$('s1_dolar').value=S.dolar;sim1()});
+ $('sl1').innerHTML=keys.map(k=>slider('s1',k,`<button class="s1b" onclick="verI('${k}')">${CAT[k].n}</button>`,RNG1[k][0],RNG1[k][1],1,S[k],`<button class="s1b lk" onclick="verI('${k}')">Elegir por inversión: en % o por precio</button><div id="s1d_${k}" hidden></div>`,true)).join('')+
   slider('s1','dolar','Dólar (cuántos pesos cuesta)',-30,100,1,S.dolar,'Si sube, lo que tenés en pesos vale menos en dólares. Los CEDEARs suben en pesos, pero en dólares quedan igual.',false);
- [...keys,'dolar'].forEach(k=>$('s1_'+k).oninput=e=>{S[k]=+e.target.value;sim1()});
+ keys.forEach(k=>armarI(it,k));
+ [...keys,'dolar'].forEach(k=>$('s1_'+k).oninput=e=>{S[k]=+e.target.value;if(k!=='dolar')borrarI(k);sim1()});
 }
 function multItem(x){ // cuánto cambia el valor en dólares
  const d=1+S.dolar/100;
  if(x.caja)return x.caja.cur==='ARS'?1/d:1;
- const m=x.pos.m,s=1+(S[x.cat]||0)/100;
+ const m=x.pos.m,s=1+pctI(x)/100;
  return m.cur==='USD'||m.cedLike?s:s/d;
 }
 function sim1(){
- SV('sim5',S);
- [...RIESGO,'dolar'].forEach(k=>{const e=$('s1v_'+k);if(e)e.innerHTML=`<span class="${cls(S[k])}">${pct(S[k],0)}</span>`});
- const it=itemsCache;if(!it.length)return;
+ const it=itemsCache;
+ RIESGO.forEach(c=>gruposI(it,c).forEach(g=>{const o=SI[g.k],r=o&&o.p&&refI(g);if(r&&r.c===o.c)o.v=(o.p/r.v-1)*100})); // el precio elegido queda fijo aunque se mueva el de hoy
+ SV('sim5',S);SV('simI',SI);
+ const eD=$('s1v_dolar');if(eD)eD.innerHTML=`<span class="${cls(S.dolar)}">${pct(S.dolar,0)}</span>`;
+ sincro1();if(!it.length)return;
  const hoy=porCat(it),nu={};CATS.forEach(c=>nu[c.id]=0);it.forEach(x=>nu[x.cat]+=x.usd*multItem(x));
  const t0=total(it),t1=CATS.reduce((s,c)=>s+nu[c.id],0),M0=mep(),M1=M0?M0*(1+S.dolar/100):null;
  const v0=MON==='ARS'?t0*M0:t0,v1=MON==='ARS'?t1*M1:t1,d=v1-v0;
