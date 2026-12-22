@@ -717,6 +717,7 @@ def agenda(prev, errors):
                             "esperado": x.get("forecast") or "", "anterior": x.get("previous") or ""})
             a["eventos"] = out
             a["eventos_t"] = now.isoformat(timespec="seconds")
+            a["_ff"] = [x for x in ev if x.get("country") == "USD"]
 
     # Inflación argentina: fecha oficial del calendario del INDEC (mes actual y el que viene).
     if _viejo(a, "indec_t", 12, now):
@@ -789,7 +790,70 @@ def agenda(prev, errors):
                 break
     a["resultados"] = res
     a.pop("resultados_t", None)
+    seguimiento(a, now, errors)
     return a
+
+
+# ---------- Los 4 datos que sigo: fecha, expectativa del mercado y resultado real ----------
+# Fechas oficiales de la BLS para 2027 (bls.gov/schedule/2027, actualizado el 9/11/2026). Hora: 8:30 de Nueva York.
+BLS_2027 = {
+    "cpi": [("2027-01-13", "2026-12"), ("2027-02-11", "2027-01"), ("2027-03-10", "2027-02"), ("2027-04-13", "2027-03"),
+            ("2027-05-12", "2027-04"), ("2027-06-10", "2027-05"), ("2027-07-14", "2027-06"), ("2027-08-11", "2027-07"),
+            ("2027-09-14", "2027-08"), ("2027-10-14", "2027-09"), ("2027-11-10", "2027-10"), ("2027-12-10", "2027-11")],
+    "nfp": [("2027-01-08", "2026-12"), ("2027-02-05", "2027-01"), ("2027-03-05", "2027-02"), ("2027-04-02", "2027-03"),
+            ("2027-05-07", "2027-04"), ("2027-06-04", "2027-05"), ("2027-07-02", "2027-06"), ("2027-08-06", "2027-07"),
+            ("2027-09-03", "2027-08"), ("2027-10-08", "2027-09"), ("2027-11-05", "2027-10"), ("2027-12-03", "2027-11")],
+}
+FF_TITULO = {"cpi": r"^CPI m/m$", "nfp": r"^Non-Farm Employment Change$"}
+
+
+def _bls_serie(sid, errors):
+    j = safe(lambda: get_json(f"https://api.bls.gov/publicAPI/v2/timeseries/data/{sid}"), errors, "datos de la BLS")
+    try:
+        d = j["Results"]["series"][0]["data"]
+        return {f"{x['year']}-{x['period'][1:]}": float(x["value"]) for x in d
+                if x["period"].startswith("M") and x["period"] != "M13" and re.fullmatch(r"-?[\d.]+", x.get("value", ""))}  # meses sin dato vienen con "-"
+    except Exception:
+        return None
+
+
+def seguimiento(a, now, errors):
+    s = dict(a.get("seg") or {})
+    esp = dict(s.get("esperados") or {})
+    # 1) Expectativas: ForexFactory las publica la semana del dato. Las guardo para compararlas después con el real.
+    for x in a.get("_ff") or []:
+        for k, rx in FF_TITULO.items():
+            if re.search(rx, x.get("title", "")) and x.get("forecast"):
+                esp[f"{k}:{x['date'][:10]}"] = x["forecast"]
+    s["esperados"] = esp
+    # 2) Resultados reales (API oficial de la BLS). Cada 6 h; el día del dato, cada 30 min.
+    hoy = now.date().isoformat()
+    dia_dato = any(f == hoy for v in BLS_2027.values() for f, _ in v)
+    if _viejo(s, "bls_t", 0.5 if dia_dato else 6, now):
+        cpi = _bls_serie("CUSR0000SA0", errors)
+        nfp = _bls_serie("CES0000000001", errors)
+        if cpi:
+            s["cpi"] = {m: round((v / cpi[_mes_ant(m)] - 1) * 100, 1) for m, v in cpi.items() if _mes_ant(m) in cpi}
+        if nfp:
+            s["nfp"] = {m: int(round(v - nfp[_mes_ant(m)])) for m, v in nfp.items() if _mes_ant(m) in nfp}
+        s["bls_t"] = now.isoformat(timespec="seconds")
+    # 3) Tasa de la Fed (Reserva Federal de Nueva York)
+    if _viejo(s, "fed_t", 6, now):
+        r = safe(lambda: get_json("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json"), errors, "tasa de la Fed")
+        try:
+            x = r["refRates"][0]
+            s["tasa"] = {"desde": x["targetRateFrom"], "hasta": x["targetRateTo"], "fecha": x["effectiveDate"]}
+        except Exception:
+            pass
+        s["fed_t"] = now.isoformat(timespec="seconds")
+    s["fechas"] = BLS_2027
+    a["seg"] = s
+    a.pop("_ff", None)
+
+
+def _mes_ant(m):
+    y, mm = int(m[:4]), int(m[5:])
+    return f"{y - 1}-12" if mm == 1 else f"{y}-{mm - 1:02d}"
 
 
 MESES_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]

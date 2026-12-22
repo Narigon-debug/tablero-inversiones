@@ -63,6 +63,7 @@ section[id],details[id]{scroll-margin-top:10px}
 .stats.claves{grid-template-columns:1fr 1fr}.stat.clave .v{font-size:17px}.stat.clave .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
 .stats.mini{gap:6px;margin-top:8px}.stats.mini .stat{padding:7px 10px;border-radius:11px;background:transparent}.stats.mini .stat .v{font-size:14px}.stats.mini .stat .l{font-size:11.5px}
 @media(max-width:640px){.stats.claves{grid-template-columns:1fr}.stats.mini{grid-template-columns:1fr 1fr 1fr}.stats.mini .stat .l span{font-size:11px}.stats.mini .info{display:none}}
+.alert.ok{border-color:rgba(53,201,138,.5);background:rgba(53,201,138,.1);color:var(--tx)}
 .plan{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;font-size:13.5px;margin-top:10px}
 .plan .x{background:none;border:0;color:var(--fa);cursor:pointer;font-size:14px}
 .mcorto{display:none}
@@ -79,6 +80,7 @@ section.card>h2,section.card>.cab h2,section.card>.row h2,details.card>summary h
 .nmeta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;margin-top:6px}.nmeta .tag{margin:0}
 .nexp{font-size:13.5px}.nexp p{margin:6px 0 0;line-height:1.5}
 /* Agenda compacta */
+.segg{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin-top:4px}
 .ev{padding:10px 0;border-bottom:1px solid var(--bd)}.ev:last-child{border-bottom:0}.evf{font-size:12px;color:var(--mu);margin-bottom:2px}.ev .aprende p{margin:5px 0 0;line-height:1.5}
 /* Calendarios legibles */
 details.cals{margin-top:12px;background:rgba(8,11,15,.45);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
@@ -218,6 +220,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="sm mu num" id="totalOtra"></div>
   <div class="split" id="invSplit"></div>
   <div class="sm num" id="invTxt"></div>
+  <div id="metasAviso"></div>
   <div class="stats claves">
     <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Cuánto riesgo tengo?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kRiesgo">—</div><div class="s" id="kRiesgoS"></div><div class="e">Sale de cómo se movieron de verdad, día a día, las inversiones que tenés hoy durante el último año. "Un mes malo" es el resultado que solo fue peor en 1 de cada 20 meses (percentil 5 de los resultados a 21 días hábiles). "Peor caída" es la mayor baja desde un máximo hasta un mínimo en ese año. No predice el futuro: muestra cuánto se mueve lo que tenés. No cuenta el efectivo.</div></div>
     <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Estoy donde quiero?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kObj">—</div><div class="s" id="kObjS"></div><div class="e">Qué tan lejos está tu reparto de tu objetivo: el % de tu plata que tendrías que mover para llegar. Tu objetivo lo armás en Simulador → ¿Y si reparto distinto? Si cargaste compras planeadas, te muestro cómo quedarías con ellas.</div></div>
@@ -351,6 +354,9 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="exp">Qué mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
   <div id="mercados"></div>
   <div id="fng" style="margin-top:12px"></div>
+  <h3>Los 4 datos que sigo</h3>
+  <div class="sm mu ayuda">Para cada uno: cuándo sale, qué espera el mercado y qué salió de verdad. Lo que mueve el precio no es el dato en sí, sino la diferencia con lo esperado. Fuentes: fechas y datos reales de la BLS (oficina de estadísticas de EE.UU.), tasa de la Reserva Federal de Nueva York, expectativas de ForexFactory (aparecen la semana del dato).</div>
+  <div id="seg4"></div>
   <h3>Datos y fechas que pueden mover tus inversiones</h3>
   <div class="sm mu ayuda">Inflación, empleo y tasas de EE.UU., la inflación argentina y los resultados de Google y Nvidia, en hora de Argentina. A esa hora el precio puede moverse fuerte: conviene no apurarse. <b>Dato</b> = ya publicado; <b>Expectativa</b> = lo que espera el mercado.</div>
   <div id="eventos" style="margin-top:6px"></div>
@@ -631,7 +637,7 @@ function porCat(it){const g={};CATS.forEach(c=>g[c.id]=0);it.forEach(x=>g[x.cat]
 const total=it=>it.reduce((s,x)=>s+x.usd,0);
 
 /* ================= Moneda ================= */
-let OCULTO=LS('oculto')===true,SOLOINV=LS('soloInv')===true;
+let OCULTO=LS('oculto')===true,SOLOINV=false; // arranca siempre mostrando todo (con la liquidez)
 // "Solo invertido": saca el efectivo de toda la app (totales, porcentajes, gráficos y simuladores). No borra nada.
 function objV(){if(!ST.obj)return null;if(!SOLOINV)return ST.obj;const s=RIESGO.reduce((a,c)=>a+(ST.obj[c]||0),0),o={liquidez:0};if(!s){CATS.forEach(c=>o[c.id]=0);return o}
  let acc=0,mx=RIESGO[0];RIESGO.forEach(c=>{o[c]=Math.round((ST.obj[c]||0)/s*100);acc+=o[c];if(o[c]>o[mx])mx=c});o[mx]+=100-acc;return o}
@@ -750,7 +756,12 @@ function riesgoReal(it){if(!SER||!SER.porItem)return null;const pos=it.filter(x=
  return{mes:r[Math.floor(r.length*0.05)],dd,inv,sinHist:pos.filter(x=>sh.has(x.pos.m.n)).map(x=>x.pos.m.n)}}
 function planGrupos(g0){const g={...g0};(ST.plan||[]).forEach(p=>{const c=catDe(p.k);g[c]+=p.usd;if(p.pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-p.usd)});return g}
 function distObj(g){const o=objV();if(!o)return null;const t=CATS.reduce((s,c)=>s+g[c.id],0);if(!t)return null;let d=0;const dif=CATS.map(c=>{const a=g[c.id]/t*100;d+=Math.abs(a-o[c.id]);return{c,a,o:o[c.id],x:a-o[c.id]}});return{d:d/2,dif}}
-function pintarClaves(P,it){
+function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=ACTS.filter(a=>{const m=ST.metas[a.s],r=pxReal(a);return m&&r&&r.v<=m});
+ el.innerHTML=ok.map(a=>`<div class="alert ok" onclick="selPx('${a.s}')" style="cursor:pointer">🎯 <b>${a.n}</b> llegó a tu objetivo de compra: US$ ${nf(pxReal(a).v,2)} (tu objetivo: US$ ${nf(ST.metas[a.s],2)})</div>`).join('');
+ const k=ok.map(a=>a.s+':'+ST.metas[a.s]).join(','),prev=LS('metasAvisadas')||'';
+ if(k&&k!==prev&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('🎯 Llegó a tu objetivo de compra',{body:ok.map(a=>a.n).join(', ')})}catch(e){}}
+ SV('metasAvisadas',k)}
+function pintarClaves(P,it){pintarMetas();
  const g0=porCat(it),hayPlan=(ST.plan||[]).length,gp=planGrupos(g0),Rk=riesgoReal(it);
  if(!Rk){$('kRiesgo').innerHTML='<span class="mu" style="font-size:14px">Calculando…</span>';$('kRiesgoS').textContent='Necesito el historial de precios del último año.'}
  else{$('kRiesgo').innerHTML=`<span class="dn">${moneyS(Rk.mes*Rk.inv)}</span> <span class="sm dn">${pct(Rk.mes*100)}</span>`;
@@ -1245,7 +1256,24 @@ function pintarFNG(){
  <div class="objbar" style="height:8px;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div>
  ${sem!=null?`<div class="xs fa">Hace una semana: ${sem}</div>`:''}<div class="sm mu ayuda">De 0 (miedo, todos venden asustados) a 100 (codicia, todos compran entusiasmados). Cuando hay miedo extremo, algunos lo ven como oportunidad para comprar de a poco. Cuando hay codicia extrema, como señal de cuidado. No es una señal de compra o venta por sí sola.</div>`;
 }
-function pintarEventos(){
+function pintarSeg(){const el=$('seg4');if(!el)return;const A=(D&&D.agenda)||{},S=A.seg;if(!S){el.innerHTML='<div class="sm mu">Cargando…</div>';return}
+ const hoy=hoyISO(),MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mN=m=>MES[+m.slice(5)-1]+' '+m.slice(0,4);
+ const hora=f=>{const d=new Date(f+'T12:00:00Z'),y=d.getUTCFullYear(),dom=(mes,n)=>{const x=new Date(Date.UTC(y,mes,1));x.setUTCDate(1+(7-x.getUTCDay())%7+7*(n-1));return x},ver=d>=dom(2,2)&&d<dom(10,1);return ver?'9:30 h':'10:30 h'};
+ const fF=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+ const num=s=>{if(s==null||s==='')return null;const m=String(s).replace(',','.').match(/-?[\d.]+/);if(!m)return null;return /k/i.test(s)?+m[0]:+m[0]};
+ const fila=(nom,prox,esp,ult,ayuda)=>`<div class="ev"><b>${nom}</b><div class="segg"><span class="mu">Próximo</span><span>${prox}</span><span class="mu">Esperado</span><span>${esp}</span><span class="mu">Último real</span><span>${ult}</span></div>${ayuda?`<details class="aprende xs"><summary>Qué es</summary><p>${ayuda}</p></details>`:''}</div>`;
+ const dato=(k,nom,fmt,ayuda,comp)=>{const L=(S.fechas||{})[k]||[],px=L.find(([f])=>f>=hoy),serie=S[k]||{},ult=Object.keys(serie).sort().pop();
+  const espP=px&&S.esperados&&S.esperados[k+':'+px[0]],relU=ult&&L.find(([,m])=>m===ult),espU=relU&&S.esperados&&S.esperados[k+':'+relU[0]];
+  let u=ult?`<b>${fmt(serie[ult])}</b> <span class="fa">(${mN(ult)})</span>`:'—';
+  if(ult&&espU!=null){const e=num(espU),r=serie[ult];if(e!=null)u+=` · esperado ${esc(espU)} → <b class="${comp(r,e)}">${r>e?'salió más alto':r<e?'salió más bajo':'igual a lo esperado'}</b>`}
+  return fila(nom,px?`${fF(px[0])} · ${hora(px[0])} <span class="fa">(datos de ${mN(px[1])})</span>`:'—',espP?`<b>${esc(espP)}</b>`:'<span class="fa">aparece la semana del dato</span>',u,ayuda)};
+ const fed=(A.fed||[]).find(e=>e.fecha.slice(0,10)>=hoy),T=S.tasa;
+ el.innerHTML=dato('cpi','Inflación de EE.UU. (IPC / CPI)',v=>`${v>0?'+':''}${nf(v,1)}% en el mes`,'Cuánto subieron los precios en el mes. Si sale más alta de lo esperado, la Fed tiende a no bajar la tasa y suelen bajar las acciones y el Bitcoin.',(r,e)=>r>e?'dn':r<e?'up':'')
+  +dato('nfp','Empleo de EE.UU. (Nonfarm Payrolls)',v=>`${v>0?'+':''}${nf(v,0)} mil empleos`,'Cuántos empleos se crearon en el mes fuera del campo. Mucho empleo = economía fuerte, pero puede frenar las bajas de tasa; muy poco asusta por recesión.','')
+  +fila('Decisión de tasas de la Fed (FOMC)',fed?`${fFecha(fed.fecha.slice(0,10))} · ${new Date(fed.fecha).toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})} h`:'—','<a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">Ver qué espera el mercado (CME FedWatch)</a>',T?`Tasa actual <b>${nf(T.desde,2)}–${nf(T.hasta,2)}%</b>`:'—','La Reserva Federal decide la tasa base del dólar. Si baja, suele ayudar a acciones y Bitcoin; si sube o no baja cuando se esperaba, suele pesar.')
+  +(A.resultados||[]).map(r=>fila(`Resultados de ${esc(r.empresa)}`,`${esc(r.cuando)} <span class="fa">(estimado)</span>`,`<a href="https://es.investing.com/equities/${r.empresa==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings" target="_blank" rel="noopener" style="color:var(--ac)">Ver en Investing</a>`,`<a href="https://es.investing.com/equities/${r.empresa==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings" target="_blank" rel="noopener" style="color:var(--ac)">Ver en Investing</a>`,'Cada 3 meses la empresa publica cuánto vendió y ganó. El precio reacciona a si ganó más o menos de lo que el mercado esperaba (ganancia por acción e ingresos).')).join('');
+}
+function pintarEventos(){pintarSeg();
  const A=(D&&D.agenda)||{},ev=[...(A.eventos||[]),...(A.indec||[]),...(A.fed||[]).filter(f=>!(A.eventos||[]).some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))].sort((a,b)=>a.fecha<b.fecha?-1:1).filter((e,i,arr)=>!arr.slice(0,i).some(x=>x.fecha===e.fecha&&x.nombre===e.nombre));
  const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now();
  const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy;
@@ -1298,17 +1326,18 @@ function armarAyudas(){
  });
 }
 function plegar(s,cerrar,inicio){s.classList.toggle('cerrada',cerrar);if(!inicio)SV('pl_'+s.id,cerrar);if(!cerrar&&!inicio)pintarTodo()}
-function toggleSoloInv(){SOLOINV=!SOLOINV;SV('soloInv',SOLOINV);TG=null;if($('s3_liquidez'))armar3();armarSerie();pintarTodo()}
+function toggleSoloInv(){SOLOINV=!SOLOINV;TG=null;if($('s3_liquidez'))armar3();armarSerie();pintarTodo()}
 function toggleOculto(){OCULTO=!OCULTO;SV('oculto',OCULTO);pintarTodo()}
 function pintarTodo(){
- document.body.classList.toggle('oculto',OCULTO);document.body.classList.toggle('soloinv',SOLOINV);$('soloInv').classList.toggle('on',SOLOINV);$('soloInv').setAttribute('aria-pressed',SOLOINV);$('lblTotal').textContent=SOLOINV?'Lo que tengo invertido (sin efectivo)':'Todo lo que tengo hoy';$('ojo').textContent=OCULTO?'🙈':'👁';$('ojo').title=OCULTO?'Mostrar los montos':'Ocultar los montos';
+ document.body.classList.toggle('oculto',OCULTO);document.body.classList.toggle('soloinv',SOLOINV);$('soloInv').classList.toggle('on',SOLOINV);$('soloInv').setAttribute('aria-pressed',SOLOINV);$('lblTotal').innerHTML=SOLOINV?'Solo lo invertido · <a href="#" onclick="toggleSoloInv();return false" style="color:var(--ac)">ver todo con la liquidez</a>':'Todo lo que tengo hoy';$('ojo').textContent=OCULTO?'🙈':'👁';$('ojo').title=OCULTO?'Mostrar los montos':'Ocultar los montos';
  $('mUSD').classList.toggle('on',MON==='USD');$('mARS').classList.toggle('on',MON==='ARS');
  pintarSetup();document.querySelectorAll('.needData').forEach(e=>e.hidden=!tieneDatos());
- if(!D)return;
  const P=posiciones(),it=items(P);itemsCache=it;
- fotoMensual(P,items(P,true));pintarHist();pintarResumen(P,it);pintarReparto(it);pintarRend(P);pintarEvo();armar1(it);sim1();
- if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4();
- pintarTabla(P);pintarDolares();pintarPD();pintarTg();pintarNoticias();pintarEstado();pintarMercados();pintarFNG();pintarEventos();
+ // cada parte por separado: si una falla, el resto de la página sigue andando
+ const S=f=>{try{f()}catch(e){console.error('Falló una parte de la página:',e)}};
+ S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
+ S(()=>{if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4()});
+ S(()=>pintarTabla(P));S(pintarEstado);S(pintarMercados);S(pintarFNG);if(D){S(pintarDolares);S(pintarPD);S(pintarTg);S(pintarNoticias);S(pintarEventos)} // estas necesitan data.json
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a> · <a href="como-esta-hecha.html" style="color:var(--ac)">🛠 Cómo está hecha</a>`;
 }
 async function cargarHistNecesarios(){

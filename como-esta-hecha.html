@@ -365,6 +365,15 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Pesos o dólares:</b> comparación de cada CEDEAR en pesos contra su versión en dólares.</li>
 <li><b>Orden por importancia:</b> puntaje para que una noticia grande nunca quede última.</li>
 <li><b>Análisis dirigido:</b> los textos nombran la empresa, la cifra, el banco y la persona. La IA quedó preparada y en pausa, con topes de gasto.</li>
+<li><b>Los 4 datos que sigo</b> (agenda): IPC de EE.UU., empleo (Nonfarm Payrolls), decisión de tasas de la Fed y resultados de Nvidia y Google.
+ Para cada uno se muestra la próxima fecha, la expectativa y el último resultado real.
+ <b>Fechas de IPC y empleo:</b> calendario oficial de la BLS 2027, cargado a mano (bls.gov/schedule/2027, versión del 9/11/2026), a las 8:30 de Nueva York (10:30 en Argentina, o 9:30 con horario de verano de EE.UU.).
+ <b>Reales:</b> API pública de la BLS. IPC desestacionalizado (CUSR0000SA0), variación mensual; empleos no agrícolas (CES0000000001), cambio mensual en miles. Se consulta cada 6 h, y cada 30 min el día del dato.
+ <b>Expectativas:</b> el pronóstico de ForexFactory, que aparece la semana del dato y se guarda para compararlo con el real ("salió más alto o más bajo de lo esperado").
+ <b>Fed:</b> fecha del calendario oficial; la tasa actual sale de la Reserva Federal de Nueva York. La expectativa no tiene fuente gratuita: se linkea a CME FedWatch.
+ <b>Resultados de empresas:</b> el período es estimado. La expectativa y el resultado se linkean a Investing, porque no hay fuente gratuita sin disfrazarse de navegador.</li>
+<li><b>Objetivo de compra:</b> cuando el precio llega al objetivo, aparece un aviso verde arriba del resumen. Si el navegador tiene permiso de notificaciones, también avisa mientras la página está abierta. Los objetivos no se suben a ningún servidor, así que no llegan por Telegram.</li>
+<li><b>Modo "Solo invertido":</b> ya no se recuerda; la app siempre arranca mostrando todo, con la liquidez. Cada parte de la página se dibuja por separado: si una falla, el resto sigue andando.</li>
 <li><b>Resumen pensado para invertir (en dólares):</b> dos preguntas, con la explicación detrás de la ⓘ.
  <b>¿Cuánto riesgo tengo?</b> Sale de los precios reales del último año (unos 252 días hábiles) de lo que tenés hoy, sin efectivo: se arma la serie diaria de su valor y se calculan los resultados de todas las ventanas de 21 días hábiles (un mes). "Un mes malo" es el percentil 5 (solo 1 de cada 20 meses fue peor). "Peor caída" es la mayor baja de un máximo a un mínimo en el año. Los activos sin historial cuentan como quietos, y se avisa.
  <b>¿Estoy donde quiero?</b> La distancia a tu reparto objetivo: la mitad de la suma de las diferencias de %, o sea el % de la plata que habría que mover; dice qué sobra y qué falta.
