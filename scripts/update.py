@@ -731,7 +731,8 @@ def agenda(prev, errors):
             a["_ff"] = [x for x in ev if x.get("country") == "USD"]
 
     # Inflación argentina: fecha oficial del calendario del INDEC (mes actual y el que viene).
-    if _viejo(a, "indec_t", 12, now):
+    espera_ar = any(not e.get("real") and timedelta(0) <= now - datetime.fromisoformat(e["fecha"]) < timedelta(days=3) for e in a.get("indec") or [])
+    if _viejo(a, "indec_t", 0.4 if espera_ar else 12, now):
         ar_now = now.astimezone(timezone(timedelta(hours=-3)))
         out, ok = [], False
         for k in (0, 1):
@@ -755,7 +756,14 @@ def agenda(prev, errors):
             infl = safe(lambda: get_json("https://api.argentinadatos.com/v1/finanzas/indices/inflacion"), errors, "inflación anterior")
             if infl:
                 for e in out:
-                    e["anterior"] = f"{infl[-1]['valor']}%".replace(".", ",")
+                    mes = re.search(r"\((\w+)\)", e["nombre"])
+                    f = datetime.fromisoformat(e["fecha"])
+                    n = MESES.index(mes.group(1)) + 1 if mes and mes.group(1) in MESES else 0
+                    ref = f"{f.year - (n > f.month)}-{n:02d}"
+                    ya = infl[-1]["fecha"][:7] == ref and f <= now
+                    if ya:
+                        e["real"] = f"{infl[-1]['valor']}%".replace(".", ",")
+                    e["anterior"] = f"{infl[-2 if ya else -1]['valor']}%".replace(".", ",")
             a["indec"] = sorted({e["fecha"]: e for e in out}.values(), key=lambda e: e["fecha"])
             a["indec_t"] = now.isoformat(timespec="seconds")
 
@@ -802,7 +810,78 @@ def agenda(prev, errors):
     a["resultados"] = res
     a.pop("resultados_t", None)
     seguimiento(a, now, errors)
+    resultados_reales(a, now, errors)
     return a
+
+
+# Cuánto dio cada dato: FRED (Reserva Federal de St. Louis). Serie y cómo leerla:
+# var = cambio % contra el período anterior; anual = contra 12 meses antes; nivel = tal cual; dif = diferencia.
+FRED_SERIES = [
+    (r"^Core PCE Price Index m/m", "PCEPILFE", "var", "%"),
+    (r"^PCE Price Index m/m", "PCEPI", "var", "%"),
+    (r"GDP q/q", "A191RL1Q225SBEA", "nivel", "%"),
+    (r"^Core PPI m/m", "PPIFES", "var", "%"),
+    (r"^PPI m/m", "PPIFIS", "var", "%"),
+    (r"^Core Retail Sales m/m", "RSFSXMV", "var", "%"),
+    (r"^Retail Sales m/m", "RSAFS", "var", "%"),
+    (r"^Core CPI m/m", "CPILFESL", "var", "%"),
+    (r"^CPI m/m", "CPIAUCSL", "var", "%"),
+    (r"^Core CPI y/y", "CPILFENS", "anual", "%"),
+    (r"^CPI y/y", "CPIAUCNS", "anual", "%"),
+    (r"^Unemployment Rate", "UNRATE", "nivel", "%"),
+    (r"^Average Hourly Earnings m/m", "CES0500000003", "var", "%"),
+    (r"^Non-Farm Employment Change", "PAYEMS", "dif", "K"),
+    (r"^Unemployment Claims", "ICSA", "miles", "K"),
+    (r"^JOLTS Job Openings", "JTSJOL", "millones", "M"),
+]
+
+
+def fred_dato(serie, modo, desde, errors):
+    """Último valor de la serie, solo si FRED la actualizó después de `desde` (si no, todavía es el dato viejo)."""
+    pag = safe(lambda: get(f"https://fred.stlouisfed.org/series/{serie}").decode("utf-8", "replace"), errors, f"FRED {serie}")
+    m = re.search(r'title="([A-Z][a-z]{2} \d{1,2}, \d{4} \d{1,2}:\d{2} [AP]M) (C[SD]T)"', pag or "")
+    if not m:
+        return None
+    act = datetime.strptime(m.group(1), "%b %d, %Y %I:%M %p").replace(tzinfo=timezone(timedelta(hours=-6 if m.group(2) == "CST" else -5)))
+    if act < desde:
+        return None
+    ini = (desde - timedelta(days=500)).date().isoformat()
+    csv = safe(lambda: get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}&cosd={ini}").decode("utf-8"), errors, f"FRED {serie}")
+    try:
+        filas = [x.split(",") for x in (csv or "").strip().splitlines()[1:]]
+        d = {f: float(v) for f, v in filas if re.fullmatch(r"-?[\d.]+", v)}
+        fs = sorted(d)
+        u = fs[-1]
+        if modo == "var":
+            x = round((d[u] / d[fs[-2]] - 1) * 100, 1)
+        elif modo == "anual":
+            x = round((d[u] / d[f"{int(u[:4]) - 1}{u[4:]}"] - 1) * 100, 1)
+        elif modo == "dif":
+            x = round(d[u] - d[fs[-2]])
+        else:
+            x = {"nivel": round(d[u], 1), "miles": round(d[u] / 1000), "millones": round(d[u] / 1000, 2)}[modo]
+        return x + 0  # evita -0.0
+    except Exception as e:
+        errors.append(f"FRED {serie}: {e}")
+        return None
+
+
+def resultados_reales(a, now, errors):
+    """Para cada dato que ya salió (últimos 4 días), busca cuánto dio. Lo guarda una sola vez."""
+    rs = {k: v for k, v in (a.get("reales") or {}).items() if k[:10] >= (now - timedelta(days=10)).date().isoformat()}
+    pend = []
+    for e in a.get("eventos") or []:
+        f = datetime.fromisoformat(e["fecha"])
+        s = next((x for x in FRED_SERIES if re.search(x[0], e.get("original") or "")), None)
+        if s and f"{e['fecha']}|{e['original']}" not in rs and now - timedelta(days=4) < f <= now:
+            pend.append((e, f, s))
+    if pend and _viejo(a, "reales_t", 0.15, now):
+        for e, f, (_, serie, modo, unidad) in pend:
+            x = fred_dato(serie, modo, f, errors)
+            if x is not None:
+                rs[f"{e['fecha']}|{e['original']}"] = f"{0.0 if x == 0 else x}{unidad}" if unidad == "%" else f"{x}{unidad}"
+        a["reales_t"] = now.isoformat(timespec="seconds")
+    a["reales"] = rs
 
 
 # ---------- Los 4 datos que sigo: fecha, expectativa del mercado y resultado real ----------

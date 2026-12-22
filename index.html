@@ -65,7 +65,9 @@ section[id],details[id]{scroll-margin-top:10px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 /* Resumen para invertir */
 .stats.claves{grid-template-columns:1fr}
-#eventos details.aprende,#pd details.aprende{display:none}.verAyuda #eventos details.aprende,.verAyuda #pd details.aprende{display:block}#eventos .ev{padding:7px 0}
+#pd details.aprende{display:none}.verAyuda #pd details.aprende{display:block}#eventos .ev{padding:0}
+#eventos .ev>summary{list-style:none;cursor:pointer;padding:9px 24px 9px 0;position:relative;margin:0;color:inherit;font-size:inherit;font-weight:400}#eventos .ev>summary::-webkit-details-marker{display:none}#eventos .ev>summary::before{content:none}#eventos .ev>summary::after{content:'▾';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--fa);font-size:12px}#eventos .ev[open]>summary::after{content:'▴';color:var(--ac)}
+.evm{padding:0 0 12px;font-size:13.5px;color:var(--mu);line-height:1.4}.evm p{margin:0 0 9px}.evb{display:flex;gap:8px;flex-wrap:wrap}.evb a{background:rgba(90,169,255,.14);color:#8cc4ff;border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;text-decoration:none}
 .stat.sel{border-color:var(--ac);background:rgba(90,169,255,.12)!important}.fle{font-style:normal;color:var(--fa);font-size:11px}.stat.sel .fle{transform:rotate(180deg);color:var(--ac)}
 .dt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(50px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.dt:first-of-type{margin-top:8px}.dbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.05)}.dbar i{position:absolute;top:0;bottom:0;border-radius:4px}.dv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pdt th{font:600 11.5px system-ui,sans-serif;color:var(--mu);text-align:left;padding:4px 0}.pdt td{padding:8px 0;border-top:1px solid var(--bd)}
@@ -123,7 +125,7 @@ body.soloinv .sl[data-k="liquidez"],body.soloinv #invSplit,body.soloinv #invTxt,
 details.alertas{margin-bottom:12px}details.alertas>summary{display:flex;align-items:center;gap:8px;margin:0}
 details.alertas>summary::after{content:'ver';margin-left:auto;font-size:12px;color:var(--wa);opacity:.8}details.alertas[open]>summary::after{content:'ocultar'}
 details.alertas[open]>summary{margin-bottom:6px}details.alertas .alert{margin:0 0 6px 0;background:transparent}
-.mkts{display:flex;gap:6px;flex-wrap:wrap}.mkts span{display:inline-flex;align-items:center;gap:6px;background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:99px;padding:4px 11px;font-size:13px}
+.mkts{display:flex;gap:6px;flex-wrap:wrap}.mkts>span{display:inline-flex;align-items:center;gap:6px;background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:99px;padding:4px 11px;font-size:13px}
 .mkts .ab{color:var(--ok)}.mkts .ce{color:var(--fa)}
 details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.cals[open]>summary{margin-bottom:6px}
 .pctIn{width:3.6em;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:3px 6px;font:inherit;font-weight:700;text-align:right;margin-right:2px}.pctIn:focus{outline:none;border-color:var(--ac)}
@@ -1267,6 +1269,11 @@ function pintarFNG(){
  const v=+FNG[0].value,sem=FNG[7]?+FNG[7].value:null,col=v<25?'var(--ko)':v<45?'#ff9f6b':v<56?'var(--mu)':v<75?'#8fd694':'var(--ok)';
  $('fng').innerHTML=`<div class="row" style="align-items:center;gap:10px"><span class="sm mu" style="white-space:nowrap">Humor cripto</span><div class="objbar" style="flex:1;height:6px;margin:0;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div><b style="color:${col};white-space:nowrap">${v} · ${FNG_ES[FNG[0].value_classification]||FNG[0].value_classification}</b>${sem!=null?`<span class="xs fa" title="hace una semana">(${sem})</span>`:''}</div>`;
 }
+// Dónde se publica cada dato (fuente oficial)
+const FUENTE_EV=[[/PCE/,'https://www.bea.gov/data/personal-consumption-expenditures-price-index-excluding-food-and-energy'],[/GDP/,'https://www.bea.gov/data/gdp/gross-domestic-product'],[/CPI/,'https://www.bls.gov/news.release/cpi.nr0.htm'],[/PPI/,'https://www.bls.gov/news.release/ppi.nr0.htm'],[/Unemployment Claims/,'https://www.dol.gov/ui/data.pdf'],[/Non-Farm|Unemployment Rate|Hourly/,'https://www.bls.gov/news.release/empsit.nr0.htm'],[/JOLTS/,'https://www.bls.gov/news.release/jolts.nr0.htm'],[/Retail/,'https://www.census.gov/retail/sales.html'],[/ISM/,'https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/'],[/Consumer Sentiment/,'https://www.sca.isr.umich.edu/'],[/Consumer Confidence/,'https://www.conference-board.org/topics/consumer-confidence'],[/FOMC|Fed/,'https://www.federalreserve.gov/newsevents/pressreleases.htm']];
+const EVAB=new Set(); // filas abiertas: siguen abiertas cuando se refrescan los precios
+function evTog(d){d.open?EVAB.add(d.dataset.k):EVAB.delete(d.dataset.k)}
+const evFila=(k,fecha,nom,cif,que,links,tenue)=>`<details class="ev" data-k="${esc(k)}" ontoggle="evTog(this)"${EVAB.has(k)?' open':''}${tenue?' style="opacity:.5"':''}><summary><div class="evf">${fecha}</div><b>${esc(nom)}</b>${cif?`<div class="xs mu">${cif}</div>`:''}</summary><div class="evm">${que}<div class="evb">${links.map(([u,x])=>`<a href="${u}" target="_blank" rel="noopener">${x} →</a>`).join('')}</div></div></details>`;
 function pintarEventos(){
  const A=(D&&D.agenda)||{},S=A.seg||{},F=S.fechas||{},hoyD=hoyISO();
  // IPC y empleo: próxima fecha oficial de la BLS (8:30 de Nueva York), aunque todavía no esté en el calendario de la semana
@@ -1280,18 +1287,20 @@ function pintarEventos(){
  const fmt={cpi:v=>`${v>0?'+':''}${nf(v,1)}%`,nfp:v=>`${v>0?'+':''}${nf(v,0)} mil`};
  const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy,k=tipo(e);
   const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
-  const que=[esc(e.que),e.aprende?esc(e.aprende):''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
-  let cif=[];
-  if(k==='cpi'||k==='nfp'){const fd=e.fecha.slice(0,10),ref=((F[k]||[]).find(([x])=>x===fd)||[])[1],esp=e.esperado||(S.esperados||{})[k+':'+fd]||'',serie=S[k]||{},real=ref!=null?serie[ref]:null,ult=Object.keys(serie).sort().pop();
-   
-   if(esp)cif.push(`esperado <b>${esc(esp)}</b>`);
-   if(real!=null){const en=num(esp);cif.push(`salió <b>${fmt[k](real)}</b>`+(en!=null?` → <b class="${k==='cpi'?(real>en?'dn':real<en?'up':''):''}">${real>en?'más alto':real<en?'más bajo':'igual'} que lo esperado</b>`:''))}
-   else if(ult)cif.push(`anterior ${fmt[k](serie[ult])}`)}
-  else{if(e.esperado)cif.push(`esperado <b>${esc(e.esperado)}</b>`);if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`)}
-  if(k==='fed'&&S.tasa)cif.push(`hoy <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b> · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">esperado</a>`);
-  return `<div class="ev" style="${pasado?'opacity:.5':''}"><div class="evf">${esHoy&&!pasado?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${pasado?' · ya salió':''}</div><b>${esc(e.nombre)}</b>${cif.length?`<div class="xs mu">${cif.join(' · ')}</div>`:''}<details class="aprende xs"><summary>Qué es</summary>${que}</details></div>`});
+  const fd=e.fecha.slice(0,10),ref=((F[k]||[]).find(([x])=>x===fd)||[])[1],serie=S[k]||{},ult=Object.keys(serie).sort().pop();
+  const esp=e.esperado||(S.esperados||{})[k+':'+fd]||'',bls=ref!=null&&serie[ref]!=null?serie[ref]:null;
+  // cuánto dio: BLS (IPC y empleo), FRED (el resto de EE.UU.) o INDEC
+  const real=bls!=null?fmt[k](bls):e.real||(A.reales||{})[e.fecha+'|'+e.original]||'',salio=pasado||!!real,cif=[];
+  if(real){const r=bls!=null?bls:num(real),en=esp?num(esp):null,infl=/CPI|PCE|PPI/.test(e.original||'')||k==='cpi';
+   cif.push(`salió <b style="color:var(--tx)">${esc(real)}</b>`+(en!=null&&r!=null?` · <b class="${infl?(r>en?'dn':r<en?'up':''):''}">${r>en?'más alto que':r<en?'más bajo que':'igual a'} lo esperado</b>`:''))}
+  if(esp)cif.push(`esperado <b>${esc(esp)}</b>`);
+  if(k==='fed'){if(S.tasa)cif.push(`${S.tasa.fecha>fd?'quedó en':'hoy'} <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b>`)}
+  else if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`);else if(!real&&ult)cif.push(`anterior ${fmt[k](serie[ult])}`);
+  const url=e.pais==='AR'?'https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31':(FUENTE_EV.find(([rx])=>rx.test(e.original||({cpi:'CPI',nfp:'Non-Farm'})[k]||''))||[0,'https://es.investing.com/economic-calendar/'])[1];
+  const links=[[url,salio?'Ver resultado':'Dónde va a salir']];if(k==='fed'&&!salio)links.push(['https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html','Qué se espera']);
+  return evFila(e.fecha+e.nombre+(e.original||''),`${esHoy&&!salio?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${salio?' · ya salió':''}`,e.nombre,cif.join(' · '),`<p>${esc(e.que)}</p>`,links,pasado&&!real)});
  const inv=e=>`https://es.investing.com/equities/${e==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings`;
- const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} (estimado)</div><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu"><a href="${inv(r.empresa)}" target="_blank" rel="noopener" style="color:var(--ac)">esperado y real</a></div><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
+ const res=(A.resultados||[]).map(r=>evFila('res'+r.empresa,`${esc(r.cuando)} (estimado)`,'Resultados de '+r.empresa,'','<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>',[[inv(r.empresa),'Ver esperado y resultado']],false));
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
