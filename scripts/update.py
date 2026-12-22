@@ -49,8 +49,8 @@ HOT = re.compile(
 
 # Qué precios vigilar para los avisos: clave -> (nombre, moneda)
 WATCH = {
-    "GOOGL": ("Google CEDEAR", "$"),
-    "NVDA": ("Nvidia CEDEAR", "$"),
+    "GOOGL": ("Google (CEDEAR)", "US$"),
+    "NVDA": ("Nvidia (CEDEAR)", "US$"),
     "rNVDA": ("Token rNVDA (Bitget)", "US$"),
     "BTC": ("Bitcoin", "US$"),
     "mep": ("Dólar MEP", "$"),
@@ -601,7 +601,22 @@ def value_of(p, key):
         v = p["fx"].get(key)
         return v and not v.get("viejo") and v.get("venta")
     v = p["assets"].get(key)
-    return v and not v.get("viejo") and v.get("precio")
+    x = v and not v.get("viejo") and v.get("precio")
+    if x and v.get("moneda") == "ARS":  # CEDEARs: todo en dólares, al MEP
+        mep = (p["fx"].get("mep") or {}).get("venta")
+        return x / mep if mep else None
+    return x
+
+
+def num(n, d=0):
+    """Número corto a la argentina: 45.605 · 6,19."""
+    if abs(n) < 100:
+        d = max(d, 2)
+    return f"{n:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def signo(x, d=1):
+    return f"{x:+.{d}f}".replace(".", ",")
 
 
 def fmt(n):
@@ -1049,74 +1064,55 @@ def ia_analizar(items, state, errors):
 
 
 def linea_noticia(i):
-    """🟠 Argentina · título (fuente) + por qué importa + link."""
+    """Corta: título, por qué te importa (1 línea) y link."""
     em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
-    cab = f"{em} {i.get('grupo') or 'Noticia'}" + (f" · {IMPACTO[i['impacto']]}" if i.get("impacto") in IMPACTO else "") 
-    tipo = "⏭ Expectativa (todavía no pasó)" if i.get("anticipa") else "📰 Dato (ya pasó o se publicó)"
-    quien = "Análisis del tablero hecho con IA" if i.get("ia") else "Análisis del tablero"
-    pq = f"\n   💭 {quien} (no es parte de la noticia): {i['por_que']}" if i.get("por_que") else ""
-    orig = f"\n   (Traducción automática. Original: {i['titulo_en']})" if i.get("titulo_en") else ""
-    if i.get("aprende"):
-        pq += f"\n   📚 Para entender: {i['aprende']}"
-    return f"{cab}\n{tipo}: {i['titulo']} ({i['fuente']}){orig}{pq}\n   {i['link']}\n"
+    imp = {"+": " 🟢", "-": " 🔻"}.get(i.get("impacto"), "")
+    pre = "⏭ " if i.get("anticipa") else ""
+    pq = f"\n   💭 {i['por_que']}" if i.get("por_que") else ""
+    return f"{em}{imp} {pre}{i['titulo']}{pq}\n   {i['link']}"
 
 
 def armar_resumen(p, a, noticias, ahora_ar, turno):
-    """Un solo mensaje con precios, datos de EE.UU. que vienen y noticias importantes juntadas."""
+    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 5 noticias."""
     ar = timezone(timedelta(hours=-3))
     icono = {"8:30": "☀️", "9": "☀️", "13": "🕐", "16": "🕓"}.get(turno, "🗞")
-    L = [f"{icono} Resumen de las {turno} h", ""]
-
-    def var(v):
-        x = v.get("var_dia")
-        return f" ({x:+.1f}% hoy)".replace(".", ",") if isinstance(x, (int, float)) else ""
     pr = []
-    for k, nom, cur in (("GOOGL", "Google", "$"), ("NVDA", "Nvidia", "$"), ("BTC", "Bitcoin", "US$")):
-        v = p["assets"].get(k)
-        if v and v.get("precio"):
-            pr.append(f"• {nom}: {cur} {fmt(v['precio'])}{var(v)}")
+    for k, nom in (("BTC", "BTC"), ("NVDA", "NVDA"), ("GOOGL", "GOOGL")):
+        v, x = value_of(p, k), (p["assets"].get(k) or {}).get("var_dia")
+        if v:
+            pr.append(f"{nom} US$ {num(v)}" + (f" ({signo(x)}%)" if isinstance(x, (int, float)) else ""))
     mep = (p["fx"].get("mep") or {}).get("venta")
     if mep:
-        pr.append(f"• Dólar MEP: $ {fmt(mep)}")
-    if pr:
-        L += ["Precios ahora:"] + pr + [""]
+        pr.append(f"MEP $ {num(mep)}")
+    L = [f"{icono} {turno} h", " · ".join(pr), ""]
 
-    hoy, man = [], []
+    ev = []
     for e in todos_eventos(a):
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        extra = f" (se espera {e['esperado']})" if e.get("esperado") else (f" (el anterior fue {e['anterior']})" if e.get("anterior") else "")
+        esp = f" · esperado {e['esperado']}" if e.get("esperado") else ""
         if f.date() == ahora_ar.date() and f >= ahora_ar - timedelta(minutes=30):
-            hoy.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
+            ev.append(f"📅 Hoy {f:%H:%M} · {e['nombre']}{esp}")
         elif turno == "16" and f.date() == ahora_ar.date() + timedelta(days=1):
-            man.append(f"• {f:%H:%M} · {e['nombre']}{extra}")
-    if hoy:
-        L += ["📅 Datos que salen hoy (fecha confirmada):"] + hoy + [""]
-    if man:
-        L += ["📅 Mañana (fecha confirmada):"] + man + [""]
-
+            ev.append(f"📅 Mañana {f:%H:%M} · {e['nombre']}{esp}")
     if turno in ("9", "8:30"):
         hoy_s = ahora_ar.date().isoformat()
-        for r in a.get("resultados") or []:
-            if r["desde"] <= hoy_s <= r["hasta"]:
-                L += [f"📅 {r['empresa']} suele presentar resultados por estos días ({r['cuando']}). Fecha estimada: confirmala en el calendario de resultados. Ese día el precio puede moverse fuerte.", ""]
+        ev += [f"📅 {r['empresa']} presenta resultados por estos días (estimado)" for r in a.get("resultados") or [] if r["desde"] <= hoy_s <= r["hasta"]]
+    if ev:
+        L += ev + [""]
 
     if noticias:
-        L.append("Noticias desde el último resumen:")
-        # Una sola noticia por tema (mismo análisis): el resto queda en la página.
         elegidas, temas = [], set()
         for i in sorted(noticias, key=lambda i: -(i.get("nivel") or 1)):
             if i.get("por_que") in temas:
                 continue
             temas.add(i.get("por_que"))
             elegidas.append(i)
-        for i in elegidas[:5]:
-            L.append(linea_noticia(i))
+        L += [linea_noticia(i) + "\n" for i in elegidas[:5]]
         if len(noticias) > 5:
-            L.append(f"(y {len(noticias) - 5} más en la página)")
-        L.append("")
-    elif not hoy and not man:
-        L += ["Sin noticias importantes desde el último resumen.", ""]
-    L.append("Ver todo: https://narigon-debug.github.io/tablero-inversiones/")
+            L.append(f"+{len(noticias) - 5} en la app")
+    elif not ev:
+        L.append("Sin noticias importantes.")
+    L.append("👉 https://narigon-debug.github.io/tablero-inversiones/")
     return "\n".join(L)
 
 
@@ -1137,7 +1133,7 @@ def main():
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
     if tg_on and not state.get("tg_ok"):
-        if telegram(f"✅ Tablero de inversiones conectado. Te aviso al instante si un precio se mueve ±{ALERT_PCT:g}%, las noticias críticas al momento, y el resto en un resumen a las 9, 13 y 16 h (fines de semana, 8:30 h).", errors):
+        if telegram(f"✅ Conectado. Te aviso: precios ±{ALERT_PCT:g}%, noticias críticas, datos de EE.UU. antes y cuando salen, y un resumen a las 9, 13 y 16 h.", errors):
             state["tg_ok"] = True
 
     # Avisos de precio: ±ALERT_PCT desde el último aviso.
@@ -1145,18 +1141,17 @@ def main():
         val = value_of(p, key)
         if not val:
             continue
-        base = state["base"].get(key)
+        bases = state.setdefault("base_usd", {})  # en dólares (antes era en pesos)
+        base = bases.get(key)
         if not base:
-            state["base"][key] = val
+            bases[key] = val
             continue
         ch = (val / base - 1) * 100
         if abs(ch) >= ALERT_PCT:
             arrow = "📈" if ch > 0 else "📉"
-            pc = f"{ch:+.1f}".replace(".", ",")
-            msg = (f"{arrow} {label}: {pc}% desde el último aviso\n"
-                   f"Ahora {cur} {fmt(val)} (antes {cur} {fmt(base)})")
+            msg = f"{arrow} {label} {signo(ch)}% · {cur} {num(val)}\n   antes {cur} {num(base)}"
             if not tg_on or telegram(msg, errors):
-                state["base"][key] = val
+                bases[key] = val
                 sent += tg_on
 
     # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
@@ -1178,7 +1173,7 @@ def main():
     queda = []
     for i in pend:
         if tg_on and i.get("nivel") == 3 and not i.get("enviada") and state["criticas_n"] < 4:
-            if telegram("🔴 NOTICIA CRÍTICA\n" + linea_noticia(i), errors):
+            if telegram(linea_noticia(i), errors):
                 state["criticas_n"] += 1
                 sent += 1
                 continue
@@ -1209,17 +1204,8 @@ def main():
             if clave_ev in avisados or not (ahora_utc <= f <= ahora_utc + timedelta(hours=2)):
                 continue
             hora = f.astimezone(timezone(timedelta(hours=-3))).strftime("%H:%M")
-            L = [f"⏰ Hoy a las {hora} h: {e['nombre']}", "", e["que"]]
-            if e.get("aprende"):
-                L += ["", "📚 Para entender: " + e["aprende"]]
-            datos = []
-            if e.get("esperado"):
-                datos.append(f"Expectativa: se espera {e['esperado']}")
-            if e.get("anterior"):
-                datos.append(f"Dato anterior: {e['anterior']}")
-            if datos:
-                L += [""] + datos
-            L += ["", "A esa hora el precio puede moverse fuerte para cualquier lado: si pensabas comprar o vender, puede convenir esperar a ver el dato."]
+            datos = " · ".join(x for x in (f"esperado {e['esperado']}" if e.get("esperado") else "", f"anterior {e['anterior']}" if e.get("anterior") else "") if x)
+            L = [f"⏰ {hora} h · {e['nombre']}"] + ([datos] if datos else []) + ["Puede mover fuerte el precio: si ibas a operar, mejor esperar el dato."]
             if telegram("\n".join(L), errors):
                 avisados.add(clave_ev)
                 sent += 1
@@ -1228,8 +1214,31 @@ def main():
         for r in ag.get("resultados") or []:
             clave_r = "res " + r["empresa"] + " " + r["desde"]
             if r["desde"] == hoy_s and clave_r not in avisados and ahora_ar.hour >= 9:
-                if telegram(f"📅 Empieza el período en que {r['empresa']} suele presentar resultados ({r['cuando']}).\n\n📚 Para entender: {CONCEPTO['resultados']}\n\nLa fecha exacta es estimada: confirmala en https://es.investing.com/earnings-calendar/", errors):
+                if telegram(f"📅 {r['empresa']} presenta resultados por estos días (estimado)\nEse día el precio se mueve fuerte. Fecha exacta: https://es.investing.com/earnings-calendar/", errors):
                     avisados.add(clave_r)
+                    sent += 1
+        # Salió el dato real de IPC o empleo: lo comparo con lo esperado.
+        seg = ag.get("seg") or {}
+        for k, nom, unidad in (("cpi", "Inflación EE.UU.", "%"), ("nfp", "Empleo EE.UU.", " mil")):
+            for fecha, mes in (seg.get("fechas") or {}).get(k, []):
+                clave_d = f"real {k} {fecha}"
+                real = (seg.get(k) or {}).get(mes)
+                if fecha != hoy_s or real is None or clave_d in avisados:
+                    continue
+                esp = (seg.get("esperados") or {}).get(f"{k}:{fecha}")
+                L = [f"📊 {nom}: salió {signo(real, 1 if k == 'cpi' else 0)}{unidad}"]
+                try:
+                    en = float(re.search(r"-?[\d.]+", esp.replace(",", ".")).group())
+                    if k == "cpi":
+                        L[0] += f" · esperado {esp}"
+                        L.append("🔻 Más alta de lo esperado: suele pesar en acciones y BTC" if real > en else "🟢 Más baja de lo esperado: suele ayudar a acciones y BTC" if real < en else "Igual a lo esperado")
+                    else:
+                        L[0] += f" · esperado {esp}"
+                        L.append("Más empleo de lo esperado" if real > en else "Menos empleo de lo esperado" if real < en else "Igual a lo esperado")
+                except Exception:
+                    pass
+                if telegram("\n".join(L), errors):
+                    avisados.add(clave_d)
                     sent += 1
     state["ev_avisados"] = sorted(avisados)[-100:]
 

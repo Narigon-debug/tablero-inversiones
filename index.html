@@ -65,6 +65,9 @@ section[id],details[id]{scroll-margin-top:10px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 /* Resumen para invertir */
 .stats.claves{grid-template-columns:1fr}
+#eventos details.aprende,#pd details.aprende{display:none}.verAyuda #eventos details.aprende,.verAyuda #pd details.aprende{display:block}#eventos .ev{padding:7px 0}
+.pdt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.pdt th{font:600 11.5px system-ui,sans-serif;color:var(--mu);text-align:left;padding:4px 0}.pdt td{padding:8px 0;border-top:1px solid var(--bd)}
+.pdc{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}.pdc.ars{background:rgba(90,169,255,.15);color:#8cc4ff}.pdc.usd{background:rgba(53,201,138,.15);color:var(--ok)}.pdc.igual{background:rgba(255,255,255,.06);color:var(--mu)}
 .irsim{margin-top:8px;background:var(--ac);color:#06121f;border:0;border-radius:99px;padding:6px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}.stat.clave .v{font-size:17px}.stat.clave .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
 .stats.mini{gap:6px;margin-top:8px}.stats.mini .stat{padding:7px 10px;border-radius:11px;background:transparent}.stats.mini .stat .v{font-size:14px}.stats.mini .stat .l{font-size:11.5px}
 @media(max-width:640px){.stats.claves{grid-template-columns:1fr}.stats.mini{grid-template-columns:1fr 1fr 1fr}.stats.mini .stat .l span{font-size:11px}.stats.mini .info{display:none}}
@@ -274,6 +277,36 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 5. SIMULADOR -->
+
+<!-- 5a. PESOS O DÓLARES -->
+<section class="card needData plegable" id="pdCard" data-def="cerrada" hidden>
+  <div class="row cab"><h2>¿Pesos o dólares?</h2><span class="sp"></span><span class="sm mu">para operar tus CEDEARs</span></div>
+  <div id="pd"></div>
+</section>
+
+<!-- 5b. AGENDA -->
+<div class="zona"><span>📰</span>Agenda y noticias</div>
+<section class="card plegable" id="agendaCard">
+  <div class="row cab"><h2>Qué está pasando y qué viene</h2></div>
+  <div class="xs mu ayuda">Verde = abierto. Humor cripto: de 0 (miedo, todos venden) a 100 (codicia, todos compran); no es señal de compra o venta por sí solo. Próximos datos en hora Argentina: ese día el precio puede moverse fuerte, y lo que importa es si el dato sale mejor o peor que lo esperado.</div>
+  <div id="mercados"></div>
+  <div id="fng" style="margin-top:10px"></div>
+  <h3 style="margin-top:14px">Próximos datos</h3>
+  <div id="eventos"></div>
+  <div class="xs mu" style="margin-top:10px">📅 <a href="https://es.investing.com/economic-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">Calendario económico</a> · <a href="https://es.investing.com/earnings-calendar/" target="_blank" rel="noopener" style="color:var(--ac)">Resultados</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener" style="color:var(--ac)">Fed</a> · <a href="https://www.indec.gob.ar/indec/web/Calendario-Fecha-0" target="_blank" rel="noopener" style="color:var(--ac)">INDEC</a></div>
+</section>
+
+<!-- 6. NOTICIAS -->
+<section class="card news plegable" id="secNews">
+  <div class="row cab"><h2>Noticias</h2><span class="sp"></span>
+    <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
+  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
+  <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
+  <ul id="news" style="padding:0;margin:0"></ul>
+  <div id="newsMas" style="text-align:center;margin-top:8px"></div>
+</section>
+
+<!-- 7. MIS INVERSIONES -->
 <section class="card needData plegable" id="simulador">
   <div class="row cab"><h2>🧪 Simulador</h2></div>
   <div class="exp" style="margin-bottom:8px">Para probar ideas. No cambia tus datos.</div>
@@ -343,42 +376,6 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 </section>
 
-<!-- 5a. PESOS O DÓLARES -->
-<section class="card needData plegable" id="pdCard" data-def="cerrada" hidden>
-  <div class="row cab"><h2>¿Pesos o dólares?</h2><span class="sp"></span><span class="sm mu">Dónde conviene operar tus CEDEARs</span></div>
-  <div class="exp">Cada CEDEAR se compra y vende en pesos o en dólares: es la misma inversión. Comparo las dos puntas de hoy con el dólar MEP.</div>
-  <div id="pd"></div>
-</section>
-
-<!-- 5b. AGENDA -->
-<div class="zona"><span>📰</span>Noticias y agenda</div>
-<section class="card plegable" id="agendaCard">
-  <div class="row cab"><h2>Qué está pasando y qué viene</h2></div>
-  <div class="exp">Qué mercados están abiertos, el humor del mercado cripto y los datos de la semana que pueden mover tus inversiones.</div>
-  <div id="mercados"></div>
-  <div id="fng" style="margin-top:12px"></div>
-  <h3>Datos y fechas que pueden mover tus inversiones</h3>
-  <div class="sm mu ayuda">Inflación, empleo y tasas de EE.UU., la inflación argentina y los resultados de Google y Nvidia, en hora de Argentina. A esa hora el precio puede moverse fuerte: conviene no apurarse. <b>Dato</b> = ya publicado; <b>Expectativa</b> = lo que espera el mercado.</div>
-  <div id="eventos" style="margin-top:6px"></div>
-  <details class="cals"><summary>📅 Calendarios completos</summary><div class="sm" style="line-height:1.7">
-   · <a href="https://es.investing.com/economic-calendar/" target="_blank" rel="noopener">Calendario económico (Investing)</a> <span class="mu">: inflación, empleo, tasas, datos de cada país, con día y hora. Filtrá por EE.UU. y Argentina y mirá los de 3 toros (los que más mueven).</span><br>
-   · <a href="https://es.investing.com/earnings-calendar/" target="_blank" rel="noopener">Calendario de resultados (Investing)</a> <span class="mu">: cuándo presentan sus números Google, Nvidia y otras empresas.</span><br>
-   · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Reuniones de la Fed (oficial)</a> <span class="mu">: las fechas en que se decide la tasa de EE.UU.</span><br>
-   · <a href="https://www.indec.gob.ar/indec/web/Calendario-Fecha-0" target="_blank" rel="noopener">Calendario del INDEC (oficial)</a> <span class="mu">: cuándo sale la inflación y otros datos de Argentina.</span>
-  </div></details>
-</section>
-
-<!-- 6. NOTICIAS -->
-<section class="card news plegable" id="secNews">
-  <div class="row cab"><h2>Noticias</h2><span class="sp"></span>
-    <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
-  <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
-  <ul id="news" style="padding:0;margin:0"></ul>
-  <div id="newsMas" style="text-align:center;margin-top:8px"></div>
-</section>
-
-<!-- 7. MIS INVERSIONES -->
 <div class="zona"><span>💼</span>Mis inversiones y ajustes</div>
 <details class="card" id="detTen">
   <summary class="row"><h2>Mis inversiones y efectivo</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
@@ -469,8 +466,8 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <nav class="nav" aria-label="Ir a">
  <a href="#secResumen" data-s="secResumen"><span>🏠</span>Resumen</a>
  <a href="#secReparto" data-s="secReparto"><span>🥧</span>Mi plata</a>
+ <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Agenda</a>
  <a href="#simulador" data-s="simulador"><span>🧪</span>Simulador</a>
- <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Noticias</a>
  <a href="#detTen" data-s="detTen" onclick="$('detTen').open=true"><span>💼</span>Mis inversiones</a>
 </nav>
 
@@ -1148,24 +1145,17 @@ function pintarPD(){
  const mep=FX.mep&&FX.mep.venta,syms=[...new Set(ST.ops.filter(o=>o.k.startsWith('cedear:')).map(o=>o.k.split(':')[1]))];
  const filas=syms.map(s=>{const d=parD(s);return d?{s,d,p:CEDP[s],u:CEDP[d]}:null}).filter(Boolean);
  $('pdCard').hidden=!(mep&&filas.length);if($('pdCard').hidden)return;
- const nom=s=>NAMES[s]||s,ok=v=>fin(v)&&v>0;
- const lado=(pes,usd,esCompra)=>{ // devuelve texto según la diferencia contra el MEP
-  if(!ok(pes)||!ok(usd))return null;const imp=pes/usd,dif=(imp/mep-1)*100,a=Math.abs(dif);
-  const igual=a<0.3,mejorPesos=esCompra?dif<0:dif>0;
-  return{imp,dif,txt:igual?'Da casi igual':(mejorPesos?'Mejor en pesos':'Mejor en dólares')+` (${nf(a,1)}%)`,cls:igual?'mu':'up'};
- };
- const spread=x=>ok(x.px_bid)&&ok(x.px_ask)?(x.px_ask/x.px_bid-1)*100:null;
- $('pd').innerHTML=filas.map(({s,d,p,u})=>{
-  const abierto=ok(p.px_ask)&&ok(u.px_ask)&&ok(p.px_bid)&&ok(u.px_bid);
-  const c=lado(abierto?p.px_ask:p.c,abierto?u.px_ask:u.c,true),v=lado(abierto?p.px_bid:p.c,abierto?u.px_bid:u.c,false);if(!c)return'';
-  const sp=spread(p),su=spread(u),liq=(u.v||0)<(p.v||0)/5?`<span class="dn">En dólares se opera poco</span>: puede costar más que te tomen la orden al precio que ves.`:'Los dos se operan bastante.';
-  return `<div style="padding:10px 0;border-top:1px solid var(--bd)"><b>${esc(nom(s))}</b> <span class="sm mu">${esc(s)} en pesos · ${esc(d)} en dólares</span>
-  <div class="row" style="gap:18px;margin-top:6px;flex-wrap:wrap">
-   <div><div class="sm mu">Si comprás</div><b class="${c.cls}">${c.txt}</b><div class="sm mu">Pagando en pesos, el dólar te sale $ ${nf(c.imp,0)} (MEP $ ${nf(mep,0)})</div></div>
-   ${v?`<div><div class="sm mu">Si vendés</div><b class="${v.cls}">${v.txt}</b><div class="sm mu">Cobrando en pesos, el dólar te queda $ ${nf(v.imp,0)}</div></div>`:''}
-  </div>
-  <div class="sm mu" style="margin-top:6px">Hoy se operaron ${nf(p.v||0,0)} en pesos y ${nf(u.v||0,0)} en dólares. ${liq}${sp!=null&&su!=null?` Diferencia entre el precio de compra y el de venta: ${nf(sp,1)}% en pesos y ${nf(su,1)}% en dólares (cuanto más chica, mejor).`:''}</div></div>`}).join('')+
-  `<div class="sm mu" style="margin-top:8px">${filas.some(f=>!(f.p.px_ask>0&&f.u.px_ask>0))?'La bolsa está cerrada: comparo con el último precio operado, que es solo de referencia. ':''}Diferencias menores a 0,3% no valen la pena: las comisiones se las comen. Se actualiza cada minuto.</div>`;
+ const ok=v=>fin(v)&&v>0;
+ // chip: qué moneda conviene y por cuánto (contra el MEP)
+ const chip=(pes,usd,compra)=>{if(!ok(pes)||!ok(usd))return'<span class="fa">—</span>';const dif=(pes/usd/mep-1)*100,a=Math.abs(dif);
+  if(a<0.3)return'<span class="pdc igual">Igual</span>';const pesos=compra?dif<0:dif>0;return`<span class="pdc ${pesos?'ars':'usd'}">${pesos?'Pesos':'Dólares'} <b>${nf(a,1)}%</b></span>`};
+ let cerr=false;
+ const rows=filas.map(({s,p,u})=>{const ab=ok(p.px_ask)&&ok(u.px_ask)&&ok(p.px_bid)&&ok(u.px_bid);if(!ab)cerr=true;
+  const poco=(u.v||0)<(p.v||0)/5;
+  return`<tr><td><b>${esc(NAMES[s]||s)}</b>${poco?' <span class="wa" title="En dólares se opera poco: puede costar que te tomen la orden">⚠</span>':''}</td><td>${chip(ab?p.px_ask:p.c,ab?u.px_ask:u.c,true)}</td><td>${chip(ab?p.px_bid:p.c,ab?u.px_bid:u.c,false)}</td></tr>`}).join('');
+ $('pd').innerHTML=`<table class="pdt"><tr><th></th><th>Para comprar</th><th>Para vender</th></tr>${rows}</table>
+ <div class="xs mu" style="margin-top:6px">${cerr?'Bolsa cerrada: último precio, solo referencia. ':''}<span class="wa">⚠</span> = en dólares se opera poco.</div>
+ <details class="aprende xs"><summary>Cómo leerlo</summary><p>Cada CEDEAR se puede operar en pesos o en dólares: es la misma acción. Comparo los dos precios con el dólar MEP y te marco cuál te conviene y por cuánto. "Igual" = menos de 0,3%, que se lo comen las comisiones.</p></details>`;
 }
 function pintarDolares(){
  const f=FX,rows=[['mep','MEP','El que comprás en la bolsa (IOL). Es el que usa el tablero.'],['ccl','CCL','Para mandar dólares afuera. Lo usan los CEDEARs.'],['blue','Blue','El de la calle, informal.'],['oficial','Oficial','El del banco.'],['cripto','Cripto','Comprando USDT o similares.'],['tarjeta','Tarjeta','Pagos en dólares con tarjeta.']];
@@ -1215,10 +1205,9 @@ function pintarMercados(){
  const hh=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
  const fila=(n,abierto,txt)=>`<span title="${txt}"><i class="dot" style="background:${abierto?'var(--ok)':'#4a5563'}"></i>${n} <b class="${abierto?'ab':'ce'}">${abierto?'abierto':'cerrado'}</b></span>`;
  const wsA=habil(ny.dia)&&ny.min>=570&&ny.min<960,byA=habil(ar.dia)&&ar.min>=660&&ar.min<1020;
- $('mercados').innerHTML='<div class="mkts">'+fila('Wall Street',wsA,`Acciones de EE.UU.: abre de lunes a viernes de ${hh(570+dif)} a ${hh(960+dif)}, hora Argentina.`)+
-  fila('Bolsa argentina',byA,'CEDEARs en IOL: de lunes a viernes de 11:00 a 17:00.')+
-  fila('Cripto',true,'Bitget: abierto siempre, las 24 horas.')+'</div>'+
-  `<div class="xs fa ayuda" style="margin-top:6px">Wall Street abre de lunes a viernes de ${hh(570+dif)} a ${hh(960+dif)} (hora Argentina) y mueve tus CEDEARs y el token rNVDA. La bolsa argentina, de 11:00 a 17:00: fuera de ese horario no podés operar CEDEARs. Cripto, siempre. No tiene en cuenta los feriados.</div>`;
+ $('mercados').innerHTML='<div class="mkts">'+fila(`Wall St <span class="fa">${hh(570+dif)}–${hh(960+dif)}</span>`,wsA,`Acciones de EE.UU.: abre de lunes a viernes de ${hh(570+dif)} a ${hh(960+dif)}, hora Argentina.`)+
+  fila('Bolsa AR <span class="fa">11–17</span>',byA,'CEDEARs en IOL: de lunes a viernes de 11:00 a 17:00.')+
+  fila('Cripto',true,'Bitget: abierto siempre, las 24 horas.')+'</div>';
 }
 const FNG_ES={'Extreme Fear':'Miedo extremo','Fear':'Miedo','Neutral':'Neutral','Greed':'Codicia','Extreme Greed':'Codicia extrema'};
 let FNG=null,EURUSD=null,USP={},PXSEL=null;
@@ -1251,9 +1240,7 @@ async function cargarFNG(){try{const j=await (await fetch('https://api.alternati
 function pintarFNG(){
  if(!FNG||!FNG.length){$('fng').innerHTML='';return}
  const v=+FNG[0].value,sem=FNG[7]?+FNG[7].value:null,col=v<25?'var(--ko)':v<45?'#ff9f6b':v<56?'var(--mu)':v<75?'#8fd694':'var(--ok)';
- $('fng').innerHTML=`<div class="row" style="align-items:baseline"><b>Humor del mercado cripto</b><span class="sp"></span><span style="font-size:18px;font-weight:700;color:${col}">${v} de 100 · ${FNG_ES[FNG[0].value_classification]||FNG[0].value_classification}</span></div>
- <div class="objbar" style="height:8px;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div>
- ${sem!=null?`<div class="xs fa">Hace una semana: ${sem}</div>`:''}<div class="sm mu ayuda">De 0 (miedo, todos venden asustados) a 100 (codicia, todos compran entusiasmados). Cuando hay miedo extremo, algunos lo ven como oportunidad para comprar de a poco. Cuando hay codicia extrema, como señal de cuidado. No es una señal de compra o venta por sí sola.</div>`;
+ $('fng').innerHTML=`<div class="row" style="align-items:center;gap:10px"><span class="sm mu" style="white-space:nowrap">Humor cripto</span><div class="objbar" style="flex:1;height:6px;margin:0;background:linear-gradient(90deg,#ff6b6b,#ff9f6b,#93a0b0,#8fd694,#35c98a)"><b style="left:calc(${v}% - 1px)"></b></div><b style="color:${col};white-space:nowrap">${v} · ${FNG_ES[FNG[0].value_classification]||FNG[0].value_classification}</b>${sem!=null?`<span class="xs fa" title="hace una semana">(${sem})</span>`:''}</div>`;
 }
 function pintarEventos(){
  const A=(D&&D.agenda)||{},S=A.seg||{},F=S.fechas||{},hoyD=hoyISO();
@@ -1271,15 +1258,15 @@ function pintarEventos(){
   const que=[esc(e.que),e.aprende?esc(e.aprende):''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
   let cif=[];
   if(k==='cpi'||k==='nfp'){const fd=e.fecha.slice(0,10),ref=((F[k]||[]).find(([x])=>x===fd)||[])[1],esp=e.esperado||(S.esperados||{})[k+':'+fd]||'',serie=S[k]||{},real=ref!=null?serie[ref]:null,ult=Object.keys(serie).sort().pop();
-   if(ref)cif.push(`datos de ${mN(ref)}`);
-   cif.push(esp?`se espera <b>${esc(esp)}</b>`:'<span class="fa">lo esperado aparece la semana del dato</span>');
+   
+   if(esp)cif.push(`esperado <b>${esc(esp)}</b>`);
    if(real!=null){const en=num(esp);cif.push(`salió <b>${fmt[k](real)}</b>`+(en!=null?` → <b class="${k==='cpi'?(real>en?'dn':real<en?'up':''):''}">${real>en?'más alto':real<en?'más bajo':'igual'} que lo esperado</b>`:''))}
-   else if(ult)cif.push(`último real ${fmt[k](serie[ult])} (${mN(ult)})`)}
-  else{if(e.esperado)cif.push(`se espera <b>${esc(e.esperado)}</b>`);if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`)}
-  if(k==='fed'&&S.tasa)cif.push(`tasa actual <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b> · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">qué espera el mercado</a>`);
+   else if(ult)cif.push(`anterior ${fmt[k](serie[ult])}`)}
+  else{if(e.esperado)cif.push(`esperado <b>${esc(e.esperado)}</b>`);if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`)}
+  if(k==='fed'&&S.tasa)cif.push(`hoy <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b> · <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener" style="color:var(--ac)">esperado</a>`);
   return `<div class="ev" style="${pasado?'opacity:.5':''}"><div class="evf">${esHoy&&!pasado?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${pasado?' · ya salió':''}</div><b>${esc(e.nombre)}</b>${cif.length?`<div class="xs mu">${cif.join(' · ')}</div>`:''}<details class="aprende xs"><summary>Qué es</summary>${que}</details></div>`});
  const inv=e=>`https://es.investing.com/equities/${e==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings`;
- const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} · fecha estimada</div><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu"><a href="${inv(r.empresa)}" target="_blank" rel="noopener" style="color:var(--ac)">Esperado y resultado real en Investing</a></div><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
+ const res=(A.resultados||[]).map(r=>`<div class="ev"><div class="evf">${esc(r.cuando)} (estimado)</div><b>Resultados de ${esc(r.empresa)}</b><div class="xs mu"><a href="${inv(r.empresa)}" target="_blank" rel="noopener" style="color:var(--ac)">esperado y real</a></div><details class="aprende xs"><summary>Qué es</summary><p>Ese día el precio suele moverse fuerte. La fecha exacta la anuncia la empresa unas semanas antes: esta es estimada según otros años.</p><p>Cada 3 meses las empresas publican cuánto vendieron y ganaron. El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.</p></details></div>`);
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
