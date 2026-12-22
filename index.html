@@ -42,7 +42,11 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 6px;background:#1f2630;gap:2px}
 .split i{display:block;height:100%}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-.fxline{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.fxline{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;font-size:14.5px;color:var(--mu);margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.fxline>*{display:block;text-align:left;background:rgba(8,11,15,.5)!important;border:1px solid var(--bd);border-radius:12px!important;padding:9px 12px!important;white-space:normal!important;line-height:1.35}
+.fxline b{color:var(--tx);font-size:16px}
+.fxline>a.pl:last-child{grid-column:1/-1}
+@media(max-width:640px){.fxline{grid-template-columns:1fr 1fr}}
 .fxline>span{background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .fxline b{color:var(--tx);font-weight:600}
 .stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:2px 0 14px;background:#1f2630;gap:2px}
@@ -60,7 +64,8 @@ section[id],details[id]{scroll-margin-top:10px}
 @media(max-width:400px){.nav a{min-width:0;padding:5px 6px;font-size:10px}}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 /* Resumen para invertir */
-.stats.claves{grid-template-columns:1fr 1fr}.stat.clave .v{font-size:17px}.stat.clave .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
+.stats.claves{grid-template-columns:1fr}
+.irsim{margin-top:8px;background:var(--ac);color:#06121f;border:0;border-radius:99px;padding:6px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}.stat.clave .v{font-size:17px}.stat.clave .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
 .stats.mini{gap:6px;margin-top:8px}.stats.mini .stat{padding:7px 10px;border-radius:11px;background:transparent}.stats.mini .stat .v{font-size:14px}.stats.mini .stat .l{font-size:11.5px}
 @media(max-width:640px){.stats.claves{grid-template-columns:1fr}.stats.mini{grid-template-columns:1fr 1fr 1fr}.stats.mini .stat .l span{font-size:11px}.stats.mini .info{display:none}}
 .alert.ok{border-color:rgba(53,201,138,.5);background:rgba(53,201,138,.1);color:var(--tx)}
@@ -222,7 +227,6 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   <div class="sm num" id="invTxt"></div>
   <div id="metasAviso"></div>
   <div class="stats claves">
-    <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Cuánto riesgo tengo?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kRiesgo">—</div><div class="s" id="kRiesgoS"></div><div class="e">Sale de cómo se movieron de verdad, día a día, las inversiones que tenés hoy durante el último año. "Un mes malo" es el resultado que solo fue peor en 1 de cada 20 meses (percentil 5 de los resultados a 21 días hábiles). "Peor caída" es la mayor baja desde un máximo hasta un mínimo en ese año. No predice el futuro: muestra cuánto se mueve lo que tenés. No cuenta el efectivo.</div></div>
     <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Estoy donde quiero?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kObj">—</div><div class="s" id="kObjS"></div><div class="e">Qué tan lejos está tu reparto de tu objetivo: el % de tu plata que tendrías que mover para llegar. Tu objetivo lo armás en Simulador → ¿Y si reparto distinto? Si cargaste compras planeadas, te muestro cómo quedarías con ellas.</div></div>
   </div>
   <div class="stats mini">
@@ -758,16 +762,15 @@ function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=ACTS.filt
  const k=ok.map(a=>a.s+':'+ST.metas[a.s]).join(','),prev=LS('metasAvisadas')||'';
  if(k&&k!==prev&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('🎯 Llegó a tu objetivo de compra',{body:ok.map(a=>a.n).join(', ')})}catch(e){}}
  SV('metasAvisadas',k)}
+function irSim(n){const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(n);s.scrollIntoView({behavior:'smooth',block:'start'})}
 function pintarClaves(P,it){pintarMetas();
- const g0=porCat(it),hayPlan=(ST.plan||[]).length,gp=planGrupos(g0),Rk=riesgoReal(it);
- if(!Rk){$('kRiesgo').innerHTML='<span class="mu" style="font-size:14px">Calculando…</span>';$('kRiesgoS').textContent='Necesito el historial de precios del último año.'}
- else{$('kRiesgo').innerHTML=`<span class="dn">${moneyS(Rk.mes*Rk.inv)}</span> <span class="sm dn">${pct(Rk.mes*100)}</span>`;
-  $('kRiesgoS').innerHTML=`en un mes malo (1 de cada 20) · peor caída del último año: <b class="dn">${pct(Rk.dd*100)}</b> (${moneyS(Rk.dd*Rk.inv)})`+(Rk.sinHist.length?`<br><span class="fa">Sin historial: ${Rk.sinHist.join(', ')} (cuenta como quieto).</span>`:'')}
+ const g0=porCat(it),hayPlan=(ST.plan||[]).length,gp=planGrupos(g0);
  const D0=distObj(g0);
- if(!D0){$('kObj').innerHTML='<span class="mu" style="font-size:14px">Sin objetivo</span>';$('kObjS').innerHTML='<a href="#simulador" onclick="tab(3)" style="color:var(--ac)">Armá tu reparto ideal</a> y te digo qué te falta y qué te sobra.'}
+ if(!D0){$('kObj').innerHTML='<span class="mu" style="font-size:14px">Sin objetivo</span>';$('kObjS').innerHTML='Armá tu reparto ideal y te digo qué te falta y qué te sobra.<br><button class="irsim" onclick="event.stopPropagation();irSim(3)">Armar mi reparto en el simulador →</button>'}
  else{const sob=D0.dif.filter(x=>x.x>=3).sort((a,b)=>b.x-a.x)[0],fal=D0.dif.filter(x=>x.x<=-3).sort((a,b)=>a.x-b.x)[0];
   $('kObj').innerHTML=D0.d<5?'<span class="up">Sí, cerca</span>':`<span class="wa">Te falta mover ${nf(D0.d)}%</span>`;
   $('kObjS').innerHTML=[sob?`Te sobra ${sob.c.n} (${nf(sob.a)}% vs ${nf(sob.o)}%)`:'',fal?`te falta ${fal.c.n} (${nf(fal.a)}% vs ${nf(fal.o)}%)`:''].filter(Boolean).join(' · ')+(hayPlan?(()=>{const D1=distObj(gp);return D1?`<br>Con tus compras planeadas: ${nf(D1.d)}% <span class="${D1.d<D0.d?'up':'dn'}">${D1.d<D0.d?'(te acercás)':'(te alejás)'}</span>`:''})():'')}
+ if(D0)$('kObjS').insertAdjacentHTML('beforeend','<br><button class="irsim" onclick="event.stopPropagation();irSim(3)">Ver de dónde mover en el simulador →</button>');
 }
 function pintarResumen(P,it){pintarClaves(P,it);
  const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez;
@@ -789,9 +792,8 @@ function pintarResumen(P,it){pintarClaves(P,it);
   else{if(!(cd&&cd.c>0))return'';precio=`CEDEAR ${a.n.replace(' (SPY)','')} <b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
   const tag=meta&&r?` <i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':nf((meta/r.v-1)*100,0)+'%'}</i>`:'';
   return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico">${precio}${tag}</button>`};
- $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+btn(ACTS[0])
-  +(EURUSD?pill('TVC:DXY',`Índice dólar (DXY) <b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'')
-  +ACTS.slice(1).map(btn).join('');
+ $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+ACTS.map(btn).join('')
+  +(EURUSD?pill('TVC:DXY',`Índice dólar (DXY) <b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'');
  pintarPx();
 }
 
