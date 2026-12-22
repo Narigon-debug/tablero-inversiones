@@ -633,6 +633,7 @@ function porCat(it){const g={};CATS.forEach(c=>g[c.id]=0);it.forEach(x=>g[x.cat]
 const total=it=>it.reduce((s,x)=>s+x.usd,0);
 
 /* ================= Moneda ================= */
+const OC='•••••';
 let OCULTO=LS('oculto')===true,SOLOINV=false; // arranca siempre mostrando todo (con la liquidez)
 // "Solo invertido": saca el efectivo de toda la app (totales, porcentajes, gráficos y simuladores). No borra nada.
 function objV(){if(!ST.obj)return null;if(!SOLOINV)return ST.obj;const s=RIESGO.reduce((a,c)=>a+(ST.obj[c]||0),0),o={liquidez:0};if(!s){CATS.forEach(c=>o[c.id]=0);return o}
