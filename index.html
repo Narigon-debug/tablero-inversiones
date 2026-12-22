@@ -1196,6 +1196,10 @@ function hace(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso)
 // Así una 🔴 de hoy queda arriba de todo, pero una 🔴 de hace 3 días queda debajo de una 🟠 de recién.
 function puntaje(i){const h=i.fecha?Math.min(96,Math.max(0,(Date.now()-new Date(i.fecha))/36e5)):48;return i.nv*10+(i.grupo==='Tus inversiones'?2:0)+(i.impacto&&i.impacto!=='?'?1:0)-h/8}
 let NEWS_TODAS=false;
+// Noticias en inglés: se abren con el traductor de Google. Solo los sitios que lo permiten (MarketWatch e Investing en inglés lo bloquean).
+const TRADUCE=['www.cnbc.com','finance.yahoo.com','www.fool.com','decrypt.co','247wallst.com'];
+function enCastellano(l){try{const u=new URL(l);if(!TRADUCE.includes(u.hostname))return'';
+ return`https://${u.hostname.replace(/-/g,'--').replace(/\./g,'-')}.translate.goog${u.pathname}${u.search?u.search+'&':'?'}_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es`}catch(e){return''}}
 function pintarNoticias(){
  const IA=D&&D.ia;$('iaGasto').textContent=IA&&IA.estado&&IA.estado!=='sin clave'?`Análisis con IA: ${IA.estado} · gastado este mes US$ ${nf(IA.usd||0,2)} de US$ ${nf(IA.tope||2,0)} (al llegar al tope, vuelve a los análisis automáticos sin IA)`:'';
  $('nImp').classList.toggle('on',SOLO);$('nTodas').classList.toggle('on',!SOLO);if(!D)return;
@@ -1207,7 +1211,8 @@ function pintarNoticias(){
  const total_=it.length;if(!NEWS_TODAS)it.splice(8);
  $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo==='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).join('');
   const afecta=[i.por_que?esc(i.por_que):'',i.aprende?`<span class="mu"><b>Para entender:</b> ${esc(i.aprende)}</span>`:'',i.titulo_en?`<span class="xs fa">Título original: ${esc(i.titulo_en)}</span>`:'',i.ia?'<span class="xs fa">Explicación hecha con IA.</span>':''].filter(Boolean);
-  return `<li class="nw"><a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="nmeta">${i.anticipa?'<span class="tag" style="color:var(--wa)">⏭ Todavía no pasó</span>':''}${tags}<span class="fa">${esc(i.fuente)} · ${hace(i.fecha)}</span></div>${afecta.length?`<details class="aprende nexp"><summary>En qué te afecta</summary>${afecta.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+  const tr=enCastellano(i.link);
+  return `<li class="nw"><a href="${esc(tr||i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="nmeta">${i.anticipa?'<span class="tag" style="color:var(--wa)">⏭ Todavía no pasó</span>':''}${tags}<span class="fa">${esc(i.fuente)} · ${hace(i.fecha)}${tr?` · se abre traducida · <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">ver en inglés</a>`:''}</span></div>${afecta.length?`<details class="aprende nexp"><summary>En qué te afecta</summary>${afecta.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
  $('newsMas').innerHTML=total_>8?`<button class="btn ghost sm" onclick="NEWS_TODAS=!NEWS_TODAS;pintarNoticias()">${NEWS_TODAS?'Ver menos':`Ver ${total_-8} más`}</button>`:'';
 }
 function pintarTg(){
