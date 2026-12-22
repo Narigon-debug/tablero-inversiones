@@ -133,7 +133,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <tr><td>Calendario económico de EE.UU.</td><td>Forex Factory (archivo semanal público)</td><td>Solo eventos de alto impacto. Trae el valor esperado y el anterior.</td></tr>
 <tr><td>Reuniones de la Fed</td><td>federalreserve.gov (calendario oficial)</td><td>La decisión sale a las 14:00 de Nueva York: 16:00 en Argentina, o 15:00 cuando EE.UU. tiene horario de verano.</td></tr>
 <tr><td>Datos del INDEC</td><td>indec.gob.ar (calendario oficial)</td><td>Inflación y otros indicadores, con fecha y hora. El dato anterior de inflación sale de argentinadatos.com.</td></tr>
-<tr><td>Resultados de Google y Nvidia</td><td><b>Estimados</b> según los meses de otros años</td><td>Las páginas de inversores de las empresas y los calendarios de resultados bloquean a los programas automáticos. Por eso se muestran como "ventana estimada".</td></tr>
+<tr><td>Resultados de Google y Nvidia</td><td><b>Finnhub</b> (clave gratuita)</td><td>Fecha, ganancia por acción y ventas, esperadas y reales. Sin datos de Finnhub, se usa un período estimado según otros años.</td></tr>
 </table>
 <p class="mu">Regla general: si una fuente falla, se conserva el último dato conocido, marcado como viejo, y se registra el error. Si fallan todas las de precios, la ejecución se marca como fallida.</p>
 </section>
@@ -293,7 +293,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>EE.UU.</b> (Forex Factory, alto impacto): inflación, empleo, PBI y discursos, con el valor esperado y el anterior.</li>
 <li><b>Fed:</b> fechas oficiales de decisión de tasas.</li>
 <li><b>Argentina:</b> calendario oficial del INDEC (inflación con el dato anterior y otros indicadores).</li>
-<li><b>Resultados de Google y Nvidia:</b> ventanas estimadas. Google suele presentar a principios de febrero y a fines de abril, julio y octubre. Nvidia, a fines de febrero, mayo y agosto, y a mediados o fines de noviembre.</li>
+<li><b>Resultados de Google y Nvidia (respaldo):</b> si Finnhub no responde, ventanas estimadas. Google suele presentar a principios de febrero y a fines de abril, julio y octubre. Nvidia, a fines de febrero, mayo y agosto, y a mediados o fines de noviembre.</li>
 </ul>
 <p>Cada evento dice si la fecha es confirmada o estimada, de qué país es y trae su "📚 Para entender". Abajo hay links a los calendarios completos: Investing (económico y de resultados), Fed e INDEC.</p>
 </section>
@@ -366,6 +366,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Pesos o dólares:</b> comparación de cada CEDEAR en pesos contra su versión en dólares.</li>
 <li><b>Orden por importancia:</b> puntaje para que una noticia grande nunca quede última.</li>
 <li><b>Análisis dirigido:</b> los textos nombran la empresa, la cifra, el banco y la persona. La IA quedó preparada y en pausa, con topes de gasto.</li>
+<li><b>Aviso de arriba:</b> si en las próximas 48 horas hay un dato o un resultado de la agenda, aparece antes del total. Cuando sale, muestra cuánto dio durante unas 12 horas y después desaparece. Si no hay nada cerca, no ocupa lugar. Al tocarlo lleva a esa fila de la agenda.</li>
 <li><b>Resultados de Google y Nvidia:</b> fecha, ganancia por acción esperada y real, y ventas, desde Finnhub con una clave gratuita guardada como secret del repo (<code>FINNHUB_KEY</code>). La clave viaja en un encabezado y nunca se publica. Sin clave, o si Finnhub falla, se muestra el período estimado como antes.</li>
 <li><b>Noticias en inglés traducidas:</b> las de CNBC, Yahoo Finance, Motley Fool, Decrypt y 24/7 Wall St. se abren con el traductor de Google, con un link chico a la versión en inglés. MarketWatch e Investing en inglés bloquean la traducción, así que se abren como son.</li>
 <li><b>Agenda con resultados:</b> cuando sale un dato de EE.UU., la fila muestra cuánto dio y si fue más o menos que lo esperado. IPC y empleo salen de la BLS; PCE, PBI, precios mayoristas, ventas minoristas, desempleo y otros, de FRED (Reserva Federal de St. Louis). Solo se toma el valor si FRED actualizó la serie después de la hora del dato, para no mostrar el viejo como nuevo. La inflación argentina sale de argentinadatos. ISM y confianza del consumidor no tienen fuente gratuita: solo queda el link. Al tocar una fila se abre qué es y el botón a la fuente oficial.</li>

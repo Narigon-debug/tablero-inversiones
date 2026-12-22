@@ -146,6 +146,10 @@ details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.ca
 .objbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:1px}
 .alert{background:#2a2116;border:1px solid #4a3a20;color:var(--wa);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:8px}
 .alert b{color:#ffe1b0}
+.prox{background:rgba(255,193,94,.09);border:1px solid rgba(255,193,94,.35);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.prox .pt{font-size:12px;color:var(--wa);font-weight:700}
+.prox button{display:grid;grid-template-columns:auto 1fr auto;gap:1px 10px;align-items:baseline;width:100%;background:none;border:0;padding:6px 0 2px;font:inherit;font-size:14px;color:var(--tx);text-align:left;cursor:pointer}
+.prox .pc1{font-size:12.5px;color:var(--wa);font-weight:700;white-space:nowrap}.prox .pc3{grid-column:2/-1;font-size:12.5px;color:var(--mu)}.prox .pc4{color:var(--fa)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card2);border-radius:12px;padding:3px;margin:4px 0 6px}
 .tabs button{background:none;color:var(--mu);border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;line-height:1.25}
 .tabs button.on{background:#26303c;color:var(--tx)}
@@ -230,6 +234,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 
 <!-- 1. RESUMEN -->
 <section class="card" id="secResumen">
+  <div id="proximo"></div>
   <div class="row"><span class="mu sm" id="lblTotal">Todo lo que tengo hoy</span><span class="sp"></span><span class="sm" id="estado">Cargando precios…</span></div>
   <div class="big" id="total" style="margin-top:6px">—</div>
   <div class="sm mu num" id="totalOtra"></div>
@@ -1320,7 +1325,17 @@ const FUENTE_EV=[[/PCE/,'https://www.bea.gov/data/personal-consumption-expenditu
 const EVAB=new Set(); // filas abiertas: siguen abiertas cuando se refrescan los precios
 function evTog(d){d.open?EVAB.add(d.dataset.k):EVAB.delete(d.dataset.k)}
 const evFila=(k,fecha,nom,cif,que,links,tenue)=>`<details class="ev" data-k="${esc(k)}" ontoggle="evTog(this)"${EVAB.has(k)?' open':''}${tenue?' style="opacity:.5"':''}><summary><div class="evf">${fecha}</div><b>${esc(nom)}</b>${cif?`<div class="xs mu">${cif}</div>`:''}</summary><div class="evm">${que}<div class="evb">${links.map(([u,x])=>`<a href="${u}" target="_blank" rel="noopener">${x} →</a>`).join('')}</div></div></details>`;
+// Lo importante de las próximas 48 h (y lo que salió en las últimas 12 h), arriba de todo
+function pintarProximo(P){
+ const el=$('proximo'),ah=Date.now(),dd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:AR_TZ}),h0=dd(ah),h1=dd(ah+864e5);
+ const xs=P.filter(p=>p.t<ah+48*36e5&&p.t>ah-12*36e5).sort((a,b)=>a.t-b.t),ver=xs.slice(0,4);
+ const dia=p=>{const d=dd(p.t),n=d===h0?'HOY':d===h1?'MAÑANA':new Date(p.t).toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'long'}).toUpperCase();return n+(p.hs?'':' '+new Date(p.t).toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false}))};
+ el.innerHTML=ver.length?`<div class="prox"><div class="pt">📅 ${xs.every(p=>p.salio)?'Recién salió':'Atento a esto'}</div>${ver.map(p=>`<button data-k="${esc(p.k)}" onclick="irAgenda(this.dataset.k)"><span class="pc1">${p.salio?'YA SALIÓ':dia(p)}</span><span>${esc(p.n.replace(/ \(la que[^)]*\)/,''))}</span><span class="pc4">›</span>${p.hs||p.c?`<span class="pc3">${[p.salio?'':p.hs,p.c||''].filter(Boolean).join(' · ')}</span>`:''}</button>`).join('')}${xs.length>ver.length?`<button onclick="irAgenda()"><span class="pc3">y ${xs.length-ver.length} más en la agenda ›</span></button>`:''}</div>`:'';
+}
+function irAgenda(k){const s=$('agendaCard');if(s.classList.contains('cerrada'))plegar(s,false);
+ const d=k&&[...document.querySelectorAll('#eventos .ev')].find(x=>x.dataset.k===k);if(d)d.open=true;(d||s).scrollIntoView({behavior:'smooth',block:d?'center':'start'})}
 function pintarEventos(){
+ const PROX=[];
  const A=(D&&D.agenda)||{},S=A.seg||{},F=S.fechas||{},hoyD=hoyISO();
  // IPC y empleo: próxima fecha oficial de la BLS (8:30 de Nueva York), aunque todavía no esté en el calendario de la semana
  const utc830=f=>{const d=new Date(f+'T12:00:00Z'),y=d.getUTCFullYear(),dom=(m,n)=>{const x=new Date(Date.UTC(y,m,1));x.setUTCDate(1+(7-x.getUTCDay())%7+7*(n-1));return x};return f+(d>=dom(2,2)&&d<dom(10,1)?'T12:30+00:00':'T13:30+00:00')};
@@ -1344,6 +1359,7 @@ function pintarEventos(){
   else if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`);else if(!real&&ult)cif.push(`anterior ${fmt[k](serie[ult])}`);
   const url=e.pais==='AR'?'https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31':(FUENTE_EV.find(([rx])=>rx.test(e.original||({cpi:'CPI',nfp:'Non-Farm'})[k]||''))||[0,'https://es.investing.com/economic-calendar/'])[1];
   const links=[[url,salio?'Ver resultado':'Dónde va a salir']];if(k==='fed'&&!salio)links.push(['https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html','Qué se espera']);
+  PROX.push({t:d.getTime(),k:e.fecha+e.nombre+(e.original||''),n:e.nombre,salio:!!real,c:cif[0]&&!cif[0].startsWith('anterior')?(k==='fed'?'tasa ':'')+cif[0]:''});
   return evFila(e.fecha+e.nombre+(e.original||''),`${esHoy&&!salio?'<b class="wa">HOY</b> · ':''}${esc(f)} · ${e.pais==='AR'?'🇦🇷':'🇺🇸'}${salio?' · ya salió':''}`,e.nombre,cif.join(' · '),`<p>${esc(e.que)}</p>`,links,pasado&&!real)});
  const inv=e=>`https://es.investing.com/equities/${e==='Nvidia'?'nvidia-corp':'google-inc-c'}-earnings`;
  const u2=v=>'US$ '+nf(v,2),mil=v=>'US$ '+nf(v/1e9,1)+' mil millones',vs=(r,e)=>r>e?'<b class="up">más que lo esperado</b>':r<e?'<b class="dn">menos que lo esperado</b>':'<b>igual a lo esperado</b>';
@@ -1352,8 +1368,10 @@ function pintarEventos(){
   if(hs(r.esp))c.push(`esperado <b>${u2(r.esp)}</b>`);if(r.ant&&hs(r.ant.real))c.push(`anterior ${u2(r.ant.real)}`);
   const cu=r.fecha?new Date(r.fecha+'T12:00:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+({amc:' · después del cierre',bmo:' · antes de la apertura'}[r.hora]||'')+(hs(r.real)?' · ya salió':lejos?' (a confirmar)':''):`${esc(r.cuando)} (estimado)`;
   const ven=hs(r.v_real)?`<p>Ventas: ${mil(r.v_real)}${hs(r.v_esp)?` (esperado ${mil(r.v_esp)}) · ${vs(r.v_real,r.v_esp)}`:''}</p>`:hs(r.v_esp)?`<p>Ventas esperadas: ${mil(r.v_esp)}</p>`:'';
+  if(r.fecha)PROX.push({t:Date.parse(r.fecha+({bmo:'T12:00Z',amc:'T21:00Z'}[r.hora]||'T15:00Z')),k:'res'+r.empresa+r.fecha,n:'Resultados de '+r.empresa,salio:hs(r.real),hs:({amc:'después del cierre',bmo:'antes de la apertura'})[r.hora]||'sin hora confirmada',c:c[0]&&!c[0].startsWith('anterior')?c[0]:''});
   return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}${c.length?'<p class="xs fa">Es la ganancia ajustada: no cuenta ganancias o pérdidas fuera de lo común. En los diarios podés ver otro número.</p>':''}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],false)});
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
+ pintarProximo(PROX);
 }
 
 /* ================= Precios en vivo (desde la página) ================= */
