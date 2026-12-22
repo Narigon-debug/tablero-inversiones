@@ -1311,7 +1311,7 @@ function pintarEventos(){
   if(hs(r.esp))c.push(`esperado <b>${u2(r.esp)}</b>`);if(r.ant&&hs(r.ant.real))c.push(`anterior ${u2(r.ant.real)}`);
   const cu=r.fecha?new Date(r.fecha+'T12:00:00Z').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+({amc:' · después del cierre',bmo:' · antes de la apertura'}[r.hora]||'')+(hs(r.real)?' · ya salió':lejos?' (a confirmar)':''):`${esc(r.cuando)} (estimado)`;
   const ven=hs(r.v_real)?`<p>Ventas: ${mil(r.v_real)}${hs(r.v_esp)?` (esperado ${mil(r.v_esp)}) · ${vs(r.v_real,r.v_esp)}`:''}</p>`:hs(r.v_esp)?`<p>Ventas esperadas: ${mil(r.v_esp)}</p>`:'';
-  return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],false)});
+  return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}${c.length?'<p class="xs fa">Es la ganancia ajustada: no cuenta ganancias o pérdidas fuera de lo común. En los diarios podés ver otro número.</p>':''}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],false)});
  $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
 }
 
