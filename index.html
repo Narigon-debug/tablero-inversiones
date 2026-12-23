@@ -100,7 +100,7 @@ details.cals>summary{margin:0!important;font-weight:600}
 details.cals .sm,details.cals .sm .mu{color:#c9d3df}details.cals a{color:#8cc4ff;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 /* Precios con gráfico */
 .fxline button.pl{font:inherit;cursor:pointer;background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:99px;padding:3px 10px;white-space:nowrap;color:var(--mu)}
-.fxline button.pl.on{border-color:var(--ac);background:rgba(90,169,255,.12)}.fxline .meta{font-style:normal;color:var(--wa);margin-left:4px}.fxline .meta.up{color:var(--ok)}
+.fxline button.pl.on{border-color:var(--ac);background:rgba(90,169,255,.12)}.fxline .meta{font-style:normal;color:var(--wa);white-space:nowrap}.fxline .pn{display:flex;justify-content:space-between;gap:10px}.fxline .meta.up{color:var(--ok)}
 .pxpanel{margin-top:10px;background:rgba(8,11,15,.55);border:1px solid var(--ac);border-radius:14px;padding:12px 14px}
 .pxg{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:8px;font-size:13.5px;align-items:start}
 @media(max-width:640px){.pxg{grid-template-columns:1fr;gap:2px}.pxg>.mu{margin-top:8px;font-size:12px}}
@@ -158,6 +158,7 @@ details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.ca
 .sl .h b{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 .s1b{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.s1b.lk{color:var(--ac);font-size:13px;padding:5px 0}.s1b.lk::after{content:' ▾'}.s1b.lk[aria-expanded=true]::after{content:' ▴'}
 .s1i{margin:6px 0 0 6px;padding:8px 0 8px 12px;border-left:2px solid var(--bd)}.s1i .h{font-size:14px}.s1i .h b{color:var(--tx);font-size:14px}.s1i .h .mu{font-size:13px;white-space:nowrap}
+.u3{font-size:13px;color:var(--mu);margin-top:2px}.u3 b{color:var(--tx);font-size:13px}.tx3{white-space:nowrap}.tx3 .pctIn{font-size:16px}
 .s1f{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mu)}.s1f label{white-space:nowrap}.s1f .pctIn{width:4.4em;font-size:16px}.s1f .pr{width:6.2em}
 .sl .e{font-size:12px;color:var(--fa);margin-top:-1px}
 input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
@@ -357,7 +358,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 
   <div id="p3" hidden>
-    <div class="exp">Elegí un % por tipo: te digo qué comprar o vender y cómo te habría ido el último año. Guardalo como objetivo y lo ves en "Dónde está mi plata".</div>
+    <div class="exp">Elegí un % por tipo, o tocá una categoría para elegir cada inversión: te digo qué comprar o vender y cómo te habría ido el último año. Guardalo como objetivo y lo ves en "Dónde está mi plata".</div>
     <div class="sm mu" style="margin-bottom:6px">Niveles armados para probar (tocá uno):</div>
     <div class="chips" style="margin-bottom:6px"><button onclick="objNivel('bajo')" title="Liquidez 50 · Conservador 25 · Consolidadas 10 · Crecimiento 10 · Cripto 5">🟢 Riesgo bajo</button><button onclick="objNivel('medio')" title="Liquidez 50 · Conservador 15 · Consolidadas 10 · Crecimiento 20 · Cripto 5">🟡 Riesgo medio</button><button onclick="objNivel('alto')" title="Liquidez 50 · Conservador 5 · Consolidadas 10 · Crecimiento 25 · Cripto 10">🔴 Riesgo alto</button></div>
     <div class="chips"><button onclick="objActual()">Empezar desde mi reparto actual</button><button onclick="objGuardado()" id="btnObjG">Ver mi objetivo guardado</button></div>
@@ -560,6 +561,7 @@ function validar(s){
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[A-Z.]{1,10}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
  o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq'})).slice(0,50);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
+ o.objI={};if(o.obj)for(const [c,v] of Object.entries(s.objI||{}))if(RIESGO.includes(c)&&v&&typeof v==='object'){const r={};for(const [k,n] of Object.entries(v))if(/^[a-zA-Z0-9.|:]{1,50}$/.test(k)&&fin(+n)&&+n>=0)r[k]=Math.min(100,+n);o.objI[c]=r}
  return o;
 }
 (function cargarST(){
@@ -824,12 +826,12 @@ function pintarResumen(P,it){pintarClaves(P,it);
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
  const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
- const btn=a=>{const r=pxReal(a),cd=a.cedD&&CEDP&&CEDP[a.cedD],meta=ST.metas[a.s];let precio;
-  if(a.s==='BTC'){if(!r)return'';precio=`Bitcoin <b>US$ ${nf(r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
-  else if(r)precio=`${a.n.replace(' (SPY)','')} <b>US$ ${nf(r.v,2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`;
-  else{if(!(cd&&cd.c>0))return'';precio=`CEDEAR ${a.n.replace(' (SPY)','')} <b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
-  const tag=meta&&r?` <i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':nf((meta/r.v-1)*100,0)+'%'}</i>`:'';
-  return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico">${precio}${tag}</button>`};
+ const btn=a=>{const r=pxReal(a),cd=a.cedD&&CEDP&&CEDP[a.cedD],meta=ST.metas[a.s];let precio,nom;
+  if(a.s==='BTC'){if(!r)return'';nom='Bitcoin';precio=`<b>US$ ${nf(r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
+  else if(r){nom=a.n.replace(' (SPY)','');precio=`<b>US$ ${nf(r.v,2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
+  else{if(!(cd&&cd.c>0))return'';nom='CEDEAR '+a.n.replace(' (SPY)','');precio=`<b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
+  const tag=meta&&r?`<i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':'−'+nf((1-meta/r.v)*100,0)+'%'}</i>`:'';
+  return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}</button>`};
  $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+ACTS.map(btn).join('')
   +(EURUSD?pill('TVC:DXY',`Índice dólar (DXY) <b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'');
  pintarPx();
@@ -1034,19 +1036,36 @@ function sim2(){
 
 /* ================= 5.3 Reparto / objetivo ================= */
 let TG=LS('target5')||null;
+/* Reparto dentro de cada categoría: TI[cat]={clave:peso}. Sin nada elegido, se mantienen las proporciones que tenés hoy. */
+let TI=LS('target5i')||{},ABR3=new Set();
+function partes3(cat){ // % del total de cada inversión: enteros que suman el % de la categoría
+ const gs=gruposI(itemsCache,cat),usd=gs.map(g=>total(g.xs)),pi=TI[cat],sp=pi?gs.reduce((s,g)=>s+(pi[g.k]||0),0):0,ps=sp>0?gs.map(g=>pi[g.k]||0):usd,T=ps.reduce((a,b)=>a+b,0),n=TG[cat]||0;
+ const r=gs.map((g,i)=>{const w=T?ps[i]/T:0;return{k:g.k,n:g.n,xs:g.xs,usd:usd[i],w,p:Math.floor(w*n+1e-9),f:w*n%1}});let q=T?n-r.reduce((s,x)=>s+x.p,0):0;
+ [...r].sort((a,b)=>b.f-a.f).forEach(x=>{if(q>0){x.p++;q--}});r.propio=sp>0;return r}
+function poner3(cat,k,v){const ps=partes3(cat),resto=ps.reduce((s,x)=>s+(x.k===k?0:x.p),0);v=Math.max(0,Math.min(100-resto,Math.round(v)));TI[cat]={};ps.forEach(x=>TI[cat][x.k]=x.k===k?v:x.p);TG[cat]=resto+v;sim3()}
+function ver3(cat){ABR3.has(cat)?ABR3.delete(cat):ABR3.add(cat);sincro3()}
+function armarI3(cat){const el=$('s3d_'+cat),ps=partes3(cat);el.dataset.sig=ps.map(x=>x.k).join();
+ el.innerHTML=ps.length?ps.map(x=>`<div class="s1i sl"><div class="h"><b>${x.n}</b><span class="tx3"><input type="number" class="pctIn" min="0" max="100" step="1" inputmode="numeric" aria-label="Porcentaje de ${x.n}">%</span></div><input type="range" min="0" max="100" step="1" aria-label="Cuánto de ${x.n}"><div class="u3 num"></div></div>`).join(''):'';
+ el.querySelectorAll('.s1i.sl').forEach((d,i)=>{const k=ps[i].k,n=d.querySelector('.pctIn');d.querySelector('[type=range]').oninput=e=>poner3(cat,k,+e.target.value);
+  n.oninput=()=>{if(n.value!==''&&fin(+n.value))poner3(cat,k,+n.value)};n.onfocus=()=>n.select();n.onblur=()=>setTimeout(sincro3);n.onkeydown=e=>{if(e.key==='Enter')n.blur()}})}
+function sincro3(){ // % y plata de cada categoría y de cada inversión
+ if(!TG||!$('s3_liquidez'))return;const t=total(itemsCache),g=porCat(itemsCache),sum=CATS.reduce((s,c)=>s+TG[c.id],0)||1,txt=(p,u)=>`<b>${money(p/sum*t)}</b> · hoy ${money(u)} (${nf(t?u/t*100:0)}%)`;
+ CATS.forEach(c=>{$('s3u_'+c.id).innerHTML=txt(TG[c.id],g[c.id]);const el=$('s3d_'+c.id);if(!el)return;const ab=ABR3.has(c.id),ps=partes3(c.id);
+  if(el.dataset.sig!==ps.map(x=>x.k).join())armarI3(c.id);el.hidden=!ab||!ps.length;el.closest('.sl').querySelectorAll('.s1b').forEach(n=>n.setAttribute('aria-expanded',ab));el.previousElementSibling.hidden=!ps.length;
+  el.querySelectorAll('.s1i.sl').forEach((d,i)=>{const x=ps[i],n=d.querySelector('.pctIn'),b=d.querySelector('[type=range]');if(document.activeElement!==n)n.value=x.p;b.value=x.p;d.querySelector('.u3').innerHTML=txt(x.p,x.usd)})})}
 function repartoHoy(it){const g=porCat(it),t=total(it),r={};if(!t){CATS.forEach(c=>r[c.id]=20);return r}
  const raw=CATS.map(c=>({x:c.id,v:g[c.id]/t*100}));raw.forEach(o=>r[o.x]=Math.floor(o.v));
  let rest=100-CATS.reduce((s,c)=>s+r[c.id],0);raw.sort((a,b)=>(b.v%1)-(a.v%1)).forEach(o=>{if(rest>0){r[o.x]++;rest--}});return r}
 const NIVELES={bajo:{liquidez:50,conservador:25,consolidadas:10,crecimiento:10,cripto:5},medio:{liquidez:50,conservador:15,consolidadas:10,crecimiento:20,cripto:5},alto:{liquidez:50,conservador:5,consolidadas:10,crecimiento:25,cripto:10}};
-function objNivel(n){TG={...NIVELES[n]};if(SOLOINV){const s=RIESGO.reduce((a,c)=>a+TG[c],0);CATS.forEach(c=>TG[c.id]=c.id==='liquidez'?0:Math.round(TG[c.id]/s*100));const d=100-CATS.reduce((a,c)=>a+TG[c.id],0);TG.crecimiento+=d}armar3();sim3()}
-function objActual(){TG=repartoHoy(itemsCache);if(SOLOINV)TG.liquidez=0;armar3();sim3()}
-function objGuardado(){if(ST.obj){TG={...objV()};armar3();sim3()}}
+function objNivel(n){TI={};TG={...NIVELES[n]};if(SOLOINV){const s=RIESGO.reduce((a,c)=>a+TG[c],0);CATS.forEach(c=>TG[c.id]=c.id==='liquidez'?0:Math.round(TG[c.id]/s*100));const d=100-CATS.reduce((a,c)=>a+TG[c.id],0);TG.crecimiento+=d}armar3();sim3()}
+function objActual(){TI={};TG=repartoHoy(itemsCache);if(SOLOINV)TG.liquidez=0;armar3();sim3()}
+function objGuardado(){if(ST.obj){TI=JSON.parse(JSON.stringify(ST.objI||{}));TG={...objV()};armar3();sim3()}}
 function guardarObjetivo(){const sum=CATS.reduce((s,c)=>s+TG[c.id],0);if(sum!==100){$('objEst').innerHTML=`<span class="dn">No se puede guardar: suma ${nf(sum)}% y tiene que sumar 100%. Cambiá algún número o tocá "Ajustar a 100%".</span>`;return}
- ST.obj=objCompleto(TG);guardarST();pintarTodo();$('objEst').innerHTML='<span class="up">Guardado. Lo ves arriba, en "Dónde está mi plata".</span>'}
-function borrarObjetivo(){ST.obj=null;guardarST();pintarTodo();$('objEst').innerHTML='<span class="mu">Objetivo borrado.</span>'}
+ ST.obj=objCompleto(TG);ST.objI=JSON.parse(JSON.stringify(TI));guardarST();pintarTodo();$('objEst').innerHTML='<span class="up">Guardado. Lo ves arriba, en "Dónde está mi plata".</span>'}
+function borrarObjetivo(){ST.obj=null;ST.objI={};guardarST();pintarTodo();$('objEst').innerHTML='<span class="mu">Objetivo borrado.</span>'}
 function armar3(){
  if(!TG||CATS.some(c=>!fin(TG[c.id])))TG=ST.obj?{...objV()}:repartoHoy(itemsCache);
- $('sl3').innerHTML=CATS.map(c=>slider('s3',c.id,c.n+` <span class="sm mu">· ${c.d}</span>`,0,100,1,TG[c.id],'',true)).join('');
+ $('sl3').innerHTML=CATS.map(c=>{const inv=c.id!=='liquidez',des=` <span class="sm mu">· ${c.d}</span>`;return slider('s3',c.id,(inv?`<button class="s1b" onclick="ver3('${c.id}')">${c.n}</button>`:c.n)+des,0,100,1,TG[c.id],`<div class="u3 num" id="s3u_${c.id}"></div>${inv?`<button class="s1b lk" onclick="ver3('${c.id}')">Elegir por inversión</button><div id="s3d_${c.id}" hidden></div>`:''}`,true)}).join('');
  CATS.forEach(c=>{$('s3v_'+c.id).innerHTML=`<input type="number" class="pctIn" id="s3n_${c.id}" min="0" max="100" step="1" inputmode="numeric" value="${TG[c.id]}" aria-label="Porcentaje de ${c.n}" title="Tocá para escribir el número">%`;
   $('s3_'+c.id).oninput=e=>{TG[c.id]=+e.target.value;sim3()};
   $('s3n_'+c.id).oninput=e=>{const v=Math.round(+e.target.value);if(e.target.value===''||!fin(v))return;TG[c.id]=Math.max(0,Math.min(100,v));$('s3_'+c.id).value=TG[c.id];sim3()};
@@ -1057,15 +1076,16 @@ function ajustar(){if(SOLOINV)TG.liquidez=0;const sum=CATS.reduce((s,c)=>s+TG[c.
 function sim3(){
  const it=itemsCache;if(!it.length)return;if(!TG||!$('s3_liquidez'))armar3();
  if(SOLOINV&&TG.liquidez){TG.liquidez=0;ajustar();return}
- SV('target5',TG);$('btnObjS').disabled=CATS.reduce((s,c)=>s+TG[c.id],0)!==100;$('btnObjS').title=$('btnObjS').disabled?'Para guardar, tiene que sumar 100%':'';$('btnObjG').hidden=!ST.obj;$('btnObjB').hidden=!ST.obj;
+ SV('target5',TG);SV('target5i',TI);sincro3();$('btnObjS').disabled=CATS.reduce((s,c)=>s+TG[c.id],0)!==100;$('btnObjS').title=$('btnObjS').disabled?'Para guardar, tiene que sumar 100%':'';$('btnObjG').hidden=!ST.obj;$('btnObjB').hidden=!ST.obj;
  const sum=CATS.reduce((s,c)=>s+TG[c.id],0);CATS.forEach(c=>{const n=$('s3n_'+c.id);if(n&&document.activeElement!==n)n.value=TG[c.id];$('s3_'+c.id).value=TG[c.id]});
  $('r3Suma').innerHTML=sum===0?'<span class="dn">Poné algún porcentaje en las barras.</span>':sum===100?'<span class="up">Suma 100% ✓</span>':`<span class="dn">Suma ${nf(sum)}%.</span> <span class="mu">Lo calculo como si fuera 100%.</span> <a href="#" style="color:var(--ac)" onclick="ajustar();return false">Ajustar a 100%</a>`;
  if(!sum)return;
  const g=porCat(it),t=total(it),w={};CATS.forEach(c=>w[c.id]=TG[c.id]/sum);
  const umbral=Math.max(1,t*0.006);
- const mv=CATS.map(c=>({c:c.id,d:w[c.id]*t-g[c.id]})).filter(o=>Math.abs(o.d)>=umbral).sort((a,b)=>a.d-b.d);
+ const PT={};RIESGO.forEach(c=>{const p=partes3(c);if(p.propio)PT[c]=p});
+ const mv=CATS.flatMap(c=>PT[c.id]?PT[c.id].map(x=>({c:c.id,n:x.n,d:x.w*w[c.id]*t-x.usd})):[{c:c.id,d:w[c.id]*t-g[c.id]}]).filter(o=>Math.abs(o.d)>=umbral).sort((a,b)=>a.d-b.d);
  $('r3Moves').innerHTML=mv.length?mv.map(o=>o.c==='liquidez'?`<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Usar':'Guardar'} ${money(Math.abs(o.d))}</span><span>${dotC(o.c)} ${o.d<0?'de tu efectivo para invertir':'en efectivo, sin invertir'}</span>`:
-  `<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Vender':'Comprar'} ${money(Math.abs(o.d))}</span><span>${dotC(o.c)} de ${CAT[o.c].n}</span>`).join(''):'<span class="mu" style="grid-column:1/3">Ya tenés ese reparto. No hace falta mover nada.</span>';
+  `<span class="a ${o.d<0?'dn':'up'}">${o.d<0?'Vender':'Comprar'} ${money(Math.abs(o.d))}</span><span>${dotC(o.c)} de ${o.n||CAT[o.c].n}</span>`).join(''):'<span class="mu" style="grid-column:1/3">Ya tenés ese reparto. No hace falta mover nada.</span>';
  $('r3Nota').textContent=mv.length?(SOLOINV?'Viendo solo lo invertido: es reacomodar lo que ya tenés (lo que vendés paga lo que comprás), sin usar tu efectivo. ':'')+'Montos aproximados, sin comisiones.':'';
  if(!SER||SER.dates.length<15){$('r3Chart').innerHTML='<text x="320" y="100" text-anchor="middle">Cargando historial…</text>';$('r3Cmp').innerHTML='';$('r3Per').textContent='';return}
  const i0=idxDesde(365),xs=SER.dates.slice(i0),usados=[],unit={};
@@ -1075,8 +1095,10 @@ function sim3(){
   else if(SER.ref[c.id]){const r=SER.ref[c.id].slice(i0),b0=r.find(fin);unit[c.id]=r.map(v=>fin(v)&&b0?v/b0:1);if(w[c.id]>0)usados.push(c.id)}
   else unit[c.id]=xs.map(()=>1)});
  const g0=CATS.reduce((s,c)=>s+SER.cat[c.id][i0],0),wNow={};CATS.forEach(c=>wNow[c.id]=g0?SER.cat[c.id][i0]/g0:0);
- const curve=wt=>xs.map((_,i)=>CATS.reduce((s,c)=>s+wt[c.id]*(unit[c.id][i]??1),0)*t);
- const a=curve(wNow),b=curve(w);
+ // categorías con reparto propio: cada inversión con su propia historia
+ const unitN={...unit};Object.entries(PT).forEach(([c,ps])=>{const ss=ps.map(x=>({w:x.w,s:xs.map((_,i)=>x.xs.reduce((s,y)=>s+((SER.porItem[y.id]||[])[i0+i]||0),0))}));if(ss.every(o=>o.s[0]>0))unitN[c]=xs.map((_,i)=>ss.reduce((s,o)=>s+o.w*o.s[i]/o.s[0],0))});
+ const curve=(wt,un)=>xs.map((_,i)=>CATS.reduce((s,c)=>s+wt[c.id]*(un[c.id][i]??1),0)*t);
+ const a=curve(wNow,unit),b=curve(w,unitN);
  const dd=arr=>{let pk=arr[0],m=0;arr.forEach(v=>{pk=Math.max(pk,v);m=Math.min(m,v/pk-1)});return m*100};
  const ret=arr=>(arr[arr.length-1]/arr[0]-1)*100;
  $('r3Per').textContent=`(desde el ${fFecha(xs[0])}, arrancando con ${money(t)})`;
@@ -1415,7 +1437,7 @@ function armarAyudas(){
  });
 }
 function plegar(s,cerrar,inicio){s.classList.toggle('cerrada',cerrar);if(!inicio)SV('pl_'+s.id,cerrar);if(!cerrar&&!inicio)pintarTodo()}
-function toggleSoloInv(){SOLOINV=!SOLOINV;TG=null;if($('s3_liquidez'))armar3();armarSerie();pintarTodo()}
+function toggleSoloInv(){SOLOINV=!SOLOINV;TG=null;TI=ST.obj?JSON.parse(JSON.stringify(ST.objI||{})):{};if($('s3_liquidez'))armar3();armarSerie();pintarTodo()}
 function toggleOculto(){OCULTO=!OCULTO;SV('oculto',OCULTO);pintarTodo()}
 function pintarTodo(){
  document.body.classList.toggle('oculto',OCULTO);document.body.classList.toggle('soloinv',SOLOINV);$('soloInv').classList.toggle('on',SOLOINV);$('soloInv').setAttribute('aria-pressed',SOLOINV);$('lblTotal').innerHTML=SOLOINV?'Solo lo invertido · <a href="#" onclick="toggleSoloInv();return false" style="color:var(--ac)">ver todo con la liquidez</a>':'Todo lo que tengo hoy';$('ojo').textContent=OCULTO?'🙈':'👁';$('ojo').title=OCULTO?'Mostrar los montos':'Ocultar los montos';
