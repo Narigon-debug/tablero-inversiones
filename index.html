@@ -221,6 +221,42 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
  .form{grid-template-columns:1fr 1fr}
  th,td{font-size:13px;padding:8px 3px}td input.in{width:100px}
 }
+/* Una pantalla por vez, sin cajas: jerarquía por tamaño y espacio */
+.fuera{display:none!important}
+.card,#secResumen{background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;box-shadow:none;padding:20px 4px;margin:0}
+#secResumen{border-bottom:0;padding-top:10px}
+.plegable.cerrada{padding:17px 4px}details.card:not([open]){padding:17px 4px}
+section.card>.cab h2{font-size:20px}.plegable.cerrada>.cab h2,details.card>summary h2{font-size:16px;font-weight:500}
+.big{font-size:46px}
+.nav{gap:0;width:min(440px,calc(100% - 16px))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px;border:0;border-radius:11px;background:none;color:var(--mu);font:500 11px system-ui,sans-serif;cursor:pointer}
+.nav button.on{color:var(--ac);background:rgba(90,169,255,.12)}
+#secResumen .stats.mini{grid-template-columns:auto auto 1fr;gap:4px 26px;margin-top:6px}
+#secResumen .stats.mini .stat{background:none!important;border:0;padding:6px 0;grid-column:auto}
+#secResumen .stats.mini .stat .l{justify-content:flex-start;font-size:13px}
+#secResumen .stats.mini .stat .v{font-size:15px;font-weight:600}#secResumen .stats.mini .stat .v .sm{display:inline;font-size:13px}
+#secResumen .stats.mini .stat:first-child{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;flex-direction:row-reverse;justify-content:flex-end}
+#secResumen .stats.mini .stat:first-child .v{font-size:22px;font-weight:700}#secResumen .stats.mini .stat:first-child .v .sm{font-size:16px}#secResumen .stats.mini .stat:first-child .l{font-size:15px}
+.stat.sel .l{color:var(--ac)}
+.prox{background:none;border:0;border-left:3px solid var(--wa);border-radius:0;padding:0 0 0 12px;margin:20px 0 0}
+.prox button:not(.vermas){grid-template-columns:auto 1fr auto;padding:5px 0}.prox .pc3{display:block}
+.objl{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:12px 0 0;margin-top:10px;font:inherit;font-size:14px;color:var(--mu);cursor:pointer}.objl[hidden]{display:none}.objl b{color:var(--tx)}
+.fxline{display:block;border-top:0;padding-top:0;margin-top:22px}
+.fxline>.pl{display:flex!important;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;background:none!important;border:0!important;border-top:1px solid var(--bd)!important;border-radius:0!important;padding:8px 0!important}
+.fxline>.pl:first-child{border-top:0!important}
+.fxline>.pl .pn{display:block;color:var(--tx);font-size:16px}.fxline>.pl .meta{display:block;font-size:12.5px}
+.fxline>.pl .pr{text-align:right;white-space:nowrap}.fxline>.pl .pr>span{display:inline-block;min-width:58px;margin-left:6px}
+.fxline>.pl.on .pn{color:var(--ac)}
+.vermas{display:block!important;background:none!important;border:0!important;color:var(--ac);font:500 14px system-ui,sans-serif;padding:12px 0!important;cursor:pointer;text-align:left}
+#proximo .vermas{padding:4px 0!important;color:var(--ac);width:auto}
+#alertas{margin-top:14px}#metasAviso .alert{margin:14px 0 4px}#invTxt{line-height:1.6}
+#grupos.conObj .grp:not(.ab) .dd{display:none}.verAyuda #grupos .grp .dd{display:inline!important}#simulador .tabs{margin-top:14px}#mercados{margin-top:12px}
+#grupos .grp:not(.ab){border-top:0}#grupos .grp .n{font-size:16.5px;font-weight:500}#grupos .grp .p{font-size:24px;line-height:1.15}#grupos .grp .p .sm{display:block}
+.stack{height:22px;margin:16px 0 10px}
+.mkts>span{background:none;border:0;padding:2px 8px 2px 0}
+.nmeta .tag{background:none;padding:0;margin-right:6px}
+#secReparto .stats.claves .stat{background:none;border:0;border-top:1px solid var(--bd);border-radius:0;padding:14px 0 0}
+@media(max-width:640px){.card{padding:18px 4px}.big{font-size:44px}}
 </style>
 </head>
 <body>
@@ -234,43 +270,43 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </div>
 
 <!-- 1. RESUMEN -->
-<section class="card" id="secResumen">
-  <div id="proximo"></div>
+<section data-t="inicio" class="card" id="secResumen">
   <div class="row"><span class="mu sm" id="lblTotal">Todo lo que tengo hoy</span><span class="sp"></span><span class="sm" id="estado">Cargando precios…</span></div>
   <div class="big" id="total" style="margin-top:6px">—</div>
   <div class="sm mu num" id="totalOtra"></div>
   <div class="split" id="invSplit"></div>
   <div class="sm num" id="invTxt"></div>
   <div id="metasAviso"></div>
-  <div class="stats claves">
-    <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Estoy donde quiero?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kObj">—</div><div class="s" id="kObjS"></div><div class="e">Qué tan lejos está tu reparto de tu objetivo: el % de tu plata que tendrías que mover para llegar. Tu objetivo lo armás en Simulador → ¿Y si reparto distinto? Si cargaste compras planeadas, te muestro cómo quedarías con ellas.</div></div>
-  </div>
   <div class="stats mini">
     <div class="stat" role="button" tabindex="0" data-det="hoy" aria-expanded="false" onclick="verDet('hoy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('hoy')}"><div class="l"><span>Hoy</span><i class="fle">▾</i></div><div class="v" id="stHoy">—</div><div class="e">Cuánto ganaron o perdieron hoy tus inversiones por el precio, contra el cierre de ayer. No cuenta el efectivo.</div></div>
     <div class="stat" role="button" tabindex="0" data-det="mes" aria-expanded="false" onclick="verDet('mes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('mes')}"><div class="l"><span>Últimos 30 días</span><i class="fle">▾</i></div><div class="v" id="stMes">—</div><div class="e" id="stMesE">Cuánto ganaron o perdieron tus inversiones en 30 días. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.</div></div>
     <div class="stat" role="button" tabindex="0" data-det="gan" aria-expanded="false" onclick="verDet('gan')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('gan')}"><div class="l"><span>Desde que compré</span><i class="fle">▾</i></div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
   </div>
   <div class="pxpanel" id="detPanel" hidden></div>
+  <div id="proximo"></div>
+  <button class="objl" id="objLinea" onclick="irA('plata')" hidden></button>
   <div class="fxline" id="fxline"></div>
   <div class="pxpanel" id="pxPanel" hidden></div>
 </section>
 
-<div id="setup"></div>
+<div id="setup" data-t="inicio plata sim"></div>
 
 <!-- 2. DÓNDE ESTÁ MI PLATA -->
-<div class="zona needData"><span>🥧</span>Mi plata</div>
-<section class="card needData plegable" id="secReparto">
+<section data-t="plata" class="card needData plegable" id="secReparto">
   <div class="row cab"><h2>Dónde está mi plata</h2><span class="sp"></span>
     <div class="seg" id="vistas"><button data-v="cat">Por tipo</button><button data-v="emp">Por empresa</button><button data-v="cta">Por cuenta</button></div></div>
   <div class="exp" id="vistaExp"></div>
   <div id="alertas"></div>
   <div class="stack" id="stack"></div>
   <div id="grupos"></div>
+  <div class="stats claves">
+    <div class="stat clave" onclick="this.classList.toggle('abierta')"><div class="l"><span>¿Estoy donde quiero?</span><button class="info" aria-label="Qué es esto">i</button></div><div class="v" id="kObj">—</div><div class="s" id="kObjS"></div><div class="e">Qué tan lejos está tu reparto de tu objetivo: el % de tu plata que tendrías que mover para llegar. Tu objetivo lo armás en Simulador → ¿Y si reparto distinto? Si cargaste compras planeadas, te muestro cómo quedarías con ellas.</div></div>
+  </div>
   <div class="sm mu" id="objNota" style="margin-top:8px"></div>
 </section>
 
 <!-- 3. CÓMO ME FUE -->
-<section class="card needData plegable" id="secRend" data-def="cerrada">
+<section data-t="plata" class="card needData plegable" id="secRend" data-def="cerrada">
   <div class="row cab"><h2>Cómo me fue en cada tipo</h2></div>
   <div class="exp">Cuánto pusiste, cuánto vale hoy y cuánto ganaste o perdiste, en dólares (las compras en pesos, al MEP del día de cada compra).</div>
   <div class="scroll"><table id="rend"></table></div>
@@ -278,7 +314,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 4. EVOLUCIÓN -->
-<section class="card needData plegable" id="secEvo" data-def="cerrada">
+<section data-t="plata" class="card needData plegable" id="secEvo" data-def="cerrada">
   <div class="row cab"><h2>Cómo cambió mi plata</h2><span class="sp"></span>
     <div class="seg" id="rangos"><button data-d="7">7 días</button><button data-d="30">1 mes</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button><button data-d="9999">Todo</button></div></div>
   <div class="exp">Cuánto habría valido lo que tenés hoy en cada fecha, sin contar compras ni ventas. Tocá la línea para ver cada día.</div>
@@ -293,14 +329,13 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 <!-- 5. SIMULADOR -->
 
 <!-- 5a. PESOS O DÓLARES -->
-<section class="card needData plegable" id="pdCard" data-def="cerrada" hidden>
+<section data-t="plata" class="card needData plegable" id="pdCard" data-def="cerrada" hidden>
   <div class="row cab"><h2>¿Pesos o dólares?</h2><span class="sp"></span><span class="sm mu">para operar tus CEDEARs</span></div>
   <div id="pd"></div>
 </section>
 
 <!-- 5b. AGENDA -->
-<div class="zona"><span>📰</span>Agenda y noticias</div>
-<section class="card plegable" id="agendaCard">
+<section data-t="agenda" class="card plegable" id="agendaCard">
   <div class="row cab"><h2>Qué está pasando y qué viene</h2></div>
   <div class="xs mu ayuda">Verde = abierto. Humor cripto: de 0 (miedo, todos venden) a 100 (codicia, todos compran); no es señal de compra o venta por sí solo. Próximos datos en hora Argentina: ese día el precio puede moverse fuerte, y lo que importa es si el dato sale mejor o peor que lo esperado.</div>
   <div id="mercados"></div>
@@ -311,18 +346,18 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </section>
 
 <!-- 6. NOTICIAS -->
-<section class="card news plegable" id="secNews">
+<section data-t="agenda" class="card news plegable" id="secNews">
   <div class="row cab"><h2>Noticias</h2><span class="sp"></span>
     <div class="seg"><button id="nImp" onclick="setNews(true)">Importantes</button><button id="nTodas" onclick="setNews(false)">Todas</button></div></div>
-  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
   <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
   <ul id="news" style="padding:0;margin:0"></ul>
-  <div id="newsMas" style="text-align:center;margin-top:8px"></div>
+  <div id="newsMas"></div>
+  <details class="exp" id="newsExp" ontoggle="SV('newsExp',this.open)"><summary style="cursor:pointer;color:var(--ac)">Cómo se eligen y cómo se leen</summary>"Importantes" son las 🔴 críticas y 🟠 altas (en "Todas" aparecen también las 🟡 moderadas y el resto). Son las que pueden mover tus inversiones o el mercado, ordenadas por importancia (primero el nivel, después si habla de lo tuyo y qué tan nueva es): 🔴 crítica (puede mover fuerte el precio), 🟠 alta (puede cambiar lo que se espera) y 🟡 moderada (para seguir, sin efecto inmediato). Cada una dice si en general suele ser 🟢 positiva, 🔻 negativa o ⚖️ incierta para lo que tenés, y qué puede pasar. Cada una separa 📰 <b>Dato</b> (ya pasó), ⏭ <b>Expectativa</b> (todavía no pasó) y 💭 <b>Análisis del tablero</b> (lo que suele pasar después; no lo dice la noticia). El análisis es lo que suele pasar, no una promesa: el mercado reacciona contra lo que esperaba, y si ya lo daba por hecho puede moverse poco o al revés. Se descartan opiniones, recomendaciones de compra y notas que salen todos los días.</details>
 </section>
 
 <!-- 7. MIS INVERSIONES -->
-<section class="card needData plegable" id="simulador">
-  <div class="row cab"><h2>🧪 Simulador</h2></div>
+<section data-t="sim" class="card needData plegable" id="simulador">
+  <div class="row cab"><h2>Simulador</h2></div>
   <div class="exp" style="margin-bottom:8px">Para probar ideas. No cambia tus datos.</div>
   <div class="tabs" role="tablist">
     <button id="t1" onclick="tab(1)">¿Y si cambian los precios?</button>
@@ -390,8 +425,7 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </div>
 </section>
 
-<div class="zona"><span>💼</span>Mis inversiones y ajustes</div>
-<details class="card" id="detTen">
+<details data-t="datos" class="card" id="detTen">
   <summary class="row"><h2>Mis inversiones y efectivo</h2><span class="sp"></span><span class="sm mu">Ver y editar <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Todo lo que cargás acá se guarda solo en este dispositivo: no se sube a internet.</div>
 
@@ -429,14 +463,14 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </details>
 
 <!-- 8. DÓLARES -->
-<details class="card">
+<details data-t="datos" class="card">
   <summary class="row"><h2>Dólares de hoy</h2><span class="sp"></span><span class="sm mu">Ver <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Cuántos pesos cuesta un dólar según cómo lo comprás (precio de venta: lo que pagás vos).</div>
   <table id="dolares"></table>
 </details>
 
 <!-- 8b. HERRAMIENTAS -->
-<details class="card">
+<details data-t="datos" class="card">
   <summary class="row"><h2>Otras herramientas útiles</h2><span class="sp"></span><span class="sm mu">Ver <span class="chev">▾</span></span></summary>
   <div class="exp" style="margin-top:6px">Páginas de afuera que sirven para mirar más a fondo. Elegí las que más ayudan a alguien que invierte a mediano y largo plazo.</div>
   <dl class="gl" style="margin:0">
@@ -451,13 +485,13 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
 </details>
 
 <!-- 9. TELEGRAM -->
-<details class="card">
+<details data-t="datos" class="card">
   <summary class="row"><h2>Avisos por Telegram</h2><span class="sp"></span><span class="sm" id="tgEstado"></span><span class="chev mu">▾</span></summary>
   <div id="tgInfo" style="margin-top:8px"></div>
 </details>
 
 <!-- 10. GLOSARIO -->
-<details class="card">
+<details data-t="datos" class="card">
   <summary class="row"><h2>¿Qué significa cada cosa?</h2><span class="sp"></span><span class="chev mu">▾</span></summary>
   <dl class="gl" style="margin:6px 0 0">
     <dt>Liquidez</dt><dd>Plata disponible, sin invertir: pesos y dólares en el broker, en el banco o en la mano.</dd>
@@ -476,13 +510,14 @@ code{background:var(--card2);padding:1px 6px;border-radius:5px;font-size:13px}
   </dl>
 </details>
 
-<div class="xs fa" style="text-align:center;margin-top:16px;line-height:1.6" id="pie"></div>
-<nav class="nav" aria-label="Ir a">
- <a href="#secResumen" data-s="secResumen"><span>🏠</span>Resumen</a>
- <a href="#secReparto" data-s="secReparto"><span>🥧</span>Mi plata</a>
- <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Agenda</a>
- <a href="#simulador" data-s="simulador"><span>🧪</span>Simulador</a>
- <a href="#detTen" data-s="detTen" onclick="$('detTen').open=true"><span>💼</span>Mis inversiones</a>
+<div data-t="datos" class="xs fa" style="text-align:center;margin-top:16px;line-height:1.6" id="pie"></div>
+<div data-t="inicio plata agenda sim" class="xs fa" style="text-align:center;margin-top:22px">No es una recomendación de inversión.</div>
+<nav class="nav" aria-label="Pantallas">
+ <button data-ir="inicio" onclick="irA('inicio')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+ <button data-ir="plata" onclick="irA('plata')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.6A9 9 0 0 1 20.4 8H16z"/></svg>Mi plata</button>
+ <button data-ir="agenda" onclick="irA('agenda')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Agenda</button>
+ <button data-ir="sim" onclick="irA('sim')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Simulador</button>
+ <button data-ir="datos" onclick="irA('datos')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Mis datos</button>
 </nav>
 
 <script>
@@ -780,10 +815,19 @@ function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=ACTS.filt
  const k=ok.map(a=>a.s+':'+ST.metas[a.s]).join(','),prev=LS('metasAvisadas')||'';
  if(k&&k!==prev&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('🎯 Llegó a tu objetivo de compra',{body:ok.map(a=>a.n).join(', ')})}catch(e){}}
  SV('metasAvisadas',k)}
-function irSim(n){const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(n);s.scrollIntoView({behavior:'smooth',block:'start'})}
+// Pantallas: el menú de abajo muestra una por vez. El botón "atrás" del celu vuelve a Inicio.
+let PANT='inicio';
+function verPantalla(t){PANT=t;document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('fuera',!e.dataset.t.split(' ').includes(t)));
+ document.querySelectorAll('.nav button').forEach(b=>{const on=b.dataset.ir===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const p={plata:'secReparto',agenda:'agendaCard',sim:'simulador'}[t];if(p&&$(p).classList.contains('cerrada'))plegar($(p),false,true);
+ if(t==='datos')$('detTen').open=true;scrollTo({top:0,behavior:'instant'})}
+function irA(t){if(t!==PANT){if(t==='inicio'&&history.state&&history.state.p)history.back();else history[PANT==='inicio'?'pushState':'replaceState']({p:t},'')}verPantalla(t);pintarTodo()}
+addEventListener('popstate',()=>{const t=(history.state&&history.state.p)||'inicio';if(t!==PANT){verPantalla(t);pintarTodo()}});
+function irSim(n){tab(n);irA('sim')}
 function pintarClaves(P,it){pintarMetas();
  const g0=porCat(it),hayPlan=(ST.plan||[]).length,gp=planGrupos(g0);
  const D0=distObj(g0);
+ $('objLinea').hidden=!D0;if(D0)$('objLinea').innerHTML=`<span>Mi objetivo</span><span>${D0.d<5?'<b class="up">Estás cerca</b>':`te falta mover <b>${nf(D0.d)}%</b>`} ›</span>`;
  if(!D0){$('kObj').innerHTML='<span class="mu" style="font-size:14px">Sin objetivo</span>';$('kObjS').innerHTML='Armá tu reparto ideal y te digo qué te falta y qué te sobra.<br><button class="irsim" onclick="event.stopPropagation();irSim(3)">Armar mi reparto en el simulador →</button>'}
  else{const sob=D0.dif.filter(x=>x.x>=3).sort((a,b)=>b.x-a.x)[0],fal=D0.dif.filter(x=>x.x<=-3).sort((a,b)=>a.x-b.x)[0];
   $('kObj').innerHTML=D0.d<5?'<span class="up">Sí, cerca</span>':`<span class="wa">Te falta mover ${nf(D0.d)}%</span>`;
@@ -811,6 +855,7 @@ function pintarDet(){
  F.map(f=>`<div class="dt"><span class="dn1">${esc(f.n)}</span><span class="dbar">${fin(f.g)?`<i style="${f.g>=0?'left:50%':'right:50%'};width:${Math.abs(f.g)/mx*50}%;background:var(--${f.g>=0?'ok':'ko'})"></i>`:''}</span><span class="dv">${fin(f.g)?`<b class="${clsM(f.g)}">${moneyS(f.g)}</b>${f.base>0?` <span class="sm ${cls(f.g)}">${pct(f.g/f.base*100)}</span>`:''}`:''}${f.nota?` <span class="xs fa">${f.nota}</span>`:''}</span></div>`).join('')+
  `<details class="aprende xs"><summary>Cómo se calcula</summary><p>${esc(exp)}</p></details>`;
 }
+let MASPX=LS('masPx')===true;
 function pintarResumen(P,it){pintarClaves(P,it);
  const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez;
  $('total').textContent=money(t);
@@ -825,15 +870,18 @@ function pintarResumen(P,it){pintarClaves(P,it);
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
- const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
+ const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html}</a>`:`<span>${html}</span>`;
  const btn=a=>{const r=pxReal(a),cd=a.cedD&&CEDP&&CEDP[a.cedD],meta=ST.metas[a.s];let precio,nom;
   if(a.s==='BTC'){if(!r)return'';nom='Bitcoin';precio=`<b>US$ ${nf(r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
   else if(r){nom=a.n.replace(' (SPY)','');precio=`<b>US$ ${nf(r.v,2)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
   else{if(!(cd&&cd.c>0))return'';nom='CEDEAR '+a.n.replace(' (SPY)','');precio=`<b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
   const tag=meta&&r?`<i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':'−'+nf((1-meta/r.v)*100,0)+'%'}</i>`:'';
-  return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}</button>`};
- $('fxline').innerHTML=row.map(([n,k])=>`<span>${n} <b>$ ${nf(f[k].venta)}</b></span>`).join('')+ACTS.map(btn).join('')
-  +(EURUSD?pill('TVC:DXY',`Índice dólar (DXY) <b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'');
+  return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span><span class="pr">${precio}</span></button>`};
+ // A la vista: lo que tenés o lo que tiene un objetivo de compra. El resto, en "Ver más".
+ const mio=a=>ST.metas[a.s]||a.keys.some(k=>P[k]&&P[k].q>0),A1=ACTS.filter(mio),A2=ACTS.filter(a=>!mio(a)),fil=(n,v)=>`<span class="pl"><span class="pn"><span>${n}</span></span><span class="pr">${v}</span></span>`;
+ const dxy=(EURUSD?pill('TVC:DXY',`<span class="pn"><span>Índice dólar (DXY)</span></span><span class="pr"><b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}</span>`,`El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView`):'');
+ $('fxline').innerHTML=(A1.length?A1:ACTS).map(btn).join('')+(MASPX?(A1.length?A2:[]).map(btn).join('')+row.map(([n,k])=>fil(n,`<b>$ ${nf(f[k].venta)}</b>`)).join('')+dxy:'')
+  +`<button class="vermas" onclick="MASPX=!MASPX;SV('masPx',MASPX);pintarTodo()">${MASPX?'Ver menos':(A1.length&&A2.length?'Ver dólar, S&amp;P 500 y más':'Ver dólar y más')}</button>`;
  pintarPx();
 }
 
@@ -860,10 +908,11 @@ function pintarReparto(it){
   grupos=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([n,v],i)=>({id:n,n,c:PAL[i%PAL.length],v,d:it.filter(x=>x[key]===n).map(x=>x.n).join(' + ')}))}
  $('grupos').classList.toggle('conObj',VISTA==='cat'&&!!ST.obj);$('stack').innerHTML=grupos.filter(x=>x.v>0).map(x=>`<i style="width:${x.v/t*100}%;background:${x.c}" title="${esc(x.n)}"></i>`).join('');
  const pesos=pesosUsd(it);
- $('grupos').innerHTML=grupos.map(x=>{const p=t?x.v/t*100:0;let det=esc(x.d||'');
+ $('grupos').innerHTML=grupos.filter(x=>x.v>0||(VISTA==='cat'&&ST.obj&&objV()[x.id]>0)).map(x=>{const p=t?x.v/t*100:0;let det=esc(x.d||'');
   if(VISTA==='cat'){
    if(x.id==='liquidez'){if(pesos>=1)det+=` · ${money(pesos)} están en pesos: si el dólar sube 10%, pierden ${money(pesos-pesos/1.1)} en dólares.`}
    else if(x.v>0)det+=` · Si baja 10%, tu total baja ${nf(p/10,1)}% (${money(x.v*.1)}).`;
+   det=`<span class="dd">${det}</span>`;
    if(ST.obj){const o=objV()[x.id]||0,dif=o/100*t-x.v;
     det+=`<div class="objbar"><i style="width:${Math.min(100,p)}%;background:${x.c}"></i><b style="left:calc(${Math.min(100,o)}% - 1px)"></b></div>Tu objetivo: ${nf(o)}% · ${Math.abs(dif)<Math.max(1,t*.01)?'<span class="up">estás en el objetivo</span>':dif>0?`te faltan <b style="color:var(--tx)">${money(dif)}</b>`:`te sobran <b style="color:var(--tx)">${money(-dif)}</b>`}`}
   }
@@ -1223,7 +1272,7 @@ function copiarLink(){
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(url).then(ok,()=>prompt('Copiá este link',url));else prompt('Copiá este link',url);
 }
 function pintarSetup(){
- $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Registrá tus compras y tu efectivo. Se guarda solo en este dispositivo. Si tenés tu link personal, abrilo y se carga solo.</div><button class="btn" onclick="$('detTen').open=true;setTimeout(()=>$('detTen').scrollIntoView({behavior:'smooth'}),50)">Cargar mis inversiones</button></section>`;
+ $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Registrá tus compras y tu efectivo. Se guarda solo en este dispositivo. Si tenés tu link personal, abrilo y se carga solo.</div><button class="btn" onclick="irA('datos')">Cargar mis inversiones</button></section>`;
 }
 
 /* ================= Dólares, noticias, Telegram ================= */
@@ -1276,12 +1325,12 @@ function pintarNoticias(){
  const EM={3:'🔴',2:'🟠',1:'🟡'},NV={3:'Crítica',2:'Alta',1:'Moderada'},IMP={'+':'🟢 Positivo para vos','-':'🔻 Negativo para vos','?':'⚖️ Incierto'};
  const it=(D.noticias||[]).map(i=>{const mine=reM&&i.titulo.match(reM);return{...i,mine:mine?mine[1]:null,nv:i.nivel||(i.importante?1:0)}})
   .filter(i=>!SOLO||i.nv>=2).sort((a,b)=>SOLO?puntaje(b)-puntaje(a):0).slice(0,SOLO?20:60);
- const total_=it.length;if(!NEWS_TODAS)it.splice(8);
+ const total_=it.length;if(!NEWS_TODAS)it.splice(3);
  $('news').innerHTML=it.map(i=>{const tags=(i.nv?[`<span class="tag" style="color:var(--tx)">${EM[i.nv]} ${NV[i.nv]}</span>`]:[]).concat(i.grupo==='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).concat(i.impacto&&IMP[i.impacto]?[`<span class="tag">${IMP[i.impacto]}</span>`]:[]).concat(i.mine&&i.grupo!=='Tus inversiones'?[`<span class="tag">Lo tuyo</span>`]:[]).join('');
   const afecta=[i.por_que?esc(i.por_que):'',i.aprende?`<span class="mu"><b>Para entender:</b> ${esc(i.aprende)}</span>`:'',i.titulo_en?`<span class="xs fa">Título original: ${esc(i.titulo_en)}</span>`:'',i.ia?'<span class="xs fa">Explicación hecha con IA.</span>':''].filter(Boolean);
-  const tr=enCastellano(i.link);
-  return `<li class="nw"><a href="${esc(tr||i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="nmeta">${i.anticipa?'<span class="tag" style="color:var(--wa)">⏭ Todavía no pasó</span>':''}${tags}<span class="fa">${esc(i.fuente)} · ${hace(i.fecha)}${tr?` · se abre traducida · <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">ver en inglés</a>`:''}</span></div>${afecta.length?`<details class="aprende nexp"><summary>En qué te afecta</summary>${afecta.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
- $('newsMas').innerHTML=total_>8?`<button class="btn ghost sm" onclick="NEWS_TODAS=!NEWS_TODAS;pintarNoticias()">${NEWS_TODAS?'Ver menos':`Ver ${total_-8} más`}</button>`:'';
+  const tr=enCastellano(i.link);if(tr)afecta.push(`<span class="xs fa">Se abre traducida. <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">Ver en inglés</a></span>`);
+  return `<li class="nw"><a href="${esc(tr||i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.titulo)}</a><div class="nmeta">${i.anticipa?'<span class="tag" style="color:var(--wa)">⏭ Todavía no pasó</span>':''}${tags}<span class="fa">${esc(i.fuente)} · ${hace(i.fecha)}</span></div>${afecta.length?`<details class="aprende nexp"><summary>En qué te afecta</summary>${afecta.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</li>`}).join('')||'<li class="mu">No hay noticias importantes en este momento.</li>';
+ $('newsMas').innerHTML=total_>3?`<button class="vermas" onclick="NEWS_TODAS=!NEWS_TODAS;pintarNoticias()">${NEWS_TODAS?'Ver menos':`Ver ${total_-3} más`}</button>`:'';
 }
 function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';
@@ -1348,14 +1397,18 @@ const EVAB=new Set(); // filas abiertas: siguen abiertas cuando se refrescan los
 function evTog(d){d.open?EVAB.add(d.dataset.k):EVAB.delete(d.dataset.k)}
 const evFila=(k,fecha,nom,cif,que,links,tenue)=>`<details class="ev" data-k="${esc(k)}" ontoggle="evTog(this)"${EVAB.has(k)?' open':''}${tenue?' style="opacity:.5"':''}><summary><div class="evf">${fecha}</div><b>${esc(nom)}</b>${cif?`<div class="xs mu">${cif}</div>`:''}</summary><div class="evm">${que}<div class="evb">${links.map(([u,x])=>`<a href="${u}" target="_blank" rel="noopener">${x} →</a>`).join('')}</div></div></details>`;
 // Lo importante de las próximas 48 h (y lo que salió en las últimas 12 h), arriba de todo
+let PROXAB=false,EVTODOS=false;
 function pintarProximo(P){
  const el=$('proximo'),ah=Date.now(),dd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:AR_TZ}),h0=dd(ah),h1=dd(ah+864e5);
  const xs=P.filter(p=>p.t<ah+48*36e5&&p.t>ah-12*36e5).sort((a,b)=>a.t-b.t),ver=xs.slice(0,4);
  const dia=p=>{const d=dd(p.t),n=d===h0?'HOY':d===h1?'MAÑANA':new Date(p.t).toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'long'}).toUpperCase();return n+(p.hs?'':' '+new Date(p.t).toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false}))};
- el.innerHTML=ver.length?`<div class="prox"><div class="pt">📅 ${xs.every(p=>p.salio)?'Recién salió':'Atento a esto'}</div>${ver.map(p=>`<button data-k="${esc(p.k)}" onclick="irAgenda(this.dataset.k)"><span class="pc1">${p.salio?'YA SALIÓ':dia(p)}</span><span>${esc(p.n.replace(/ \(la que[^)]*\)/,''))}</span><span class="pc4">›</span>${p.hs||p.c?`<span class="pc3">${[p.salio?'':p.hs,p.c||''].filter(Boolean).join(' · ')}</span>`:''}</button>`).join('')}${xs.length>ver.length?`<button onclick="irAgenda()"><span class="pc3">y ${xs.length-ver.length} más en la agenda ›</span></button>`:''}</div>`:'';
+ // Plegado muestra uno: lo próximo que falta; si no falta nada, lo último que salió
+ if(!ver.length){el.innerHTML='';return}
+ const uno=ver.find(p=>p.t>ah&&!p.salio)||ver.filter(p=>p.salio).pop()||ver[0],sal=ver.filter(p=>p.salio&&p!==uno),L=PROXAB?ver:[...sal.slice(-1),uno],resto=xs.length-L.length;
+ el.innerHTML=`<div class="prox">${L.map(p=>`<button data-k="${esc(p.k)}" onclick="irAgenda(this.dataset.k)"><span class="pc1">${p.salio?'YA SALIÓ':dia(p)}</span><span class="pc2">${esc(p.n.replace(/ \(la que[^)]*\)/,''))}${p.salio&&p.c||PROXAB&&(p.hs||p.c)?`<span class="pc3">${[p.salio?'':p.hs,p.c||''].filter(Boolean).join(' · ')}</span>`:''}</span><span class="pc4">›</span></button>`).join('')}${PROXAB||resto>0?`<button class="vermas" onclick="PROXAB=!PROXAB;pintarEventos()">${PROXAB?'Ver menos':`y ${resto} más`}</button>`:''}</div>`;
 }
-function irAgenda(k){const s=$('agendaCard');if(s.classList.contains('cerrada'))plegar(s,false);
- const d=k&&[...document.querySelectorAll('#eventos .ev')].find(x=>x.dataset.k===k);if(d)d.open=true;(d||s).scrollIntoView({behavior:'smooth',block:d?'center':'start'})}
+function irAgenda(k){EVTODOS=true;irA('agenda');
+ const d=k&&[...document.querySelectorAll('#eventos .ev')].find(x=>x.dataset.k===k);if(d){d.open=true;d.scrollIntoView({block:'center',behavior:'instant'})}}
 function pintarEventos(){
  const PROX=[];
  const A=(D&&D.agenda)||{},S=A.seg||{},F=S.fechas||{},hoyD=hoyISO();
@@ -1392,7 +1445,8 @@ function pintarEventos(){
   const ven=hs(r.v_real)?`<p>Ventas: ${mil(r.v_real)}${hs(r.v_esp)?` (esperado ${mil(r.v_esp)}) · ${vs(r.v_real,r.v_esp)}`:''}</p>`:hs(r.v_esp)?`<p>Ventas esperadas: ${mil(r.v_esp)}</p>`:'';
   if(r.fecha)PROX.push({t:Date.parse(r.fecha+({bmo:'T12:00Z',amc:'T21:00Z'}[r.hora]||'T15:00Z')),k:'res'+r.empresa+r.fecha,n:'Resultados de '+r.empresa,salio:hs(r.real),hs:({amc:'después del cierre',bmo:'antes de la apertura'})[r.hora]||'sin hora confirmada',c:c[0]&&!c[0].startsWith('anterior')?c[0]:''});
   return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}${c.length?'<p class="xs fa">Es la ganancia ajustada: no cuenta ganancias o pérdidas fuera de lo común. En los diarios podés ver otro número.</p>':''}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],false)});
- $('eventos').innerHTML=filas.length||res.length?filas.join('')+res.join(''):'<div class="sm mu">No hay datos importantes cargados.</div>';
+ const todas=[...filas,...res],vig=todas.filter((x,i)=>PROX[i]?PROX[i].t>ahora-12*36e5:true),cort=EVTODOS?todas:vig.slice(0,3);
+ $('eventos').innerHTML=todas.length?cort.join('')+(todas.length>3?`<button class="vermas" onclick="EVTODOS=!EVTODOS;pintarEventos()">${EVTODOS?'Ver menos':`Ver los ${todas.length}, con Google y Nvidia`}</button>`:''):'<div class="sm mu">No hay datos importantes cargados.</div>';
  pintarProximo(PROX);
 }
 
@@ -1440,7 +1494,7 @@ function plegar(s,cerrar,inicio){s.classList.toggle('cerrada',cerrar);if(!inicio
 function toggleSoloInv(){SOLOINV=!SOLOINV;TG=null;TI=ST.obj?JSON.parse(JSON.stringify(ST.objI||{})):{};if($('s3_liquidez'))armar3();armarSerie();pintarTodo()}
 function toggleOculto(){OCULTO=!OCULTO;SV('oculto',OCULTO);pintarTodo()}
 function pintarTodo(){
- document.body.classList.toggle('oculto',OCULTO);document.body.classList.toggle('soloinv',SOLOINV);$('soloInv').classList.toggle('on',SOLOINV);$('soloInv').setAttribute('aria-pressed',SOLOINV);$('lblTotal').innerHTML=SOLOINV?'Solo lo invertido · <a href="#" onclick="toggleSoloInv();return false" style="color:var(--ac)">ver todo con la liquidez</a>':'Todo lo que tengo hoy';$('ojo').textContent=OCULTO?'🙈':'👁';$('ojo').title=OCULTO?'Mostrar los montos':'Ocultar los montos';
+ document.body.classList.toggle('oculto',OCULTO);document.body.classList.toggle('soloinv',SOLOINV);$('soloInv').classList.toggle('on',SOLOINV);$('soloInv').setAttribute('aria-pressed',SOLOINV);$('lblTotal').innerHTML=SOLOINV?'Lo que tengo invertido':'Todo lo que tengo hoy';$('ojo').textContent=OCULTO?'🙈':'👁';$('ojo').title=OCULTO?'Mostrar los montos':'Ocultar los montos';
  $('mUSD').classList.toggle('on',MON==='USD');$('mARS').classList.toggle('on',MON==='ARS');
  pintarSetup();document.querySelectorAll('.needData').forEach(e=>e.hidden=!tieneDatos());
  const P=posiciones(),it=items(P);itemsCache=it;
@@ -1469,12 +1523,8 @@ document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{VISTA=b.da
 ['opSimAct','opSimMonto','opSimTipo','opSimPago'].forEach(i=>{$(i).addEventListener('input',sim2);$(i).addEventListener('change',sim2)});
 $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input',ayudaForm);
 $('fFecha').max=hoyISO();
-armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
+armarAyudas();tab(TAB);if(history.state)history.replaceState(null,'');verPantalla('inicio');pintarTodo();cargar();cargarFNG();cargarEUR();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
-document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
-(function(){const links=[...document.querySelectorAll('.nav a')];
- const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}links.forEach(a=>a.classList.toggle('on',a===act))};
- addEventListener('scroll',marcar,{passive:true});marcar();})();
 setInterval(()=>{if(!document.hidden)cargar()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)preciosVivos().then(pintarTodo)});
 let rz=0,lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<20)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(pintarTodo,200)});
