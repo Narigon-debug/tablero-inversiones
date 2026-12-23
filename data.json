@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T14:32:47+00:00",
+ "actualizado": "2026-12-23T15:20:24+00:00",
  "fx": {
   "oficial": {
    "compra": 1605,
@@ -34,47 +34,432 @@
  },
  "assets": {
   "GOOGL": {
-   "precio": 8765.0,
+   "precio": 8745.0,
    "moneda": "ARS",
-   "var_dia": 0.05,
-   "compra": 8755.0,
-   "venta": 8765.0,
+   "var_dia": -0.17,
+   "compra": 8740.0,
+   "venta": 8755.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "NVDA": {
-   "precio": 9850.0,
+   "precio": 9935.0,
    "moneda": "ARS",
-   "var_dia": -0.2,
-   "compra": 9855.0,
-   "venta": 9880.0,
+   "var_dia": 0.65,
+   "compra": 9935.0,
+   "venta": 9945.0,
    "fuente": "data912 (BYMA, puede tener demora)"
   },
   "GOOGL_US": {
-   "precio": 288.23,
+   "precio": 287.98,
    "moneda": "USD",
-   "var_dia": -0.58,
+   "var_dia": -0.67,
    "fuente": "data912 (Nasdaq)"
   },
   "NVDA_US": {
-   "precio": 134.08,
+   "precio": 135.52,
    "moneda": "USD",
-   "var_dia": -0.63,
+   "var_dia": 0.44,
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 46635.78,
+   "precio": 46217.66,
    "moneda": "USD",
-   "var_dia": 2.67,
+   "var_dia": 1.97,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 134.62,
+   "precio": 135.09,
    "moneda": "USD",
-   "var_dia": 0.29,
+   "var_dia": -0.44,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "MarketWatch",
+   "titulo": "Gifting $19,000 tax-free sounds simple — until family expectations and strings attached get in the way",
+   "link": "https://www.marketwatch.com/story/gifting-19-000-tax-free-sounds-simple-until-family-expectations-and-strings-attached-get-in-the-way-fc0ad235?mod=mw_rss_topstories",
+   "fecha": "2026-12-23T15:18:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "La inflación subyacente se aceleró hasta alcanzar su nivel más alto en tres años, según el indicador preferido de la Reserva Federal.",
+   "link": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+   "fecha": "2026-12-23T15:16:06+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
+   "importante": true,
+   "titulo_en": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Schwab prefiere Bitcoin y Ethereum frente a XRP Ledger y Avalanche de cara a 2027",
+   "link": "https://finance.yahoo.com/markets/crypto/articles/schwab-favors-bitcoin-ethereum-over-151317799.html?.tsrc=rss",
+   "fecha": "2026-12-23T15:13:17+00:00",
+   "nivel": 1,
+   "grupo": "Cripto",
+   "por_que": "Habla del Bitcoin, que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+   "importante": true,
+   "titulo_en": "Schwab favors Bitcoin, Ethereum over XRP Ledger, Avalanche heading into 2027"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "El susto cuántico del Bitcoin: vendé en los repuntes y fijate en las acciones",
+   "link": "https://finance.yahoo.com/video/bitcoin-quantum-scare-sell-the-rallies-and-look-to-stocks-151233229.html?.tsrc=rss",
+   "fecha": "2026-12-23T15:12:33+00:00",
+   "nivel": 2,
+   "grupo": "Cripto",
+   "por_que": "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba.",
+   "anticipa": false,
+   "impacto": "+",
+   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+   "importante": true,
+   "titulo_en": "Bitcoin quantum scare: Sell the rallies and look to stocks"
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Cae la confianza del campo y crece el desencanto con Javier Milei: las expectativas de inversión retrocedieron un 30%",
+   "link": "https://www.ambito.com/economia/cae-la-confianza-del-campo-y-crece-el-desencanto-javier-milei-las-expectativas-inversion-retrocedieron-un-30-n6359089",
+   "fecha": "2026-12-23T15:12:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Se pronostica que el mercado de aplicaciones analíticas crecerá de USD 15 010 millones (2026) a USD 23 700 millones para 2030, con perfiles de Microsoft, Amazon Web Services, Google y otros 17 actores clave",
+   "link": "https://finance.yahoo.com/technology/ai/articles/analytical-applications-market-forecast-grow-150900403.html?.tsrc=rss",
+   "fecha": "2026-12-23T15:09:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Google que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "Analytical Applications Market Forecast to Grow from $15.01 Billion (2026) to $23.7 Billion by 2030, Profiling Microsoft, Amazon Web Services, Google & 17 Other Key Players"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Microsoft y Alphabet tienen 6 días de negociación para evitar su primer año con pérdidas desde 2022",
+   "link": "https://247wallst.com/investing/2026/12/23/microsoft-and-alphabet-have-6-trading-days-to-avoid-their-first-losing-year-since-2022/?.tsrc=rss",
+   "fecha": "2026-12-23T15:08:13+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Google que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "Microsoft and Alphabet Have 6 Trading Days to Avoid Their First Losing Year Since 2022"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Today",
+   "link": "https://247wallst.com/investing/2026/12/23/vix-today-what-wall-streets-fear-gauge-is-telling-investors-today/?.tsrc=rss",
+   "fecha": "2026-12-23T15:07:42+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Del entusiasmo a la cautela: crece el descontento del campo con Milei y se enfrían las expectativas de inversión",
+   "link": "https://www.infobae.com/economia/2026/12/23/del-entusiasmo-a-la-cautela-crece-el-descontento-del-campo-con-milei-y-se-enfrian-las-expectativas-de-inversion/",
+   "fecha": "2026-12-23T15:06:17+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Papas fritas, ataúdes, autos: un segundo \"shock chino\" alarma en Europa",
+   "link": "https://www.ambito.com/economia/papas-fritas-ataudes-autos-un-segundo-shock-chino-alarma-europa-n6359063",
+   "fecha": "2026-12-23T15:06:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "73% of Investors Expect AI Spending to Peak by 2028. Should You Sell Nvidia, Microsoft, or Oracle Stock?",
+   "link": "https://www.fool.com/investing/2026/12/23/73-of-investors-expect-ai-spending-to-peak-by-2028-should-you-sell-nvidia-microsoft-or-oracle-stock/?.tsrc=rss",
+   "fecha": "2026-12-23T15:04:58+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Republicans are losing faith in the economy under Trump, surveys show",
+   "link": "https://www.cnbc.com/2026/12/23/republicans-economy-confidence-trump.html",
+   "fecha": "2026-12-23T15:03:18+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Los rendimientos de los bonos estadounidenses suben tras los datos de inflación elevados",
+   "link": "https://www.investing.com/news/economy-news/european-us-bond-yields-edge-higher-ahead-of-key-inflation-data-5102162",
+   "fecha": "2026-12-23T14:59:58+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
+   "importante": true,
+   "titulo_en": "U.S. bond yields tick higher after hot inflation reading"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "S&P 500 Today: What Investors Need to Know as Rate Hike Fears Grow",
+   "link": "https://247wallst.com/investing/2026/12/23/sp-500-today-what-investors-need-to-know-as-rate-hike-fears-grow/?.tsrc=rss",
+   "fecha": "2026-12-23T14:59:22+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Se prevé que el mercado de la IA en la moda crezca de USD 3800 millones (2025) a USD 32 800 millones para 2032, con perfiles de NVIDIA, Accenture, Heuritech y otros actores clave",
+   "link": "https://finance.yahoo.com/technology/ai/articles/ai-fashion-market-forecast-grow-145500985.html?.tsrc=rss",
+   "fecha": "2026-12-23T14:55:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "importante": true,
+   "titulo_en": "AI in Fashion Market Forecast to Grow from $3.8 Billion (2025) to $32.8 Billion by 2032, Profiling NVIDIA, Accenture, Heuritech & Other Key Players"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "‘The Landlord of the AI Buildout,’ Says Dan Ives of SpaceX. SPCX Has Surged 20% in a Month, and Starship’s First Full Recovery Drove His Target Up to $250",
+   "link": "https://247wallst.com/investing/2026/12/23/the-landlord-of-the-ai-buildout-says-dan-ives-of-spacex-spcx-has-surged-20-in-a-month-and-starships-first-full-recovery-drove-his-target-up-to-250/?.tsrc=rss",
+   "fecha": "2026-12-23T14:53:38+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "UAE ‘Spy Sheikh’ gives up 49% Trump crypto stake weeks before Democrats gain power",
+   "link": "https://www.cnbc.com/2026/12/23/trump-crypto-world-liberty-financial-uae-spy-sheikh.html",
+   "fecha": "2026-12-23T14:53:32+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "No se debe ignorar la baja en la calificación crediticia de Nvidia por parte de S&P.",
+   "link": "https://finance.yahoo.com/video/sps-credit-downgrade-of-nvidia-should-not-be-ignored-145316753.html?.tsrc=rss",
+   "fecha": "2026-12-23T14:53:16+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
+   "importante": true,
+   "titulo_en": "S&P's credit downgrade of Nvidia should not be ignored"
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Analyst Says OpenAI Hit Chip Stocks Harder Than Congress Did. Here’s Why AMD Could Benefit",
+   "link": "https://247wallst.com/investing/2026/12/23/analyst-says-openai-hit-chip-stocks-harder-than-congress-did-heres-why-amd-could-benefit/?.tsrc=rss",
+   "fecha": "2026-12-23T14:52:58+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Dan Ives Just Set a $200 Bull Case for Anthropic. Today ANT Stock Is Climbing 7% as He Says It Keeps Shipping Product ‘Without Cutting Price’",
+   "link": "https://247wallst.com/investing/2026/12/23/dan-ives-just-set-a-200-bull-case-for-anthropic-today-ant-stock-is-climbing-7-as-he-says-it-keeps-shipping-product-without-cutting-price/?.tsrc=rss",
+   "fecha": "2026-12-23T14:51:20+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Forget Nvidia. These 3 Stocks Offer a Different Way to Cash In on the AI Boom in 2027.",
+   "link": "https://www.fool.com/investing/2026/12/23/forget-nvidia-these-3-stocks-offer-a-different-way-to-cash-in-on-the-ai-boom-in-2027/?.tsrc=rss",
+   "fecha": "2026-12-23T14:51:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Elon Musk Says Tesla Went From Zero to 2 Million Cars a Year. But Is the Stock a Buy at 430 Times Earnings?",
+   "link": "https://www.fool.com/investing/2026/12/23/elon-musk-says-tesla-went-from-zero-to-2-million-cars-a-year-is-the-stock-a-buy-at-430-times-earnings/?.tsrc=rss",
+   "fecha": "2026-12-23T14:47:20+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "¿Habrá bancos el 24 y el 31 de diciembre? Las dudas y definiciones sobre la atención al público en las fiestas",
+   "link": "https://www.infobae.com/economia/2026/12/23/habra-bancos-el-24-y-el-31-de-diciembre-las-dudas-y-definiciones-sobre-la-atencion-al-publico-en-las-fiestas/",
+   "fecha": "2026-12-23T14:40:57+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "¿Por qué sube hoy la acción de Ondas?",
+   "link": "https://es.investing.com/news/stock-market-news/por-que-sube-hoy-la-accion-de-ondas-93CH-3973731",
+   "fecha": "2026-12-23T14:40:25+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Para la Universidad Di Tella, la pobreza aumentó y alcanzó el 36,2% entre octubre y noviembre",
+   "link": "https://www.infobae.com/economia/2026/12/23/para-la-universidad-di-tella-la-pobreza-aumento-y-alcanzo-el-362-entre-octubre-y-noviembre/",
+   "fecha": "2026-12-23T14:38:14+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "MarketWatch",
+   "titulo": "This healthcare stock crushed Micron and every other S&P 500 stock this year with a 700% gain",
+   "link": "https://www.marketwatch.com/story/moderna-is-this-years-top-stock-heres-what-next-for-its-personalized-cancer-vaccine-08fabd3c?mod=mw_rss_topstories",
+   "fecha": "2026-12-23T14:37:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las acciones de Roboai suben tras primer contrato internacional de automoción",
+   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-roboai-suben-tras-primer-contrato-internacional-de-automocion-3973727",
+   "fecha": "2026-12-23T14:34:16+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Decrypt",
+   "titulo": "From Screen Price to Wallet: How a Tokenized Stock Swap Actually Works",
+   "link": "https://decrypt.co/385634/from-screen-price-to-wallet-how-a-tokenized-stock-swap-actually-works",
+   "fecha": "2026-12-23T14:34:13+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "OpenAI’s poetry-writing agents just proved that bots aren’t superior to us in this small way",
+   "link": "https://www.cnbc.com/make-it/2026/12/23/openai-ai-agents-virtual-wedding-procrastination.html",
+   "fecha": "2026-12-23T14:34:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
   {
    "fuente": "Ámbito",
    "titulo": "Dólar hoy y dólar blue hoy minuto a minuto: a cuánto opera este miércoles 23 de diciembre",
@@ -89,10 +474,76 @@
    "importante": false
   },
   {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "La inflación persistente en Estados Unidos mantiene a la Fed en camino hacia las subas de tasas en 2027",
+   "link": "https://www.investing.com/news/economy-news/traders-bet-on-further-fed-rate-hikes-in-2027-5102429",
+   "fecha": "2026-12-23T14:30:40+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Si la Fed sube la tasa o habla de más subas, suelen bajar las tecnológicas como Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin: los bonos pasan a pagar más y la plata se va para ahí. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
+   "importante": true,
+   "titulo_en": "Sticky US inflation keeps Fed on track for 2027 rate hikes"
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las acciones de MediciNova caen un 70% tras el fracaso de su fármaco para la ELA",
+   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-medicinova-caen-un-70-tras-el-fracaso-de-su-farmaco-para-la-ela-3973719",
+   "fecha": "2026-12-23T14:30:40+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Canada’s economy posts modest 0.2% growth in October, matching expectations",
+   "link": "https://www.investing.com/news/economy-news/canadas-economy-posts-modest-02-growth-in-october-matching-expectations-5102377",
+   "fecha": "2026-12-23T14:30:25+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
    "fuente": "Infobae",
    "titulo": "Cuál fue la tasa que pagaron las pymes para financiarse en el mercado de capitales en noviembre",
    "link": "https://www.infobae.com/economia/2026/12/23/cual-fue-la-tasa-que-pagaron-las-pymes-para-financiarse-en-el-mercado-de-capitales-en-noviembre/",
    "fecha": "2026-12-23T14:29:19+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Las acciones de Ondas suben tras contrato de defensa OTAN de 60M de dólares",
+   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-ondas-suben-tras-contrato-de-defensa-otan-de-60m-de-dolares-3973717",
+   "fecha": "2026-12-23T14:28:28+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "El dólar mayorista anota una leve suba y alcanza los $1.630 en vísperas de Navidad",
+   "link": "https://www.ambito.com/finanzas/el-dolar-enfrenta-su-ultima-rueda-antes-navidad-el-discurso-javier-milei-y-la-aprobacion-del-presupuesto-2027-n6358934",
+   "fecha": "2026-12-23T14:28:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -156,24 +607,10 @@
    "importante": false
   },
   {
-   "fuente": "CNBC",
-   "titulo": "La inflación subyacente se aceleró hasta alcanzar su nivel más alto en tres años, según el indicador preferido de la Reserva Federal.",
-   "link": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
-   "fecha": "2026-12-23T14:20:19+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "Inflación más alta en EE.UU. aleja las bajas de tasas de la Fed: suele ser malo para Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
-   "importante": true,
-   "titulo_en": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "CEO Elliott Hill Just Delivered Bad News for Nike Shareholders Heading Into 2027",
-   "link": "https://www.fool.com/investing/2026/12/23/ceo-elliott-hill-just-delivered-bad-news-for-nike-shareholders-heading-into-2027/?.tsrc=rss",
-   "fecha": "2026-12-23T14:20:02+00:00",
+   "fuente": "Investing",
+   "titulo": "Las 12 mejores acciones de gran capitalización de William Blair para 2027",
+   "link": "https://es.investing.com/news/stock-market-news/las-12-mejores-acciones-de-gran-capitalizacion-de-william-blair-para-2027-3973713",
+   "fecha": "2026-12-23T14:19:33+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -181,34 +618,6 @@
    "impacto": "",
    "aprende": "",
    "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Según se informa, SpaceX planea comprar chips de Nvidia por valor de 250 000 millones de dólares en 2027.",
-   "link": "https://www.proactiveinvestors.com/companies/news/1104041/spacex-reportedly-plans-250-billion-nvidia-chip-purchase-in-2027-1104041.html?.tsrc=rss",
-   "fecha": "2026-12-23T14:20:00+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de Nvidia que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "SpaceX reportedly plans $250 billion Nvidia chip purchase in 2027"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "“Para nuestros accionistas, va a ser fantástico”, afirma Jensen Huang. NVDA subió un 13 % en una semana, pero sigue estando un 27 % por debajo de su valor de principios de año.",
-   "link": "https://247wallst.com/investing/2026/12/23/for-our-shareholders-its-gonna-turn-out-fantastic-says-jensen-huang-nvda-has-jumped-13-in-a-week-but-is-still-down-27-this-year/?.tsrc=rss",
-   "fecha": "2026-12-23T14:17:59+00:00",
-   "nivel": 2,
-   "grupo": "Tus inversiones",
-   "por_que": "Nvidia ya se está moviendo para arriba (13% según la noticia): tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
-   "anticipa": false,
-   "impacto": "+",
-   "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
-   "importante": true,
-   "titulo_en": "‘For Our Shareholders, It’s Gonna Turn Out Fantastic,’ Says Jensen Huang. NVDA Has Jumped 13% in a Week but Is Still Down 27% This Year"
   },
   {
    "fuente": "Ámbito",
@@ -237,20 +646,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Olvídense de Nvidia: Anthropic tiene más que perder por la baja en la calificación crediticia de S&P",
-   "link": "https://www.tikr.com/blog/forget-nvidia-anthropic-has-more-to-lose-from-sps-credit-rating-cut?ref=yahoofinance&tlnk=yf-261223-932wj4m6&.tsrc=rss",
-   "fecha": "2026-12-23T14:15:30+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Cuando cae todo Wall Street, Nvidia (tu CEDEAR NVDA y el token rNVDA) suelen caer con él.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
-   "importante": true,
-   "titulo_en": "Forget Nvidia: Anthropic Has More to Lose From S&P’s Credit Rating Cut"
-  },
-  {
    "fuente": "MarketWatch",
    "titulo": "My daughter, 39, earns $115,000, lives rent-free — and has $30,000 for retirement. Is it too late to catch up?",
    "link": "https://www.marketwatch.com/story/she-has-no-plans-for-marriage-my-daughter-39-earns-115-000-lives-rent-free-but-only-has-30-000-for-retirement-what-should-she-do-923c358a?mod=mw_rss_topstories",
@@ -277,37 +672,10 @@
    "importante": true
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "La batalla entre Estados Unidos y China por el dominio de la IA: más allá de los chips",
-   "link": "https://finance.yahoo.com/video/the-us-china-battle-for-ai-dominance---beyond-the-chips-141329088.html?.tsrc=rss",
-   "fecha": "2026-12-23T14:13:29+00:00",
-   "nivel": 3,
-   "grupo": "Tus inversiones",
-   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
-   "importante": true,
-   "titulo_en": "The US-China battle for AI dominance - beyond the chips"
-  },
-  {
    "fuente": "Ámbito",
    "titulo": "La pobreza volvió a subir y alcanzó el 36,2%, según la Universidad Di Tella",
    "link": "https://www.ambito.com/economia/la-pobreza-volvio-subir-y-alcanzo-el-362-octubre-y-noviembre-segun-la-universidad-di-tella-n6359037",
    "fecha": "2026-12-23T14:13:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "‘I’d Still Rather Own Micron,’ Says Jim Cramer. MU Stock Has Soared 168% This Year, and Its AI Memory Is Already Sold Out for 2027",
-   "link": "https://247wallst.com/investing/2026/12/23/id-still-rather-own-micron-says-jim-cramer-mu-stock-has-soared-168-this-year-and-its-ai-memory-is-already-sold-out-for-2027/?.tsrc=rss",
-   "fecha": "2026-12-23T14:12:53+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -329,32 +697,6 @@
    "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
    "importante": true,
    "titulo_en": "S&P 500 set for subdued open after inflation data; AI worries linger"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "UK Construction Equipment Market Report 2026-2031 | AI, Electrification, and Infrastructure Investment Create Growth Opportunities",
-   "link": "https://finance.yahoo.com/energy/articles/uk-construction-equipment-market-report-140800196.html?.tsrc=rss",
-   "fecha": "2026-12-23T14:08:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "¿Habrá bancos el 24 y el 31 de diciembre? Las dudas y definiciones sobre la atención al público en las fiestas",
-   "link": "https://www.infobae.com/economia/2026/12/23/habra-bancos-el-24-y-el-31-de-diciembre-las-dudas-y-definiciones-sobre-la-atencion-al-publico-en-las-fiestas/",
-   "fecha": "2026-12-23T14:04:16+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
   },
   {
    "fuente": "MarketWatch",
@@ -383,10 +725,10 @@
    "importante": false
   },
   {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Canada’s economy posts modest 0.2% growth in October, matching expectations",
-   "link": "https://www.investing.com/news/economy-news/canadas-economy-posts-modest-02-growth-in-october-matching-expectations-5102377",
-   "fecha": "2026-12-23T14:00:19+00:00",
+   "fuente": "Google News",
+   "titulo": "Bitcoin hoy: la cotización al 23 de diciembre - La Nación",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPdzZjYVZPajczRWdqcG1lRzVqVExLNXhLaWRYLURsdjBoMlZmME5rLVQ3TUdsNFpIaHJtbTR5cXZwcUtQR2VMVEFCUjFudmx0NWRXQWlkcEUxT2tZcXZXSmptYThwMlFhSWpsdkZMSS1kOFpDT2cyZ3VyQmVVQnQ1OWR3MWw1WWRZUjlFaFJGQnZzeDNYTzZNdmpDRzBYZw?oc=5",
+   "fecha": "2026-12-23T14:00:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -422,32 +764,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "1 Dividend Stock Up 16% This Year That Still Looks Reasonable",
-   "link": "https://www.fool.com/investing/2026/12/23/1-dividend-stock-up-16-this-year-that-still-looks-reasonable/?.tsrc=rss",
-   "fecha": "2026-12-23T13:59:01+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Dan Ives Raises His SpaceX Stock Price Target to $250 and Still Expects a Tesla Merger in 2027",
-   "link": "https://247wallst.com/investing/2026/12/23/dan-ives-raises-his-spacex-stock-price-target-to-250-and-still-expects-a-tesla-merger-in-2027/?.tsrc=rss",
-   "fecha": "2026-12-23T13:52:39+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "CNBC",
    "titulo": "A new class of drugs could reshape treatment for a common blood cancer. J&J is leading the race",
    "link": "https://www.cnbc.com/2026/12/23/jj-ramantamig-multiple-myeloma.html",
@@ -474,86 +790,6 @@
    "importante": false
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "Why Is AMD Stock Falling?",
-   "link": "https://www.trefis.com/stock/amd/articles/638089/why-is-amd-stock-falling/2026-12-23?.tsrc=rss",
-   "fecha": "2026-12-23T13:50:12+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Los traders apuestan por nuevas subas de las tasas de la Fed en 2027",
-   "link": "https://www.investing.com/news/economy-news/traders-bet-on-further-fed-rate-hikes-in-2027-5102429",
-   "fecha": "2026-12-23T13:49:27+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "Si la Fed sube la tasa o habla de más subas, suelen bajar las tecnológicas como Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin: los bonos pasan a pagar más y la plata se va para ahí. Ojo: el mercado reacciona contra lo que esperaba; si ya lo daba por hecho, puede moverse poco o al revés.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
-   "importante": true,
-   "titulo_en": "Traders bet on further Fed rate hikes in 2027"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Analyst sees SpaceX, Anthropic benefiting from AI compute boom",
-   "link": "https://finance.yahoo.com/technology/ai/articles/analyst-sees-spacex-anthropic-benefiting-134820155.html?.tsrc=rss",
-   "fecha": "2026-12-23T13:48:20+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "RMX Industries Releases 2026 Year in Review",
-   "link": "https://finance.yahoo.com/technology/articles/rmx-industries-releases-2026-review-134600868.html?.tsrc=rss",
-   "fecha": "2026-12-23T13:46:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "‘Elon, you were right’: Jim Cramer backs Musk’s solar plan to power AI as the grid strains. Cash in on the next AI boom",
-   "link": "https://finance.yahoo.com/energy/articles/elon-were-jim-cramer-backs-134500295.html?.tsrc=rss",
-   "fecha": "2026-12-23T13:45:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Advertencia para Nvidia: Schumer califica su acuerdo de 13 000 millones de dólares con Hugging Face como un intento de convertirse en “la fuerza dominante única”",
-   "link": "https://www.tikr.com/blog/warning-for-nvidia-schumer-calls-its-13-billion-hugging-face-deal-a-bid-to-be-the-singular-dominant-force?ref=yahoofinance&tlnk=yf-261223-v7jmv3p9&.tsrc=rss",
-   "fecha": "2026-12-23T13:42:45+00:00",
-   "nivel": 2,
-   "grupo": "Tus inversiones",
-   "por_que": "Un contrato grande o un lanzamiento puede cambiar lo que se espera de Nvidia.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true,
-   "titulo_en": "Warning for Nvidia: Schumer Calls Its $13 Billion Hugging Face Deal a Bid to Be “the Singular Dominant Force”"
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "US stock futures pare gains after economic data",
    "link": "https://www.investing.com/news/economy-news/us-stock-futures-pare-gains-after-economic-data-5102389",
@@ -571,32 +807,6 @@
    "titulo": "Cómo se cargarán los autos eléctricos e híbridos en los edificios con cocheras: qué dice una nueva ley porteña",
    "link": "https://www.infobae.com/economia/2026/12/22/como-se-cargaran-los-autos-electricos-e-hibridos-en-los-edificios-con-cocheras-que-dice-una-nueva-ley-portena/",
    "fecha": "2026-12-23T13:35:08+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "Republicans are losing faith in the economy under Trump, surveys show",
-   "link": "https://www.cnbc.com/2026/12/23/republicans-economy-confidence-trump.html",
-   "fecha": "2026-12-23T13:33:26+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Citi apuesta por el crecimiento impulsado por la IA en sus mejores valores de internet para 2027",
-   "link": "https://es.investing.com/news/stock-market-news/citi-apuesta-por-el-crecimiento-impulsado-por-la-ia-en-sus-mejores-valores-de-internet-para-2027-3973646",
-   "fecha": "2026-12-23T13:31:52+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -632,43 +842,17 @@
    "importante": false
   },
   {
-   "fuente": "Investing",
-   "titulo": "Las mejores acciones químicas de EE.UU. según Jefferies",
-   "link": "https://es.investing.com/news/stock-market-news/las-mejores-acciones-quimicas-de-eeuu-segun-jefferies-3973635",
-   "fecha": "2026-12-23T13:28:48+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
+   "fuente": "Ámbito",
+   "titulo": "China evalúa imponer nuevas restricciones a las tierras raras como respuesta a las leyes de EEUU sobre chips",
+   "link": "https://www.ambito.com/economia/china-evalua-imponer-nuevas-restricciones-las-tierras-raras-como-respuesta-las-leyes-eeuu-chips-n6358991",
+   "fecha": "2026-12-23T13:22:00+00:00",
+   "nivel": 3,
+   "grupo": "Tus inversiones",
+   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
    "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Las acciones de New Era Energy suben tras acuerdo de 5.200 millones de dólares",
-   "link": "https://es.investing.com/news/stock-market-news/las-acciones-de-new-era-energy-suben-tras-acuerdo-de-5200-millones-de-dolares-3973630",
-   "fecha": "2026-12-23T13:22:49+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "El analista ve a SpaceX y Anthropic beneficiándose del auge de la IA",
-   "link": "https://es.investing.com/news/stock-market-news/el-analista-ve-a-spacex-y-anthropic-beneficiandose-del-auge-de-la-ia-3973627",
-   "fecha": "2026-12-23T13:18:20+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
+   "impacto": "-",
+   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
+   "importante": true
   },
   {
    "fuente": "Decrypt",
@@ -711,97 +895,6 @@
   },
   {
    "fuente": "Investing (EE.UU.)",
-   "titulo": "German minister urges TikTok to enter European ownership talks",
-   "link": "https://www.investing.com/news/economy-news/german-minister-urges-tiktok-to-enter-european-ownership-talks-5102323",
-   "fecha": "2026-12-23T13:06:35+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "El Gobierno formalizó el RIGI de GeoPark: los detalles del proyecto de u$s1.068 millones en Vaca Muerta",
-   "link": "https://www.ambito.com/economia/el-gobierno-formalizo-el-rigi-geopark-los-detalles-del-proyecto-us1068-millones-vaca-muerta-n6358923",
-   "fecha": "2026-12-23T13:06:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Para la Universidad Di Tella, la pobreza aumentó y alcanzó el 36,2% entre octubre y noviembre",
-   "link": "https://www.infobae.com/economia/2026/12/23/para-la-universidad-di-tella-la-pobreza-aumento-y-alcanzo-el-362-entre-octubre-y-noviembre/",
-   "fecha": "2026-12-23T13:01:07+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Bitcoin hoy: la cotización al 23 de diciembre - La Nación",
-   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPdzZjYVZPajczRWdqcG1lRzVqVExLNXhLaWRYLURsdjBoMlZmME5rLVQ3TUdsNFpIaHJtbTR5cXZwcUtQR2VMVEFCUjFudmx0NWRXQWlkcEUxT2tZcXZXSmptYThwMlFhSWpsdkZMSS1kOFpDT2cyZ3VyQmVVQnQ1OWR3MWw1WWRZUjlFaFJGQnZzeDNYTzZNdmpDRzBYZw?oc=5",
-   "fecha": "2026-12-23T13:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "These two professors say the unlikely solutions to America’s affordability crisis may come from the world’s poorest countries",
-   "link": "https://www.marketwatch.com/story/these-two-professors-say-the-unlikely-solutions-to-americas-affordability-crisis-may-come-from-the-worlds-poorest-countries-effb44cb?mod=mw_rss_topstories",
-   "fecha": "2026-12-23T13:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "‘I’m no Warren Buffett’: I just sold a property for $2.5 million. How do I replace the $150,000-a-year rental income?",
-   "link": "https://www.marketwatch.com/story/im-no-warren-buffett-i-just-sold-a-property-for-2-5-million-how-do-i-replace-the-150-000-a-year-rental-income-490148c3?mod=mw_rss_topstories",
-   "fecha": "2026-12-23T13:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "ARCA amplió el régimen de información de cuentas financieras que intercambia con otros países",
-   "link": "https://www.ambito.com/economia/arca-amplio-el-regimen-informacion-cuentas-financieras-que-intercambia-otros-paises-n6358926",
-   "fecha": "2026-12-23T12:55:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
    "titulo": "La inflación anual de Brasil supera el 5 % a mediados de diciembre debido al aumento de los precios de los alimentos",
    "link": "https://www.investing.com/news/economy-news/brazil-annual-inflation-tops-5-in-middecember-as-food-prices-climb-5102292",
    "fecha": "2026-12-23T12:54:25+00:00",
@@ -813,71 +906,6 @@
    "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
    "importante": true,
    "titulo_en": "Brazil annual inflation tops 5% in mid-December as food prices climb"
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Los futuros del TSX suben antes de los datos clave de inflación de EE.UU.",
-   "link": "https://es.investing.com/news/stock-market-news/los-futuros-del-tsx-suben-antes-de-los-datos-clave-de-inflacion-de-eeuu-3973595",
-   "fecha": "2026-12-23T12:42:12+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "La inflación y el empleo de EE.UU. definen qué va a hacer la Fed.",
-   "anticipa": true,
-   "impacto": "?",
-   "aprende": "La inflación es cuánto suben los precios. Si en EE.UU. sube más de lo esperado, la Fed tiende a subir (o no bajar) la tasa para frenarla, y eso suele pesar sobre acciones y cripto.",
-   "importante": true
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Por disposición del BCRA, el dólar tendrá un nuevo techo en enero: cómo se actualizan las bandas cambiarias - El Cronista",
-   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZGd4d3dLQ1ltV25ZOXhZRkU2elFkUVgybmM4bTZwQmtzMEJtZGlXcUhseFJJM1pJNEpwYzdjUFBuamtTUHhTM3l2WmtUQklqRkZxR2J1OVJIdzNjT2VERzlYREN5Qm9lQVBNVmhDODg2S3g1bkUyNkI2eXpxb0Jkd21Xd1lUdGgteUxXMGt1T0xMamdYeDJZeWJ2a1BhLUt5UTAwSEMxc3dTNTh4dk95MmtkSTg4VTBmNHY5V0ZGSV9WenJ6ZUtQM2djY25YbWdKbXFQb3MxNzN0Nm9Jcm5TRTZFc9IB_gFBVV95cUxObnllWUxOZGxTcGYtY09jem9wbGhHemVzMkJORWJ2US1uWEpQcGk4ellCLUkyTWI4Szk5QWdZNzZBa24yUkhhd3owUGhBMC1UdVRTU0EySzNqY2pkdkhRaGNQRVkyRF8zbU51ZV8wcnRWVWdWNWo1ejEwV1NZNUVva3JBQ19WT3VLbVVDblFRZC14NmpTazVCQVVkVjAzUG05YUxTTVVzM2lkNXp3MEpGSDN4N3o3ajhvTW9ucEQwQ09NU3hiUWk2T1VMejJINkxESjhPaWwyRnJKOWtLcUFfYXRFdHZnTk15dldhOHZfWk1kTDVUMUUycmp0bk5DQQ?oc=5",
-   "fecha": "2026-12-23T12:42:09+00:00",
-   "nivel": 2,
-   "grupo": "Argentina",
-   "por_que": "Si el dólar sube, tus pesos valen menos en dólares. Tus CEDEARs suben en pesos, pero en dólares quedan igual: te protegen.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Las reservas son los dólares que tiene el Banco Central. Con más reservas puede sostener el valor del peso si hay presión sobre el dólar; por eso dan tranquilidad.",
-   "importante": true
-  },
-  {
-   "fuente": "Decrypt",
-   "titulo": "Welcome to The Trenches: Decrypt and Phantom's New Meme Coin Situation Room",
-   "link": "https://decrypt.co/385612/welcome-to-the-trenches-decrypt-and-phantoms-new-meme-coin-situation-room",
-   "fecha": "2026-12-23T12:40:51+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "Humana’s stock is surging thanks to Medicare Advantage. Here’s what could test it next year.",
-   "link": "https://www.marketwatch.com/story/medicare-advantages-biggest-winner-in-2026-humanas-stock-930c862f?mod=mw_rss_topstories",
-   "fecha": "2026-12-23T12:36:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "Moderna is leading the S&P 500 this year. Here’s what next for its personalized cancer vaccine.",
-   "link": "https://www.marketwatch.com/story/moderna-is-this-years-top-stock-heres-what-next-for-its-personalized-cancer-vaccine-08fabd3c?mod=mw_rss_topstories",
-   "fecha": "2026-12-23T12:31:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
   },
   {
    "fuente": "Google News",
@@ -894,19 +922,6 @@
   },
   {
    "fuente": "Ámbito",
-   "titulo": "Paraguay prepara una emisión de bonos por u$s2.000 millones tras la crisis de Ueno Bank",
-   "link": "https://www.ambito.com/finanzas/paraguay-prepara-una-emision-bonos-us2000-millones-la-crisis-ueno-bank-n6358962",
-   "fecha": "2026-12-23T12:13:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Ámbito",
    "titulo": "Bitcoin se dispara y llega a los u$s47.000, tras el hallazgo de Anthropic sobre la computación cuántica",
    "link": "https://www.ambito.com/finanzas/bitcoin-se-dispara-y-llega-los-us47000-el-hallazgo-anthropic-la-computacion-cuantica-n6358953",
    "fecha": "2026-12-23T12:11:00+00:00",
@@ -916,19 +931,6 @@
    "anticipa": false,
    "impacto": "+",
    "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
-   "importante": true
-  },
-  {
-   "fuente": "Ámbito",
-   "titulo": "Los futuros de Wall Street operan en alza, atentos a las restricciones a los chips y las definiciones de Donald Trump",
-   "link": "https://www.ambito.com/finanzas/los-futuros-wall-street-operan-alza-atentos-las-restricciones-los-chips-y-las-definiciones-donald-trump-n6358942",
-   "fecha": "2026-12-23T11:41:00+00:00",
-   "nivel": 3,
-   "grupo": "Tus inversiones",
-   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "El S&P 500 y el Nasdaq son índices: muestran cómo se mueven juntas las acciones grandes de EE.UU. Google y Nvidia están entre las más grandes, así que suelen moverse con ellos.",
    "importante": true
   },
   {
@@ -1139,56 +1141,56 @@
  "lista": {
   "cedear": {
    "AAL": [
-    10660.0,
-    1.81
+    10700.0,
+    2.19
    ],
    "AAP": [
     4512.5,
     0.0
    ],
    "AAPL": [
-    30060.0,
-    0.53
+    30020.0,
+    0.4
    ],
    "ABBV": [
-    51125.0,
-    1.13
+    51025.0,
+    0.93
    ],
    "ABEV": [
-    13590.0,
-    -0.22
+    13750.0,
+    0.95
    ],
    "ABEV3": [
     4577.5,
     -0.27
    ],
    "ABNB": [
-    21800.0,
-    1.2
+    21660.0,
+    0.55
    ],
    "ABT": [
-    47140.0,
-    2.03
+    47000.0,
+    1.73
    ],
    "ACN": [
-    5255.0,
-    0.96
+    5240.0,
+    0.67
    ],
    "ACWI": [
     10150.0,
     0.59
    ],
    "ADBE": [
-    8250.0,
-    1.1
+    8170.0,
+    0.12
    ],
    "ADGO": [
-    15200.0,
-    0.59
+    15370.0,
+    1.72
    ],
    "ADI": [
-    41520.0,
-    -2.9
+    41480.0,
+    -0.1
    ],
    "ADP": [
     91175.0,
@@ -1199,212 +1201,220 @@
     1.48
    ],
    "AEM": [
-    48660.0,
-    0.12
+    49580.0,
+    2.01
    ],
    "AI": [
-    1709.0,
-    0.17
+    1649.0,
+    -3.34
    ],
    "AIG": [
-    26600.0,
-    0.76
+    26840.0,
+    0.9
    ],
    "AKO.B": [
     51825.0,
     1.67
    ],
+   "AKOBD": [
+    31.0,
+    -3.13
+   ],
    "ALAB": [
-    8160.0,
-    -1.27
+    8185.0,
+    -0.96
    ],
    "ALAC": [
     4.795,
     14.17
    ],
    "ALAD": [
-    4.86,
-    -4.14
+    4.99,
+    -1.57
    ],
    "AMAT": [
-    103425.0,
-    -1.35
+    103000.0,
+    -1.76
    ],
    "AMD": [
-    82550.0,
-    -0.72
+    83625.0,
+    0.57
    ],
    "AMGN": [
-    27600.0,
-    1.47
+    27700.0,
+    1.83
    ],
    "AMX": [
-    40880.0,
-    -8.09
+    44900.0,
+    0.94
    ],
    "AMZN": [
-    3317.5,
-    0.37
-   ],
-   "ANET": [
-    13620.0,
-    0.14
-   ],
-   "ANF": [
-    321150.0,
+    3305.0,
     0.0
    ],
+   "ANET": [
+    14080.0,
+    3.52
+   ],
+   "ANF": [
+    319900.0,
+    -0.38
+   ],
    "ANT": [
-    16850.0,
-    4.46
+    17570.0,
+    8.92
    ],
    "ARCO": [
-    23420.0,
-    2.92
+    22940.0,
+    0.81
    ],
    "ARKK": [
-    13250.0,
-    0.07
+    13320.0,
+    0.6
    ],
    "ARM": [
-    12120.0,
-    0.49
+    12090.0,
+    0.24
    ],
    "ASML": [
-    16120.0,
-    -0.37
+    16250.0,
+    0.43
    ],
    "ASR": [
     21770.0,
     -0.13
    ],
    "ASTS": [
-    3485.0,
-    -0.71
+    3432.5,
+    -2.2
    ],
    "AVGO": [
-    17290.0,
-    -0.86
+    17820.0,
+    2.17
    ],
    "AVY": [
     16830.0,
     -0.06
    ],
    "AXP": [
-    35440.0,
-    1.14
+    35380.0,
+    0.97
    ],
    "AZN": [
     78100.0,
     1.49
    ],
    "B": [
-    30620.0,
-    0.39
+    30920.0,
+    1.37
    ],
    "B.C": [
     17.6,
     0.74
    ],
    "B.D": [
-    18.37,
-    -0.7
+    18.6,
+    1.25
+   ],
+   "B3SA3": [
+    4697.5,
+    -3.14
    ],
    "BA": [
-    11920.0,
-    2.14
+    11740.0,
+    0.59
    ],
    "BA.C": [
-    20540.0,
-    0.83
+    20530.0,
+    0.78
    ],
    "BABA": [
-    16530.0,
-    0.42
+    16500.0,
+    0.24
    ],
    "BAK": [
-    535.0,
-    2.78
+    544.0,
+    4.51
    ],
    "BAYN": [
     34000.0,
     -1.33
    ],
    "BB": [
-    7745.0,
-    0.84
+    7605.0,
+    -0.97
    ],
    "BB.D": [
     4.6,
     0.55
    ],
    "BBAS3": [
-    2246.0,
-    0.17
+    2274.0,
+    1.42
    ],
    "BBAX": [
-    7805.0,
-    -0.06
+    7875.0,
+    0.83
    ],
    "BBCA": [
-    8635.0,
-    -0.39
+    8680.0,
+    0.52
    ],
    "BBDC3": [
     4050.0,
     0.0
    ],
    "BBV": [
-    40960.0,
-    1.24
+    40760.0,
+    0.74
    ],
    "BCS": [
     36960.0,
     1.48
    ],
    "BHP": [
-    66275.0,
-    1.18
+    66775.0,
+    1.94
    ],
    "BIDU": [
-    10100.0,
-    0.39
+    10010.0,
+    -0.49
    ],
    "BIIB": [
-    40080.0,
-    -0.25
-   ],
-   "BIOX": [
-    304.0,
-    1.16
-   ],
-   "BKNG": [
-    370.0,
-    0.06
-   ],
-   "BKR": [
-    11950.0,
-    -2.04
-   ],
-   "BMNR": [
-    2750.0,
-    -1.25
-   ],
-   "BMY": [
-    33200.0,
+    40620.0,
     1.34
    ],
+   "BIOX": [
+    303.75,
+    1.08
+   ],
+   "BKNG": [
+    373.0,
+    0.87
+   ],
+   "BKR": [
+    12000.0,
+    -1.63
+   ],
+   "BMNR": [
+    2725.0,
+    -2.15
+   ],
+   "BMY": [
+    32880.0,
+    0.36
+   ],
    "BNG": [
-    31200.0,
-    1.03
+    30920.0,
+    0.12
    ],
    "BNY": [
     123000.0,
     -0.06
    ],
    "BP": [
-    15040.0,
-    -0.92
+    15130.0,
+    -0.32
    ],
    "BPA11": [
     16980.0,
@@ -1423,12 +1433,12 @@
     -0.96
    ],
    "C": [
-    64625.0,
-    0.15
+    64525.0,
+    0.0
    ],
    "C.D": [
-    38.7,
-    -0.69
+    38.4,
+    -0.77
    ],
    "CAAP": [
     170800.0,
@@ -1451,16 +1461,16 @@
     -3.41
    ],
    "CAT": [
-    50525.0,
-    0.59
+    50650.0,
+    0.84
    ],
    "CC": [
     38.47,
     -7.17
    ],
    "CCJ": [
-    5165.0,
-    2.48
+    5180.0,
+    2.77
    ],
    "CCL": [
     18210.0,
@@ -1471,212 +1481,216 @@
     0.23
    ],
    "CEG": [
-    10910.0,
-    0.18
+    11000.0,
+    1.01
    ],
    "CIBR": [
-    20610.0,
-    0.63
+    20740.0,
+    1.26
    ],
    "CL": [
-    55650.0,
-    0.4
+    56325.0,
+    1.62
    ],
    "CLS": [
-    19650.0,
-    -0.65
+    19960.0,
+    0.91
    ],
    "COIN": [
-    6300.0,
-    0.07
+    6220.0,
+    -1.19
    ],
    "COP": [
-    9210.0,
-    -3.25
+    9490.0,
+    -0.31
    ],
    "COPX": [
-    7595.0,
-    0.93
+    7630.0,
+    1.39
    ],
    "CORN": [
-    7275.0,
-    -1.68
+    7460.0,
+    0.81
    ],
    "COST": [
     38460.0,
     1.79
    ],
    "CQQQ": [
-    6330.0,
-    -1.47
+    6400.0,
+    -0.38
    ],
    "CRM": [
-    15050.0,
-    0.26
+    15020.0,
+    0.06
    ],
    "CRWD": [
-    5645.0,
-    1.25
+    5685.0,
+    1.97
    ],
    "CRWV": [
-    3332.5,
-    -1.11
+    3450.0,
+    2.37
    ],
    "CSCO": [
-    45740.0,
-    0.66
+    46500.0,
+    2.33
    ],
    "CSNA3": [
     899.0,
     -2.28
    ],
    "CVS": [
-    9360.0,
-    1.35
+    9350.0,
+    1.24
    ],
    "CVX": [
-    22740.0,
-    -0.43
+    22930.0,
+    0.39
    ],
    "CX": [
-    16050.0,
-    1.45
+    16080.0,
+    0.19
    ],
    "DAL": [
-    18420.0,
-    2.04
+    18270.0,
+    1.21
    ],
    "DBA": [
     7590.0,
     1.87
    ],
    "DBB": [
-    6935.0,
-    -6.28
+    7380.0,
+    -0.27
    ],
    "DD": [
-    52400.0,
-    -2.78
+    53250.0,
+    1.62
    ],
    "DE": [
-    27900.0,
-    1.3
+    27860.0,
+    1.16
    ],
    "DECK": [
     5365.0,
     2.87
    ],
    "DELL": [
-    8140.0,
-    -0.67
+    8370.0,
+    2.13
    ],
    "DEO": [
     28540.0,
     0.35
    ],
    "DHR": [
-    7675.0,
-    -0.71
+    7735.0,
+    0.95
    ],
    "DIA": [
     43860.0,
     0.78
    ],
    "DISN": [
-    19640.0,
-    1.81
+    19690.0,
+    2.07
    ],
    "DOCU": [
-    6380.0,
-    0.0
+    6385.0,
+    0.07
    ],
    "DOW": [
-    7645.0,
-    0.52
+    7620.0,
+    0.19
    ],
    "E": [
-    22910.0,
-    -0.9
+    22930.0,
+    -0.82
    ],
    "EBAY": [
-    87925.0,
-    -0.53
+    86900.0,
+    -1.69
    ],
    "ECL": [
-    9495.0,
-    0.11
+    9585.0,
+    0.94
    ],
    "EEM": [
-    19770.0,
-    -0.45
+    19860.0,
+    0.0
    ],
    "EFA": [
-    9735.0,
-    1.09
+    9740.0,
+    1.14
    ],
    "EFX": [
-    18960.0,
-    1.61
+    18690.0,
+    0.16
    ],
    "ELPC": [
     55875.0,
     1.18
    ],
    "EMBJ": [
-    34540.0,
-    0.47
+    35120.0,
+    1.81
    ],
    "EQNR": [
-    11770.0,
-    3.88
+    10850.0,
+    -7.81
+   ],
+   "EQTL3": [
+    11160.0,
+    0.0
    ],
    "ERIC": [
-    9145.0,
-    -0.54
+    9395.0,
+    2.73
    ],
    "ESGU": [
     9255.0,
     -0.64
    ],
    "ETHA": [
-    11910.0,
-    -1.48
+    11830.0,
+    -2.15
    ],
    "ETSY": [
-    8410.0,
-    2.69
+    8250.0,
+    0.73
    ],
    "EWJ": [
-    11270.0,
-    0.98
+    11190.0,
+    0.26
    ],
    "EWY": [
-    4390.0,
-    0.57
+    4437.5,
+    1.66
    ],
    "EWZ": [
-    26260.0,
-    0.53
+    26360.0,
+    0.91
    ],
    "F": [
-    22050.0,
-    0.18
+    22280.0,
+    1.22
    ],
    "FC": [
     12.18,
     3.48
    ],
    "FCX": [
-    29900.0,
-    0.6
+    29920.0,
+    0.67
    ],
    "FD": [
-    13.31,
-    0.68
+    13.26,
+    0.3
    ],
    "FDX": [
-    53325.0,
-    0.19
+    53950.0,
+    1.17
    ],
    "FISV": [
     7875.0,
@@ -1687,300 +1701,300 @@
     0.85
    ],
    "FSLR": [
-    14810.0,
-    -0.33
+    14660.0,
+    -1.34
    ],
    "FXI": [
-    10990.0,
-    0.64
+    10980.0,
+    0.54
    ],
    "GDX": [
-    13330.0,
-    -0.22
+    13440.0,
+    0.59
    ],
    "GE": [
-    77100.0,
-    1.78
+    77250.0,
+    1.98
    ],
    "GEV": [
-    7765.0,
-    -0.38
+    7830.0,
+    0.44
    ],
    "GFI": [
-    63675.0,
-    0.15
+    64125.0,
+    0.86
    ],
    "GGB": [
     30120.0,
     -0.66
    ],
    "GILD": [
-    71650.0,
-    1.45
+    71350.0,
+    1.02
    ],
    "GLD": [
-    11570.0,
-    0.17
+    11520.0,
+    -0.25
    ],
    "GLNG": [
-    7910.0,
-    0.19
+    7840.0,
+    -0.88
    ],
    "GLOB": [
-    3932.5,
-    0.38
+    3925.0,
+    0.19
    ],
    "GLW": [
-    46340.0,
-    -0.17
+    47040.0,
+    1.33
    ],
    "GM": [
-    25980.0,
-    -0.45
+    26500.0,
+    1.53
    ],
    "GOGLC": [
-    4.965,
-    -1.87
+    4.99,
+    -1.38
    ],
    "GOGLD": [
-    5.27,
-    -0.18
+    5.26,
+    -0.37
    ],
    "GOOGL": [
-    8765.0,
-    0.05
+    8745.0,
+    -0.17
    ],
    "GPRK": [
-    13690.0,
-    1.48
+    13620.0,
+    0.96
    ],
    "GRMN": [
     161750.0,
     -0.75
    ],
    "GS": [
-    109925.0,
-    0.68
+    110050.0,
+    0.8
    ],
    "GSG": [
-    9460.0,
-    0.32
+    9370.0,
+    -0.95
    ],
    "GSK": [
     21490.0,
     1.08
    ],
    "GT": [
-    2717.5,
-    0.83
+    2592.5,
+    -3.8
    ],
    "HAL": [
-    26720.0,
-    0.98
+    26740.0,
+    0.07
    ],
    "HAPV3": [
-    1650.0,
-    -7.67
+    1642.0,
+    -0.48
    ],
    "HD": [
-    18210.0,
-    0.6
+    18270.0,
+    0.93
    ],
    "HDB": [
     24800.0,
     0.28
    ],
    "HIMS": [
-    5730.0,
-    -0.69
+    5690.0,
+    -1.38
    ],
    "HL": [
-    19990.0,
-    -1.19
+    20160.0,
+    0.85
    ],
    "HMC": [
     64175.0,
     2.35
    ],
    "HMY": [
-    25300.0,
-    1.11
+    25420.0,
+    1.59
    ],
    "HOG": [
     17180.0,
     1.9
    ],
    "HON": [
-    49880.0,
-    -1.18
+    50400.0,
+    1.04
    ],
    "HOOD": [
-    4562.5,
-    0.94
+    4555.0,
+    0.77
    ],
    "HPQ": [
-    55625.0,
-    2.02
+    55900.0,
+    0.49
    ],
    "HSBC": [
     67625.0,
     0.07
    ],
    "HSY": [
-    14440.0,
-    2.33
+    14400.0,
+    2.05
    ],
    "HUT": [
-    19480.0,
-    -2.11
+    20000.0,
+    0.5
    ],
    "HWM": [
-    8300.0,
-    1.34
+    8310.0,
+    1.46
    ],
    "IBB": [
-    14440.0,
-    1.26
+    14280.0,
+    0.14
    ],
    "IBIT": [
-    4627.5,
-    -0.59
+    4602.5,
+    -1.12
    ],
    "IBKR": [
-    8565.0,
-    2.02
+    8505.0,
+    1.31
    ],
    "IBM": [
-    32940.0,
-    0.42
+    32740.0,
+    -0.18
    ],
    "IBN": [
-    64300.0,
-    -0.31
+    65300.0,
+    1.56
    ],
    "ICLN": [
-    5255.0,
-    1.74
+    5200.0,
+    0.67
    ],
    "IEMG": [
-    10040.0,
-    -0.49
+    10120.0,
+    0.29
    ],
    "IEUR": [
-    11630.0,
-    1.66
+    11540.0,
+    0.87
    ],
    "IFF": [
     11550.0,
     -0.17
    ],
    "IGPT": [
-    13940.0,
-    4.96
+    13340.0,
+    0.45
    ],
    "IJH": [
     10310.0,
     -0.87
    ],
    "ILF": [
-    8710.0,
-    1.22
+    8700.0,
+    1.1
    ],
    "ILIT": [
-    5155.0,
-    -0.19
+    5270.0,
+    2.23
    ],
    "INDA": [
     9210.0,
     0.32
    ],
    "INFY": [
-    21190.0,
-    -1.26
+    21040.0,
+    -0.7
    ],
    "ING": [
     16830.0,
     2.19
    ],
    "INTC": [
-    19550.0,
-    -1.51
+    19740.0,
+    -0.55
    ],
    "IP": [
     12740.0,
     1.43
    ],
    "IREN": [
-    1760.0,
-    -2.76
+    1780.0,
+    -1.65
    ],
    "ISRG": [
-    8575.0,
-    1.96
+    8405.0,
+    -0.05
    ],
    "ITA": [
-    2610.0,
-    -0.38
+    2630.0,
+    0.38
    ],
    "ITUB": [
-    12000.0,
-    -0.24
+    12090.0,
+    0.49
    ],
    "ITUB3": [
     13450.0,
     -1.25
    ],
    "IVE": [
-    10360.0,
-    1.27
+    10330.0,
+    0.97
    ],
    "IVV": [
-    1862.0,
-    0.59
+    1865.0,
+    0.75
    ],
    "IVW": [
-    11340.0,
-    1.25
+    11300.0,
+    0.89
    ],
    "IWM": [
-    46920.0,
-    0.99
+    46620.0,
+    0.34
    ],
    "JCI": [
     120000.0,
     0.0
    ],
    "JD": [
-    11850.0,
-    1.28
+    11810.0,
+    0.94
    ],
    "JMIA": [
-    8295.0,
-    0.85
+    8065.0,
+    -1.94
    ],
    "JMOM": [
-    8075.0,
-    2.02
+    8015.0,
+    1.26
    ],
    "JNJ": [
-    30100.0,
-    1.0
+    29980.0,
+    0.6
    ],
    "JOYY": [
     30000.0,
     -1.06
    ],
    "JPM": [
-    36120.0,
-    0.5
+    36100.0,
+    0.44
    ],
    "KB": [
     92425.0,
     -3.19
    ],
    "KEEL": [
-    12250.0,
-    -0.32
+    12200.0,
+    -0.73
    ],
    "KEP": [
     17230.0,
@@ -1991,48 +2005,48 @@
     0.62
    ],
    "KLAC": [
-    7030.0,
-    -1.26
+    7080.0,
+    -0.56
    ],
    "KMB": [
-    30040.0,
-    1.41
+    29780.0,
+    0.54
    ],
    "KO": [
-    32940.0,
-    0.67
+    33020.0,
+    0.91
    ],
    "KOFM": [
-    100000.0,
-    1.8
+    98325.0,
+    0.1
    ],
    "LAC": [
-    2203.0,
-    7.46
+    2121.0,
+    3.46
    ],
    "LAR": [
-    6780.0,
-    2.64
+    6725.0,
+    1.81
    ],
    "LIN": [
-    8720.0,
-    0.92
+    8725.0,
+    0.98
    ],
    "LLY": [
-    41820.0,
-    1.01
+    41740.0,
+    0.82
    ],
    "LMT": [
-    53975.0,
-    0.23
+    54575.0,
+    1.34
    ],
    "LND": [
-    5110.0,
-    2.1
+    4952.5,
+    -1.04
    ],
    "LRCX": [
-    5540.0,
-    -1.59
+    5555.0,
+    -1.33
    ],
    "LREN3": [
     2790.0,
@@ -2043,100 +2057,100 @@
     1.43
    ],
    "LYG": [
-    4222.5,
-    2.67
+    4182.5,
+    1.7
    ],
    "MA": [
-    35700.0,
-    0.39
+    35960.0,
+    1.12
    ],
    "MCD": [
-    20980.0,
-    1.25
+    20900.0,
+    0.86
    ],
    "MDLZ": [
-    7445.0,
-    1.98
+    7430.0,
+    1.78
    ],
    "MDT": [
-    40580.0,
-    0.24
+    40800.0,
+    0.78
    ],
    "MELI": [
-    22030.0,
-    0.27
+    22100.0,
+    0.59
    ],
    "META": [
-    53850.0,
-    0.93
+    53375.0,
+    0.04
    ],
    "MFG": [
     16250.0,
     -0.55
    ],
    "MGLU3": [
-    2627.5,
-    -2.14
+    2650.0,
+    -1.3
    ],
    "MMM": [
-    31820.0,
-    -1.24
+    32380.0,
+    0.49
    ],
    "MO": [
-    33960.0,
-    1.92
+    33980.0,
+    1.98
    ],
    "MOS": [
-    7730.0,
-    1.24
+    8005.0,
+    4.84
    ],
    "MP": [
-    7555.0,
-    7.01
+    7570.0,
+    7.22
    ],
    "MRK": [
     48320.0,
     1.51
    ],
    "MRNA": [
-    22930.0,
-    -0.56
+    22460.0,
+    -2.6
    ],
    "MRSH": [
-    22660.0,
-    -0.65
+    23080.0,
+    1.18
    ],
    "MRVL": [
-    19800.0,
-    -1.59
+    20220.0,
+    0.49
    ],
    "MS": [
-    7150.0,
-    0.84
+    7135.0,
+    0.63
    ],
    "MSFT": [
-    26780.0,
-    0.0
+    26760.0,
+    -0.07
    ],
    "MSI": [
-    49400.0,
-    -0.2
+    50025.0,
+    1.06
    ],
    "MSTR": [
-    5230.0,
-    -2.15
+    5155.0,
+    -3.55
    ],
    "MU": [
-    267250.0,
-    -1.19
+    269650.0,
+    -0.3
    ],
    "MUFG": [
     33180.0,
     0.61
    ],
    "MUX": [
-    8780.0,
-    -1.29
+    9125.0,
+    2.58
    ],
    "NAT3D": [
     0.99,
@@ -2147,152 +2161,152 @@
     1.02
    ],
    "NBIS": [
-    5955.0,
-    -1.48
+    6050.0,
+    0.08
    ],
    "NEE": [
-    7740.0,
-    1.64
+    7765.0,
+    1.96
    ],
    "NEM": [
-    61800.0,
-    -0.12
+    62500.0,
+    1.01
    ],
    "NFLX": [
-    2337.0,
-    1.25
+    2357.0,
+    2.12
    ],
    "NG": [
-    34560.0,
-    -7.89
+    35200.0,
+    1.85
    ],
    "NGG": [
     70850.0,
     1.21
    ],
    "NIO": [
-    1178.0,
-    -1.5
+    1164.0,
+    -2.67
    ],
    "NKE": [
-    4800.0,
-    0.99
+    4745.0,
+    -0.15
    ],
    "NMR": [
     15280.0,
     -1.29
    ],
    "NOKA": [
-    14340.0,
-    0.98
+    14410.0,
+    1.47
    ],
    "NOW": [
-    799.0,
-    -0.24
+    795.5,
+    -0.68
    ],
    "NTES": [
     13580.0,
     1.04
    ],
    "NTRA": [
-    10780.0,
-    -0.27
+    10920.0,
+    1.01
    ],
    "NU": [
-    11460.0,
-    0.17
+    11500.0,
+    0.52
    ],
    "NUE": [
-    29460.0,
-    1.03
+    30000.0,
+    1.83
    ],
    "NVDA": [
-    9850.0,
-    -0.2
+    9935.0,
+    0.65
    ],
    "NVO": [
-    9855.0,
-    1.07
+    9810.0,
+    0.61
    ],
    "NVS": [
     65525.0,
     1.63
    ],
    "NXE": [
-    13280.0,
-    -1.48
+    13580.0,
+    2.25
    ],
    "O": [
-    8020.0,
-    0.81
+    8030.0,
+    0.94
    ],
    "OD": [
-    4.84,
-    1.04
+    4.835,
+    0.93
    ],
    "OKLO": [
-    1275.0,
-    0.23
+    1267.0,
+    -0.39
    ],
    "ONDS": [
-    4312.5,
-    3.97
+    4162.5,
+    0.36
    ],
    "ORCL": [
-    68475.0,
-    -0.61
+    68900.0,
+    0.0
    ],
    "ORLY": [
-    665.0,
-    -5.06
+    677.0,
+    -3.35
    ],
    "OXY": [
-    18280.0,
-    -0.65
+    18300.0,
+    -0.54
    ],
    "PAAS": [
-    19510.0,
-    0.56
+    19580.0,
+    0.92
    ],
    "PAC": [
     24490.0,
     3.33
    ],
    "PAGS": [
-    4572.5,
-    1.1
+    4560.0,
+    0.82
    ],
    "PANW": [
-    17460.0,
-    1.04
+    17500.0,
+    1.27
    ],
    "PATH": [
-    7980.0,
-    1.01
+    7770.0,
+    -1.64
    ],
    "PBI": [
-    26620.0,
-    -0.67
+    26560.0,
+    -0.22
    ],
    "PBR": [
     28400.0,
     0.35
    ],
    "PCAR": [
-    61250.0,
-    1.11
+    62275.0,
+    1.67
    ],
    "PDD": [
-    6300.0,
-    1.04
+    6320.0,
+    1.36
    ],
    "PEP": [
-    13650.0,
-    0.81
+    13660.0,
+    0.88
    ],
    "PETR3": [
-    14330.0,
-    -2.22
+    14390.0,
+    -1.81
    ],
    "PETRC": [
     6.16,
@@ -2303,120 +2317,124 @@
     6.29
    ],
    "PFE": [
-    11640.0,
-    1.65
+    11560.0,
+    0.96
    ],
    "PG": [
-    20640.0,
-    1.62
+    20540.0,
+    1.13
    ],
    "PHG": [
     10060.0,
     0.2
    ],
    "PINS": [
-    5155.0,
-    1.48
+    5160.0,
+    0.09
    ],
    "PKS": [
-    29960.0,
-    -0.47
+    30800.0,
+    2.8
    ],
    "PLD": [
     8020.0,
     2.23
    ],
    "PLTR": [
-    120325.0,
-    0.43
+    120675.0,
+    0.73
    ],
    "PM": [
-    17880.0,
-    1.56
+    17870.0,
+    1.51
    ],
    "PRIO3": [
     8850.0,
     0.91
    ],
    "PSQ": [
-    5900.0,
-    14.75
+    5865.0,
+    14.07
    ],
    "PSX": [
-    73425.0,
-    0.51
+    73875.0,
+    0.61
    ],
    "PYPL": [
-    12040.0,
-    -0.9
-   ],
-   "QCOM": [
-    25840.0,
-    0.23
-   ],
-   "QLD": [
-    8770.0,
-    -0.17
-   ],
-   "QQQ": [
-    58725.0,
-    0.12
-   ],
-   "RACE": [
-    8715.0,
-    1.21
-   ],
-   "RBLX": [
-    66575.0,
+    12260.0,
     0.9
    ],
+   "QCOM": [
+    25960.0,
+    0.69
+   ],
+   "QLD": [
+    8895.0,
+    1.25
+   ],
+   "QQQ": [
+    59075.0,
+    0.72
+   ],
+   "RACE": [
+    8685.0,
+    0.87
+   ],
+   "RBLX": [
+    67100.0,
+    1.7
+   ],
+   "RDOR3": [
+    11290.0,
+    -1.91
+   ],
    "REMX": [
-    6425.0,
-    2.22
+    6520.0,
+    3.73
    ],
    "RENT3": [
     4442.5,
     -3.53
    ],
    "RGTI": [
-    9800.0,
-    -1.95
+    9450.0,
+    -5.45
    ],
    "RIO": [
     17100.0,
     0.82
    ],
    "RIOT": [
-    9995.0,
-    -0.34
+    10090.0,
+    0.59
    ],
    "RKLB": [
-    8215.0,
-    0.48
+    8265.0,
+    1.1
    ],
    "ROST": [
     84675.0,
     -1.4
    ],
    "RSP": [
-    12660.0,
-    0.87
+    12630.0,
+    0.63
    ],
    "RTX": [
-    72425.0,
-    0.31
+    73150.0,
+    1.31
    ],
    "SAN": [
-    80150.0,
-    1.46
+    79825.0,
+    1.04
    ],
    "SAP": [
-    59550.0,
-    1.88
+    59425.0,
+    1.66
    ],
    "SATL": [
-    5200.0,
-    -1.32
+    5095.0,
+    -3.32
    ],
    "SBS": [
     16920.0,
@@ -2439,108 +2457,108 @@
     0.0
    ],
    "SDA": [
-    237.0,
-    3.71
+    228.0,
+    -0.21
    ],
    "SE": [
-    4152.5,
-    -0.47
+    4150.0,
+    -0.53
    ],
    "SH": [
-    7415.0,
-    10.84
+    7390.0,
+    10.47
    ],
    "SHEL": [
-    85175.0,
-    -0.38
+    85750.0,
+    0.29
    ],
    "SHOP": [
-    2862.5,
-    -0.52
+    2870.0,
+    -0.26
    ],
    "SHW": [
-    8640.0,
-    0.52
+    8765.0,
+    1.45
    ],
    "SID": [
-    7315.0,
-    -2.91
+    7195.0,
+    -4.51
    ],
    "SKHY": [
-    8650.0,
-    -1.25
+    8780.0,
+    0.22
    ],
    "SLB": [
-    26640.0,
-    -0.82
+    27160.0,
+    1.11
    ],
    "SLV": [
-    10800.0,
-    -0.64
+    10820.0,
+    -0.45
    ],
    "SMH": [
-    15420.0,
-    -0.77
+    15580.0,
+    0.25
    ],
    "SNA": [
     101850.0,
     0.97
    ],
    "SNAP": [
-    10280.0,
-    0.39
+    10140.0,
+    -0.97
    ],
    "SNDK": [
-    883.5,
-    -0.67
+    880.0,
+    -1.06
    ],
    "SNOW": [
-    17150.0,
-    -1.83
+    17290.0,
+    0.81
    ],
    "SONY": [
-    5780.0,
-    1.04
+    5785.0,
+    1.13
    ],
    "SOYB": [
     9300.0,
     -2.46
    ],
    "SPCE": [
-    4000.0,
-    1.91
+    4047.5,
+    3.12
    ],
    "SPCX": [
-    5375.0,
-    1.79
+    5550.0,
+    5.11
    ],
    "SPGI": [
-    18430.0,
-    2.44
+    18340.0,
+    1.94
    ],
    "SPHQ": [
-    10510.0,
-    0.57
+    10540.0,
+    0.86
    ],
    "SPOT": [
-    39000.0,
-    1.4
+    38460.0,
+    0.0
    ],
    "SPXL": [
-    15550.0,
-    -0.06
+    15640.0,
+    0.51
    ],
    "SPY": [
-    21390.0,
-    0.51
+    21410.0,
+    0.61
    ],
    "SSO": [
     7285.0,
     0.41
    ],
    "STLA": [
-    1107.0,
-    2.69
+    1093.0,
+    1.39
    ],
    "STNE": [
     4360.0,
@@ -2555,16 +2573,16 @@
     1.99
    ],
    "SWKS": [
-    6150.0,
-    -6.18
+    6550.0,
+    -0.07
    ],
    "SYY": [
     16830.0,
     -0.71
    ],
    "T": [
-    14100.0,
-    1.14
+    14110.0,
+    1.21
    ],
    "TC": [
     7.41,
@@ -2579,16 +2597,16 @@
     1.43
    ],
    "TEAM": [
-    4682.5,
-    -0.42
+    4640.0,
+    -1.32
    ],
    "TEM": [
-    9915.0,
-    0.3
+    9505.0,
+    -3.84
    ],
    "TEN": [
-    107675.0,
-    -0.11
+    108700.0,
+    0.83
    ],
    "TGT": [
     11740.0,
@@ -2603,96 +2621,96 @@
     7.05
    ],
    "TJX": [
-    10710.0,
-    -11.77
+    11340.0,
+    -6.58
    ],
    "TLN": [
-    11700.0,
-    0.86
+    11970.0,
+    3.18
    ],
    "TM": [
-    25720.0,
-    0.07
+    26060.0,
+    1.4
    ],
    "TMO": [
     56950.0,
     -1.04
    ],
    "TMUS": [
-    9165.0,
-    2.68
+    9015.0,
+    1.0
    ],
    "TQQQ": [
     3642.5,
-    0.07
+    0.46
    ],
    "TRIP": [
-    6570.0,
-    0.92
+    6455.0,
+    -0.84
    ],
    "TRVV": [
     111900.0,
     0.45
    ],
    "TSLA": [
-    45760.0,
-    -0.08
+    45240.0,
+    -1.22
    ],
    "TSM": [
-    66600.0,
-    -1.15
+    67225.0,
+    -0.22
    ],
    "TTE": [
-    49160.0,
-    -0.92
+    49460.0,
+    -0.32
    ],
    "TV": [
-    1175.0,
-    2.08
+    1160.0,
+    0.78
    ],
    "TWLO": [
-    8500.0,
-    -1.96
+    8480.0,
+    -0.24
    ],
    "TXN": [
     101725.0,
     -2.47
    ],
    "TXR": [
-    23300.0,
-    0.82
+    23230.0,
+    0.51
    ],
    "UAL": [
     37500.0,
     2.01
    ],
    "UBER": [
-    53925.0,
-    1.03
+    53625.0,
+    0.46
    ],
    "UGP": [
-    9885.0,
-    -0.5
+    9880.0,
+    -0.05
    ],
    "UL": [
     38380.0,
     1.8
    ],
    "UNH": [
-    18450.0,
-    0.81
+    18540.0,
+    1.31
    ],
    "UNP": [
     25240.0,
     1.08
    ],
    "UPST": [
-    6405.0,
-    -1.31
+    6245.0,
+    -2.49
    ],
    "URA": [
-    10540.0,
-    0.57
+    10640.0,
+    1.52
    ],
    "URBN": [
     59775.0,
@@ -2703,12 +2721,12 @@
     0.05
    ],
    "USO": [
-    16160.0,
-    -2.41
+    15980.0,
+    -3.5
    ],
    "V": [
-    43040.0,
-    0.79
+    43160.0,
+    1.07
    ],
    "VAL3C": [
     16.33,
@@ -2719,36 +2737,36 @@
     0.0
    ],
    "VALE": [
-    8530.0,
-    0.35
+    8500.0,
+    0.0
    ],
    "VALE3": [
     17120.0,
     -1.33
    ],
    "VC": [
-    24.49,
-    1.28
+    24.09,
+    -0.37
    ],
    "VD": [
-    25.91,
-    1.09
+    25.8,
+    0.66
    ],
    "VEA": [
-    11550.0,
-    0.43
+    11570.0,
+    0.6
    ],
    "VIG": [
-    10970.0,
-    1.1
+    10960.0,
+    1.01
    ],
    "VIST": [
-    30220.0,
-    -0.98
+    29860.0,
+    -2.16
    ],
    "VIV": [
-    22190.0,
-    -0.63
+    22270.0,
+    0.36
    ],
    "VIVT3": [
     11230.0,
@@ -2763,28 +2781,28 @@
     0.74
    ],
    "VRTX": [
-    9130.0,
-    2.52
+    9045.0,
+    1.57
    ],
    "VST": [
-    10020.0,
-    1.31
+    10200.0,
+    3.13
    ],
    "VXX": [
-    6765.0,
-    0.97
+    6670.0,
+    -0.44
    ],
    "VZ": [
-    22190.0,
-    0.45
+    22360.0,
+    1.22
    ],
    "WBO": [
-    1525.0,
-    1.94
+    1528.0,
+    0.19
    ],
    "WDC": [
-    6690.0,
-    1.13
+    6845.0,
+    3.47
    ],
    "WEAT": [
     7025.0,
@@ -2795,218 +2813,218 @@
     -1.91
    ],
    "WELL": [
-    9390.0,
-    -0.21
+    9560.0,
+    1.59
    ],
    "WFC": [
-    27700.0,
-    0.72
-   ],
-   "WMT": [
-    12000.0,
+    27640.0,
     0.5
    ],
+   "WMT": [
+    11990.0,
+    0.41
+   ],
    "XLB": [
-    4772.5,
-    0.73
+    4830.0,
+    1.95
    ],
    "XLC": [
-    10830.0,
-    1.78
+    10780.0,
+    1.31
    ],
    "XLE": [
-    53875.0,
-    -0.13
+    54000.0,
+    0.09
    ],
    "XLF": [
     48760.0,
     0.57
    ],
    "XLI": [
-    10420.0,
-    -0.09
+    10530.0,
+    0.95
    ],
    "XLK": [
-    6260.0,
-    -0.07
+    6310.0,
+    0.71
    ],
    "XLP": [
-    9750.0,
-    1.4
+    9730.0,
+    1.19
    ],
    "XLRE": [
-    8650.0,
-    0.93
+    8655.0,
+    0.99
    ],
    "XLU": [
-    5070.0,
-    0.49
+    5090.0,
+    0.89
    ],
    "XLV": [
-    10930.0,
-    1.11
+    10900.0,
+    0.83
    ],
    "XLY": [
-    4870.0,
-    2.25
+    4840.0,
+    1.62
    ],
    "XME": [
-    5275.0,
-    2.92
+    5255.0,
+    2.53
    ],
    "XOM": [
-    27560.0,
-    -0.93
+    27920.0,
+    0.35
    ],
    "XP": [
-    7185.0,
-    1.98
+    7200.0,
+    2.2
    ],
    "XPEV": [
-    4225.0,
-    -1.4
+    4192.5,
+    -2.15
    ],
    "XROX": [
-    2397.0,
-    9.35
+    2268.0,
+    3.46
    ],
    "XSMO": [
     8930.0,
     -0.94
    ],
    "XYZ": [
-    6590.0,
-    2.25
+    6480.0,
+    0.54
    ],
    "YELP": [
     15930.0,
     -0.87
    ],
    "ZM": [
-    3237.5,
-    -1.89
+    3277.5,
+    1.23
    ]
   },
   "accion": {
    "A3": [
-    2720.0,
-    0.55
+    2730.0,
+    0.92
    ],
    "AGRO": [
-    25.5,
-    -1.54
+    25.1,
+    -3.08
    ],
    "ALUA": [
-    911.0,
-    -0.05
+    908.0,
+    -0.38
    ],
    "AUSO": [
     2775.0,
     -0.89
    ],
    "BBAR": [
-    6190.0,
-    0.73
+    6110.0,
+    -0.56
    ],
    "BHIP": [
-    221.5,
-    0.68
+    223.0,
+    1.36
    ],
    "BMA": [
-    10840.0,
-    1.3
+    10660.0,
+    -0.37
    ],
    "BMA.D": [
-    6.5,
-    0.15
+    6.35,
+    -2.15
    ],
    "BOLT": [
-    68.8,
-    -0.57
+    69.8,
+    0.86
    ],
    "BPAT": [
     1595.0,
     0.0
    ],
    "BYMA": [
-    237.75,
-    1.06
+    239.5,
+    1.8
    ],
    "CADO": [
     535.0,
     -0.93
    ],
    "CAPX": [
-    3080.0,
-    1.81
+    3030.0,
+    0.16
    ],
    "CARC": [
     17.1,
     0.58
    ],
    "CECO2": [
-    455.0,
-    0.66
+    445.0,
+    -1.54
    ],
    "CELU": [
     155.0,
     0.0
    ],
    "CEPU": [
-    2180.0,
-    1.01
+    2195.0,
+    1.71
    ],
    "CGPA2": [
-    1650.0,
-    3.44
+    1645.0,
+    3.13
    ],
    "COME": [
-    38.3,
-    0.0
+    38.25,
+    -0.13
    ],
    "CRES": [
-    1489.0,
-    0.54
+    1515.0,
+    2.29
    ],
    "CTIO": [
-    1960.0,
-    0.77
+    1965.0,
+    1.02
    ],
    "CVH": [
-    9240.0,
-    0.43
+    9250.0,
+    0.54
    ],
    "DGCU2": [
-    1440.0,
-    -1.7
+    1495.0,
+    2.04
    ],
    "DOME": [
     60.8,
-    0.33
+    0.0
    ],
    "ECOG": [
-    2520.0,
-    -0.59
+    2552.5,
+    0.69
    ],
    "EDLH": [
     23.0,
     0.0
    ],
    "EDN": [
-    1373.0,
-    0.88
+    1350.0,
+    -0.8
    ],
    "EDSH": [
     19700.0,
     2.07
    ],
    "FERR": [
-    16.75,
-    0.0
+    16.6,
+    -0.89
    ],
    "FIPL": [
-    116.5,
-    -2.92
+    116.0,
+    -0.42
    ],
    "GAMI": [
     362.5,
@@ -3017,40 +3035,40 @@
     1.18
    ],
    "GBAN": [
-    1665.0,
-    4.06
+    1640.0,
+    2.5
    ],
    "GCDI": [
-    9.79,
-    4.04
+    9.5,
+    0.95
    ],
    "GCLA": [
     1755.0,
     -0.28
    ],
    "GGAL": [
-    5725.0,
-    0.52
+    5705.0,
+    0.17
    ],
    "GRIM": [
     1980.0,
     -1.0
    ],
    "HARG": [
-    1250.0,
-    -1.18
+    1265.0,
+    0.0
    ],
    "HAVA": [
-    3765.0,
-    0.66
+    3760.0,
+    0.53
    ],
    "HSAT": [
     122.5,
     0.41
    ],
    "IEB": [
-    1925.0,
-    1.31
+    1885.0,
+    -0.78
    ],
    "INAG": [
     3780.0,
@@ -3065,48 +3083,48 @@
     1.78
    ],
    "IRSA": [
-    2035.0,
-    0.24
+    2055.0,
+    1.23
    ],
    "LEDE": [
-    680.0,
-    3.5
+    660.0,
+    0.45
    ],
    "LOMA": [
-    3415.0,
-    -0.29
+    3495.0,
+    2.04
    ],
    "LONG": [
     16.75,
-    -1.47
+    0.0
    ],
    "METR": [
-    2421.0,
-    -1.06
+    2422.0,
+    -1.02
    ],
    "MIRG": [
-    1700.0,
-    0.0
+    1690.0,
+    -0.58
    ],
    "MOLA": [
     21500.0,
     1.53
    ],
    "MOLI": [
-    2500.0,
-    1.01
+    2505.0,
+    1.21
    ],
    "MORI": [
-    19.9,
-    -1.24
+    20.0,
+    -0.74
    ],
    "OEST": [
     730.0,
     -1.35
    ],
    "PAMP": [
-    5115.0,
-    -0.09
+    5135.0,
+    0.29
    ],
    "PATA": [
     1000.0,
@@ -3121,8 +3139,8 @@
     0.56
    ],
    "REIT": [
-    1045.0,
-    0.09
+    1040.0,
+    -0.38
    ],
    "RICH": [
     1485.0,
@@ -3137,178 +3155,178 @@
     -1.13
    ],
    "SAMI": [
-    371.0,
-    1.08
+    376.5,
+    2.58
    ],
    "SEMI": [
     11.25,
     0.89
    ],
    "SUPV": [
-    2074.0,
-    0.97
+    2071.0,
+    0.82
    ],
    "TECO2": [
-    4100.0,
-    0.06
+    4090.0,
+    -0.18
    ],
    "TECOD": [
     2.465,
     0.2
    ],
    "TGN4D": [
-    1.805,
-    -4.24
+    1.77,
+    -1.94
    ],
    "TGNO4": [
-    2992.5,
-    -0.16
+    2985.0,
+    -0.41
    ],
    "TGSU2": [
-    8705.0,
-    0.81
+    8635.0,
+    0.0
    ],
    "TGSUD": [
-    5.21,
-    0.0
+    5.14,
+    -1.34
    ],
    "TRAN": [
-    3070.0,
-    1.32
+    3110.0,
+    2.64
    ],
    "TXAR": [
-    700.0,
-    0.35
+    699.0,
+    0.21
    ],
    "VALO": [
-    545.0,
-    0.0
+    546.0,
+    0.18
    ],
    "YPFD": [
-    6730.0,
-    -0.88
+    6670.0,
+    -1.76
    ]
   },
   "bono": {
    "AE38": [
-    119470.0,
-    0.39
+    119290.0,
+    0.24
    ],
    "AE38C": [
-    67.96,
-    0.38
+    67.75,
+    0.07
    ],
    "AE38D": [
-    71.69,
-    -0.05
+    71.6,
+    -0.18
    ],
    "AL29": [
-    90360.0,
-    0.73
+    90100.0,
+    0.44
    ],
    "AL29C": [
-    51.22,
-    0.19
+    51.15,
+    0.05
    ],
    "AL29D": [
-    54.13,
-    0.27
-   ],
-   "AL30": [
-    88450.0,
-    0.09
-   ],
-   "AL30C": [
-    50.26,
-    -0.29
-   ],
-   "AL30D": [
-    53.05,
-    -0.09
-   ],
-   "AL35": [
-    115170.0,
+    54.12,
     0.25
    ],
+   "AL30": [
+    88500.0,
+    0.14
+   ],
+   "AL30C": [
+    50.28,
+    -0.25
+   ],
+   "AL30D": [
+    53.14,
+    0.07
+   ],
+   "AL35": [
+    114910.0,
+    0.02
+   ],
    "AL35C": [
-    65.47,
-    0.16
+    65.3,
+    -0.09
    ],
    "AL35D": [
-    69.05,
-    0.08
+    68.96,
+    -0.04
    ],
    "AL41": [
-    108600.0,
-    0.27
+    108270.0,
+    -0.02
    ],
    "AL41C": [
     61.71,
     -0.95
    ],
    "AL41D": [
-    64.99,
-    -0.01
+    65.11,
+    0.16
    ],
    "AN29": [
-    129890.0,
-    0.24
+    129940.0,
+    0.28
    ],
    "AN29C": [
-    73.83,
-    0.43
+    73.61,
+    0.13
    ],
    "AN29D": [
-    78.0,
-    0.17
+    78.04,
+    0.23
    ],
    "AO27": [
-    171790.0,
-    0.05
+    171850.0,
+    0.08
    ],
    "AO27C": [
-    97.65,
-    -0.05
+    97.6,
+    -0.1
    ],
    "AO27D": [
-    103.1,
-    -0.04
+    103.15,
+    0.0
    ],
    "AO28": [
-    141900.0,
-    0.11
+    142030.0,
+    0.2
    ],
    "AO28C": [
-    80.65,
-    -0.06
+    80.7,
+    0.0
    ],
    "AO28D": [
-    85.12,
-    -0.09
+    85.26,
+    0.07
    ],
    "AO29": [
-    129760.0,
-    0.27
+    129650.0,
+    0.19
    ],
    "AO29C": [
-    73.62,
-    0.01
+    73.67,
+    0.08
    ],
    "AO29D": [
-    77.8,
-    0.12
+    77.88,
+    0.23
    ],
    "BA37D": [
-    109940.0,
-    0.44
+    109800.0,
+    0.31
    ],
    "BA7DC": [
     62.24,
     -0.26
    ],
    "BA7DD": [
-    65.93,
-    0.31
+    65.86,
+    0.21
    ],
    "BAF27": [
     76.77,
@@ -3319,40 +3337,44 @@
     0.0
    ],
    "BAO27": [
-    97.65,
-    1.45
+    97.64,
+    1.44
    ],
    "BB37D": [
-    114800.0,
-    -0.06
+    114790.0,
+    -0.07
    ],
    "BB7DC": [
     61.0,
     0.41
    ],
    "BB7DD": [
-    69.09,
-    0.13
+    68.99,
+    -0.14
    ],
    "BC33C": [
     99.6,
     1.01
    ],
    "BC33D": [
-    103.75,
-    -0.24
+    103.8,
+    -0.19
    ],
    "BC36C": [
     95.0,
     0.0
    ],
    "BC36D": [
-    99.13,
-    -0.87
+    100.0,
+    0.0
    ],
    "BC37D": [
     105000.0,
     -1.96
+   ],
+   "BC37E": [
+    96700.0,
+    2.99
    ],
    "BC7DC": [
     62.37,
@@ -3362,9 +3384,13 @@
     59.8,
     -1.08
    ],
+   "BCIUO": [
+    211610.0,
+    2.17
+   ],
    "BDC28": [
-    102.25,
-    1.23
+    101.95,
+    0.94
    ],
    "BDC33": [
     177280.0,
@@ -3375,76 +3401,76 @@
     0.15
    ],
    "BPA7C": [
-    99.0,
-    0.07
+    99.02,
+    0.02
    ],
    "BPA7D": [
-    104.15,
-    -0.1
+    104.6,
+    0.43
    ],
    "BPA8C": [
     86.25,
     0.29
    ],
    "BPA8D": [
-    90.06,
-    0.81
+    90.0,
+    0.75
    ],
    "BPB7C": [
-    99.3,
-    0.08
+    99.28,
+    -0.02
    ],
    "BPB7D": [
-    104.6,
-    -0.23
+    104.65,
+    -0.19
    ],
    "BPB8C": [
-    82.17,
-    -0.78
+    82.4,
+    -0.5
    ],
    "BPB8D": [
-    86.91,
-    -0.67
+    87.12,
+    -0.43
    ],
    "BPC7C": [
-    99.09,
-    -0.21
+    99.1,
+    -0.2
    ],
    "BPC7D": [
-    104.65,
-    -0.04
+    104.8,
+    0.09
    ],
    "BPD7C": [
-    99.36,
-    0.26
+    99.2,
+    0.1
    ],
    "BPD7D": [
-    104.65,
-    -0.04
+    104.75,
+    0.04
    ],
    "BPOA7": [
     174550.0,
     0.07
    ],
    "BPOA8": [
-    152000.0,
-    2.66
+    151750.0,
+    2.49
    ],
    "BPOB7": [
-    174330.0,
-    -1.21
+    174110.0,
+    -1.34
    ],
    "BPOB8": [
-    143820.0,
-    -0.53
+    143850.0,
+    -0.51
    ],
    "BPOC7": [
-    174420.0,
-    0.06
+    174500.0,
+    0.11
    ],
    "BPOD7": [
-    174570.0,
-    0.18
+    174560.0,
+    0.17
    ],
    "CARP": [
     53980.0,
@@ -3470,6 +3496,10 @@
     156190.0,
     0.8
    ],
+   "CO35C": [
+    88.7,
+    0.72
+   ],
    "CO35D": [
     93.8,
     -0.41
@@ -3484,7 +3514,7 @@
    ],
    "CUAP": [
     41100.0,
-    0.49
+    0.48
    ],
    "CUAPD": [
     23.436,
@@ -3503,8 +3533,8 @@
     -0.04
    ],
    "DIP0": [
-    49750.0,
-    1.32
+    50000.0,
+    1.83
    ],
    "EF25D": [
     37.642,
@@ -3527,76 +3557,76 @@
     0.0
    ],
    "GD29": [
-    91090.0,
-    -0.55
+    91680.0,
+    0.08
    ],
    "GD29C": [
     52.0,
     0.19
    ],
    "GD29D": [
-    54.61,
-    0.2
+    54.97,
+    0.86
    ],
    "GD30": [
-    91770.0,
-    0.34
+    91730.0,
+    0.3
    ],
    "GD30C": [
-    52.16,
-    -0.07
+    52.12,
+    -0.15
    ],
    "GD30D": [
     55.07,
     0.47
    ],
    "GD35": [
-    120550.0,
-    0.38
+    120400.0,
+    0.25
    ],
    "GD35C": [
-    68.44,
-    0.23
+    68.52,
+    0.35
    ],
    "GD35D": [
-    72.24,
-    0.19
+    72.34,
+    0.33
    ],
    "GD38": [
-    128960.0,
-    0.2
+    129030.0,
+    0.25
    ],
    "GD38C": [
-    73.29,
-    0.12
+    73.31,
+    0.15
    ],
    "GD38D": [
-    77.28,
-    0.95
+    77.45,
+    1.17
    ],
    "GD41": [
-    113840.0,
-    0.2
+    113750.0,
+    0.12
    ],
    "GD41C": [
-    64.64,
-    0.09
+    64.65,
+    0.1
    ],
    "GD41D": [
-    68.33,
-    0.41
+    68.36,
+    0.45
    ],
    "GD46": [
-    107000.0,
-    0.65
+    105690.0,
+    -0.57
    ],
    "GD46C": [
-    60.49,
-    0.27
+    60.16,
+    -0.55
    ],
    "GD46D": [
-    63.71,
-    0.6
+    63.64,
+    -0.1
    ],
    "LK01Q": [
     157000.0,
@@ -3607,52 +3637,52 @@
     0.0
    ],
    "NDG34": [
-    165000.0,
-    0.7
+    162990.0,
+    -0.51
    ],
    "NDG4C": [
     93.62,
     0.25
    ],
    "NDG4D": [
-    98.0,
-    0.05
+    97.85,
+    -0.1
    ],
    "NDT25": [
-    93000.0,
-    0.59
+    92500.0,
+    0.05
    ],
    "NDT5C": [
     52.9,
     0.28
    ],
    "NDT5D": [
-    55.56,
-    -0.51
+    55.6,
+    -0.44
    ],
    "PAP0": [
     33445.0,
     4.47
    ],
    "PARP": [
-    32300.0,
-    0.31
+    32575.0,
+    0.85
    ],
    "PARPD": [
     19.38,
     -2.53
    ],
    "PAY0": [
-    114000.0,
-    0.0
+    78000.0,
+    -31.57
    ],
    "PAY0D": [
     71.5,
     0.0
    ],
    "PBA27": [
-    105.75,
-    0.47
+    105.5,
+    0.23
    ],
    "PBA28": [
     115.1,
@@ -3671,12 +3701,12 @@
     0.77
    ],
    "PMM29": [
-    65440.0,
-    1.28
+    65000.0,
+    -0.67
    ],
    "PR17": [
-    592.9,
-    -1.0
+    601.0,
+    0.35
    ],
    "PUA36": [
     175500.0,
@@ -3695,8 +3725,8 @@
     -1.08
    ],
    "S24DD": [
-    26.15,
-    0.58
+    26.05,
+    -0.38
    ],
    "SA24D": [
     44000.0,
@@ -3719,32 +3749,32 @@
     3.0
    ],
    "SJO35": [
-    162590.0,
-    0.36
+    163250.0,
+    0.4
    ],
    "SJO5C": [
     92.25,
     1.05
    ],
    "SJO5D": [
-    97.65,
-    0.57
+    98.0,
+    0.35
    ],
    "T15E7": [
-    159.12,
-    0.3
+    159.2,
+    0.35
    ],
    "T30A7": [
-    144.188,
-    0.47
+    144.15,
+    0.45
    ],
    "T30J7": [
-    136.249,
-    0.29
+    136.229,
+    0.27
    ],
    "T31Y7": [
-    135.75,
-    0.28
+    135.721,
+    0.25
    ],
    "TA7C": [
     0.082,
@@ -3783,24 +3813,24 @@
     0.0
    ],
    "TMG28": [
-    112.35,
-    0.49
+    112.25,
+    0.4
    ],
    "TML27": [
-    115.9,
-    0.0
+    116.05,
+    0.12
    ],
    "TML7D": [
     0.07,
     0.0
    ],
    "TMVE8": [
-    152150.0,
-    0.21
+    152110.0,
+    0.19
    ],
    "TVE8D": [
-    91.5,
-    0.15
+    90.86,
+    -0.54
    ],
    "TVPA": [
     2500.0,
@@ -3811,8 +3841,8 @@
     0.0
    ],
    "TVPP": [
-    6.299,
-    2.43
+    6.297,
+    2.4
    ],
    "TVPY": [
     7550.0,
@@ -3823,16 +3853,16 @@
     0.0
    ],
    "TX28": [
-    1449.5,
-    -0.37
+    1448.5,
+    -0.44
    ],
    "TX28D": [
-    0.866,
-    -0.23
+    0.872,
+    0.46
    ],
    "TX31": [
-    1461.0,
-    0.41
+    1464.0,
+    0.61
    ],
    "TX31D": [
     0.872,
@@ -3871,24 +3901,24 @@
     0.0
    ],
    "TXMD8": [
-    98.89,
-    0.34
+    98.88,
+    0.33
    ],
    "TXMD9": [
-    93.18,
-    0.51
+    93.24,
+    0.58
    ],
    "TXMJ0": [
-    90.35,
-    0.15
+    90.64,
+    0.47
    ],
    "TXMJ8": [
-    107.1,
-    0.84
+    107.0,
+    0.75
    ],
    "TXMJ9": [
-    97.9,
-    0.21
+    97.83,
+    0.14
    ],
    "TXS7D": [
     0.07,
@@ -3903,20 +3933,20 @@
     0.0
    ],
    "TY30P": [
-    102.4,
-    0.29
+    102.45,
+    0.34
    ],
    "TY7D": [
     0.082,
     0.0
    ],
    "TZV27": [
-    159180.0,
-    -0.04
+    159740.0,
+    0.3
    ],
    "TZV28": [
-    134300.0,
-    0.37
+    133750.0,
+    -0.03
    ],
    "TZV7D": [
     94.46,
@@ -3927,65 +3957,65 @@
     0.58
    ],
    "TZVD8": [
-    124800.0,
-    0.64
+    124890.0,
+    0.71
    ],
    "TZX27": [
-    427.3,
-    0.0
+    432.25,
+    1.15
    ],
    "TZX28": [
-    372.5,
-    0.2
+    372.65,
+    0.24
    ],
    "TZX7D": [
     0.26,
-    0.39
+    0.38
    ],
    "TZXA7": [
-    135.5,
-    1.95
+    134.45,
+    1.16
    ],
    "TZXD7": [
-    297.6,
-    0.28
+    297.65,
+    0.3
    ],
    "TZXD8": [
     91.0,
     0.0
    ],
    "TZXM7": [
-    241.65,
-    0.26
+    241.75,
+    0.31
    ],
    "TZXM8": [
-    106.95,
-    0.37
+    106.75,
+    0.18
    ],
    "TZXM9": [
-    97.69,
-    0.81
+    97.68,
+    0.8
    ],
    "TZXO7": [
-    105.0,
-    0.33
+    104.95,
+    0.28
    ],
    "TZXS7": [
     116.1,
     0.3
    ],
    "TZXS8": [
-    100.8,
-    0.44
+    100.7,
+    0.34
    ],
    "TZXY7": [
-    131.1,
-    0.34
+    131.0,
+    0.26
    ]
   },
   "letra": {
    "BAS27": [
-    100.0,
+    99.999,
     3.09
    ],
    "BGS27": [
@@ -3997,60 +4027,60 @@
     -0.86
    ],
    "D12M7": [
-    159510.0,
-    -0.74
+    158500.0,
+    -1.36
    ],
    "D15E7": [
-    162190.0,
-    0.25
+    162230.0,
+    0.27
    ],
    "D29E7": [
-    161820.0,
-    0.16
+    162000.0,
+    0.27
    ],
    "D30N7": [
     151200.0,
     -1.18
    ],
    "D31M7": [
-    160900.0,
-    0.46
+    160790.0,
+    0.39
    ],
    "DE7D": [
     97.86,
     -0.24
    ],
    "M10Y7": [
-    102.942,
-    0.79
+    102.85,
+    0.7
    ],
    "M30A7": [
-    103.3,
-    0.4
+    103.55,
+    0.65
    ],
    "S16A7": [
-    101.64,
-    0.31
+    101.7,
+    0.37
    ],
    "S16F7": [
-    102.2,
-    0.4
+    102.13,
+    0.33
    ],
    "S16L7": [
-    103.5,
-    0.29
+    103.589,
+    0.38
    ],
    "S26F7": [
-    104.079,
-    0.39
+    104.049,
+    0.36
    ],
    "S29E7": [
-    109.3,
-    0.31
+    109.33,
+    0.34
    ],
    "S31G7": [
-    102.75,
-    0.34
+    102.7,
+    0.29
    ],
    "SE7C": [
     0.063,
@@ -4061,8 +4091,8 @@
     -1.59
    ],
    "X29E7": [
-    108.342,
-    0.31
+    108.39,
+    0.36
    ]
   },
   "on": {
@@ -4071,20 +4101,20 @@
     -1.03
    ],
    "AEC3O": [
-    167450.0,
-    -0.35
+    169000.0,
+    0.56
    ],
    "AERDC": [
-    100.0,
-    1.01
+    98.7,
+    -0.3
    ],
    "AERDD": [
     104.0,
-    0.73
+    0.72
    ],
    "AERDO": [
-    175990.0,
-    2.26
+    174000.0,
+    1.1
    ],
    "AFCJD": [
     101.6,
@@ -4139,12 +4169,12 @@
     0.0
    ],
    "BACGD": [
-    104.15,
-    0.0
+    104.4,
+    0.24
    ],
    "BACGO": [
-    173500.0,
-    0.0
+    174540.0,
+    0.59
    ],
    "BACHC": [
     101.2,
@@ -4177,6 +4207,10 @@
    "BF45O": [
     156100.0,
     0.31
+   ],
+   "BF48C": [
+    98.0,
+    0.0
    ],
    "BF49D": [
     103.0,
@@ -4251,12 +4285,12 @@
     -3.34
    ],
    "BYCXD": [
-    103.4,
-    -0.1
+    103.1,
+    -0.29
    ],
    "BYCXO": [
-    172000.0,
-    0.73
+    172480.0,
+    0.27
    ],
    "BYY2D": [
     98.0,
@@ -4271,8 +4305,8 @@
     -0.29
    ],
    "BYZ2D": [
-    99.5,
-    0.51
+    100.9,
+    1.4
    ],
    "BYZ2O": [
     163000.0,
@@ -4283,16 +4317,16 @@
     4.08
    ],
    "CAC5D": [
-    53.12,
-    -0.82
+    53.05,
+    -0.95
    ],
    "CAC5O": [
     89000.0,
     -0.66
    ],
    "CACBD": [
-    100.55,
-    -0.74
+    101.0,
+    -0.29
    ],
    "CACBO": [
     166080.0,
@@ -4307,12 +4341,12 @@
     0.1
    ],
    "CACDO": [
-    167500.0,
-    -0.23
+    168200.0,
+    0.41
    ],
    "CACED": [
-    97.12,
-    0.31
+    97.23,
+    0.11
    ],
    "CACEO": [
     163000.0,
@@ -4323,8 +4357,8 @@
     0.0
    ],
    "CBK1O": [
-    167320.0,
-    0.15
+    167000.0,
+    -0.03
    ],
    "CIC8D": [
     100.75,
@@ -4339,8 +4373,8 @@
     2.62
    ],
    "CICAD": [
-    102.3,
-    -0.44
+    102.7,
+    0.39
    ],
    "CICAO": [
     170860.0,
@@ -4351,20 +4385,20 @@
     0.38
    ],
    "CICBD": [
-    104.85,
-    1.6
+    104.8,
+    -0.05
    ],
    "CICBO": [
     172000.0,
     -0.35
    ],
    "CICDD": [
-    97.65,
-    1.19
+    97.49,
+    1.02
    ],
    "CICDO": [
-    160000.0,
-    0.12
+    164600.0,
+    3.0
    ],
    "CLI1D": [
     31.0,
@@ -4391,8 +4425,8 @@
     0.0
    ],
    "CP36D": [
-    100.9,
-    0.14
+    100.25,
+    -0.49
    ],
    "CP36O": [
     166240.0,
@@ -4407,24 +4441,24 @@
     -0.29
    ],
    "CP38C": [
-    96.82,
-    0.03
+    97.49,
+    0.69
    ],
    "CP38D": [
-    103.0,
-    0.68
+    102.95,
+    0.63
    ],
    "CP38O": [
-    171890.0,
-    1.42
+    171740.0,
+    1.33
    ],
    "CP39O": [
     165500.0,
     0.0
    ],
    "CP40D": [
-    102.0,
-    0.49
+    101.95,
+    0.44
    ],
    "CP40O": [
     167600.0,
@@ -4435,12 +4469,12 @@
     0.3
    ],
    "CP41D": [
-    98.6,
-    0.0
+    98.0,
+    -0.6
    ],
    "CP41O": [
-    164600.0,
-    1.14
+    167060.0,
+    1.49
    ],
    "CRCJO": [
     5100.0,
@@ -4451,20 +4485,20 @@
     0.0
    ],
    "CS47D": [
-    102.4,
-    -0.05
+    102.85,
+    0.39
    ],
    "CS47O": [
-    171980.0,
-    -1.61
+    172160.0,
+    0.1
    ],
    "CS48C": [
     101.85,
     5.38
    ],
    "CS48D": [
-    106.0,
-    -0.65
+    106.2,
+    -0.46
    ],
    "CS48O": [
     182490.0,
@@ -4475,8 +4509,8 @@
     -0.82
    ],
    "CS50D": [
-    104.3,
-    0.82
+    104.0,
+    0.53
    ],
    "CS50O": [
     174900.0,
@@ -4503,12 +4537,12 @@
     -3.46
    ],
    "CS53D": [
-    100.5,
-    -0.14
+    100.6,
+    -0.04
    ],
    "CS53O": [
-    168260.0,
-    0.36
+    168000.0,
+    0.21
    ],
    "CWC6D": [
     57.01,
@@ -4523,12 +4557,12 @@
     -6.19
    ],
    "DEC2D": [
-    103.6,
-    0.0
+    103.5,
+    -0.09
    ],
    "DEC2O": [
-    173610.0,
-    0.7
+    171740.0,
+    -1.07
    ],
    "DEC3O": [
     103.0,
@@ -4563,12 +4597,12 @@
     1.38
    ],
    "DNC7D": [
-    96.01,
-    0.14
+    96.2,
+    0.34
    ],
    "DNC7O": [
-    160330.0,
-    0.82
+    160250.0,
+    0.77
    ],
    "DNCAC": [
     82.25,
@@ -4579,44 +4613,44 @@
     0.45
    ],
    "DNCAO": [
-    150690.0,
-    0.29
+    150900.0,
+    0.43
    ],
    "DNCBC": [
-    85.86,
-    1.49
+    86.1,
+    0.27
    ],
    "DNCBD": [
-    89.24,
-    -1.06
+    90.5,
+    0.33
    ],
    "DNCBO": [
-    147410.0,
-    -1.95
+    150600.0,
+    0.16
    ],
    "EAC2O": [
     69980.0,
     2.98
    ],
    "EAC3D": [
-    95.63,
-    -0.79
+    96.39,
+    -0.01
    ],
    "EAC3O": [
-    157510.0,
-    -0.03
+    160400.0,
+    1.8
    ],
    "EAC4C": [
-    87.0,
-    0.02
+    87.32,
+    0.39
    ],
    "EAC4D": [
-    91.01,
-    -0.84
+    92.15,
+    0.39
    ],
    "EAC4O": [
-    151700.0,
-    -0.93
+    153470.0,
+    0.22
    ],
    "EMC1C": [
     99.16,
@@ -4629,6 +4663,10 @@
    "EMC1O": [
     175530.0,
     0.22
+   ],
+   "EOC1C": [
+    96.13,
+    0.0
    ],
    "EOC1D": [
     98.4,
@@ -4683,12 +4721,12 @@
     6.79
    ],
    "GN47D": [
-    100.0,
-    0.2
+    99.7,
+    -0.1
    ],
    "GN47O": [
-    167180.0,
-    0.65
+    167720.0,
+    0.97
    ],
    "GN48D": [
     104.85,
@@ -4703,16 +4741,16 @@
     0.73
    ],
    "GN49D": [
-    100.55,
-    0.19
+    100.0,
+    -0.34
    ],
    "GN49O": [
-    167870.0,
-    0.76
+    165900.0,
+    -1.17
    ],
    "GN50D": [
-    98.7,
-    -1.15
+    99.75,
+    -0.1
    ],
    "GN50O": [
     163250.0,
@@ -4779,8 +4817,8 @@
     0.56
    ],
    "HJCID": [
-    102.0,
-    -0.63
+    102.1,
+    -0.53
    ],
    "HJCIO": [
     169980.0,
@@ -4799,16 +4837,16 @@
     1.87
    ],
    "HJCKD": [
-    104.75,
-    -0.24
+    105.45,
+    0.66
    ],
    "HJCKO": [
     174250.0,
     0.09
    ],
    "HJCLD": [
-    99.86,
-    0.05
+    100.0,
+    0.14
    ],
    "HJCLO": [
     165670.0,
@@ -4827,8 +4865,8 @@
     0.0
    ],
    "HVS1O": [
-    176000.0,
-    2.32
+    164500.0,
+    -4.36
    ],
    "ICC6D": [
     101.0,
@@ -4843,20 +4881,20 @@
     3.33
    ],
    "IRCFD": [
-    51.17,
-    1.18
+    50.38,
+    -0.37
    ],
    "IRCFO": [
-    84210.0,
-    0.08
+    83730.0,
+    -0.48
    ],
    "IRCJD": [
-    102.85,
-    -0.33
+    103.6,
+    0.38
    ],
    "IRCJO": [
-    173440.0,
-    0.92
+    172870.0,
+    0.59
    ],
    "IRCND": [
     104.65,
@@ -4867,28 +4905,28 @@
     0.52
    ],
    "IRCOD": [
-    107.4,
-    0.28
+    107.05,
+    -0.04
    ],
    "IRCOO": [
-    179410.0,
-    0.68
+    178320.0,
+    0.07
    ],
    "IRCPC": [
-    97.93,
-    -1.57
+    97.8,
+    -1.7
    ],
    "IRCPD": [
-    103.15,
-    -0.43
+    103.35,
+    -0.24
    ],
    "IRCPO": [
     172000.0,
     -0.57
    ],
    "IRCQD": [
-    99.05,
-    -0.18
+    99.7,
+    0.65
    ],
    "IRCQO": [
     174900.0,
@@ -4919,12 +4957,12 @@
     0.68
    ],
    "LMS7D": [
-    71.45,
-    1.33
+    71.5,
+    1.4
    ],
    "LMS7O": [
-    119740.0,
-    1.0
+    119370.0,
+    0.69
    ],
    "LMS8D": [
     25.2,
@@ -4940,39 +4978,39 @@
    ],
    "LOC5D": [
     105.65,
-    0.05
+    0.04
    ],
    "LOC5O": [
-    177080.0,
-    0.81
+    175910.0,
+    0.15
    ],
    "LOC6C": [
     97.35,
     0.19
    ],
    "LOC6D": [
-    102.4,
-    0.0
+    102.45,
+    0.04
    ],
    "LOC6O": [
-    174490.0,
-    2.48
+    171510.0,
+    0.73
    ],
    "LOC7D": [
-    101.85,
-    1.84
+    100.55,
+    0.54
    ],
    "LOC7O": [
-    169490.0,
-    1.79
+    167510.0,
+    0.6
    ],
    "LQC1C": [
     88.2,
     -1.07
    ],
    "LQC1D": [
-    96.5,
-    0.0
+    99.5,
+    3.1
    ],
    "LQC1O": [
     161530.0,
@@ -4983,16 +5021,16 @@
     0.99
    ],
    "LUC5D": [
-    100.4,
-    0.09
+    100.0,
+    -0.29
    ],
    "LUC5O": [
     167800.0,
     0.12
    ],
    "MCC1D": [
-    102.75,
-    0.29
+    104.05,
+    1.26
    ],
    "MCC1O": [
     171200.0,
@@ -5007,24 +5045,24 @@
     1.38
    ],
    "MCC3C": [
-    94.99,
-    2.34
+    94.24,
+    1.54
    ],
    "MCC3D": [
-    99.0,
-    -0.2
+    98.9,
+    -0.3
    ],
    "MCC3O": [
-    164880.0,
-    0.53
+    164800.0,
+    0.48
    ],
    "MGCED": [
     93.57,
     0.13
    ],
    "MGCEO": [
-    158500.0,
-    1.51
+    158000.0,
+    1.19
    ],
    "MGCMC": [
     101.8,
@@ -5043,16 +5081,16 @@
     -0.38
    ],
    "MGCNO": [
-    173640.0,
-    0.66
+    172500.0,
+    0.0
    ],
    "MGCOC": [
     98.0,
     2.08
    ],
    "MGCOD": [
-    102.45,
-    1.59
+    102.9,
+    0.48
    ],
    "MGCOO": [
     169840.0,
@@ -5063,8 +5101,8 @@
     0.2
    ],
    "MGCQD": [
-    109.2,
-    0.36
+    108.7,
+    -0.09
    ],
    "MGCQO": [
     181980.0,
@@ -5075,20 +5113,20 @@
     0.87
    ],
    "MGCRD": [
-    100.3,
-    0.7
+    100.0,
+    0.4
    ],
    "MGCRO": [
-    167480.0,
-    0.95
+    166700.0,
+    0.48
    ],
    "MGCTC": [
     95.5,
     1.27
    ],
    "MGCTD": [
-    100.5,
-    0.5
+    100.75,
+    0.25
    ],
    "MGCTO": [
     167500.0,
@@ -5099,24 +5137,24 @@
     -2.08
    ],
    "MGCUD": [
-    98.83,
-    -0.27
+    99.09,
+    0.26
    ],
    "MGCUO": [
-    164500.0,
-    -1.0
+    164990.0,
+    0.3
    ],
    "MGCVD": [
     100.5,
     -0.49
    ],
    "MGCVO": [
-    167780.0,
-    0.1
+    167600.0,
+    0.0
    ],
    "MIC4D": [
     103.3,
-    1.27
+    0.0
    ],
    "MIC4O": [
     171150.0,
@@ -5127,12 +5165,12 @@
     -3.08
    ],
    "MIC6D": [
-    98.0,
-    0.05
+    98.4,
+    0.45
    ],
    "MIC6O": [
-    162750.0,
-    -0.07
+    164550.0,
+    1.03
    ],
    "MJC1D": [
     103.65,
@@ -5147,36 +5185,36 @@
     -1.69
    ],
    "MR43O": [
-    38100.0,
-    2.97
+    38050.0,
+    2.83
    ],
    "MR44D": [
-    21.7,
-    4.25
+    21.5,
+    -0.92
    ],
    "MR44O": [
-    36430.0,
-    1.19
+    35635.0,
+    -1.01
    ],
    "MR45D": [
     23.0,
     -3.77
    ],
    "MR45O": [
-    38995.0,
-    3.71
+    37345.0,
+    -4.23
    ],
    "MR46C": [
     73.02,
     0.03
    ],
    "MR46D": [
-    76.5,
-    1.32
+    75.05,
+    -0.59
    ],
    "MR46O": [
-    125250.0,
-    -0.36
+    127980.0,
+    1.81
    ],
    "MR47C": [
     35.0,
@@ -5187,8 +5225,12 @@
     6.05
    ],
    "MR47O": [
-    59260.0,
-    -0.57
+    59680.0,
+    0.13
+   ],
+   "MR48O": [
+    105500.0,
+    3.43
    ],
    "MR49O": [
     97500.0,
@@ -5203,8 +5245,8 @@
     0.96
    ],
    "MSSFO": [
-    178000.0,
-    2.59
+    174100.0,
+    0.34
    ],
    "MSSGD": [
     96.7,
@@ -5215,12 +5257,12 @@
     -1.68
    ],
    "MTC2C": [
-    96.0,
-    0.0
+    95.0,
+    -1.04
    ],
    "MTC2D": [
     100.0,
-    0.5
+    0.0
    ],
    "MTC2O": [
     171000.0,
@@ -5239,16 +5281,16 @@
     -2.06
    ],
    "NPCCC": [
-    101.0,
-    -1.32
+    101.95,
+    0.94
    ],
    "NPCCD": [
-    106.6,
-    -0.09
+    107.0,
+    0.28
    ],
    "NPCCO": [
-    178000.0,
-    0.45
+    178880.0,
+    0.94
    ],
    "NPCDC": [
     91.86,
@@ -5259,8 +5301,8 @@
     -0.3
    ],
    "NPCDO": [
-    160990.0,
-    1.01
+    161700.0,
+    1.45
    ],
    "NPCEC": [
     91.21,
@@ -5268,7 +5310,7 @@
    ],
    "NPCED": [
     99.1,
-    0.56
+    0.55
    ],
    "NPCEO": [
     169490.0,
@@ -5287,96 +5329,96 @@
     0.0
    ],
    "OLC5D": [
-    103.7,
-    0.68
+    104.25,
+    0.53
    ],
    "OLC5O": [
-    172800.0,
-    0.35
+    174040.0,
+    0.71
    ],
    "OLC6C": [
     95.55,
     0.09
    ],
    "OLC6D": [
-    102.0,
-    -0.44
+    102.2,
+    0.19
    ],
    "OLC6O": [
-    169980.0,
-    -0.3
+    169900.0,
+    -0.04
    ],
    "OLC7D": [
-    102.25,
-    0.54
+    101.8,
+    0.09
    ],
    "OLC7O": [
-    168690.0,
-    -0.24
+    170620.0,
+    0.89
    ],
    "OLC8D": [
-    100.4,
-    -0.45
+    100.9,
+    0.49
    ],
    "OLC8O": [
-    168000.0,
-    -1.17
+    168450.0,
+    -0.9
    ],
    "OT41D": [
     101.6,
     -0.39
    ],
    "OT41O": [
-    169000.0,
-    -0.41
+    174750.0,
+    3.4
    ],
    "OT42D": [
-    106.2,
-    -0.65
+    105.45,
+    -1.35
    ],
    "OT42O": [
-    177000.0,
-    0.75
+    176050.0,
+    0.21
    ],
    "OTS2D": [
-    102.4,
-    -0.05
+    102.7,
+    0.29
    ],
    "OTS2O": [
-    170200.0,
-    -0.18
+    171290.0,
+    0.64
    ],
    "OTS3D": [
     102.6,
-    0.2
+    0.19
    ],
    "OTS3O": [
-    171640.0,
-    -0.07
+    171200.0,
+    -0.26
    ],
    "OTS6D": [
-    101.95,
-    1.95
+    100.6,
+    -1.32
    ],
    "OTS6O": [
-    168990.0,
-    0.59
+    167240.0,
+    -1.04
    ],
    "OTS7D": [
     98.5,
     0.52
    ],
    "OTS7O": [
-    162010.0,
-    0.38
+    166000.0,
+    2.46
    ],
    "OZC3D": [
     102.2,
     0.34
    ],
    "OZC3O": [
-    174890.0,
-    1.79
+    169230.0,
+    -1.49
    ],
    "OZC8C": [
     76.83,
@@ -5411,8 +5453,8 @@
     -2.27
    ],
    "PFC2D": [
-    105.15,
-    0.0
+    105.1,
+    -0.04
    ],
    "PFC2O": [
     175900.0,
@@ -5423,16 +5465,16 @@
     0.16
    ],
    "PFC3D": [
-    97.79,
-    0.71
+    97.69,
+    0.6
    ],
    "PFC3O": [
     163000.0,
     0.61
    ],
    "PFC4D": [
-    99.4,
-    0.91
+    98.5,
+    0.0
    ],
    "PFC4O": [
     160010.0,
@@ -5447,40 +5489,40 @@
     -1.03
    ],
    "PLC2D": [
-    104.0,
-    0.38
+    103.35,
+    -0.24
    ],
    "PLC2O": [
-    173900.0,
-    0.21
+    173060.0,
+    -0.27
    ],
    "PLC3D": [
-    105.35,
-    -0.61
+    105.5,
+    -0.47
    ],
    "PLC3O": [
-    174610.0,
-    -0.95
+    174980.0,
+    -0.74
    ],
    "PLC4C": [
     101.7,
     0.44
    ],
    "PLC4D": [
-    107.85,
-    0.37
+    107.5,
+    0.04
    ],
    "PLC4O": [
-    179020.0,
-    0.14
+    179000.0,
+    0.13
    ],
    "PLC5C": [
     101.05,
     -0.35
    ],
    "PLC5D": [
-    106.6,
-    0.04
+    107.0,
+    0.42
    ],
    "PLC5O": [
     178600.0,
@@ -5491,12 +5533,12 @@
     0.71
    ],
    "PLC6D": [
-    103.95,
-    2.97
+    101.05,
+    0.09
    ],
    "PLC6O": [
-    168000.0,
-    -0.41
+    168500.0,
+    0.29
    ],
    "PLC7C": [
     96.25,
@@ -5507,8 +5549,8 @@
     -0.14
    ],
    "PLC7O": [
-    169610.0,
-    0.12
+    169390.0,
+    -0.01
    ],
    "PN34D": [
     103.7,
@@ -5519,28 +5561,28 @@
     2.85
    ],
    "PN35D": [
-    104.3,
-    -0.42
+    104.05,
+    -0.66
    ],
    "PN35O": [
-    173620.0,
-    -1.28
+    173640.0,
+    -1.27
    ],
    "PN36D": [
-    105.4,
-    0.38
+    105.05,
+    0.04
    ],
    "PN36O": [
-    175730.0,
-    0.41
+    175500.0,
+    0.28
    ],
    "PN37D": [
-    101.75,
-    -0.1
+    101.5,
+    -0.24
    ],
    "PN37O": [
-    170760.0,
-    0.68
+    169820.0,
+    0.12
    ],
    "PN38D": [
     108.6,
@@ -5555,12 +5597,12 @@
     0.0
    ],
    "PN41D": [
-    104.9,
-    -0.37
+    105.4,
+    0.09
    ],
    "PN41O": [
-    174740.0,
-    -0.26
+    175010.0,
+    -0.1
    ],
    "PN42D": [
     102.15,
@@ -5571,12 +5613,12 @@
     0.22
    ],
    "PN43C": [
-    101.15,
-    0.3
+    101.75,
+    0.59
    ],
    "PN43D": [
-    107.0,
-    0.0
+    107.55,
+    0.51
    ],
    "PN43O": [
     178680.0,
@@ -5643,8 +5685,8 @@
     0.51
    ],
    "PQCSO": [
-    163000.0,
-    -0.22
+    161890.0,
+    -0.9
    ],
    "PQCTC": [
     101.45,
@@ -5655,8 +5697,8 @@
     1.8
    ],
    "PQCTO": [
-    172000.0,
-    -1.94
+    174900.0,
+    1.69
    ],
    "PUC2D": [
     97.8,
@@ -5695,8 +5737,8 @@
     -2.5
    ],
    "RC5CD": [
-    99.0,
-    -0.22
+    99.1,
+    0.1
    ],
    "RC5CO": [
     165990.0,
@@ -5723,28 +5765,28 @@
     0.37
    ],
    "RUCDC": [
-    97.11,
-    0.53
+    96.6,
+    0.0
    ],
    "RUCDD": [
-    101.85,
-    -0.04
+    101.9,
+    0.0
    ],
    "RUCDO": [
-    169600.0,
-    0.35
+    169180.0,
+    0.1
    ],
    "RUCED": [
-    101.95,
-    0.39
+    101.7,
+    0.14
    ],
    "RUCEO": [
-    170900.0,
-    0.08
+    169500.0,
+    -0.73
    ],
    "RVS1O": [
-    26.0,
-    0.19
+    25.99,
+    0.15
    ],
    "RZ9AO": [
     88000.0,
@@ -5791,24 +5833,24 @@
     -0.48
    ],
    "SBC1D": [
-    45.2,
-    0.44
+    45.0,
+    -0.44
    ],
    "SBC1O": [
-    75000.0,
-    -2.2
+    75980.0,
+    -0.92
    ],
    "SBC2C": [
     80.0,
     0.0
    ],
    "SBC2D": [
-    85.5,
-    0.0
+    85.52,
+    0.02
    ],
    "SBC2O": [
-    142730.0,
-    2.95
+    143200.0,
+    0.32
    ],
    "SBC3C": [
     85.8,
@@ -5816,15 +5858,15 @@
    ],
    "SBC3D": [
     91.0,
-    -0.55
+    0.0
    ],
    "SBC3O": [
-    150500.0,
-    -1.49
+    151500.0,
+    0.66
    ],
    "SBC4D": [
-    99.0,
-    -0.3
+    99.3,
+    0.0
    ],
    "SBC4O": [
     167000.0,
@@ -5835,12 +5877,12 @@
     0.0
    ],
    "SIC2D": [
-    98.5,
-    0.5
+    97.5,
+    -1.01
    ],
    "SIC2O": [
-    162800.0,
-    0.77
+    160000.0,
+    -1.71
    ],
    "SNAAO": [
     96000.0,
@@ -5855,16 +5897,16 @@
     4.92
    ],
    "SNEAO": [
-    87270.0,
-    6.71
+    85000.0,
+    3.93
    ],
    "SNEBD": [
-    55.45,
-    2.68
+    55.0,
+    1.85
    ],
    "SNEBO": [
-    92000.0,
-    2.23
+    91900.0,
+    2.12
    ],
    "SNSBO": [
     82000.0,
@@ -5923,32 +5965,32 @@
     0.05
    ],
    "TLCMD": [
-    112.35,
-    0.49
+    111.95,
+    0.13
    ],
    "TLCMO": [
-    186760.0,
-    0.31
+    186590.0,
+    0.22
    ],
    "TLCOD": [
-    102.65,
-    -0.82
+    102.7,
+    -0.77
    ],
    "TLCOO": [
-    173000.0,
-    1.18
+    170880.0,
+    -1.22
    ],
    "TLCPC": [
-    101.95,
-    0.94
+    100.25,
+    -0.74
    ],
    "TLCPD": [
-    105.5,
-    -0.23
+    106.0,
+    0.23
    ],
    "TLCPO": [
-    175850.0,
-    -0.64
+    176500.0,
+    -0.28
    ],
    "TLCQC": [
     100.0,
@@ -5963,28 +6005,28 @@
     0.58
    ],
    "TLCTC": [
-    95.01,
-    -3.05
+    97.0,
+    -1.02
    ],
    "TLCTD": [
-    102.35,
-    0.19
+    102.2,
+    0.04
    ],
    "TLCTO": [
-    170510.0,
-    -0.28
+    170480.0,
+    -0.3
    ],
    "TLCUC": [
     97.64,
     3.1
    ],
    "TLCUD": [
-    102.0,
-    0.49
+    101.8,
+    0.29
    ],
    "TLCUO": [
-    171180.0,
-    1.77
+    169000.0,
+    0.47
    ],
    "TLCVD": [
     100.0,
@@ -5999,20 +6041,20 @@
     -2.89
    ],
    "TLCWD": [
-    97.5,
-    0.77
+    97.35,
+    0.62
    ],
    "TLCWO": [
-    163370.0,
-    1.44
+    162960.0,
+    1.18
    ],
    "TLCXD": [
-    99.9,
-    0.04
+    100.05,
+    0.19
    ],
    "TLCXO": [
-    166000.0,
-    -3.26
+    167350.0,
+    0.81
    ],
    "TSC3C": [
     105.25,
@@ -6023,20 +6065,20 @@
     1.09
    ],
    "TSC3O": [
-    184500.0,
-    -0.11
+    184600.0,
+    -0.05
    ],
    "TSC4C": [
     96.0,
     2.32
    ],
    "TSC4D": [
-    102.15,
-    0.83
+    102.9,
+    1.57
    ],
    "TSC4O": [
-    168250.0,
-    -1.2
+    171640.0,
+    0.78
    ],
    "TTC8D": [
     102.45,
@@ -6047,60 +6089,60 @@
     -0.96
    ],
    "TTC9D": [
-    102.7,
-    0.48
+    102.75,
+    0.53
    ],
    "TTC9O": [
-    171750.0,
-    0.91
+    171440.0,
+    0.73
    ],
    "TTCAC": [
     100.0,
     0.55
    ],
    "TTCAD": [
-    104.9,
-    0.38
+    104.8,
+    0.28
    ],
    "TTCAO": [
-    175000.0,
-    0.57
+    174490.0,
+    0.28
    ],
    "TTCBC": [
     99.18,
     2.24
    ],
    "TTCBD": [
-    103.55,
-    -0.14
+    103.5,
+    -0.19
    ],
    "TTCBO": [
     171130.0,
     -0.97
    ],
    "TTCDC": [
-    100.25,
-    0.0
+    100.05,
+    -0.19
    ],
    "TTCDD": [
-    105.5,
-    0.0
+    106.65,
+    1.09
    ],
    "TTCDO": [
-    176200.0,
-    0.23
+    177390.0,
+    0.91
    ],
    "TTCEC": [
     95.21,
     0.27
    ],
    "TTCED": [
-    99.9,
-    0.41
+    99.79,
+    0.3
    ],
    "TTCEO": [
-    167490.0,
-    0.63
+    165010.0,
+    -0.85
    ],
    "VAC3P": [
     160000.0,
@@ -6115,20 +6157,20 @@
     0.48
    ],
    "VMC1D": [
-    99.65,
-    0.15
+    99.25,
+    -0.25
    ],
    "VMC1O": [
-    166200.0,
-    0.42
+    165010.0,
+    -0.29
    ],
    "VSCJD": [
-    95.0,
-    1.02
+    95.05,
+    0.05
    ],
    "VSCJO": [
-    151850.0,
-    3.0
+    149840.0,
+    -1.32
    ],
    "VSCKD": [
     78.74,
@@ -6139,12 +6181,12 @@
     -5.75
    ],
    "VSCPD": [
-    105.9,
-    -0.09
+    106.7,
+    0.66
    ],
    "VSCPO": [
-    181000.0,
-    2.66
+    178360.0,
+    1.16
    ],
    "VSCQD": [
     93.65,
@@ -6159,56 +6201,56 @@
     -0.19
    ],
    "VSCRD": [
-    105.3,
-    -0.33
+    105.7,
+    0.04
    ],
    "VSCRO": [
-    176090.0,
-    0.46
+    176000.0,
+    0.41
    ],
    "VSCTD": [
-    100.25,
-    1.67
+    99.4,
+    -0.84
    ],
    "VSCTO": [
-    169000.0,
-    3.68
+    166000.0,
+    -1.77
    ],
    "VSCUC": [
     99.0,
     -1.79
    ],
    "VSCUD": [
-    106.0,
-    0.47
+    105.2,
+    -0.28
    ],
    "VSCUO": [
-    177260.0,
-    1.0
+    176600.0,
+    0.62
    ],
    "VSCVC": [
     100.1,
     -1.62
    ],
    "VSCVD": [
-    105.55,
-    0.04
+    105.45,
+    -0.04
    ],
    "VSCVO": [
-    176270.0,
-    -0.41
+    176100.0,
+    -0.5
    ],
    "VSCXC": [
-    94.59,
-    0.74
+    94.5,
+    0.64
    ],
    "VSCXD": [
-    99.75,
-    0.25
+    99.76,
+    0.26
    ],
    "VSCXO": [
-    166300.0,
-    -0.02
+    166100.0,
+    -0.14
    ],
    "VSCYC": [
     99.3,
@@ -6219,20 +6261,20 @@
     0.1
    ],
    "VSCYO": [
-    175500.0,
-    2.63
+    173600.0,
+    1.52
    ],
    "VSCZC": [
     95.73,
     0.78
    ],
    "VSCZD": [
-    100.15,
-    0.4
+    100.0,
+    -0.14
    ],
    "VSCZO": [
-    166530.0,
-    0.0
+    166700.0,
+    0.1
    ],
    "WBS3D": [
     102.4,
@@ -6243,20 +6285,20 @@
     -0.82
    ],
    "XMC1D": [
-    102.85,
-    -0.04
+    102.8,
+    -0.09
    ],
    "XMC1O": [
     172290.0,
     0.78
    ],
    "XMC3D": [
-    99.44,
-    -0.41
+    99.94,
+    0.5
    ],
    "XMC3O": [
-    165840.0,
-    -0.34
+    166450.0,
+    0.36
    ],
    "YCAMO": [
     180050.0,
@@ -6279,12 +6321,12 @@
     -0.54
    ],
    "YFCJD": [
-    104.25,
-    0.82
+    104.0,
+    0.58
    ],
    "YFCJO": [
-    174760.0,
-    -0.13
+    172840.0,
+    -1.23
    ],
    "YFCLD": [
     103.2,
@@ -6307,8 +6349,8 @@
     0.41
    ],
    "YFCOD": [
-    101.15,
-    -0.83
+    101.5,
+    -0.49
    ],
    "YFCOO": [
     167500.0,
@@ -6319,156 +6361,156 @@
     -0.84
    ],
    "YFCPD": [
-    99.89,
-    -1.0
+    100.25,
+    0.36
    ],
    "YFCPO": [
-    167190.0,
-    -0.47
+    167200.0,
+    0.01
    ],
    "YM34C": [
     103.8,
     -1.04
    ],
    "YM34D": [
-    109.15,
-    -0.04
+    108.95,
+    -0.22
    ],
    "YM34O": [
-    182070.0,
-    0.02
+    181440.0,
+    -0.32
    ],
    "YM38C": [
     98.36,
     0.12
    ],
    "YM38D": [
-    104.8,
-    0.0
+    104.7,
+    -0.09
    ],
    "YM38O": [
-    175000.0,
-    0.92
+    174500.0,
+    0.63
    ],
    "YM39C": [
     105.0,
     -0.94
    ],
    "YM39D": [
-    111.3,
-    0.49
+    110.95,
+    0.18
    ],
    "YM39O": [
-    185580.0,
-    1.02
+    184890.0,
+    0.64
    ],
    "YM40C": [
     98.55,
     0.56
    ],
    "YM40D": [
-    104.5,
-    0.52
+    104.25,
+    0.28
    ],
    "YM40O": [
-    174920.0,
-    1.09
+    173540.0,
+    0.29
    ],
    "YM41C": [
     92.84,
     -3.28
    ],
    "YM41D": [
-    101.55,
-    0.15
+    101.6,
+    0.04
    ],
    "YM41O": [
-    171390.0,
-    1.49
+    169700.0,
+    0.49
    ],
    "YM42C": [
     98.0,
     -0.01
    ],
    "YM42D": [
-    102.3,
-    0.0
+    102.5,
+    0.19
    ],
    "YM42O": [
-    170520.0,
-    0.48
+    170860.0,
+    0.68
    ],
    "YM43C": [
     95.26,
     1.28
    ],
    "YM43D": [
-    99.8,
-    0.3
+    100.25,
+    0.75
    ],
    "YM43O": [
     166100.0,
     -0.12
    ],
    "YM44C": [
-    95.4,
-    2.58
+    94.8,
+    -0.62
    ],
    "YM44D": [
-    100.35,
-    0.37
+    100.2,
+    0.22
    ],
    "YM44O": [
-    168200.0,
-    0.28
+    166970.0,
+    -0.45
    ],
    "YMCIC": [
-    89.9,
-    -0.33
+    90.28,
+    0.08
    ],
    "YMCID": [
-    94.97,
-    -0.76
+    95.3,
+    -0.41
    ],
    "YMCIO": [
-    158570.0,
-    -0.57
+    158720.0,
+    -0.48
    ],
    "YMCJC": [
-    96.83,
-    1.35
+    96.64,
+    1.15
    ],
    "YMCJD": [
-    101.9,
-    0.39
+    101.95,
+    0.44
    ],
    "YMCJO": [
-    170800.0,
-    1.0
+    169330.0,
+    0.13
    ],
    "YMCRO": [
     114330.0,
     -3.48
    ],
    "YMCXC": [
-    104.5,
-    0.04
+    104.95,
+    0.47
    ],
    "YMCXD": [
-    109.95,
-    -0.36
+    109.6,
+    -0.67
    ],
    "YMCXO": [
-    183490.0,
-    0.1
+    182670.0,
+    -0.34
    ],
    "YMCYD": [
-    103.1,
-    -0.43
+    103.55,
+    0.0
    ],
    "YMCYO": [
-    172500.0,
-    0.65
+    173350.0,
+    1.15
    ],
    "YMCZD": [
     107.5,
@@ -6503,946 +6545,946 @@
     0.0
    ],
    "ZPC5D": [
-    99.0,
-    -0.45
+    99.5,
+    0.5
    ],
    "ZPC5O": [
-    164500.0,
-    -0.3
+    165000.0,
+    0.3
    ],
    "ZPC6O": [
     166500.0,
-    0.97
+    0.0
    ],
    "ZZC1D": [
-    103.0,
-    -0.53
+    103.3,
+    -0.24
    ],
    "ZZC1O": [
-    172200.0,
-    0.11
+    172850.0,
+    0.37
    ]
   },
   "cripto": {
    "BTC": [
-    46615.21,
-    2.63
+    46228.7,
+    1.99
    ],
    "ETH": [
-    1498.8,
-    1.47
+    1486.5,
+    1.5
    ],
    "SOL": [
-    58.54,
-    1.72
+    58.06,
+    1.57
    ],
    "USDC": [
-    1.00098,
+    1.00101,
     0.01
    ],
    "XRP": [
-    0.7574,
-    1.98
+    0.7555,
+    2.37
    ],
    "XAUT": [
-    3574.2,
-    -0.27
+    3560.61,
+    -1.05
    ],
    "USDGO": [
-    1.0009,
-    -0.01
-   ],
-   "ZEC": [
-    717.24,
-    17.01
-   ],
-   "SKYAI": [
-    0.11523,
-    5.88
-   ],
-   "DGAI": [
-    0.729628,
-    0.33
-   ],
-   "ENA": [
-    0.12025,
-    1.98
-   ],
-   "HYPE": [
-    65.709,
-    -0.07
-   ],
-   "NEAR": [
-    2.156,
-    2.18
-   ],
-   "BTW": [
-    0.897616,
-    -19.78
-   ],
-   "BGB": [
-    1.2193,
-    1.48
-   ],
-   "GEN": [
-    0.02776,
-    -12.07
-   ],
-   "TRX": [
-    0.2828,
-    1.32
-   ],
-   "COLLECT": [
-    0.03042,
-    -4.73
-   ],
-   "AVAX": [
-    5.602,
-    -0.52
-   ],
-   "STRK": [
-    0.05344,
-    15.12
-   ],
-   "SUI": [
-    0.558,
-    0.31
-   ],
-   "DOGE": [
-    0.04884,
-    2.69
-   ],
-   "POWER": [
-    0.144906,
-    -3.64
-   ],
-   "BNB": [
-    448.24,
-    0.98
-   ],
-   "PEPE": [
-    3.852e-06,
-    -1.03
-   ],
-   "PUMP": [
-    0.002566,
-    0.43
-   ],
-   "LTC": [
-    41.37,
-    -1.92
-   ],
-   "TAO": [
-    162.0,
-    -1.88
-   ],
-   "RIVER": [
-    1.1941,
-    18.52
-   ],
-   "HOME": [
-    0.007973,
-    31.37
-   ],
-   "ONDO": [
-    0.1557,
-    1.97
-   ],
-   "ADA": [
-    0.1251,
-    0.64
-   ],
-   "KII": [
-    0.085722,
-    -0.14
-   ],
-   "LINK": [
-    7.605,
-    -0.1
-   ],
-   "O": [
-    0.16953,
-    -32.79
-   ],
-   "WLD": [
-    0.2433,
-    -0.33
-   ],
-   "KAS": [
-    0.02241,
-    6.61
-   ],
-   "GRAM": [
-    0.727,
-    0.97
-   ],
-   "ICNT": [
-    0.4003,
-    -11.12
-   ],
-   "IDOL": [
-    0.02516,
-    -2.29
-   ],
-   "EGL1": [
-    0.00879,
-    -2.12
-   ],
-   "UNI": [
-    4.198,
-    -1.15
-   ],
-   "ARX": [
-    0.20711,
-    0.39
-   ],
-   "XLM": [
-    0.11288,
-    1.17
-   ],
-   "VET": [
-    0.004244,
-    -0.07
-   ],
-   "CC": [
-    0.08015,
-    -1.75
-   ],
-   "ILY": [
-    0.173725,
-    0.02
-   ],
-   "TAG": [
-    0.00070178,
-    -1.85
-   ],
-   "MMT": [
-    0.1465,
-    9.98
-   ],
-   "VTHO": [
-    0.0003585,
-    2.17
-   ],
-   "CHZ": [
-    0.00616,
-    -2.69
-   ],
-   "ACN": [
-    0.002194,
-    0.27
-   ],
-   "WLFI": [
-    0.00663,
-    9.59
-   ],
-   "EDGE": [
-    0.2182,
-    -0.55
-   ],
-   "EVAA": [
-    0.4455,
-    0.27
-   ],
-   "STRATO": [
-    0.8305,
-    5.53
-   ],
-   "ALGO": [
-    0.107103,
-    4.88
-   ],
-   "TRUST": [
-    0.07857,
-    -10.03
-   ],
-   "XDC": [
-    0.02539,
-    5.7
-   ],
-   "ETHFI": [
-    0.3423,
-    -3.2
-   ],
-   "ARB": [
-    0.10373,
-    3.03
-   ],
-   "LIT": [
-    2.2428,
-    -1.35
-   ],
-   "ICP": [
-    1.421,
-    -0.49
-   ],
-   "FARTCOIN": [
-    0.0643,
-    3.88
-   ],
-   "BR": [
-    0.3217,
-    2.35
-   ],
-   "GWEI": [
-    0.012202,
-    -3.67
-   ],
-   "ASTER": [
-    0.4057,
-    3.36
-   ],
-   "PROS": [
-    0.54,
-    -11.37
-   ],
-   "B2": [
-    0.48041,
-    4.01
-   ],
-   "MTX": [
-    0.1014,
-    -24.21
-   ],
-   "LIGHT": [
-    0.2544,
-    -1.51
-   ],
-   "AAVE": [
-    89.6,
-    -1.91
-   ],
-   "BSB": [
-    0.06546,
-    11.29
-   ],
-   "BCH": [
-    180.4,
-    1.29
-   ],
-   "INJ": [
-    4.949,
-    0.92
-   ],
-   "LAB": [
-    0.02049,
-    10.52
-   ],
-   "BMT": [
-    0.01424,
-    -8.66
-   ],
-   "AB": [
-    0.000507,
-    -1.01
-   ],
-   "SOON": [
-    0.1873,
-    -4.0
-   ],
-   "QNT": [
-    118.85,
-    2.91
-   ],
-   "FIL": [
-    0.4333,
-    2.7
-   ],
-   "POL": [
-    0.05602,
-    3.03
-   ],
-   "JCT": [
-    0.000722,
-    1.55
-   ],
-   "BLESS": [
-    0.0089769,
-    -4.7
-   ],
-   "PORTAL": [
-    0.014385,
-    0.0
-   ],
-   "ARIA": [
-    0.16069,
-    -3.97
-   ],
-   "PAXG": [
-    3567.96,
-    -0.35
-   ],
-   "PYUSD": [
     1.001,
     0.02
    ],
-   "PONS": [
-    0.1284,
-    -0.93
+   "ZEC": [
+    687.72,
+    13.95
    ],
-   "ZBCN": [
-    0.001423,
-    2.45
+   "SKYAI": [
+    0.11004,
+    -2.23
+   ],
+   "ENA": [
+    0.1197,
+    2.88
+   ],
+   "DGAI": [
+    0.720838,
+    -1.3
+   ],
+   "HYPE": [
+    65.452,
+    0.42
+   ],
+   "BTW": [
+    0.846011,
+    -25.56
+   ],
+   "NEAR": [
+    2.115,
+    1.34
+   ],
+   "BGB": [
+    1.2174,
+    1.71
+   ],
+   "TRX": [
+    0.2825,
+    1.24
+   ],
+   "GEN": [
+    0.02738,
+    -14.7
+   ],
+   "COLLECT": [
+    0.02994,
+    -5.7
+   ],
+   "AVAX": [
+    5.592,
+    0.11
+   ],
+   "STRK": [
+    0.05395,
+    13.89
+   ],
+   "SUI": [
+    0.5549,
+    0.74
+   ],
+   "DOGE": [
+    0.04823,
+    2.14
+   ],
+   "POWER": [
+    0.149397,
+    -0.85
+   ],
+   "BNB": [
+    445.87,
+    0.86
+   ],
+   "LTC": [
+    41.18,
+    -1.39
+   ],
+   "PEPE": [
+    3.838e-06,
+    -0.57
+   ],
+   "PUMP": [
+    0.002542,
+    0.99
+   ],
+   "HOME": [
+    0.007851,
+    26.55
+   ],
+   "TAO": [
+    160.1,
+    -1.66
+   ],
+   "RIVER": [
+    1.2048,
+    19.88
+   ],
+   "ONDO": [
+    0.1542,
+    2.32
+   ],
+   "ADA": [
+    0.1241,
+    0.73
+   ],
+   "KII": [
+    0.085592,
+    -0.3
+   ],
+   "LINK": [
+    7.553,
+    0.3
+   ],
+   "O": [
+    0.17025,
+    -28.0
+   ],
+   "KAS": [
+    0.02219,
+    5.67
+   ],
+   "WLD": [
+    0.2436,
+    1.54
+   ],
+   "GRAM": [
+    0.719,
+    0.42
+   ],
+   "ICNT": [
+    0.3943,
+    -10.85
+   ],
+   "IDOL": [
+    0.02512,
+    -3.57
+   ],
+   "UNI": [
+    4.214,
+    0.29
+   ],
+   "EGL1": [
+    0.00886,
+    -0.9
+   ],
+   "ARX": [
+    0.20558,
+    -0.42
+   ],
+   "MMT": [
+    0.1493,
+    9.86
+   ],
+   "VET": [
+    0.004212,
+    -0.02
+   ],
+   "ILY": [
+    0.173931,
+    0.89
+   ],
+   "XLM": [
+    0.11241,
+    1.68
+   ],
+   "TAG": [
+    0.00069933,
+    -1.98
+   ],
+   "CC": [
+    0.07919,
+    -3.51
+   ],
+   "VTHO": [
+    0.0003563,
+    1.57
+   ],
+   "WLFI": [
+    0.0066,
+    9.63
+   ],
+   "EVAA": [
+    0.444,
+    0.29
+   ],
+   "CHZ": [
+    0.00618,
+    -1.75
+   ],
+   "ACN": [
+    0.002198,
+    0.5
+   ],
+   "EDGE": [
+    0.2137,
+    -0.19
+   ],
+   "STRATO": [
+    0.8245,
+    24.01
+   ],
+   "ALGO": [
+    0.106135,
+    4.44
+   ],
+   "ETHFI": [
+    0.3383,
+    -2.31
+   ],
+   "XDC": [
+    0.02539,
+    5.88
+   ],
+   "ICP": [
+    1.412,
+    -0.07
+   ],
+   "TRUST": [
+    0.07839,
+    -7.61
+   ],
+   "FARTCOIN": [
+    0.0635,
+    3.76
+   ],
+   "LIT": [
+    2.2349,
+    -0.53
+   ],
+   "ARB": [
+    0.10284,
+    3.15
+   ],
+   "ASTER": [
+    0.403,
+    3.39
+   ],
+   "GWEI": [
+    0.012289,
+    -1.17
+   ],
+   "BR": [
+    0.3207,
+    4.33
+   ],
+   "B2": [
+    0.48399,
+    4.18
+   ],
+   "PROS": [
+    0.5375,
+    -8.93
+   ],
+   "BSB": [
+    0.06622,
+    13.45
+   ],
+   "LIGHT": [
+    0.25498,
+    -0.21
+   ],
+   "AAVE": [
+    88.64,
+    -1.6
+   ],
+   "INJ": [
+    4.895,
+    1.41
+   ],
+   "BCH": [
+    179.5,
+    1.81
+   ],
+   "MTX": [
+    0.1017,
+    -18.25
+   ],
+   "LAB": [
+    0.02044,
+    11.88
+   ],
+   "QNT": [
+    115.11,
+    0.45
+   ],
+   "AB": [
+    0.0005072,
+    -0.84
+   ],
+   "BMT": [
+    0.0143,
+    -10.29
+   ],
+   "FIL": [
+    0.4304,
+    2.67
+   ],
+   "SOON": [
+    0.1875,
+    -3.45
+   ],
+   "POL": [
+    0.05572,
+    4.44
+   ],
+   "PORTAL": [
+    0.01444,
+    0.49
+   ],
+   "BLESS": [
+    0.0090038,
+    -4.79
+   ],
+   "CT": [
+    0.14582,
+    -2.0
+   ],
+   "STRN": [
+    0.046261,
+    -2.63
+   ],
+   "JCT": [
+    0.000724,
+    2.55
+   ],
+   "ARIA": [
+    0.16091,
+    -2.74
+   ],
+   "PYUSD": [
+    1.0009,
+    0.0
+   ],
+   "PAXG": [
+    3555.11,
+    -1.07
    ],
    "CGN": [
     0.001874,
-    0.32
+    0.43
    ],
-   "CT": [
-    0.14867,
-    -0.57
-   ],
-   "STRN": [
-    0.043858,
-    -9.54
-   ],
-   "HBAR": [
-    0.04451,
-    -0.29
+   "ZBCN": [
+    0.001419,
+    3.12
    ],
    "XPL": [
-    0.02396,
-    5.04
+    0.02384,
+    6.48
+   ],
+   "PONS": [
+    0.1268,
+    -1.48
+   ],
+   "HBAR": [
+    0.04428,
+    0.11
    ],
    "SWARM": [
-    0.02974,
-    55.62
-   ],
-   "MON": [
-    0.0085,
-    14.56
-   ],
-   "MEME": [
-    0.0003655,
-    3.63
-   ],
-   "DNA": [
-    0.14273,
-    4.55
+    0.02751,
+    45.0
    ],
    "RLUSD": [
-    1.0012,
-    0.02
+    1.0011,
+    0.0
    ],
-   "NIGHT": [
-    0.03699,
-    -1.26
+   "MON": [
+    0.00857,
+    14.88
+   ],
+   "DNA": [
+    0.1422,
+    5.49
    ],
    "FET": [
-    0.0787,
-    -0.76
+    0.0776,
+    -2.14
    ],
-   "SKY": [
-    0.04312,
-    0.7
+   "MEME": [
+    0.0003638,
+    0.78
    ],
-   "TAC": [
-    0.000499,
-    -5.13
-   ],
-   "DATA": [
-    0.05592,
-    1.9
-   ],
-   "DTEC": [
-    0.00203,
-    5.51
+   "NIGHT": [
+    0.03619,
+    -3.98
    ],
    "Q": [
-    0.0249845,
-    7.77
+    0.0252745,
+    8.66
+   ],
+   "TAC": [
+    0.000538,
+    4.26
+   ],
+   "SKY": [
+    0.04276,
+    0.71
+   ],
+   "DTEC": [
+    0.001983,
+    3.28
+   ],
+   "DATA": [
+    0.05608,
+    2.79
    ],
    "2U2": [
-    0.003507,
-    -7.71
+    0.003482,
+    -8.37
    ],
    "PI": [
-    0.052311,
-    1.35
+    0.052121,
+    1.05
    ],
    "APT": [
-    0.338,
-    -0.09
+    0.3362,
+    0.42
    ],
    "BSV": [
-    14.07,
-    4.22
+    14.03,
+    4.0
    ],
-   "MIRA": [
-    0.02536,
-    -17.66
-   ],
-   "GOMINING": [
-    0.318,
-    -1.18
-   ],
-   "UAI": [
-    0.02687,
-    4.39
-   ],
-   "BIRB": [
-    0.08043,
-    5.59
-   ],
-   "ALIGN": [
-    0.00276,
-    0.36
-   ],
-   "AIA": [
-    0.037973,
-    5.83
-   ],
-   "TRUMP": [
-    0.761,
-    6.29
-   ],
-   "RENDER": [
-    0.997,
-    1.84
-   ],
-   "SHIB": [
-    3.163e-06,
-    1.22
-   ],
-   "BGSC": [
-    0.001354,
-    -3.63
-   ],
-   "AERO": [
-    0.3765,
-    -0.61
-   ],
-   "TIA": [
-    0.2323,
-    1.84
-   ],
-   "GRASS": [
-    0.2999,
-    -1.28
-   ],
-   "UPC": [
-    0.06934,
-    -0.36
-   ],
-   "PWT": [
-    0.01558,
-    -0.03
-   ],
-   "CNPY": [
-    0.03086,
-    -14.96
-   ],
-   "RAY": [
-    1.2043,
+   "PREOPAI": [
+    885.26,
     0.08
    ],
-   "ARTX": [
-    0.10578,
-    -2.28
+   "UAI": [
+    0.02667,
+    4.06
    ],
-   "BANK": [
-    0.01245,
-    -4.52
+   "GOMINING": [
+    0.3183,
+    -1.03
    ],
-   "OPEN": [
-    0.07421,
-    -0.38
+   "MIRA": [
+    0.02537,
+    -15.69
    ],
-   "IN": [
-    0.01539,
-    2.12
+   "BIRB": [
+    0.08013,
+    5.1
    ],
-   "APR": [
-    0.02153,
-    0.19
+   "TRUMP": [
+    0.749,
+    5.49
    ],
-   "ZIG": [
-    0.02672,
-    6.54
+   "TIA": [
+    0.2299,
+    1.73
    ],
-   "FUEL": [
-    0.0004776,
-    0.21
+   "RAY": [
+    1.1965,
+    0.49
    ],
-   "TAIKO": [
-    0.0446,
-    0.45
+   "GRASS": [
+    0.2997,
+    -0.2
    ],
-   "LAYER": [
-    0.03357,
-    -20.03
+   "AIA": [
+    0.037782,
+    4.93
    ],
-   "DOS": [
-    0.0517,
-    -3.0
+   "SHIB": [
+    3.136e-06,
+    0.77
    ],
-   "NAORIS": [
-    0.01718,
-    6.97
+   "AERO": [
+    0.3718,
+    -2.03
    ],
-   "UP": [
-    0.03535,
-    -5.18
+   "RENDER": [
+    0.995,
+    2.47
    ],
-   "AEON": [
-    0.01344,
-    8.65
+   "BGSC": [
+    0.001355,
+    -4.64
    ],
-   "MHA": [
-    0.009734,
-    0.54
+   "UPC": [
+    0.0695,
+    -0.06
    ],
    "USDE": [
-    1.0005,
-    0.01
+    1.0006,
+    0.02
    ],
-   "SEI": [
-    0.03017,
-    1.62
+   "OPEN": [
+    0.07346,
+    -0.89
    ],
-   "NIL": [
-    0.03389,
-    1.41
+   "ALIGN": [
+    0.002765,
+    0.58
    ],
-   "GRVT": [
-    0.1322,
-    3.85
+   "PWT": [
+    0.01559,
+    -0.06
    ],
-   "MOEW": [
-    0.0001045,
-    2.05
+   "CNPY": [
+    0.03049,
+    -13.82
    ],
-   "STABLE": [
-    0.01192,
-    4.38
+   "ARTX": [
+    0.10548,
+    -3.81
    ],
-   "BILL": [
-    0.003369,
-    -1.32
+   "IN": [
+    0.01533,
+    1.52
    ],
-   "ZRO": [
-    0.61,
-    -2.87
+   "BANK": [
+    0.01247,
+    -3.78
    ],
-   "RSPY": [
-    728.26,
-    -0.01
-   ],
-   "RANT": [
-    141.73,
-    -1.86
-   ],
-   "RNVDA": [
-    134.4,
-    0.13
-   ],
-   "RQQQ": [
-    667.86,
-    -0.16
-   ],
-   "RMU": [
-    761.35,
+   "ZIG": [
+    0.02648,
     1.38
    ],
-   "RSPCX": [
-    152.42,
-    0.61
+   "FUEL": [
+    0.0004778,
+    0.29
    ],
-   "RIVV": [
-    731.06,
-    0.01
+   "APR": [
+    0.02137,
+    0.99
+   ],
+   "TAIKO": [
+    0.044,
+    -1.57
+   ],
+   "NAORIS": [
+    0.01688,
+    4.91
+   ],
+   "DOS": [
+    0.052,
+    -1.52
+   ],
+   "UP": [
+    0.03575,
+    -2.99
+   ],
+   "MHA": [
+    0.009715,
+    0.57
+   ],
+   "LAYER": [
+    0.03382,
+    -4.46
+   ],
+   "AEON": [
+    0.01321,
+    6.7
+   ],
+   "SEI": [
+    0.0299,
+    1.32
+   ],
+   "BILL": [
+    0.003358,
+    -0.68
+   ],
+   "ZRO": [
+    0.603,
+    -3.52
+   ],
+   "STABLE": [
+    0.01181,
+    4.88
+   ],
+   "MOEW": [
+    0.0001039,
+    1.47
+   ],
+   "LUNC": [
+    3.567e-05,
+    0.06
+   ],
+   "RSPY": [
+    728.37,
+    0.04
+   ],
+   "RANT": [
+    149.76,
+    4.6
+   ],
+   "RNVDA": [
+    135.12,
+    -0.42
+   ],
+   "RQQQ": [
+    669.91,
+    0.23
+   ],
+   "RMU": [
+    763.78,
+    -0.94
+   ],
+   "RSPCX": [
+    157.79,
+    5.31
    ],
    "RAAPL": [
-    341.81,
-    -0.85
+    341.2,
+    -0.74
+   ],
+   "RIVV": [
+    731.02,
+    0.03
    ],
    "RAMZN": [
-    272.19,
-    0.55
+    270.88,
+    -0.29
+   ],
+   "RAMD": [
+    474.26,
+    1.26
+   ],
+   "RAVGO": [
+    394.82,
+    3.34
    ],
    "RVOO": [
     669.62,
-    -0.0
-   ],
-   "RAMD": [
-    471.22,
-    0.39
-   ],
-   "RAVGO": [
-    387.25,
-    1.39
+    0.02
    ],
    "RMETA": [
-    736.6,
-    0.99
+    727.27,
+    -0.19
    ],
    "RMSFT": [
-    457.29,
-    -0.63
+    455.1,
+    -1.36
    ],
    "RSOXL": [
-    36.58,
-    0.0
-   ],
-   "RGOOGL": [
-    288.67,
-    0.4
+    37.13,
+    0.95
    ],
    "RTSLA": [
-    388.5,
-    0.32
+    385.77,
+    -1.35
    ],
    "RSNDK": [
-    84.97,
-    0.53
+    84.88,
+    -1.55
    ],
-   "RSOXX": [
-    138.78,
-    -0.11
-   ],
-   "RSHOP": [
-    174.44,
-    0.49
-   ],
-   "RINTC": [
-    55.63,
-    -0.7
-   ],
-   "RSMH": [
-    438.69,
+   "RGOOGL": [
+    287.57,
     -0.44
    ],
+   "RSOXX": [
+    139.49,
+    0.21
+   ],
+   "RINTC": [
+    55.88,
+    -0.12
+   ],
+   "RSHOP": [
+    175.0,
+    -0.76
+   ],
    "RIWM": [
-    265.73,
-    -0.41
-   ],
-   "RCSCO": [
-    130.58,
-    0.04
-   ],
-   "RPLTR": [
-    205.02,
-    -0.11
+    264.83,
+    -0.64
    ],
    "RSOXS": [
-    39.36,
-    1.01
+    38.82,
+    -0.03
    ],
-   "RJPM": [
-    307.38,
-    0.59
-   ],
-   "RMRVL": [
-    158.23,
-    -2.1
-   ],
-   "RGOOG": [
-    284.96,
-    0.55
-   ],
-   "RTSM": [
-    341.14,
-    -0.39
-   ],
-   "RWMT": [
-    123.19,
-    -0.2
-   ],
-   "RTQQQ": [
-    51.57,
-    -0.83
-   ],
-   "RORCL": [
-    117.06,
+   "RSMH": [
+    440.34,
     -0.21
    ],
-   "RLLY": [
-    1327.31,
-    -1.24
+   "RPLTR": [
+    205.44,
+    0.0
+   ],
+   "RCSCO": [
+    131.56,
+    0.66
+   ],
+   "RMRVL": [
+    159.55,
+    -0.7
+   ],
+   "RGOOG": [
+    283.91,
+    -0.37
+   ],
+   "RTQQQ": [
+    52.04,
+    0.27
+   ],
+   "RTSM": [
+    343.03,
+    -0.32
+   ],
+   "RJPM": [
+    307.21,
+    0.31
+   ],
+   "RWMT": [
+    122.91,
+    0.72
    ],
    "RMSTR": [
-    59.42,
-    1.23
+    58.57,
+    -2.02
+   ],
+   "RORCL": [
+    117.08,
+    -0.72
+   ],
+   "RLLY": [
+    1325.77,
+    0.32
    ],
    "RPANW": [
-    492.26,
-    0.3
+    496.03,
+    0.77
    ],
    "RLQD": [
-    102.98,
-    -0.01
+    102.9,
+    -0.04
    ],
    "RIBIT": [
-    26.34,
-    2.59
-   ],
-   "RBRKB": [
-    586.85,
-    0.61
-   ],
-   "RAPP": [
-    497.13,
-    -0.18
-   ],
-   "RMUB": [
-    101.23,
-    -0.49
-   ],
-   "RCOHR": [
-    242.26,
-    -4.07
-   ],
-   "RWDC": [
-    353.4,
-    0.4
-   ],
-   "RXOM": [
-    157.43,
-    -0.49
-   ],
-   "RLITE": [
-    620.27,
-    -1.86
+    26.11,
+    1.79
    ],
    "RSGOV": [
     100.32,
     0.02
    ],
-   "RNFLX": [
-    63.9,
-    -0.13
+   "RBRKB": [
+    587.63,
+    0.95
    ],
-   "REWY": [
-    124.63,
-    1.19
+   "RCOHR": [
+    252.5,
+    2.04
    ],
-   "RLRCX": [
-    176.42,
-    0.51
+   "RMUB": [
+    101.4,
+    -0.09
    ],
-   "RMRNA": [
-    248.88,
-    -1.97
+   "RWDC": [
+    353.96,
+    2.68
    ],
-   "RVTEB": [
-    47.37,
-    -0.47
+   "RAPP": [
+    489.53,
+    -2.31
    ],
-   "RCOST": [
-    1050.52,
-    0.31
-   ],
-   "RMA": [
-    672.53,
-    0.92
-   ],
-   "RGLD": [
-    328.36,
+   "RXOM": [
+    158.73,
     -0.25
    ],
-   "RV": [
-    441.5,
-    0.89
+   "RLITE": [
+    626.49,
+    -0.48
    ],
-   "RGEV": [
-    796.32,
+   "RMRNA": [
+    243.05,
+    -2.86
+   ],
+   "RNFLX": [
+    64.1,
+    0.75
+   ],
+   "RV": [
+    440.77,
+    0.36
+   ],
+   "RLRCX": [
+    175.82,
+    -1.5
+   ],
+   "REWY": [
+    125.08,
+    0.7
+   ],
+   "RGLD": [
+    326.92,
+    -1.13
+   ],
+   "RVTEB": [
+    47.44,
+    -0.12
+   ],
+   "RAMAT": [
+    291.21,
+    -1.8
+   ],
+   "RCOST": [
+    1048.56,
+    0.64
+   ],
+   "RTLT": [
+    79.87,
+    -0.1
+   ],
+   "RMA": [
+    673.28,
     0.64
    ],
    "RXLK": [
-    164.02,
-    -0.13
+    164.29,
+    -0.1
    ],
-   "RAMAT": [
-    294.25,
-    0.27
+   "RGEV": [
+    798.11,
+    0.42
    ],
-   "RTLT": [
-    80.04,
+   "RSQQQ": [
+    39.94,
+    -2.32
+   ],
+   "RRSP": [
+    214.7,
+    0.11
+   ],
+   "RCRWV": [
+    52.57,
+    -1.01
+   ],
+   "RBE": [
+    207.45,
+    2.28
+   ],
+   "RHYG": [
+    76.09,
+    -0.05
+   ],
+   "RASML": [
+    1344.7,
+    0.32
+   ],
+   "RUNH": [
+    347.69,
     0.03
    ],
    "RQCOM": [
-    161.21,
-    0.62
-   ],
-   "RTXN": [
-    288.44,
-    -0.13
-   ],
-   "RRSP": [
-    214.87,
-    -0.03
-   ],
-   "RUNH": [
-    347.09,
-    -1.01
-   ],
-   "RMRK": [
-    137.68,
-    -0.29
-   ],
-   "RKLAC": [
-    135.65,
-    -1.09
-   ],
-   "RASML": [
-    1337.07,
-    0.04
-   ],
-   "RIBM": [
-    281.59,
-    0.01
-   ],
-   "RXBI": [
-    156.16,
-    -1.2
-   ],
-   "RHYG": [
-    76.14,
-    0.02
-   ],
-   "RBAC": [
-    46.61,
-    -0.66
-   ],
-   "RCVX": [
-    207.27,
-    0.1
-   ],
-   "RKO": [
-    93.71,
-    0.01
-   ],
-   "RSQQQ": [
-    40.31,
-    -1.25
+    161.64,
+    1.62
    ],
    "RSTX": [
-    591.37,
-    1.73
+    593.14,
+    2.85
    ],
-   "RIEMG": [
-    68.49,
-    -0.12
+   "RXBI": [
+    154.73,
+    -2.09
    ],
-   "RCRWD": [
-    252.3,
-    -1.05
+   "RMP": [
+    42.99,
+    3.47
    ],
-   "RCRWV": [
-    51.14,
-    -2.76
-   ],
-   "RSKHY": [
-    123.42,
-    0.35
+   "RTXN": [
+    288.06,
+    1.03
    ],
    "RXLE": [
-    61.1,
-    -0.34
+    61.37,
+    -0.38
    ],
-   "RIEFA": [
-    92.56,
-    0.65
+   "RMRK": [
+    137.84,
+    -0.02
+   ],
+   "RIBM": [
+    278.93,
+    -1.33
+   ],
+   "RKLAC": [
+    135.74,
+    -1.59
+   ],
+   "RBAC": [
+    46.58,
+    -0.31
+   ],
+   "RCRWD": [
+    254.7,
+    -0.37
+   ],
+   "RDELL": [
+    349.86,
+    2.46
+   ],
+   "RCVX": [
+    208.2,
+    -0.08
+   ],
+   "RSKHY": [
+    124.42,
+    -0.05
    ]
   }
  },
@@ -7754,7 +7796,7 @@
    },
    "t": "2026-12-23T09:56:54+00:00"
   },
-  "reales_t": "2026-12-23T14:32:46+00:00"
+  "reales_t": "2026-12-23T15:20:24+00:00"
  },
  "ia": {
   "mes": "2026-12",
