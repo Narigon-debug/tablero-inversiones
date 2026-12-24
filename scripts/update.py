@@ -137,6 +137,39 @@ def prices(prev, errors):
     return p
 
 
+# Cotizaciones que se pueden seguir desde la app (Yahoo Finance; el navegador no puede pedirlas directo).
+# RIO, VIG y SCCO: la acción en Wall Street, porque la fuente en vivo de la app no siempre las trae.
+COTIZ = {"HG": "HG=F", "TIO": "TIO=F", "GC": "GC=F", "SI": "SI=F", "CL": "CL=F", "ZS": "ZS=F", "NDX": "^NDX", "VIX": "^VIX",
+         "TNX": "^TNX", "EURUSD": "EURUSD=X", "BRL": "BRL=X", "US_SCCO": "SCCO", "US_RIO": "RIO", "US_VIG": "VIG"}
+
+
+def leer_cotiz(r):
+    """[precio, variación del día %, fecha]. A veces Yahoo da como "actual" un precio de hace años (pasa con el hierro):
+    en ese caso vale el último cierre diario."""
+    m = r["meta"]
+    dias = [(t, c) for t, c in zip(r.get("timestamp") or [], r["indicators"]["quote"][0].get("close") or []) if c]
+    px, var, t = m.get("regularMarketPrice"), m.get("regularMarketChangePercent"), m.get("regularMarketTime") or 0
+    if dias and (not px or var is None or t < dias[-1][0] - 86400):
+        t, px = dias[-1]
+        var = (px / dias[-2][1] - 1) * 100 if len(dias) > 1 else None
+    if not px or px <= 0:
+        raise ValueError("sin precio")
+    return [round(px, 4), None if var is None else round(var, 2), datetime.fromtimestamp(t, timezone.utc).date().isoformat()]
+
+
+def cotizaciones(prev, errors):
+    viejas = prev.get("cotiz") or {}
+
+    def una(sym):
+        r = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1mo&interval=1d")["chart"]["result"][0]
+        return leer_cotiz(r)
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {k: ex.submit(safe, lambda s=s: una(s), errors, f"cotización {k}") for k, s in COTIZ.items()}
+        out = {k: f.result() or viejas.get(k) for k, f in futs.items()}
+    return {k: v for k, v in out.items() if v}  # si una falla, queda la última con su fecha
+
+
 def catalog(prev, errors):
     """Lista pública de precios para buscar y agregar inversiones en la página.
 
@@ -1253,6 +1286,7 @@ def main():
     safe(lambda: history(p, errors), errors, "historial")
     lista = catalog(prev, errors) if not os.environ.get("SOLO_AVISOS") else (prev.get("lista") or {})
     ag = agenda(prev, errors)
+    cot = cotizaciones(prev, errors)
 
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
@@ -1379,6 +1413,7 @@ def main():
         "assets": p["assets"],
         "noticias": n,
         "lista": lista,
+        "cotiz": cot,
         "agenda": ag,
         "ia": {k: state.get("ia", {}).get(k) for k in ("mes", "usd", "tope", "estado")},
         "telegram_activo": tg_on,
