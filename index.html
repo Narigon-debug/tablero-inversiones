@@ -796,9 +796,9 @@ function riesgoReal(it){if(!SER||!SER.porItem)return null;const pos=it.filter(x=
  return{mes:r[Math.floor(r.length*0.05)],dd,inv,sinHist:pos.filter(x=>sh.has(x.pos.m.n)).map(x=>x.pos.m.n)}}
 function planGrupos(g0){const g={...g0};(ST.plan||[]).forEach(p=>{const c=catDe(p.k);g[c]+=p.usd;if(p.pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-p.usd)});return g}
 function distObj(g){const o=objV();if(!o)return null;const t=CATS.reduce((s,c)=>s+g[c.id],0);if(!t)return null;let d=0;const dif=CATS.map(c=>{const a=g[c.id]/t*100;d+=Math.abs(a-o[c.id]);return{c,a,o:o[c.id],x:a-o[c.id]}});return{d:d/2,dif}}
-function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=[...ACTS,...sigoActs()].filter(a=>{const m=ST.metas[a.s],r=pxReal(a);return m&&r&&r.v<=m});
- el.innerHTML=ok.map(a=>`<div class="alert ok" onclick="selPx('${a.s}')" style="cursor:pointer">🎯 <b>${a.n}</b> llegó a tu objetivo de compra: ${pxTxt(a,pxReal(a).v)} (tu objetivo: ${pxTxt(a,ST.metas[a.s])})</div>`).join('');
- const k=ok.map(a=>a.s+':'+ST.metas[a.s]).join(','),prev=LS('metasAvisadas')||'';
+function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=[...ACTS,...sigoActs()].filter(a=>{const r=pxReal(a),m=ST.metas[metaK(a,r)];return m&&r&&r.v<=m});
+ el.innerHTML=ok.map(a=>`<div class="alert ok" onclick="selPx('${a.s}')" style="cursor:pointer">🎯 <b>${a.n}</b> llegó a tu objetivo${a.cot?'':' de compra'}: ${pxTxt(a,pxReal(a).v)} (tu objetivo: ${pxTxt(a,ST.metas[metaK(a,pxReal(a))])})</div>`).join('');
+ const k=ok.map(a=>a.s+':'+ST.metas[metaK(a,pxReal(a))]).join(','),prev=LS('metasAvisadas')||'';
  if(k&&k!==prev&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('🎯 Llegó a tu objetivo de compra',{body:ok.map(a=>a.n).join(', ')})}catch(e){}}
  SV('metasAvisadas',k)}
 function irSim(n){const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(n);s.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -847,9 +847,9 @@ function pintarResumen(P,it){pintarClaves(P,it);
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
  const f=FX,row=[['Dólar MEP','mep'],['Dólar oficial','oficial']].filter(([,k])=>f[k]&&fin(f[k].venta)),btc=precioDe('cripto:BTC');
  const TV=s=>`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`,pill=(s,html,tit)=>s?`<a class="pl" href="${TV(s)}" target="_blank" rel="noopener" title="${tit||'Ver gráfico de velas en TradingView'}">${html} <i class="tv">📈</i></a>`:`<span>${html}</span>`;
- const btn=a=>{const r=pxReal(a),cd=cedUsd(a),meta=ST.metas[a.s];let precio,nom;
+ const btn=a=>{const r=pxReal(a),cd=cedUsd(a),meta=ST.metas[metaK(a,r)];let precio,nom;
   if(a.s==='BTC'){if(!r)return'';nom='Bitcoin';precio=`<b>US$ ${nf(r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
-  else if(r){nom=a.n.replace(' (SPY)','');precio=`<b>${pxTxt(a,r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
+  else if(r){nom=(r.ced?'CEDEAR ':'')+a.n.replace(' (SPY)','');precio=`<b>${pxTxt(a,r.v)}</b>${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}`}
   else{if(!(cd&&cd.c>0))return'';nom='CEDEAR '+a.n.replace(' (SPY)','');precio=`<b>US$ ${nf(cd.c,2)}</b>${fin(cd.pct_change)?` <span class="${cd.pct_change>=0?'up':'dn'}">${pct(cd.pct_change)}</span>`:''}`}
   const tag=meta&&r?`<i class="meta ${r.v<=meta?'up':''}">🎯 ${r.v<=meta?'llegó':'−'+nf((1-meta/r.v)*100,0)+'%'}</i>`:'';
   return `<button class="pl" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}</button>`};
@@ -1354,7 +1354,7 @@ const pxTxt=(a,v)=>{const c=a.cot&&COT[a.cot];return c?(c.u?c.u+' ':'')+nf(v,c.d
 // Precio de un CEDEAR en dólares: su versión en dólares o, si no opera, pesos al MEP
 function cedUsd(a){const c=a.cedD&&CEDP&&CEDP[a.cedD];if(c&&c.c>0||!a.x||!a.ced)return c;const p=precioDe(a.s),M=mep();return p&&M?{c:p.precio/M,pct_change:p.var}:null}
 function pxSigo(a){const Q=D&&D.cotiz||{};if(a.cot){const q=Q[a.cot];return q?{v:q[0]*(COT[a.cot].f||1),var:q[1],f:q[2]}:null}
- if(a.ced){const x=USP[a.y],q=Q['US_'+a.y];return x&&x.c>0?{v:x.c,var:x.pct_change}:q?{v:q[0],var:q[1],f:q[2]}:null}
+ if(a.ced){const x=USP[a.y],q=Q['US_'+a.y];return x&&x.c>0?{v:x.c,var:x.pct_change}:q?{v:q[0],var:q[1],f:q[2]}:(c=>USP.NVDA&&c&&c.c>0?{v:c.c,var:c.pct_change,ced:true}:null)(cedUsd(a))}
  const p=precioDe(a.s),M=mep();return p&&p.precio>0?a.t==='cripto'?{v:p.precio,var:p.var}:M?{v:p.precio/M,var:p.var}:null:null}
 function abrirSigo(){const b=$('sigoB');b.hidden=!b.hidden;$('sigoBtn').textContent=b.hidden?'+ Agregar':'Cerrar';$('sigoBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden){$('sigoIn').value='';buscarSigo();$('sigoIn').focus()}}
 const sinTil=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -1365,16 +1365,18 @@ function buscarSigo(){const q=sinTil($('sigoIn').value.trim()),L=D&&D.lista||{},
  R.sort((a,b)=>b.p-a.p);const V=q?R.slice(0,8):R;
  $('sigoR').innerHTML=(V.length?V.map(r=>{const ya=ST.sigo.includes(r.k)||fijos.has(r.k);return `<button class="btn ghost sm" ${ya?'disabled':`onclick="agregarSigo('${r.k}')"`}>${ya?'✓':'+'} ${esc(r.n)} <span class="fa">· ${r.sub}</span></button>`}).join(''):'<span class="sm mu">No lo encontré. Probá con la sigla (por ejemplo KO para Coca-Cola).</span>')}
 function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(k);guardarST();abrirSigo();pintarTodo();preciosVivos().then(pintarTodo)}
-function quitarSigo(k){ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.metas[k];if(PXSEL===k)PXSEL=null;guardarST();pintarTodo()}
+function quitarSigo(k){ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.metas[k];delete ST.metas[k+'.ced'];if(PXSEL===k)PXSEL=null;guardarST();pintarTodo()}
 function fichaDe(a){const c=a.cot&&COT[a.cot],f=a.ced&&FICHA[a.y];
  return (c?`<div class="ficha"><p>${c.q}</p></div>`:f?`<div class="ficha"><p>${f.que}</p>${f.num?`<p class="mu">${f.num}</p><p><b class="up">A favor:</b> ${f.pro}</p><p><b class="wa">Ojo con:</b> ${f.ojo}</p><p><b>Próximos resultados:</b> ${f.res}</p><p class="xs fa">Datos de la empresa al ${f.f}: no se actualizan solos. No es una recomendación.</p>`:''}</div>`:'')+`<div style="margin-top:10px"><button class="btn ghost sm" onclick="quitarSigo('${a.s}')">Dejar de seguir</button></div>`}
+// El objetivo sobre el valor del CEDEAR se guarda aparte del de la acción: así nunca se comparan precios distintos
+const metaK=(a,r)=>r&&r.ced?a.s+'.ced':a.s;
 function pxReal(a){if(a.x)return pxSigo(a);if(a.s==='BTC'){const b=precioDe('cripto:BTC');return b?{v:b.precio,var:b.var}:null}const x=USP[a.s];return x&&x.c>0?{v:x.c,var:x.pct_change}:a.s==='SPY'?SPYB:null}
-function ratioCed(a){const r=pxReal(a),c=CEDP&&CEDP[a.ced],M=mep();return r&&c&&c.c>0&&M?r.v/(c.c/M):null}
+function ratioCed(a){const r=pxReal(a),c=CEDP&&CEDP[a.ced],M=mep();return r&&!r.ced&&c&&c.c>0&&M?r.v/(c.c/M):null}
 function selPx(s){PXSEL=PXSEL===s?null:s;pintarPx()}
 function guardarMeta(s){const v=parseNum($('metaIn').value);if(fin(v)&&v>0)ST.metas[s]=v<1?v:Math.round(v*100)/100;else delete ST.metas[s];guardarST();pintarTodo()}
 function pintarPx(){const el=$('pxPanel');document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on',b.dataset.px===PXSEL));
  const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;const lug=$(a.x?'fxSigo':'fxline');if(lug.nextElementSibling!==el)lug.after(el);
- const r=pxReal(a),mt=ST.metas[a.s],rat=a.ced?ratioCed(a):null,cd=cedUsd(a),viejo=r&&r.f&&Date.now()-new Date(r.f)>4*864e5;
+ const r=pxReal(a),mt=ST.metas[metaK(a,r)],rat=a.ced?ratioCed(a):null,cd=cedUsd(a),viejo=r&&r.f&&Date.now()-new Date(r.f)>4*864e5;
  const ops=ST.ops.filter(o=>a.keys.includes(o.k)&&o.tipo==='compra'&&o.precio!=null).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||'')),u=ops[ops.length-1];
  const lineas=a.keys.map(k=>{const os=ops.filter(o=>o.k===k);if(!os.length)return'';const u=os[os.length-1],m=meta(k),fx=m.cur==='USD'?1:mepAt(u.fecha),pu=u.precio/m.div,usd=fx?pu/fx:null,cuando=u.fecha?`El ${fFecha(u.fecha)}`:'Sin fecha';
   let l=k.startsWith('cedear:')&&usd?`${cuando}: $ ${nf(u.precio,2)} por CEDEAR (US$ ${nf(usd,2)})${rat?` ≈ <b>US$ ${nf(usd*rat,2)}</b> por acción`:''}`:`${cuando}: <b>US$ ${nf(pu,2)}</b> por ${k==='cripto:RNVDA'?'token rNVDA':'unidad'}`;
@@ -1382,10 +1384,10 @@ function pintarPx(){const el=$('pxPanel');document.querySelectorAll('.fxline [da
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
  const dist=mt&&r?(mt/r.v-1)*100:null;
  el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
- <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
- ${a.cot?'</div>':`<span class="mu">Tu última compra</span><span>${ult}</span>${a.x&&!r?'</div>':`
- <span class="mu">Objetivo de compra</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${a.s}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${a.s}')">Quitar</button>`:''}
- <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">Tiene que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">En dólares, ${a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span></div>`}`}${a.x?fichaDe(a):''}`;
+ <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
+ ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
+ <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
+ <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">Tiene que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span></div>`}${a.x?fichaDe(a):''}`;
 }
 // Índice dólar (DXY): el dólar contra 6 monedas. Lo calculo con la fórmula pública del índice y las tasas oficiales del Banco Central Europeo (una por día hábil), vía frankfurter.dev
 const dxyDe=r=>50.14348112*Math.pow(1/r.EUR,-0.576)*Math.pow(r.JPY,0.136)*Math.pow(1/r.GBP,-0.119)*Math.pow(r.CAD,0.091)*Math.pow(r.SEK,0.042)*Math.pow(r.CHF,0.036);
