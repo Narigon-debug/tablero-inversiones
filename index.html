@@ -1032,8 +1032,8 @@ function sim1(){
 /* ================= 5.2 Simular una compra o venta ================= */
 // Llega desde una ficha de Análisis con la inversión ya elegida; la ficha queda abierta atrás para poder volver
 let SIMF=null;
-function simularDesde(k,n,h){if(!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k)||!itemsCache.length)return false;
- SIMF={k,n:String(n).slice(0,40),h};SIMF.txt=SIMF.n+(k.startsWith('on:')?' (obligación)':' (CEDEAR)');
+function simularDesde(k,n,h,i){if(!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k)||!itemsCache.length)return false;
+ SIMF={k,n:String(n).slice(0,40),h,i};SIMF.txt=SIMF.n+(k.startsWith('on:')?' (obligación)':' (CEDEAR)');
  $('opSimAct').value=SIMF.txt;$('opSimMonto').value='';$('opSimTipo').value='compra';$('planEst').textContent='';
  const b=$('simVuelta');b.textContent='← Volver a la ficha de '+SIMF.n;b.hidden=false;
  location.hash='#simulador';const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(2);
@@ -1076,7 +1076,8 @@ function sim2(){
   if(tipo==='venta'&&mto>tiene+0.01){aviso=tiene?`Solo tenés ${money(tiene)} de ${esc(m.n)}: calculo con eso.`:`No tenés ${esc(m.n)} para vender.`;mto=tiene}
   aplicarOp(g1,k,mto,tipo,pago);
   const px=precioDe(k),cant=px&&px.precio?(m.cur==='USD'?mto:mto*mep())/(px.precio/m.div):null;
-  desc=`<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(SIMF&&SIMF.k===k?SIMF.n:m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`}
+  desc=`<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(SIMF&&SIMF.k===k?SIMF.n:m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`;
+  const i=SIMF&&SIMF.k===k&&tipo==='compra'&&SIMF.i;if(i&&/^\d/.test(i.f))desc+=`<div class="sm" style="margin-top:6px">📅 ${i.q==='#'?'Devuelve en cuotas, la última el':'Devuelve la plata el'} <b>${esc(i.f)}</b>${i.q==='!'?' <span class="wa">(a confirmar)</span>':''}.${i.g>0?` Si paga todo hasta ahí, ganarías unos <b class="up">${money(mto*i.g/1000)}</b> <span class="mu">(estimado con precios del 23 y 24/12)</span>.`:''}${i.e?' <span class="wa">Puede devolver antes, y ahí ganarías menos.</span>':''}</div>`}
  const usaLiq=plan.filter(p=>p.pago==='liq').reduce((s,p)=>s+p.usd,0)+(hayOp&&tipo==='compra'&&pago==='liq'?mto:0);
  if(!SOLOINV&&usaLiq>g0.liquidez+0.01)aviso+=(aviso?' ':'')+`Tu efectivo es ${money(g0.liquidez)}: para todo esto te faltarían ${money(usaLiq-g0.liquidez)}.`;
  const t1=CATS.reduce((s,c)=>s+g1[c.id],0),lbl=plan.length&&hayOp?'Con tu lista y esta operación':plan.length?'Con tus compras planeadas':'Después',o=objV();
