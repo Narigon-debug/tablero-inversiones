@@ -232,6 +232,11 @@ details.card,.zona:has(+#detTen),.nav a[data-s=detTen]{--z:151,163,179}
 .zona span{background:rgba(var(--z),.12);border-color:rgba(var(--z),.28)}
 .zona::after{background:linear-gradient(90deg,rgba(var(--z),.4),transparent)}
 .nav a.on{background:rgba(var(--z),.16);color:rgb(var(--z))}
+/* Empresas: pestaña aparte, a pantalla completa por encima de la página */
+.nav a[data-s=tabEmp]{--z:240,176,74}
+#tabEmp{position:fixed;inset:0;padding-bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;background:var(--bg)}
+#tabEmp iframe{display:block;width:100%;height:100%;border:0}
+body.enEmp{overflow:hidden;background:var(--bg)}
 /* Precios en seguimiento */
 .sigoT{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13.5px;color:var(--mu)}
 #fxSigo{margin-top:8px;padding-top:0;border-top:0}
@@ -513,7 +518,9 @@ details.card,.zona:has(+#detTen),.nav a[data-s=detTen]{--z:151,163,179}
  <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Agenda</a>
  <a href="#simulador" data-s="simulador"><span>🧪</span>Simulador</a>
  <a href="#detTen" data-s="detTen" onclick="$('detTen').open=true"><span>💼</span>Mis inversiones</a>
+ <a href="#empresas" data-s="tabEmp"><span>🪜</span>Empresas</a>
 </nav>
+<div id="tabEmp" hidden></div>
 
 <script>
 "use strict";
@@ -1574,8 +1581,11 @@ armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();setInterval
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
 document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
 (function(){const links=[...document.querySelectorAll('.nav a')];
- const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}links.forEach(a=>a.classList.toggle('on',a===act))};
- addEventListener('scroll',marcar,{passive:true});marcar();})();
+ const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}if(!$('tabEmp').hidden)act=links.find(a=>a.dataset.s==='tabEmp');links.forEach(a=>a.classList.toggle('on',a===act))};
+ // Empresas se abre con #empresas (así el botón Atrás la cierra) y recién ahí se descarga
+ const verEmp=()=>{const si=location.hash==='#empresas',c=$('tabEmp');if(si&&!c.firstChild){const f=document.createElement('iframe');f.title='Escalera de empresas';f.src='empresas.html';c.append(f)}c.hidden=!si;document.body.classList.toggle('enEmp',si);marcar()};
+ addEventListener('hashchange',verEmp);
+ addEventListener('scroll',marcar,{passive:true});verEmp();})();
 setInterval(()=>{if(!document.hidden)cargar()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)preciosVivos().then(pintarTodo)});
 let rz=0,lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<20)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(pintarTodo,200)});
