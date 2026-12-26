@@ -232,10 +232,12 @@ details.card,.zona:has(+#detTen),.nav a[data-s=detTen]{--z:151,163,179}
 .zona span{background:rgba(var(--z),.12);border-color:rgba(var(--z),.28)}
 .zona::after{background:linear-gradient(90deg,rgba(var(--z),.4),transparent)}
 .nav a.on{background:rgba(var(--z),.16);color:rgb(var(--z))}
-/* Empresas: pestaña aparte, a pantalla completa por encima de la página */
+/* Análisis (acciones y obligaciones): pestaña aparte, a pantalla completa por encima de la página */
 .nav a[data-s=tabEmp]{--z:240,176,74}
 #tabEmp{position:fixed;inset:0;padding-bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;background:var(--bg)}
-#tabEmp iframe{display:block;width:100%;height:100%;border:0}
+#tabEmp:not([hidden]){display:flex;flex-direction:column}
+#tabEmp .seg{flex:none;width:calc(100% - 28px);max-width:892px;margin:12px auto 0}#tabEmp .seg button{flex:1;min-height:40px;font-size:15px}#tabEmp .seg button.on{background:rgba(240,176,74,.16);color:#f0b04a}
+#tabEmp iframe{flex:1;min-height:0;width:100%;border:0}#tabEmp iframe[hidden]{display:none}
 body.enEmp{overflow:hidden;background:var(--bg)}
 /* Precios en seguimiento */
 .sigoT{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13.5px;color:var(--mu)}
@@ -518,9 +520,9 @@ body.enEmp{overflow:hidden;background:var(--bg)}
  <a href="#agendaCard" data-s="agendaCard"><span>📰</span>Agenda</a>
  <a href="#simulador" data-s="simulador"><span>🧪</span>Simulador</a>
  <a href="#detTen" data-s="detTen" onclick="$('detTen').open=true"><span>💼</span>Mis inversiones</a>
- <a href="#empresas" data-s="tabEmp"><span>🪜</span>Empresas</a>
+ <a href="#empresas" data-s="tabEmp"><span>🪜</span>Análisis</a>
 </nav>
-<div id="tabEmp" hidden></div>
+<div id="tabEmp" hidden><div class="seg" role="group" aria-label="Qué analizar"><button data-h="#empresas">Acciones</button><button data-h="#obligaciones">Obligaciones</button></div></div>
 
 <script>
 "use strict";
@@ -1582,8 +1584,14 @@ setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo(
 document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
 (function(){const links=[...document.querySelectorAll('.nav a')];
  const marcar=()=>{let act=links[0];for(const a of links){const el=$(a.dataset.s);if(el&&!el.hidden&&el.offsetParent!==null&&el.getBoundingClientRect().top<innerHeight*.4)act=a}if(!$('tabEmp').hidden)act=links.find(a=>a.dataset.s==='tabEmp');links.forEach(a=>a.classList.toggle('on',a===act))};
- // Empresas se abre con #empresas (así el botón Atrás la cierra) y recién ahí se descarga
- const verEmp=()=>{const si=location.hash==='#empresas',c=$('tabEmp');if(si&&!c.firstChild){const f=document.createElement('iframe');f.title='Escalera de empresas';f.src='empresas.html';c.append(f)}c.hidden=!si;document.body.classList.toggle('enEmp',si);marcar()};
+ // Análisis se abre con #empresas o #obligaciones (así el botón Atrás la cierra); cada parte se descarga recién al abrirla
+ const EMP={'#empresas':['empresas.html','Escalera de acciones'],'#obligaciones':['obligaciones.html','Escalera de obligaciones']};
+ const verEmp=()=>{const h=location.hash,e=EMP[h],c=$('tabEmp');
+  if(e){let f=c.querySelector(`iframe[data-h="${h}"]`);if(!f){f=document.createElement('iframe');f.dataset.h=h;f.title=e[1];f.src=e[0];c.append(f)}
+   c.querySelectorAll('iframe').forEach(x=>x.hidden=x!==f);c.querySelectorAll('button').forEach(b=>{const si=b.dataset.h===h;b.classList.toggle('on',si);b.setAttribute('aria-pressed',si)});
+   document.querySelector('.nav a[data-s=tabEmp]').setAttribute('href',h)}
+  c.hidden=!e;document.body.classList.toggle('enEmp',!!e);marcar()};
+ $('tabEmp').querySelectorAll('button').forEach(b=>b.onclick=()=>location.replace(b.dataset.h));
  addEventListener('hashchange',verEmp);
  addEventListener('scroll',marcar,{passive:true});verEmp();})();
 setInterval(()=>{if(!document.hidden)cargar()},300000);
