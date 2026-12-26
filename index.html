@@ -382,6 +382,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   </div>
 
   <div id="p2" hidden>
+    <button class="btn ghost sm" id="simVuelta" onclick="volverFicha()" style="margin-bottom:10px" hidden></button>
     <div class="exp">Probá una compra o venta antes de hacerla. Si la vas a hacer más adelante, sumala a tu lista de compras planeadas: todo en dólares.</div>
     <div class="form">
       <div class="full"><label>Qué</label><input class="in" id="opSimAct" list="catalogo" placeholder="Escribí: GOOGL, SPY, AL30, ETH…" autocomplete="off"></div>
@@ -603,7 +604,7 @@ function validar(s){
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
- o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq'})).slice(0,50);
+ o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
  o.objI={};if(o.obj)for(const [c,v] of Object.entries(s.objI||{}))if(RIESGO.includes(c)&&v&&typeof v==='object'){const r={};for(const [k,n] of Object.entries(v))if(/^[a-zA-Z0-9.|:]{1,50}$/.test(k)&&fin(+n)&&+n>=0)r[k]=Math.min(100,+n);o.objI[c]=r}
  return o;
@@ -1029,8 +1030,17 @@ function sim1(){
 }
 
 /* ================= 5.2 Simular una compra o venta ================= */
+// Llega desde una ficha de Análisis con la inversión ya elegida; la ficha queda abierta atrás para poder volver
+let SIMF=null;
+function simularDesde(k,n,h){if(!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k)||!itemsCache.length)return false;
+ SIMF={k,n:String(n).slice(0,40),h};SIMF.txt=SIMF.n+(k.startsWith('on:')?' (obligación)':' (CEDEAR)');
+ $('opSimAct').value=SIMF.txt;$('opSimMonto').value='';$('opSimTipo').value='compra';$('planEst').textContent='';
+ const b=$('simVuelta');b.textContent='← Volver a la ficha de '+SIMF.n;b.hidden=false;
+ location.hash='#simulador';const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(2);
+ const ir=()=>scrollTo({top:b.getBoundingClientRect().top+scrollY-16,behavior:'instant'});setTimeout(()=>{ir();$('opSimMonto').focus({preventScroll:true});setTimeout(ir,250)},120);return true}
+function volverFicha(){if(!SIMF)return;$('simVuelta').hidden=true;location.hash=SIMF.h}
 function claveDesdeTexto(txt){
- txt=String(txt||'').trim();if(!txt)return null;
+ txt=String(txt||'').trim();if(!txt)return null;if(SIMF&&txt===SIMF.txt)return SIMF.k;
  const m=txt.match(/\[(\w+):([A-Z0-9.]+)\]\s*$/);if(m)return m[1]+':'+m[2];
  const sym=txt.toUpperCase().split(/[\s—]/)[0];if(!sym)return null;
  const mias=Object.keys(posiciones()).find(k=>k.split(':')[1]===sym);if(mias)return mias;
@@ -1051,13 +1061,13 @@ const CAIDA={conservador:.05,consolidadas:.3,crecimiento:.4,cripto:.5};
 function sumarPlan(){const k=claveDesdeTexto($('opSimAct').value),u=parseNum($('opSimMonto').value);
  if(!k||!fin(u)||u<=0){$('planEst').textContent='Elegí qué y poné el monto en dólares.';return}
  if($('opSimTipo').value==='venta'){$('planEst').textContent='La lista es para compras.';return}
- ST.plan.push({id:uid(),k,usd:Math.round(u*100)/100,pago:$('opSimPago').value==='nueva'?'nueva':'liq'});guardarST();$('opSimMonto').value='';$('opSimAct').value='';$('planEst').textContent='Agregada.';pintarTodo();sim2()}
+ ST.plan.push({id:uid(),k,usd:Math.round(u*100)/100,pago:$('opSimPago').value==='nueva'?'nueva':'liq',...(SIMF&&SIMF.k===k?{n:SIMF.n}:{})});guardarST();$('opSimMonto').value='';$('opSimAct').value='';$('planEst').textContent='Agregada.';pintarTodo();sim2()}
 function quitarPlan(id){ST.plan=ST.plan.filter(p=>p.id!==id);guardarST();pintarTodo();sim2()}
 function aplicarOp(g,k,mto,tipo,pago){const c=catDe(k);if(tipo==='compra'){g[c]+=mto;if(pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-mto)}else{g[c]-=mto;if(!SOLOINV)g.liquidez+=mto}}
 function sim2(){
  const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML='';$('planL').innerHTML='';return}
  const g0=porCat(it),plan=ST.plan||[],totPlan=plan.reduce((s,p)=>s+p.usd,0),gp=planGrupos(g0);
- $('planL').innerHTML=plan.length?`<div class="sm" style="margin-top:12px"><b>Mis compras planeadas</b> · total <b>${money(totPlan)}</b></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(meta(p.k).n)} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:'';
+ $('planL').innerHTML=plan.length?`<div class="sm" style="margin-top:12px"><b>Mis compras planeadas</b> · total <b>${money(totPlan)}</b></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(p.n||meta(p.k).n)} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:'';
  const k=claveDesdeTexto($('opSimAct').value),monto=parseNum($('opSimMonto').value),tipo=$('opSimTipo').value,pago=$('opSimPago').value;
  const hayOp=k&&fin(monto)&&monto>0;
  if(!hayOp&&!plan.length){$('r2').innerHTML=`<div class="mu sm">${$('opSimAct').value&&!k?'No encontré ese activo: elegilo de la lista.':'Elegí qué y poné un monto en dólares para ver cómo queda.'}</div>${barraCat('Hoy',g0,t)}`;return}
@@ -1066,7 +1076,7 @@ function sim2(){
   if(tipo==='venta'&&mto>tiene+0.01){aviso=tiene?`Solo tenés ${money(tiene)} de ${esc(m.n)}: calculo con eso.`:`No tenés ${esc(m.n)} para vender.`;mto=tiene}
   aplicarOp(g1,k,mto,tipo,pago);
   const px=precioDe(k),cant=px&&px.precio?(m.cur==='USD'?mto:mto*mep())/(px.precio/m.div):null;
-  desc=`<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`}
+  desc=`<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(SIMF&&SIMF.k===k?SIMF.n:m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`}
  const usaLiq=plan.filter(p=>p.pago==='liq').reduce((s,p)=>s+p.usd,0)+(hayOp&&tipo==='compra'&&pago==='liq'?mto:0);
  if(!SOLOINV&&usaLiq>g0.liquidez+0.01)aviso+=(aviso?' ':'')+`Tu efectivo es ${money(g0.liquidez)}: para todo esto te faltarían ${money(usaLiq-g0.liquidez)}.`;
  const t1=CATS.reduce((s,c)=>s+g1[c.id],0),lbl=plan.length&&hayOp?'Con tu lista y esta operación':plan.length?'Con tus compras planeadas':'Después',o=objV();
@@ -1078,7 +1088,7 @@ function sim2(){
   `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Con la lista':'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
   ${D0&&D1?`<div class="sm" style="margin-top:10px">Distancia a tu objetivo: <b>${nf(D0.d)}%</b> hoy → <b class="${D1.d<D0.d?'up':'dn'}">${nf(D1.d)}%</b> ${D1.d<D0.d?'(te acercás)':'(te alejás)'}</div>`:''}
   ${SOLOINV?'<div class="sm mu" style="margin-top:6px">Viendo solo lo invertido: las compras suman plata nueva.</div>':`<div class="sm" style="margin-top:6px">Efectivo disponible después: <b>${money(g1.liquidez)}</b></div>`}
-  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0))}</b> hoy y <b style="color:var(--tx)">${money(caida(g1))}</b> ${plan.length?'con todo esto':'después de esta operación'}.</div>`;
+  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0))}</b> hoy y <b style="color:var(--tx)">${money(caida(g1))}</b> ${plan.length?'con todo esto':'después de esta operación'}.${(hayOp&&k.startsWith('on:'))||plan.some(p=>p.k.startsWith('on:'))?' <span class="wa">En las obligaciones supone que la empresa paga: si no paga, podés perder mucho más.</span>':''}</div>`;
 }
 
 /* ================= 5.3 Reparto / objetivo ================= */
