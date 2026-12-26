@@ -18,6 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import avisos
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
 STATE = ROOT / "state.json"
@@ -84,6 +86,21 @@ def load(path, default):
         return default
 
 
+USA = {}  # precio de las acciones en Wall Street de esta corrida (para los avisos de precio)
+
+
+def dolar_roto(v):
+    """Con poco movimiento (feriados) la fuente a veces trae puntas disparatadas: compra 1.597 y venta 1.929."""
+    c, x = (v or {}).get("compra"), (v or {}).get("venta")
+    return not x or bool(c and (x / c > 1.06 or x < c * 0.98))
+
+
+def ultimo_dolar_sano(casa):
+    for r in reversed(get_json(f"https://api.argentinadatos.com/v1/cotizaciones/dolares/{casa}")):
+        if not dolar_roto(r):
+            return {"compra": r.get("compra"), "venta": r["venta"], "fecha": r["fecha"] + "T20:00:00.000Z", "viejo": True}
+
+
 def prices(prev, errors):
     p = {"fx": {}, "assets": {}}
 
@@ -94,6 +111,12 @@ def prices(prev, errors):
             k = names.get(x.get("casa"))
             if k:
                 p["fx"][k] = {"compra": x.get("compra"), "venta": x.get("venta"), "fecha": x.get("fechaActualizacion")}
+        for k, casa in (("mep", "bolsa"), ("ccl", "contadoconliqui")):
+            if k in p["fx"] and dolar_roto(p["fx"][k]):
+                v = safe(lambda: ultimo_dolar_sano(casa), errors, f"último {k}")
+                del p["fx"][k]
+                if v:
+                    p["fx"][k] = v  # "viejo": se muestra, pero no dispara avisos ni entra al historial
 
     ced = safe(lambda: get_json("https://data912.com/live/arg_cedears"), errors, "data912 cedears")
     if ced:
@@ -105,6 +128,7 @@ def prices(prev, errors):
 
     usa = safe(lambda: get_json("https://data912.com/live/usa_stocks"), errors, "data912 usa")
     if usa:
+        USA.update({x["symbol"]: x["c"] for x in usa if x.get("symbol") and x.get("c")})
         for sym in ("GOOGL", "NVDA"):
             row = next((x for x in usa if x.get("symbol") == sym), None)
             if row and row.get("c"):
@@ -610,10 +634,10 @@ def news(errors):
     return sorted(imp + resto, key=lambda i: i["fecha"] or "", reverse=True)
 
 
-def telegram(text, errors):
+def telegram(text, errors, con_formato=False):
     if not (TG_TOKEN and TG_CHAT):
         return False
-    body = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text, "disable_web_page_preview": "true"}).encode()
+    body = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text, "disable_web_page_preview": "true", **({"parse_mode": "HTML"} if con_formato else {})}).encode()
     try:
         req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=body)
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -683,7 +707,7 @@ def history(p, errors):
 
         def mep_days():
             rows = get_json("https://api.argentinadatos.com/v1/cotizaciones/dolares/bolsa")
-            return {r["fecha"]: r["venta"] for r in rows[-HIST_DAYS:] if r.get("venta")}
+            return {r["fecha"]: r["venta"] for r in rows[-HIST_DAYS:] if not dolar_roto(r)}
 
         for key, fn in (("GOOGL", lambda: ced("GOOGL")), ("NVDA", lambda: ced("NVDA")),
                         ("BTC", lambda: bitget_days("BTCUSDT")), ("rNVDA", lambda: bitget_days("RNVDAUSDT")),
@@ -1064,6 +1088,10 @@ INGLES = re.compile(r"\b(the|and|to|of|in|on|for|with|as|after|says|is|are|its|i
 ESPANOL = re.compile(r"\b(de|la|el|los|las|en|y|que|por|con|del|una|un|se|para|al)\b", re.I)
 
 
+def es_ingles(t):
+    return bool(INGLES.search(t)) and not re.search(r"[áéíóúñ¿¡]", t, re.I) and len(ESPANOL.findall(t)) < 2
+
+
 def traducir(items, state, errors):
     """Pasa al castellano los títulos en inglés de las noticias importantes (traductor automático MyMemory).
     Guarda el original en titulo_en. Lo ya traducido queda guardado para no pedirlo de nuevo."""
@@ -1073,7 +1101,7 @@ def traducir(items, state, errors):
         if i.get("titulo_en") or not i.get("nivel"):
             continue
         t = i["titulo"]
-        if not INGLES.search(t) or re.search(r"[áéíóúñ¿¡]", t, re.I) or len(ESPANOL.findall(t)) >= 2:
+        if not es_ingles(t):
             continue
         k = hashlib.md5(t.encode()).hexdigest()[:12]
         if k in cache:
@@ -1220,19 +1248,54 @@ def ia_analizar(items, state, errors):
     state["ia_cache"] = dict(list(cache.items())[-400:])
 
 
+# ---------------------------------------------------------------- Noticias en Telegram: mismo orden y datos que en la app
+TEMAS = (("Tus inversiones", "💼 Lo tuyo"), ("Cripto", "₿ Cripto"), ("Argentina", "🇦🇷 Argentina"), ("Mundo", "🌎 Mundo"))
+TRADUCE = {"www.cnbc.com", "finance.yahoo.com", "www.fool.com", "decrypt.co", "247wallst.com"}  # igual que en la app
+
+
+def link_castellano(link):
+    u = urllib.parse.urlsplit(link)
+    if u.hostname not in TRADUCE:
+        return link
+    q = (u.query + "&" if u.query else "") + "_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es"
+    return f"https://{u.hostname.replace('-', '--').replace('.', '-')}.translate.goog{u.path}?{q}"
+
+
+def hace(iso):
+    try:
+        m = int((datetime.now(timezone.utc) - datetime.fromisoformat(iso)).total_seconds() / 60)
+    except Exception:
+        return ""
+    return "recién" if m < 5 else f"hace {m} min" if m < 60 else f"hace {round(m / 60)} h" if m < 1440 else "ayer" if m < 2880 else f"hace {m // 1440} días"
+
+
 def linea_noticia(i):
-    """Corta: título, por qué te importa (1 línea) y link."""
-    em = NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")
-    imp = {"+": " 🟢", "-": " 🔻"}.get(i.get("impacto"), "")
-    pre = "⏭ " if i.get("anticipa") else ""
-    pq = f"\n   💭 {i['por_que']}" if i.get("por_que") else ""
-    return f"{em}{imp} {pre}{i['titulo']}{pq}\n   {i['link']}"
+    """Título con link, y abajo quién lo dice, cuándo, si te ayuda o no, y por qué importa."""
+    e = html.escape
+    tit, fuente = i["titulo"], i.get("fuente") or ""
+    if fuente == "Google News" and " - " in tit:  # Google News pega el diario al final del título
+        tit, fuente = tit.rsplit(" - ", 1)
+    datos = [fuente, hace(i.get("fecha")), {"+": "🟢 Positivo para vos", "-": "🔻 Negativo para vos"}.get(i.get("impacto"), ""),
+             "⏭ Todavía no pasó" if i.get("anticipa") else ""]
+    L = [f'{NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")} <b><a href="{e(link_castellano(i["link"]))}">{e(tit.strip())}</a></b>',
+         f"<i>{e(' · '.join(x for x in datos if x))}</i>"]
+    if i.get("por_que"):
+        L.append(e(i["por_que"]))
+    return "\n".join(L)
+
+
+def claves_noticia(i):
+    """Para reconocer una noticia ya vista aunque después se traduzca el título."""
+    return [hashlib.sha1(x.encode("utf-8")).hexdigest()[:12] for x in dict.fromkeys((i.get("titulo_en") or i["titulo"], i["titulo"], i["link"]))]
+
+
+def recordar_enviada(state, i):
+    state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
 def armar_resumen(p, a, noticias, ahora_ar, turno):
     """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 5 noticias."""
     ar = timezone(timedelta(hours=-3))
-    icono = {"8:30": "☀️", "9": "☀️", "13": "🕐", "16": "🕓"}.get(turno, "🗞")
     pr = []
     for k, nom in (("BTC", "BTC"), ("NVDA_US", "NVDA"), ("GOOGL_US", "GOOGL")):
         v, x = value_of(p, k), (p["assets"].get(k) or {}).get("var_dia")
@@ -1241,7 +1304,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
     mep = (p["fx"].get("mep") or {}).get("venta")
     if mep:
         pr.append(f"MEP $ {num(mep)}")
-    L = [f"{icono} {turno} h", " · ".join(pr), ""]
+    L = [f"<b>Resumen de las {turno} h</b>", html.escape(" · ".join(pr)), ""]
 
     ev = []
     for e in todos_eventos(a):
@@ -1255,22 +1318,154 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
         hoy_s = ahora_ar.date().isoformat()
         ev += [f"📅 {r['empresa']} presenta resultados " + ("hoy" if r.get("fecha") else "por estos días (estimado)") for r in a.get("resultados") or [] if r["desde"] <= hoy_s <= r["hasta"] and r.get("real") is None]
     if ev:
-        L += ev + [""]
+        L += [html.escape(x) for x in ev] + [""]
 
     if noticias:
-        elegidas, temas = [], set()
-        for i in sorted(noticias, key=lambda i: -(i.get("nivel") or 1)):
-            if i.get("por_que") in temas:
+        elegidas = []
+        orden = sorted(noticias, key=lambda i: i.get("fecha") or "", reverse=True)
+        for i in sorted(orden, key=lambda i: -(i.get("nivel") or 1)):
+            if es_ingles(i["titulo"]) and not i.get("titulo_en") and i.get("nivel") != 3:
+                continue  # todavía sin traducir: queda para leer en la app
+            if any(misma_noticia(i, x) or (i.get("por_que") and i.get("por_que") == x.get("por_que")) for x in elegidas):
                 continue
-            temas.add(i.get("por_que"))
             elegidas.append(i)
-        L += [linea_noticia(i) + "\n" for i in elegidas[:5]]
-        if len(noticias) > 5:
-            L.append(f"+{len(noticias) - 5} en la app")
+        elegidas = elegidas[:6]
+        for grupo, titulo in TEMAS + ((None, "🗞 Otras"),):
+            de = [i for i in elegidas if i.get("grupo") == grupo or (grupo is None and i.get("grupo") not in dict(TEMAS))]
+            if de:
+                L += [f"<b>{titulo}</b>", ""] + [linea_noticia(i) + "\n" for i in de]
+        if len(noticias) > len(elegidas):
+            L.append(f"+{len(noticias) - len(elegidas)} en la app")
     elif not ev:
         L.append("Sin noticias importantes.")
     L.append("👉 https://narigon-debug.github.io/tablero-inversiones/")
     return "\n".join(L)
+
+
+# ---------------------------------------------------------------- Avisos de precio que se piden por Telegram ("BTC 52000")
+def precio_aviso(clave, p, lista, cot):
+    """Precio de hoy de lo que se pidió vigilar, en la misma unidad que muestra la app. None si no hay."""
+    mep = (p["fx"].get("mep") or {}).get("venta")
+    if ":" not in clave:
+        if clave == "SPY":
+            return USA.get("SPY") or safe(lambda: float(get_json("https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSPYUSDT")["data"][0]["lastPr"]), [], "")
+        if clave == "BTC":  # ojo: en Wall Street hay un papel con la sigla BTC que no es Bitcoin
+            return value_of(p, "BTC")
+        return USA.get(clave)
+    t, x = clave.split(":", 1)
+    fila = lambda panel: ((lista.get(panel) or {}).get(x) or [None])[0]
+    if t == "cedear":
+        return USA.get(x) or (cot.get("US_" + x) or [None])[0]
+    if t == "ced":
+        return fila("cedear") and mep and fila("cedear") / mep
+    if t == "accion":
+        return fila("accion") and mep and fila("accion") / mep
+    if t == "cripto":
+        return fila("cripto")
+    if t == "cot":
+        v = (cot.get(x) or [None])[0]
+        return v and v * (0.367437 if x == "ZS" else 1)  # soja: de centavos por bushel a dólares por tonelada
+    if t == "fx":
+        return (p["fx"].get(x) or {}).get("venta")
+    return None
+
+
+def txt_precio(clave, v):
+    if v >= 1000 and abs(v - round(v)) < 0.005 or v >= 10000:
+        n = f"{v:,.0f}".replace(",", ".")
+    elif v >= 1:
+        n = fmt(v)
+    else:
+        n = f"{v:.12f}".rstrip("0").replace(".", ",")
+    if clave in ("cot:NDX", "cot:VIX"):
+        return n
+    return n + "%" if clave == "cot:TNX" else ("$ " if clave.startswith("fx:") else "R$ " if clave == "cot:BRL" else "US$ ") + n
+
+
+def extremos(clave, desde, errors):
+    """Máximo y mínimo de una cripto desde la última revisión: así no se pierde un precio que se tocó entre dos corridas."""
+    sym = "BTC" if clave == "BTC" else clave[7:] if clave.startswith("cripto:") else None
+    if not sym:
+        return None
+    d = safe(lambda: get_json(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=5min&limit=200")["data"], errors, "velas para avisos")
+    v = [r for r in d or [] if int(r[0]) / 1000 >= desde]
+    return (max(float(r[2]) for r in v), min(float(r[3]) for r in v)) if v else None
+
+
+def avisos_de_precio(p, lista, cot, state, errors):
+    """Lee lo que se le escribió al bot, guarda los avisos (cifrados) y manda los que se cumplieron."""
+    memo = {}
+
+    def precio(k):
+        if k not in memo:
+            memo[k] = precio_aviso(k, p, lista, cot)
+        return memo[k]
+    nombre = lambda k: avisos.TITULO.get(k) or k.split(":")[-1]
+    ahora = int(datetime.now(timezone.utc).timestamp())
+    lista_av = avisos.descifrar(state.get("avisos"), TG_TOKEN)
+    if lista_av is None:
+        telegram("⚠️ No pude leer tus avisos de precio guardados (puede ser porque cambió la clave del bot). Volvé a pedírmelos.", errors)
+        lista_av = []
+
+    def pedir():
+        q = urllib.parse.urlencode({"offset": state.get("tg_offset") or 0, "timeout": 0, "allowed_updates": '["message"]'}).encode()
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates", data=q), timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))["result"]
+
+    enviados, ayuda = 0, False
+    for u in safe(pedir, errors, "telegram (leer mensajes)") or []:
+        state["tg_offset"] = u["update_id"] + 1
+        m = u.get("message") or {}
+        txt = m.get("text") or ""
+        if str((m.get("chat") or {}).get("id")) != TG_CHAT or not txt:
+            continue  # solo le hace caso al dueño
+        o = avisos.entender(txt[:200], lambda k: precio(k) is not None or (k.startswith("cedear:") and precio("ced:" + k[7:]) is not None))
+        if o[0] == "nuevo":
+            _, k, v, sentido = o
+            if precio(k) is None and k.startswith("cedear:"):
+                k = "ced:" + k[7:]  # no hay precio de la acción en EE.UU.: vale el CEDEAR en dólares
+            hoy = precio(k)
+            if hoy is None:
+                r = f"No tengo el precio de {nombre(k)} en este momento. Probá más tarde o con otra sigla."
+            elif len(lista_av) >= avisos.MAX:
+                r = f"Ya tenés {avisos.MAX} avisos. Borrá alguno y volvé a pedirlo."
+            else:
+                sentido = sentido or ("+" if v >= hoy else "-")
+                lista_av = [a for a in lista_av if (a["k"], a["v"]) != (k, v)] + [{"k": k, "v": v, "s": sentido, "t": min(ahora, m.get("date") or ahora)}]
+                que = f"{nombre(k)}{' (un CEDEAR)' if k.startswith('ced:') else ''}"
+                r = f"✅ Listo. Te aviso cuando {que} {'suba' if sentido == '+' else 'baje'} a {txt_precio(k, v)}.\nHoy está en {txt_precio(k, hoy)}."
+        elif o[0] == "borrar":
+            antes = len(lista_av)
+            lista_av = [a for a in lista_av if o[1] and a["k"] not in (o[1], o[1].replace("cedear:", "ced:"))]
+            r = f"🗑 Borré {antes - len(lista_av)} aviso(s)." if antes > len(lista_av) else "No tenías avisos de eso."
+        elif o[0] == "lista":
+            r = "🔔 Tus avisos de precio:\n" + "\n".join(f"• {nombre(a['k'])} {'sube' if a['s'] == '+' else 'baja'} a {txt_precio(a['k'], a['v'])}" for a in lista_av) if lista_av else "No tenés avisos de precio. " + avisos.AYUDA
+        else:
+            r = "" if ayuda else avisos.AYUDA
+            ayuda = True
+        if r:
+            enviados += telegram(r, errors)
+
+    quedan, velas = [], {}
+    for a in lista_av:
+        k, v, hoy = a["k"], a["v"], precio(a["k"])
+        if k.startswith("fx:") and (p["fx"].get(k[3:]) or {}).get("viejo"):  # precio viejo: no alcanza para avisar
+            quedan.append(a)
+            continue
+        if (k, a["t"]) not in velas:
+            velas[k, a["t"]] = extremos(k, a["t"], errors)
+        x = velas[k, a["t"]]
+        cumple = lambda alto, bajo: alto >= v if a["s"] == "+" else bajo <= v
+        ya = hoy is not None and cumple(hoy, hoy)
+        if ya or (x and cumple(*x)):
+            msg = f"🔔 {nombre(k)} {'subió' if a['s'] == '+' else 'bajó'} a {txt_precio(k, v)}"
+            msg += f"\nAhora está en {txt_precio(k, hoy)}." if ya else f"\nLo tocó y ahora está en {txt_precio(k, hoy)}." if hoy else ""
+            if telegram(msg, errors):
+                enviados += 1
+                continue
+        quedan.append({**a, "t": ahora} if hoy is not None else a)
+    state["avisos"] = avisos.cifrar(quedan, TG_TOKEN) if quedan else ""
+    return enviados
 
 
 def main():
@@ -1294,6 +1489,9 @@ def main():
         if telegram(f"✅ Conectado. Te aviso: precios ±{ALERT_PCT:g}%, noticias críticas, datos de EE.UU. antes y cuando salen, y un resumen a las 9, 13 y 16 h.", errors):
             state["tg_ok"] = True
 
+    if tg_on:
+        sent += safe(lambda: avisos_de_precio(p, lista, cot, state, errors), errors, "avisos de precio") or 0
+
     # Avisos de precio: ±ALERT_PCT desde el último aviso.
     for key, (label, cur) in WATCH.items():
         val = value_of(p, key)
@@ -1313,16 +1511,23 @@ def main():
                 sent += tg_on
 
     # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
-    seen = set(state.get("news_seen") or [])
-    first_run = not seen
+    vistas = dict.fromkeys(state.get("news_seen") or [])  # en orden: se olvidan las más viejas
+    first_run = not vistas
     pend = list(state.get("news_pend") or [])
+    por_link = {i["link"]: i for i in n}
+    for q in pend:  # si se tradujo después de anotarla, usar el título en castellano
+        x = por_link.get(q["link"])
+        if x and x.get("titulo_en") and not q.get("titulo_en"):
+            q["titulo_en"], q["titulo"] = x["titulo_en"], x["titulo"]
     for i in n:
-        h = hashlib.sha1(i["titulo"].encode("utf-8")).hexdigest()[:12]
-        if h not in seen:
-            seen.add(h)
-            if i["nivel"] and not first_run:
-                pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")})
-    state["news_seen"] = list(seen)[-800:]
+        ks = claves_noticia(i)
+        nueva = not any(k in vistas for k in ks)
+        for k in ks:  # las que siguen saliendo vuelven al final de la fila
+            vistas.pop(k, None)
+            vistas[k] = None
+        if nueva and i["nivel"] and not first_run and not any(misma_noticia(i, x) for x in pend + (state.get("news_env") or [])):
+            pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")})
+    state["news_seen"] = list(vistas)[-1500:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
     hoy = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
@@ -1330,8 +1535,10 @@ def main():
         state["criticas_dia"], state["criticas_n"] = hoy, 0
     queda = []
     for i in pend:
-        if tg_on and i.get("nivel") == 3 and not i.get("enviada") and state["criticas_n"] < 4:
-            if telegram(linea_noticia(i), errors):
+        sin_traducir = es_ingles(i["titulo"]) and not i.get("titulo_en")  # espera a la traducción o al resumen
+        if tg_on and i.get("nivel") == 3 and not sin_traducir and state["criticas_n"] < 4:
+            if telegram(linea_noticia(i), errors, True):
+                recordar_enviada(state, i)
                 state["criticas_n"] += 1
                 sent += 1
                 continue
@@ -1346,7 +1553,9 @@ def main():
     turno = max([t for t in turnos if minutos(t) <= ahora_min], key=minutos, default=None)
     clave = f"{ahora_ar.date().isoformat()} {turno}"
     if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
-        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno), errors):
+        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno), errors, True):
+            for i in state["news_pend"]:
+                recordar_enviada(state, i)
             state["ult_resumen"] = clave
             state["news_pend"] = []
             sent += 1
