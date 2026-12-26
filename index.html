@@ -1057,17 +1057,41 @@ function llenarCatalogo(){
  $('catalogo').innerHTML=opts.join('');
 }
 function barraCat(l,g,t){return `<div class="sm mu" style="margin-top:8px">${l}</div><div class="stack" style="margin:4px 0 6px">${CATS.filter(c=>g[c.id]>0).map(c=>`<i style="width:${t?g[c.id]/t*100:0}%;background:${c.c}" title="${c.n}"></i>`).join('')}</div>`}
+// Lo que sabemos de cada empresa: se lee de las mismas páginas de Análisis, así hay un solo lugar para actualizar
+let FICH=null;
+async function cargarFichas(){try{const lee=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return(await r.text()).replace(/\r/g,'')},js=(t,n)=>JSON.parse(t.match(new RegExp('^const '+n+'=(.*);$','m'))[1]);
+ const [e,o]=await Promise.all([lee('empresas.html'),lee('obligaciones.html')]),F=js(o,'F'),R={ced:{},on:{}};
+ js(e,'D').forEach(d=>R.ced[d.b]={t:d.t,n:d.n,s:d.s});
+ js(o,'D').forEach(d=>(d.on?[d.t]:d.o).forEach(c=>{const x=d.on?(d.v||'').split('/').reverse().map(n=>n.padStart(2,'0')).join('-'):F[c]||'';
+  R.on[c]={t:d.t,n:d.n.replace(/ \d\d\/\d{4}$/,'')+' '+c,s:d.s,f:x.slice(0,10),q:x[10]||''}}));
+ FICH=R;pintarTodo()}catch(e){}}
+// La misma obligación tiene un código por moneda (YM42O en pesos, YM42D en dólares): la ficha usa el que termina en D
+const fichaK=k=>{if(!FICH||!k)return null;const [t,y]=k.split(':');return t==='cedear'?FICH.ced[y]:t==='on'?FICH.on[y]||(y.length===5?FICH.on[y.slice(0,4)+'D']:null):null};
+const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n;
+function abrirFicha(k){const x=fichaK(k);if(!x)return;const h=k.startsWith('on:')?'#obligaciones':'#empresas',c=k.split(':')[1];location.hash=h;let n=0;
+ const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verFicha)w.verFicha(x.t,c.slice(0,4)+'D');else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
+// Caída supuesta de una obligación en un mal momento, según el escalón al que llegó. Es una estimación nuestra, no un dato
+function caidaON(k){const x=fichaK(k);return !x?.3:x.q==='!'?.5:x.s===4?.1:x.s===3?.2:.3}
+const extraON=(k,usd)=>k&&k.startsWith('on:')?usd*Math.max(0,caidaON(k)-(CAIDA[catDe(k)]||0)):0;
+function avisoON(k){const x=fichaK(k);if(!FICH)return'';
+ return !x?'No está en nuestro análisis: no sabemos su riesgo.':x.q==='!'?'La empresa tuvo que cambiar las fechas de su deuda: riesgo alto.':x.s===4?'':x.s===0?'Le falta un dato en el análisis: todavía no sabemos su riesgo.':`Frenó en el escalón ${x.s} del análisis: tiene más riesgo que las que llegaron al 4.`}
 const CAIDA={conservador:.05,consolidadas:.3,crecimiento:.4,cripto:.5};
 function sumarPlan(){const k=claveDesdeTexto($('opSimAct').value),u=parseNum($('opSimMonto').value);
  if(!k||!fin(u)||u<=0){$('planEst').textContent='Elegí qué y poné el monto en dólares.';return}
  if($('opSimTipo').value==='venta'){$('planEst').textContent='La lista es para compras.';return}
  ST.plan.push({id:uid(),k,usd:Math.round(u*100)/100,pago:$('opSimPago').value==='nueva'?'nueva':'liq',...(SIMF&&SIMF.k===k?{n:SIMF.n}:{})});guardarST();$('opSimMonto').value='';$('opSimAct').value='';$('planEst').textContent='Agregada.';pintarTodo();sim2()}
+// Pasa una compra planeada al formulario de Mis inversiones. Cantidad y precio los pone el usuario: son los reales, no los estimados
+let PLANC=null;
+function yaCompre(id){const p=ST.plan.find(x=>x.id===id);if(!p)return;PLANC={id,k:p.k};const m=meta(p.k),px=precioDe(p.k),M=mep(),q=px&&px.precio?(m.cur==='USD'?p.usd:M?p.usd*M:0)/(px.precio/m.div):0;
+ $('fAct').value=`${p.n||nomK(p.k)} [${p.k}]`;$('fTipo').value='compra';$('fFecha').value=hoyISO();['fQ','fP','fCom'].forEach(i=>$(i).value='');ayudaForm();$('fQ').placeholder=q?'aprox. '+nf(q,q<10?2:0):'Ej: 10';
+ $('fEst').innerHTML='Poné la <b>cantidad</b> y el <b>precio</b> que pagaste de verdad, y tocá Guardar.';
+ $('detTen').open=true;setTimeout(()=>{scrollTo({top:$('opForm').getBoundingClientRect().top+scrollY-60,behavior:'instant'});$('fQ').focus({preventScroll:true})},120)}
 function quitarPlan(id){ST.plan=ST.plan.filter(p=>p.id!==id);guardarST();pintarTodo();sim2()}
 function aplicarOp(g,k,mto,tipo,pago){const c=catDe(k);if(tipo==='compra'){g[c]+=mto;if(pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-mto)}else{g[c]-=mto;if(!SOLOINV)g.liquidez+=mto}}
 function sim2(){
  const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML='';$('planL').innerHTML='';return}
  const g0=porCat(it),plan=ST.plan||[],totPlan=plan.reduce((s,p)=>s+p.usd,0),gp=planGrupos(g0);
- $('planL').innerHTML=plan.length?`<div class="sm" style="margin-top:12px"><b>Mis compras planeadas</b> · total <b>${money(totPlan)}</b></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(p.n||meta(p.k).n)} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:'';
+ $('planL').innerHTML=plan.length?`<div class="sm" style="margin-top:12px"><b>Mis compras planeadas</b> · total <b>${money(totPlan)}</b></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(p.n||nomK(p.k))} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span><br><button class="btn ghost sm" style="margin-top:5px" onclick="yaCompre('${p.id}')">✓ Ya la compré</button></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:'';
  const k=claveDesdeTexto($('opSimAct').value),monto=parseNum($('opSimMonto').value),tipo=$('opSimTipo').value,pago=$('opSimPago').value;
  const hayOp=k&&fin(monto)&&monto>0;
  if(!hayOp&&!plan.length){$('r2').innerHTML=`<div class="mu sm">${$('opSimAct').value&&!k?'No encontré ese activo: elegilo de la lista.':'Elegí qué y poné un monto en dólares para ver cómo queda.'}</div>${barraCat('Hoy',g0,t)}`;return}
@@ -1084,12 +1108,14 @@ function sim2(){
  const filas=CATS.filter(c=>(g0[c.id]>0||g1[c.id]>0||(o&&o[c.id]>0))&&!(SOLOINV&&c.id==='liquidez')).map(c=>{const a=t?g0[c.id]/t*100:0,b=t1?g1[c.id]/t1*100:0;
   return `<tr><td>${dotC(c.id)} ${c.n}</td><td>${nf(a)}%</td><td><b class="${Math.abs(b-a)>=0.5?(b>a?'up':'dn'):''}">${nf(b)}%</b></td>${o?`<td class="mu">${nf(o[c.id])}%</td>`:''}</tr>`}).join('');
  const caida=gg=>RIESGO.reduce((s,c)=>s+gg[c]*CAIDA[c],0),D0=distObj(g0),D1=distObj(g1);
+ const e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),e1=Math.max(0,e0+plan.reduce((s,p)=>s+extraON(p.k,p.usd),0)+(hayOp?extraON(k,mto)*(tipo==='venta'?-1:1):0)),hayON=[...plan.map(p=>p.k),hayOp?k:'',...it.map(x=>x.id)].some(x=>String(x).startsWith('on:'));
+ if(hayOp&&tipo==='compra'&&k.startsWith('on:')&&avisoON(k))desc+=`<div class="sm wa" style="margin-top:6px">⚠ ${avisoON(k)}${catDe(k)==='conservador'?' Suma en "Conservador" solo por ser obligación.':''}</div>`;
  $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+desc+
   barraCat('Hoy',g0,t)+barraCat(lbl,g1,t1)+
   `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Con la lista':'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
   ${D0&&D1?`<div class="sm" style="margin-top:10px">Distancia a tu objetivo: <b>${nf(D0.d)}%</b> hoy → <b class="${D1.d<D0.d?'up':'dn'}">${nf(D1.d)}%</b> ${D1.d<D0.d?'(te acercás)':'(te alejás)'}</div>`:''}
   ${SOLOINV?'<div class="sm mu" style="margin-top:6px">Viendo solo lo invertido: las compras suman plata nueva.</div>':`<div class="sm" style="margin-top:6px">Efectivo disponible después: <b>${money(g1.liquidez)}</b></div>`}
-  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0))}</b> hoy y <b style="color:var(--tx)">${money(caida(g1))}</b> ${plan.length?'con todo esto':'después de esta operación'}.${(hayOp&&k.startsWith('on:'))||plan.some(p=>p.k.startsWith('on:'))?' <span class="wa">En las obligaciones supone que la empresa paga: si no paga, podés perder mucho más.</span>':''}</div>`;
+  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0)+e0)}</b> hoy y <b style="color:var(--tx)">${money(caida(g1)+e1)}</b> ${plan.length?'con todo esto':'después de esta operación'}.${hayON?' <span class="wa">Las obligaciones cuentan con una caída de 10% a 50%, según hasta qué escalón llegaron. Es una estimación: si la empresa no paga, podés perder más.</span>':''}</div>`;
 }
 
 /* ================= 5.3 Reparto / objetivo ================= */
@@ -1237,7 +1263,9 @@ function guardarOp(){
  if(fecha&&fecha>hoyISO())return err('La fecha no puede ser futura.');
  if(tipo==='venta'){const p=posiciones()[k];if(!p||p.q+1e-9<q)return err(`No tenés tanta cantidad para vender (tenés ${nfx(p?p.q:0)}).`)}
  ST.ops.push({id:uid(),k,tipo,fecha:fecha||'',q,precio:pr,com:fin(com)&&com>0?com:0});guardarST();
- $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(meta(k).n)}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
+ $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(nomK(k))}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
+ if(PLANC&&PLANC.k===k&&tipo==='compra'&&ST.plan.some(p=>p.id===PLANC.id)){ST.plan=ST.plan.filter(p=>p.id!==PLANC.id);guardarST();$('fEst').innerHTML+=' La saqué de tus compras planeadas.'}PLANC=null;$('fQ').placeholder='Ej: 10';
+ if(tipo==='compra'&&k.startsWith('on:')&&(fichaK(k)||{}).f)$('fEst').innerHTML+=` En la Agenda te muestro cuándo te devuelven la plata: ${fichaK(k).f.split('-').reverse().map(Number).join('/')}.`;
  ['fQ','fP','fCom'].forEach(i=>$(i).value='');cargarHistNecesarios();pintarTodo();
 }
 function ayudaForm(){
@@ -1447,7 +1475,7 @@ document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on
   if(os.length>1){const q=os.reduce((s,o)=>s+o.q,0),c=os.reduce((s,o)=>s+o.q*o.precio/dv,0);if(q>0&&m.cur==='USD')l+=` · promedio de tus ${os.length} compras: US$ ${nf(c/q,2)}`}
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
  const dist=mt&&r?(mt/r.v-1)*100:null;
- el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
+ el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span>${fichaK(a.ced?'cedear:'+a.ced:a.s)?`<a class="sm" style="color:var(--ac)" href="#" onclick="event.preventDefault();abrirFicha('${a.ced?'cedear:'+a.ced:a.s}')">🪜 Ver ficha</a>`:''}<a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
  <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:a.t==='on'?' cada 100 nominales':''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
  ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
  <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
@@ -1474,7 +1502,7 @@ const evFila=(k,fecha,nom,cif,que,links,ya)=>`<details class="ev${ya?' pas':''}"
 // Lo importante de las próximas 48 h (y lo que salió en las últimas 12 h), arriba de todo
 function pintarProximo(P){
  const el=$('proximo'),ah=Date.now(),dd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:AR_TZ}),h0=dd(ah),h1=dd(ah+864e5);
- const ds=p=>ST.dest.includes(p.k),xs=P.filter(p=>p.t>ah-12*36e5&&(ds(p)||!p.soloDest&&p.t<ah+48*36e5)).sort((a,b)=>a.t-b.t),cupo=Math.max(0,4-xs.filter(ds).length);let otros=0;
+ const ds=p=>ST.dest.includes(p.k),xs=P.filter(p=>p.t>ah-12*36e5&&(ds(p)||!p.soloDest&&p.t<ah+(p.dias||2)*864e5)).sort((a,b)=>a.t-b.t),cupo=Math.max(0,4-xs.filter(ds).length);let otros=0;
  const ver=xs.filter(p=>ds(p)||otros++<cupo);
  const dia=p=>{const d=dd(p.t),n=p.est?p.est.toUpperCase():d===h0?'HOY':d===h1?'MAÑANA':p.t>ah+6*864e5?new Date(p.t).toLocaleDateString('es-AR',{timeZone:AR_TZ,day:'numeric',month:'short'}).toUpperCase():new Date(p.t).toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'long'}).toUpperCase();return n+(p.hs||p.t>ah+6*864e5?'':' '+new Date(p.t).toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false}))};
  el.innerHTML=ver.length?`<div class="prox"><div class="pt">📅 ${xs.every(p=>p.salio)?'Recién salió':'Atento a esto'}</div>${ver.map(p=>`<button data-k="${esc(p.k)}" onclick="irAgenda(this.dataset.k)"><span class="pc1">${p.salio?'YA SALIÓ':dia(p)}</span><span>${ds(p)?'<i class="wa" style="font-style:normal">★</i> ':''}${esc(p.n.replace(/ \(la que[^)]*\)/,''))}</span><span class="pc4">›</span>${p.hs||p.c?`<span class="pc3">${[p.salio?'':p.hs,p.c||''].filter(Boolean).join(' · ')}</span>`:''}</button>`).join('')}${xs.length>ver.length?`<button onclick="irAgenda()"><span class="pc3">y ${xs.length-ver.length} más en la agenda ›</span></button>`:''}</div>`:'';
@@ -1519,8 +1547,13 @@ function pintarEventos(){
   if(r.fecha)PROX.push({t:Date.parse(r.fecha+({bmo:'T12:00Z',amc:'T21:00Z'}[r.hora]||'T15:00Z')),k:'res'+r.empresa+r.fecha,n:'Resultados de '+r.empresa,salio:hs(r.real),hs:({amc:'después del cierre',bmo:'antes de la apertura'})[r.hora]||'sin hora confirmada',c:c[0]&&!c[0].startsWith('anterior')?c[0]:''});
   else PROX.push({t:Date.parse(r.desde+'T15:00Z'),k:'res'+r.empresa,n:'Resultados de '+r.empresa,est:'estimado',soloDest:true,hs:r.cuando,c:''});
   return evFila('res'+r.empresa+(r.fecha||''),cu,'Resultados de '+r.empresa,c.length?'ganancia por acción: '+c.join(' · '):'',`<p>Cuánto vendió y ganó en 3 meses. Ese día el precio suele moverse fuerte.</p>${ven}${c.length?'<p class="xs fa">Es la ganancia ajustada: no cuenta ganancias o pérdidas fuera de lo común. En los diarios podés ver otro número.</p>':''}`,[[inv(r.empresa),hs(r.real)?'Ver resultado':'Ver esperado y resultado']],hs(r.real))});
+ // Obligaciones que tengo: cuándo terminan de devolverme la plata
+ const dev=Object.entries(posiciones()).filter(([k,p])=>k.startsWith('on:')&&p.q>1e-9&&(fichaK(k)||{}).f).map(([k,p])=>({k,q:p.q,x:fichaK(k)})).sort((a,b)=>a.x.f<b.x.f?-1:1).map(({k,q,x})=>{const f=x.f.split('-').reverse().map(Number).join('/'),v=x.f<hoy,cu=x.q==='#',m=cu?'en cuotas: esta es la última':`${money(q)} de capital`;
+  if(!v)PROX.push({t:Date.parse(x.f+'T15:00Z'),k:'dev'+k,n:'Te devuelven '+x.n,dias:15,hs:'si la empresa paga',c:m});
+  return evFila('dev'+k,`${v?'<b class="wa">Ya venció</b> · ':''}${f}${x.q==='!'?' · <span class="wa">a confirmar</span>':''}`,'Te devuelven '+x.n,m,`<p>${v?'Fijate en IOL si te pagaron. Si ya cobraste, registrala como venta en Mis inversiones (precio 100) y sumá la plata a tu efectivo.':'Es la fecha en que la empresa termina de devolverte la plata, si paga. Aparte están los intereses. Algunas pueden devolver antes: mirá la ficha.'}</p><button class="btn ghost sm" onclick="abrirFicha('${k}')">🪜 Ver ficha</button>`,[],false)});
  const todo=[...filas,...res],ya=todo.filter(x=>x.startsWith('<details class="ev pas')).reverse(),viene=todo.filter(x=>!ya.includes(x));
  $('eventos').innerHTML=todo.length?(viene.length?'<div class="xs fa" style="margin-top:2px">Tocá ☆ para verlo arriba de todo.</div>'+viene.join(''):'<div class="sm mu">No hay próximos datos cargados.</div>')+(ya.length?`<div class="evya">Ya salió · últimos 3 días</div>${ya.join('')}`:''):'<div class="sm mu">No hay datos importantes cargados.</div>';
+ if(dev.length)$('eventos').insertAdjacentHTML('afterbegin','<div class="evya">💼 Cuándo te devuelven la plata</div>'+dev.join('')+'<div class="evya">Datos del mercado</div>');
  pintarProximo(PROX);
 }
 
@@ -1597,7 +1630,7 @@ document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{VISTA=b.da
 ['opSimAct','opSimMonto','opSimTipo','opSimPago'].forEach(i=>{$(i).addEventListener('input',sim2);$(i).addEventListener('change',sim2)});
 $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input',ayudaForm);
 $('fFecha').max=hoyISO();
-armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
+armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();cargarFichas();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
 document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
 (function(){const links=[...document.querySelectorAll('.nav a')];

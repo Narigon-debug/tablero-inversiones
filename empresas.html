@@ -130,6 +130,7 @@ const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
  if($('cp'))$('cp').onclick=async()=>{const s=`Rescatá a ${d.n} (${d.t}) del escalón ${d.s}. Vi esto: `;try{await navigator.clipboard.writeText(s);$('cp').textContent='Copiado: pegalo en el chat y completá qué viste'}catch{$('cp').textContent=s}};
  if(!$('dl').open)$('dl').showModal();$('dl').scrollTop=0};
 $('st').onclick=e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t)};
+window.verFicha=t=>open(t);
 $('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 $('q').oninput=draw;$('sec').onchange=draw;draw();
 // "Lo mío": lee qué tenés solo de este dispositivo (lo mismo que usa index.html); no sale de acá

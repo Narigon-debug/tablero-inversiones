@@ -76,7 +76,8 @@ const fv=(d,c)=>{const x=d.on?(d.v?d.v.split('/').reverse().map(n=>n.padStart(2,
 const hoy=new Date(Date.now()-108e5).toISOString().slice(0,10),fd=f=>f?f.split('-').reverse().map(Number).join('/'):'sin fecha',codes=d=>d.on?[d.t]:d.o,vencio=(d,c)=>{const f=fv(d,c).f;return!!f&&f<hoy};
 const enAnio=(d,c)=>{const y=$('an').value,f=fv(d,c).f;return!y||(f>=hoy&&(y==='+'?f>='2030':f.startsWith(y)))};
 // La obligación que muestra la ficha: la de referencia o, si filtraste por año, la primera de ese año
-const pick=d=>{const c=d.on?d.t:d.r||d.o[0];if(d.on||(enAnio(d,c)&&!vencio(d,c)))return c;return[...d.o].filter(x=>enAnio(d,x)&&!vencio(d,x)).sort((a,b)=>fv(d,a).f<fv(d,b).f?-1:1)[0]||c};
+let fijo=''; // código pedido desde otra parte de la app
+const pick=d=>{if(fijo&&codes(d).includes(fijo))return fijo;const c=d.on?d.t:d.r||d.o[0];if(d.on||(enAnio(d,c)&&!vencio(d,c)))return c;return[...d.o].filter(x=>enAnio(d,x)&&!vencio(d,x)).sort((a,b)=>fv(d,a).f<fv(d,b).f?-1:1)[0]||c};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),nf=(x,k=1)=>x.toLocaleString('es-AR',{maximumFractionDigits:k,useGrouping:'always'});
 const C={V:'var(--v)',A:'var(--a)',R:'var(--r)','?':'var(--soft)'},W={V:'Bien',A:'Justo',R:'No llega','?':'Falta dato'};
 const ST=[
@@ -149,9 +150,10 @@ const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
  const go=k=>{const i=vis.findIndex(x=>x.t===cur);open(vis[(i+k+vis.length)%vis.length].t)};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);
  if($('cp'))$('cp').onclick=async()=>{const s=`Rescatá a ${d.n}${d.on?` (${d.t})`:''} del escalón ${d.s} de obligaciones. Vi esto: `;try{await navigator.clipboard.writeText(s);$('cp').textContent='Copiado: pegalo en el chat y completá qué viste'}catch{$('cp').textContent=s}};
  if(!$('dl').open)$('dl').showModal();$('dl').scrollTop=0};
-$('st').onclick=e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t)};
+$('st').onclick=e=>{const b=e.target.closest('[data-t]');if(b){fijo='';open(b.dataset.t)}};
+window.verFicha=(t,c)=>{fijo=c;open(t)};
 $('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
-$('q').oninput=draw;$('sec').onchange=$('an').onchange=draw;draw();
+$('q').oninput=draw;$('sec').onchange=$('an').onchange=()=>{fijo='';draw()};draw();
 // "Lo mío": lee qué tenés solo de este dispositivo (lo mismo que usa index.html); no sale de acá
 try{const Q={};for(const o of (JSON.parse(localStorage.getItem('cartera5'))||{}).ops||[])Q[o.k]=(Q[o.k]||0)+(o.tipo==='venta'?-1:1)*o.q;
  const mios=[...new Set(Object.keys(Q).filter(k=>Q[k]>1e-9).map(k=>{const [c,t]=k.split(':');return c==='on'?D.find(d=>[...(d.o||[]),d.t].some(x=>x.length===5&&x.slice(0,4)===t.slice(0,4)&&t.length===5)):null}).filter(Boolean))];
