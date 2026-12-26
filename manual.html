@@ -14,6 +14,7 @@ body{margin:0 auto;max-width:760px;padding:18px 16px 60px;background:var(--bg);c
 a{color:var(--ac)}
 h1{font-size:22px;margin:6px 0 4px}
 h2{font-size:17px;margin:0 0 6px}
+h3{font-size:15px;margin:16px 0 2px}
 section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
 p,li{color:var(--tx)}
 .mu{color:var(--mu);font-size:14px}
@@ -29,7 +30,7 @@ b{font-weight:650}
 <p class="mu">Cómo se usa el tablero, qué significa cada parte y qué hace solo. Cada sección responde una pregunta.</p>
 <p class="mu">¿Querés saber cómo está hecha por dentro, de dónde sale cada dato y cómo se eligen las noticias? Mirá <a href="como-esta-hecha.html">Cómo está hecha la app</a>.</p>
 <nav>
-<a href="#que">Qué es</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
+<a href="#que">Qué es</a><a href="#criterios">Cómo está pensada</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
 </nav>
 
 <section id="que">
@@ -37,6 +38,19 @@ b{font-weight:650}
 <p>Una página que junta en un solo lugar tus CEDEARs (IOL), tu cripto (Bitget) y tu efectivo, con precios reales. Te dice cuánto tenés, cuánto ganaste, cómo está repartida tu plata, qué puede pasar si comprás o vendés, y qué noticias y datos pueden mover tus inversiones.</p>
 <p>Funciona aunque tu compu esté apagada: los precios y las noticias se buscan solos en internet y los avisos te llegan por Telegram.</p>
 <p class="mu">No es una recomendación de inversión. Te da información clara para que decidas vos.</p>
+</section>
+
+<section id="criterios">
+<h2>Cómo está pensada</h2>
+<p>Todo lo que se agrega sigue estas reglas:</p>
+<ul>
+<li><b>Minimalista:</b> se entiende de una mirada. El detalle aparece solo si lo tocás.</li>
+<li><b>En dólares:</b> los pesos son la excepción y se aclaran.</li>
+<li><b>Todo se usa igual:</b> mismas formas, colores y palabras en cada parte.</li>
+<li><b>Palabras simples:</b> si hay un término técnico, se explica ahí mismo.</li>
+<li><b>Privada:</b> lo que tenés no se publica nunca.</li>
+<li><b>Honesta:</b> si falta un dato o es viejo, lo dice. No recomienda comprar ni vender.</li>
+</ul>
 </section>
 
 <section id="entrar">
@@ -64,14 +78,15 @@ b{font-weight:650}
 <section id="leer">
 <h2>Cómo leo la pantalla</h2>
 <p>Arriba de todo aparece <b>"Atento a esto"</b> cuando hay algo importante en las próximas 48 horas. Si no lo ves, no hay nada cerca en la agenda. Tocalo para ver el detalle. En la agenda podés tocar la ☆ de cualquier dato para que quede ahí arriba hasta que pase, aunque falten semanas. Lo que ya salió queda 3 días al final de la agenda, en gris.</p>
-<p>Abajo hay un menú fijo (Resumen, Mi plata, Agenda, Simulador, Mis inversiones): tocás y te lleva a esa parte. Mientras subís y bajás, se marca en cuál estás. Cada parte tiene su color suave en el borde izquierdo, igual al del menú: celeste el resumen, turquesa tu plata, violeta la agenda y las noticias, rosa el simulador y gris tus inversiones y ajustes. El color solo indica la parte, no si algo va bien o mal.</p>
-<p><b>En seguimiento:</b> debajo de los precios podés seguir lo que quieras sin haberlo comprado. Tocá <b>+ Agregar</b>, escribí el nombre o la sigla (KO, ETH, oro…) y elegilo. Hay CEDEARs, cripto, acciones argentinas y cotizaciones como cobre, oro, petróleo, soja o el euro. Para sacarlo, tocá su precio y después <b>Dejar de seguir</b>. A todo le podés poner un objetivo: cuando el precio baja hasta ahí, lo ves arriba con 🎯. En algunos CEDEARs el objetivo es sobre el valor del CEDEAR en dólares, porque no hay precio de la acción en EE.UU.; la pantalla te lo aclara. No suma en tu plata ni manda avisos por Telegram.</p>
+<p>Abajo hay un menú fijo (Resumen, Mi plata, Agenda, Simulador, Mis inversiones y Análisis): tocás y te lleva a esa parte. Las cinco primeras están en una sola página seguida; <a href="#empresas">Análisis</a> se abre aparte. Mientras subís y bajás, se marca en cuál estás. Cada parte tiene su color suave en el borde izquierdo, igual al del menú: celeste el resumen, turquesa tu plata, violeta la agenda y las noticias, rosa el simulador, gris tus inversiones y ajustes, y naranja el análisis. El color solo indica la parte, no si algo va bien o mal.</p>
+<p><b>En seguimiento:</b> debajo de los precios podés seguir lo que quieras sin haberlo comprado. Tocá <b>+ Agregar</b>, escribí el nombre o la sigla (KO, ETH, oro…) y elegilo. Hay CEDEARs, cripto, acciones argentinas y cotizaciones como cobre, oro, petróleo, soja o el euro. Para sacarlo, tocá su precio y después <b>Dejar de seguir</b>. A todo le podés poner un objetivo: cuando el precio baja hasta ahí, lo ves arriba con 🎯. En algunos CEDEARs el objetivo es sobre el valor del CEDEAR en dólares, porque no hay precio de la acción en EE.UU.; la pantalla te lo aclara. No suma en tu plata. El objetivo se ve en la app; si querés que te llegue un mensaje, pedí un <a href="#tg">aviso de precio</a>.</p>
 <ul>
+<li><b>Invertido:</b> el botón de arriba elige si ves solo lo invertido o todo, con el efectivo incluido.</li>
 <li><b>👁 Ocultar montos:</b> el ojo de arriba esconde todas las cifras de plata (como en el home banking). Tocalo de nuevo para verlas.</li>
 <li><b>Todo lo que tengo hoy:</b> la suma de tus inversiones y tu efectivo, en dólares (o en pesos, con el botón de arriba). Los pesos se pasan a dólares al dólar MEP.</li>
 <li><b>Hoy:</b> cuánto subió o bajó todo desde el cierre de ayer.</li>
-<li><b>Último mes:</b> cuánto valía hace 30 días lo que tenés hoy. Es una referencia: si compraste algo hace pocos días, no es plata que ganaste o perdiste.</li>
-<li><b>Ganancia de mis inversiones:</b> lo que valen hoy contra lo que pagaste. Esta sí es tu ganancia real.</li>
+<li><b>Últimos 30 días:</b> cuánto valía hace 30 días lo que tenés hoy. Es una referencia: si compraste algo hace pocos días, no es plata que ganaste o perdiste.</li>
+<li><b>Desde que compré:</b> lo que valen hoy contra lo que pagaste. Esta sí es tu ganancia real.</li>
 <li><b>Dónde está mi plata:</b> cómo está repartida por tipo de inversión, por empresa y por cuenta. Te avisa si tenés demasiado en una sola cosa.</li>
 <li><b>Cómo me fue en cada tipo de inversión:</b> la ganancia real de cada grupo, en dólares.</li>
 <li><b>Qué está pasando y qué viene:</b> si los mercados están abiertos, el miedo o la codicia en el cripto, y los datos de EE.UU. de la semana (inflación, empleo, tasas) con día y hora de Argentina.</li>
@@ -83,8 +98,8 @@ b{font-weight:650}
 <section id="sim">
 <h2>Simulador: ¿qué pasa si…?</h2>
 <ul>
-<li><b>¿Y si los precios cambian?</b> Movés la barra de cada categoría y ves cómo queda tu total. Si tocás la categoría, se abre cada inversión con su precio de hoy: la cambiás en % o escribís un precio (por ejemplo, Bitcoin a 48.900).</li>
-<li><b>¿Y si compro o vendo?</b> Elegís qué y cuánto, y ves cómo te queda repartida la plata antes de hacerlo.</li>
+<li><b>¿Y si cambian los precios?</b> Movés la barra de cada categoría y ves cómo queda tu total. Si tocás la categoría, se abre cada inversión con su precio de hoy: la cambiás en % o escribís un precio (por ejemplo, Bitcoin a 48.900).</li>
+<li><b>¿Y si compro? · mi lista</b> Elegís qué y cuánto, y ves cómo te queda repartida la plata antes de hacerlo.</li>
 <li><b>¿Y si reparto distinto?</b> Tocás uno de los 3 niveles armados (riesgo bajo, medio o alto) o escribís a mano el porcentaje de cada tipo de inversión (tocando el número de la derecha). Si tocás una categoría, elegís cuánto de cada inversión. Solo se puede guardar si suma 100%. Ves qué tendrías que mover y cómo le habría ido a ese reparto el último año. Podés guardarlo como objetivo.</li>
 <li><b>¿Cuánto podría tener?</b> Una proyección a futuro según cuánto sumás por mes y cuánto rinde.</li>
 </ul>
@@ -104,11 +119,53 @@ b{font-weight:650}
 
 <section id="empresas">
 <h2>Análisis: acciones y obligaciones</h2>
-<p>Es una pestaña aparte del menú (🪜) con dos partes que se usan igual: <b>Acciones</b> y <b>Obligaciones</b>. Las elegís con los botones de arriba.</p>
-<p><b>Acciones:</b> muestra 158 empresas del S&amp;P 500 que tienen CEDEAR, cada una en el escalón donde frenó: liquidez, solidez, negocio, precio y análisis a fondo. Todo arranca cerrado: tocás un escalón, después un grupo, después una empresa, y en la empresa cada número para ver qué significa. También podés buscar por nombre o filtrar por sector.</p>
-<p>En cada ficha tenés <b>Ver en TradingView</b> con el gráfico. En acciones, <b>Más enlaces</b> suma el CEDEAR en pesos, las cuentas y el balance oficial.</p>
-<p><b>Obligaciones:</b> son préstamos a empresas que se compran en IOL. Los escalones son cobro y plazo, respaldo, fortaleza, contrato, y precio. El primer escalón cuenta obligaciones sueltas; desde el segundo se cuentan empresas, porque la que paga es la empresa. La ganancia que figura es provisoria.</p>
-<p>Los números son de la fecha que figura al pie: no se actualizan solos. Es análisis general, no una recomendación de compra.</p>
+<p>Es una pestaña aparte (🪜) para <b>buscar</b> en qué invertir. No se mezcla con tu plata. Arriba elegís <b>Acciones</b> u <b>Obligaciones</b>: las dos se ven y se usan igual.</p>
+<p><b>La idea:</b> es una escalera. Cada empresa sube mientras cumple las reglas y queda en el escalón donde frenó.</p>
+<h3>Cómo se usa</h3>
+<ol>
+<li>Todo arranca cerrado. El número de la derecha dice cuántas hay en cada escalón.</li>
+<li>Tocá un <b>escalón</b>, después un <b>grupo</b> y después una <b>empresa</b>.</li>
+<li>En la ficha, una frase dice por qué está ahí. Tocá cada dato para ver el número y qué significa.</li>
+<li><b>📈 Ver en TradingView</b> abre el gráfico en otra pestaña.</li>
+<li><b>Anterior</b> y <b>Siguiente</b> pasan de una empresa a otra.</li>
+<li>Para encontrar una, escribí en <b>Buscar</b> o elegí un sector o rubro.</li>
+<li><b>💼 Lo mío:</b> si tenés alguna de las que están en la lista, aparece arriba para abrirla directo. Se lee de tu dispositivo: no sale de ahí.</li>
+<li>Para volver, tocá otra parte del menú o el botón Atrás.</li>
+</ol>
+<h3>Qué quieren decir los colores</h3>
+<ul>
+<li>🟢 <b>Bien:</b> cumple la regla. No quiere decir "comprar".</li>
+<li>🟡 <b>Justo:</b> está cerca del límite.</li>
+<li>🔴 <b>No llega:</b> no cumple.</li>
+<li>⚪ <b>Falta dato:</b> no se sabe todavía. No es bueno ni malo.</li>
+</ul>
+<h3>Acciones: los cinco escalones</h3>
+<p>Son 158 empresas del S&amp;P 500 que tienen CEDEAR.</p>
+<ol>
+<li><b>Liquidez:</b> ¿la puedo comprar y vender? Se piden US$ 20.000 por día.</li>
+<li><b>Solidez:</b> ¿aguanta una crisis y rinde bien? Mira la deuda, los años en que le quedó plata y la rentabilidad.</li>
+<li><b>Negocio:</b> ¿se entiende y no depende de una sola cosa?</li>
+<li><b>Precio:</b> ¿lo que pago es razonable?</li>
+<li><b>A fondo:</b> ¿la estudiamos y convence?</li>
+</ol>
+<p>En la ficha, <b>Más enlaces</b> suma el CEDEAR en pesos, las cuentas y el balance oficial (en inglés).</p>
+<h3>Obligaciones: los cinco escalones</h3>
+<p>Una obligación negociable es un préstamo que le hacés a una empresa: te paga intereses y te devuelve la plata en una fecha. Están las que IOL muestra en dólares.</p>
+<ol>
+<li><b>Cobro y plazo:</b> ¿paga en dólares y vence en 3 años o menos?</li>
+<li><b>Respaldo:</b> ¿tiene nota AA o más y debe hasta 2 veces lo que gana por año?</li>
+<li><b>Fortaleza:</b> ¿suma 3 de 5 puntos? Son: la deuda baja, le queda plata, la caja cubre un año de deuda, vende afuera y se opera bastante.</li>
+<li><b>Contrato:</b> ¿las condiciones son claras? Por ejemplo, si puede devolverte la plata antes.</li>
+<li><b>Precio y lugar:</b> ¿lo que deja conviene y entra en los topes?</li>
+</ol>
+<p>El primer escalón cuenta obligaciones sueltas. Desde el segundo cuenta empresas, porque la que paga es la empresa. Por eso esos números no se suman. La <b>ganancia</b> que figura es provisoria.</p>
+<h3>Para tener en cuenta</h3>
+<ul>
+<li><b>Esperan un dato:</b> no están aprobadas ni descartadas. Ahí están, por ejemplo, los bancos: se miden con otras reglas que falta definir.</li>
+<li><b>Copiar pedido para rescatarla:</b> si creés que una merece otra mirada, copia un texto para pegarlo en el chat con Claude y contar qué viste.</li>
+<li><b>Los datos no se actualizan solos.</b> La fecha está al pie. Si pasan más de 30 días, aparece un aviso arriba.</li>
+<li>Es análisis general, no una recomendación de compra.</li>
+</ul>
 </section>
 
 <section id="noticias">
@@ -136,7 +193,7 @@ b{font-weight:650}
 <li><b>Avisos de precio:</b> tocá un precio en la app, poné a cuánto querés que te avise y tocá <b>Pedir</b>: se abre el chat de tu bot con el mensaje listo y lo enviás. También podés escribirle directo: <b>BTC 52000</b>, <b>Google 300</b>, <b>mis avisos</b> o <b>borrar BTC</b>. El bot contesta y revisa cada 30 a 60 minutos, no al segundo. Cada aviso llega una sola vez.</li>
 <li><b>Al instante:</b> si Google, Nvidia o el Bitcoin se mueven 3% o más (para arriba o para abajo), y las noticias 🔴 críticas (como mucho 4 por día).</li>
 </ul>
-<p class="mu">Los mensajes llegan del bot <b>Info_Financiera_Mundial_bot</b>. Pueden demorar hasta media hora porque el sistema revisa cada 30 minutos.</p>
+<p class="mu">Los mensajes llegan del bot <b>Info_Financiera_Mundial_bot</b>. Pueden demorar hasta una hora, porque el sistema revisa cada 30 a 60 minutos.</p>
 </section>
 
 <section id="priv">
@@ -155,6 +212,7 @@ b{font-weight:650}
 <li>No lee tus operaciones de IOL ni de Bitget solo: las cargás vos.</li>
 <li>Los avisos de precio pueden demorar hasta una hora. Si necesitás enterarte en el momento, usá además la alerta de precio de Bitget.</li>
 <li>Las noticias se clasifican por reglas, no las "entiende". Algunos títulos vienen en inglés.</li>
+<li>El análisis de acciones y obligaciones no se actualiza solo.</li>
 <li>No tiene en cuenta los feriados en los horarios de los mercados.</li>
 <li>No compra ni vende nada: solo muestra información.</li>
 </ul>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Escalera de obligaciones</title>
 <style>
 /* Mismos colores y formas que index.html */
@@ -30,6 +31,8 @@ summary::after{content:'▾';color:var(--soft);font-size:12px;flex:none}details[
 .chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}
 .chips button{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--in);padding:6px 12px;cursor:pointer;text-align:left}
 .chips button:hover{border-color:var(--c)}
+#mio{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;color:var(--soft)}#mio[hidden]{display:none}#mio button{min-height:38px;border:1px solid var(--line);border-radius:12px;background:var(--in);padding:4px 12px;cursor:pointer;color:var(--ink)}
+#viejo{color:var(--a);margin-top:10px}
 #none{padding:18px 0;display:none}
 footer{padding-top:14px;padding-bottom:28px;color:var(--soft);font-size:13px}footer summary::after{content:' ▾'}footer p{margin:6px 0 0}
 dialog{border:1px solid var(--line);padding:0;background:var(--pan);color:var(--ink);width:min(480px,100%);max-width:100%;height:100dvh;max-height:none;margin:0 0 0 auto;overflow-y:auto}
@@ -58,9 +61,9 @@ dialog::backdrop{background:#000a}
 .cod{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}.cod a{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ac);text-decoration:none}
 @media(max-width:600px){dialog{height:auto;max-height:88dvh;margin:auto 0 0;border-radius:18px 18px 0 0}}
 </style></head><body>
-<header><h1>Escalera de obligaciones</h1>
+<header><h1>¿Dónde quedó cada empresa?</h1>
 <p>12 de 53 empresas pasaron los tres primeros filtros. Tocá un escalón para abrirlo.</p>
-<div class="tools"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar una empresa u obligación"><select id="sec" aria-label="Filtrar por rubro"><option value="">Rubro: todos</option></select></div></header>
+<div class="tools"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar una empresa u obligación"><select id="sec" aria-label="Filtrar por rubro"><option value="">Rubro: todos</option></select></div><div id="mio" hidden></div><p id="viejo" hidden></p></header>
 <main><div id="st"></div><p id="none">Nada coincide. Solo están las obligaciones que IOL muestra en dólares.</p></main>
 <footer><details><summary>Datos del 26/12/2026 · análisis general, no una recomendación de compra</summary><p>Listado y precios: IOL, 23 y 24/12/2026. Empresas: FIX, octubre de 2026, con números a junio. Operaciones: BYMA, promedio de cinco días. Pueden tener errores. El escalón 1 cuenta obligaciones; desde el 2 se cuentan empresas, porque la que paga es la empresa. Es análisis general, no una recomendación de compra.</p></details></footer>
 <dialog id="dl" aria-labelledby="dn"><div class="in" id="card"></div></dialog>
@@ -124,5 +127,11 @@ const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
 $('st').onclick=e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t)};
 $('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 $('q').oninput=draw;$('sec').onchange=draw;draw();
+// "Lo mío": lee qué tenés solo de este dispositivo (lo mismo que usa index.html); no sale de acá
+try{const Q={};for(const o of (JSON.parse(localStorage.getItem('cartera5'))||{}).ops||[])Q[o.k]=(Q[o.k]||0)+(o.tipo==='venta'?-1:1)*o.q;
+ const mios=[...new Set(Object.keys(Q).filter(k=>Q[k]>1e-9).map(k=>{const [c,t]=k.split(':');return c==='on'?D.find(d=>[...(d.o||[]),d.t].some(x=>x.length===5&&x.slice(0,4)===t.slice(0,4)&&t.length===5)):null}).filter(Boolean))];
+ if(mios.length){$('mio').hidden=false;$('mio').innerHTML='<span>💼 Lo mío</span>'+mios.map(d=>`<button data-m="${esc(d.t)}">${esc(d.n)}</button>`).join('');$('mio').onclick=e=>{const b=e.target.closest('[data-m]');if(b)open(b.dataset.m)}}}catch(e){}
+// Los datos no se actualizan solos: si pasaron más de 30 días, se avisa
+{const [,a,b,c]=document.querySelector('footer summary').textContent.match(/(\d+)\/(\d+)\/(\d+)/),n=Math.floor((Date.now()-new Date(c,b-1,a))/864e5);if(n>30){$('viejo').hidden=false;$('viejo').textContent=`⚠ Estos datos tienen ${n} días: pueden haber cambiado.`}}
 }</script>
 </body></html>
