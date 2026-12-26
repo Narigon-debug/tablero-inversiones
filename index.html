@@ -1071,9 +1071,11 @@ const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n;
 function abrirFicha(k){const x=fichaK(k);if(!x)return;const h=k.startsWith('on:')?'#obligaciones':'#empresas',c=k.split(':')[1];location.hash=h;let n=0;
  const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verFicha)w.verFicha(x.t,c.slice(0,4)+'D');else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 // Caída supuesta de una obligación en un mal momento, según el escalón al que llegó. Es una estimación nuestra, no un dato
-function caidaON(k){const x=fichaK(k);return !x?.3:x.q==='!'?.5:x.s===4?.1:x.s===3?.2:.3}
-const extraON=(k,usd)=>k&&k.startsWith('on:')?usd*Math.max(0,caidaON(k)-(CAIDA[catDe(k)]||0)):0;
-function avisoON(k){const x=fichaK(k);if(!FICH)return'';
+// Bonos del Estado: AL30, GD30, AL35, GD35 y AE38 cayeron de 42% a 54% en dólares entre fines de 2021 y julio de 2022. Letras: supuesto por una suba fuerte del dólar
+const RF=/^(on|bono|letra):/;
+function caidaON(k){if(k.startsWith('bono:'))return .5;if(k.startsWith('letra:'))return .3;const x=fichaK(k);return !x?.3:x.q==='!'?.5:x.s===4?.1:x.s===3?.2:.3}
+const extraON=(k,usd)=>RF.test(k||'')?usd*Math.max(0,caidaON(k)-(CAIDA[catDe(k)]||0)):0;
+function avisoON(k){if(k.startsWith('bono:'))return'Los bonos del Estado pueden caer fuerte: varios perdieron la mitad de su valor en dólares entre 2021 y 2022.';if(k.startsWith('letra:'))return'Si es en pesos y el dólar sube fuerte, en dólares podés perder.';const x=fichaK(k);if(!FICH)return'';
  return !x?'No está en nuestro análisis: no sabemos su riesgo.':x.q==='!'?'La empresa tuvo que cambiar las fechas de su deuda: riesgo alto.':x.s===4?'':x.s===0?'Le falta un dato en el análisis: todavía no sabemos su riesgo.':`Frenó en el escalón ${x.s} del análisis: tiene más riesgo que las que llegaron al 4.`}
 const CAIDA={conservador:.05,consolidadas:.3,crecimiento:.4,cripto:.5};
 function sumarPlan(){const k=claveDesdeTexto($('opSimAct').value),u=parseNum($('opSimMonto').value);
@@ -1108,14 +1110,14 @@ function sim2(){
  const filas=CATS.filter(c=>(g0[c.id]>0||g1[c.id]>0||(o&&o[c.id]>0))&&!(SOLOINV&&c.id==='liquidez')).map(c=>{const a=t?g0[c.id]/t*100:0,b=t1?g1[c.id]/t1*100:0;
   return `<tr><td>${dotC(c.id)} ${c.n}</td><td>${nf(a)}%</td><td><b class="${Math.abs(b-a)>=0.5?(b>a?'up':'dn'):''}">${nf(b)}%</b></td>${o?`<td class="mu">${nf(o[c.id])}%</td>`:''}</tr>`}).join('');
  const caida=gg=>RIESGO.reduce((s,c)=>s+gg[c]*CAIDA[c],0),D0=distObj(g0),D1=distObj(g1);
- const e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),e1=Math.max(0,e0+plan.reduce((s,p)=>s+extraON(p.k,p.usd),0)+(hayOp?extraON(k,mto)*(tipo==='venta'?-1:1):0)),hayON=[...plan.map(p=>p.k),hayOp?k:'',...it.map(x=>x.id)].some(x=>String(x).startsWith('on:'));
- if(hayOp&&tipo==='compra'&&k.startsWith('on:')&&avisoON(k))desc+=`<div class="sm wa" style="margin-top:6px">⚠ ${avisoON(k)}${catDe(k)==='conservador'?' Suma en "Conservador" solo por ser obligación.':''}</div>`;
+ const e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),e1=Math.max(0,e0+plan.reduce((s,p)=>s+extraON(p.k,p.usd),0)+(hayOp?extraON(k,mto)*(tipo==='venta'?-1:1):0)),hayON=[...plan.map(p=>p.k),hayOp?k:'',...it.map(x=>x.id)].some(x=>RF.test(x));
+ if(hayOp&&tipo==='compra'&&RF.test(k)&&avisoON(k))desc+=`<div class="sm wa" style="margin-top:6px">⚠ ${avisoON(k)}${catDe(k)==='conservador'?' Suma en "Conservador" solo por el tipo de inversión.':''}</div>`;
  $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+desc+
   barraCat('Hoy',g0,t)+barraCat(lbl,g1,t1)+
   `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Con la lista':'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
   ${D0&&D1?`<div class="sm" style="margin-top:10px">Distancia a tu objetivo: <b>${nf(D0.d)}%</b> hoy → <b class="${D1.d<D0.d?'up':'dn'}">${nf(D1.d)}%</b> ${D1.d<D0.d?'(te acercás)':'(te alejás)'}</div>`:''}
   ${SOLOINV?'<div class="sm mu" style="margin-top:6px">Viendo solo lo invertido: las compras suman plata nueva.</div>':`<div class="sm" style="margin-top:6px">Efectivo disponible después: <b>${money(g1.liquidez)}</b></div>`}
-  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0)+e0)}</b> hoy y <b style="color:var(--tx)">${money(caida(g1)+e1)}</b> ${plan.length?'con todo esto':'después de esta operación'}.${hayON?' <span class="wa">Las obligaciones cuentan con una caída de 10% a 50%, según hasta qué escalón llegaron. Es una estimación: si la empresa no paga, podés perder más.</span>':''}</div>`;
+  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0)+e0)}</b> hoy y <b style="color:var(--tx)">${money(caida(g1)+e1)}</b> ${plan.length?'con todo esto':'después de esta operación'}.${hayON?' <span class="wa">Caídas que supongo: obligaciones 10% a 50%, según su escalón; bonos del Estado 50%; letras 30%. Son estimaciones: si no pagan, podés perder más.</span>':''}</div>`;
 }
 
 /* ================= 5.3 Reparto / objetivo ================= */
