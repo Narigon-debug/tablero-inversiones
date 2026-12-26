@@ -579,7 +579,7 @@ function meta(k){
 let ST=null;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const SIGO0=['cedear:SCCO','cedear:RIO','cot:HG','cot:TIO','cedear:VIG']; // de arranque; después cada uno agrega o quita
-function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null,hist:{fotos:[],mov:[]},plan:[],metas:{},sigo:[...SIGO0],dest:[],bot:''}}
+function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null,hist:{fotos:[],mov:[]},plan:[],metas:{},sigo:[...SIGO0],sigoN:{},dest:[],bot:''}}
 function desdeViejo(h){ // formato anterior: {GOOGL:{q,cost},...}
  const s=nuevoST();const map={GOOGL:'cedear:GOOGL',NVDA:'cedear:NVDA',rNVDA:'cripto:RNVDA',BTC:'cripto:BTC'};
  for(const [old,k] of Object.entries(map)){const h0=h[old];if(h0&&+h0.q>0)s.ops.push({id:uid(),k,tipo:'compra',fecha:'',q:+h0.q,precio:+h0.cost>0?+h0.cost:null,com:0})}
@@ -598,7 +598,8 @@ function validar(s){
  const hs=s.hist||{},n2=v=>fin(+v)?Math.round(+v*100)/100:0,fe=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
  o.hist.fotos=(Array.isArray(hs.fotos)?hs.fotos:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.m)).map(x=>{const c={};CATS.forEach(k=>c[k.id]=n2((x.cats||{})[k.id]));return{m:x.m,f:fe(x.f),tot:n2(x.tot),inv:n2(x.inv),costo:n2(x.costo),real:n2(x.real),caja:n2(x.caja),mep:n2(x.mep),cats:c}}).slice(-240);
  o.hist.mov=(Array.isArray(hs.mov)?hs.mov:[]).filter(x=>x&&(x.cur==='ARS'||x.cur==='USD')&&fin(+x.d)).map(x=>({f:fe(x.f),n:String(x.n||'Efectivo').slice(0,40),cur:x.cur,d:n2(x.d),q:n2(x.q)})).slice(-2000);
- o.sigo=Array.isArray(s.sigo)?[...new Set(s.sigo.filter(k=>typeof k==='string'&&/^(cedear|cripto|accion|cot):[A-Z0-9.]{1,15}$/.test(k)))].slice(0,40):[...SIGO0];
+ o.sigo=Array.isArray(s.sigo)?[...new Set(s.sigo.filter(k=>typeof k==='string'&&/^(cedear|cripto|accion|cot|on):[A-Z0-9.]{1,15}$/.test(k)))].slice(0,40):[...SIGO0];
+ o.sigoN={};for(const k of o.sigo){const n=(s.sigoN||{})[k];if(typeof n==='string'&&n.trim())o.sigoN[k]=n.trim().slice(0,40)}
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
@@ -1376,30 +1377,36 @@ const COT={HG:{n:'Cobre',u:'US$',por:'por libra',d:2,tv:'COMEX:HG1!',q:'Se usa e
  CL:{n:'Petróleo (WTI)',u:'US$',por:'por barril',d:2,tv:'NYMEX:CL1!',q:'Si sube mucho, empuja la inflación.'},ZS:{n:'Soja (Chicago)',u:'US$',por:'por tonelada',d:0,f:.367437,tv:'CBOT:ZS1!',q:'Es lo que más dólares le trae a la Argentina por exportaciones.'},
  NDX:{n:'Nasdaq 100',u:'',por:'puntos',d:0,tv:'NASDAQ:NDX',q:'Las 100 empresas más grandes del Nasdaq, casi todas de tecnología.'},VIX:{n:'Índice del miedo (VIX)',u:'',por:'puntos',d:1,tv:'TVC:VIX',q:'Cuánto movimiento espera Wall Street. Cuando sube, hay nervios.'},
  TNX:{n:'Bono EE.UU. 10 años',u:'',post:'%',por:'de interés por año',d:2,tv:'TVC:US10Y',q:'Lo que paga el Tesoro de EE.UU. Si sube, suele pesar sobre las acciones.'},EURUSD:{n:'Euro',u:'US$',por:'por euro',d:3,tv:'FX:EURUSD',q:'Cuántos dólares vale un euro.'},BRL:{n:'Real brasileño',u:'R$',por:'por dólar',d:2,tv:'FX_IDC:USDBRL',q:'Cuántos reales vale un dólar. Si sube, el real vale menos.'}};
-const TVX={SCCO:'NYSE:SCCO',RIO:'NYSE:RIO',VIG:'AMEX:VIG',BRKB:'NYSE:BRK.B'};
+const TVX={SCCO:'NYSE:SCCO',RIO:'NYSE:RIO',VIG:'AMEX:VIG',BRKB:'NYSE:BRK.B',DISN:'NYSE:DIS','BA.C':'NYSE:BAC'};
+const USY={BRKB:'BRK.B',DISN:'DIS','BA.C':'BAC'},usDe=y=>USY[y]||y; // CEDEARs cuya sigla no es la de la acción en EE.UU.
 // Ficha corta de algunas empresas. Son datos fijos, con su fecha: el precio de arriba sí se actualiza.
 const FICHA={SCCO:{f:'23/12/2026',que:'Casi todo su negocio es cobre. Minas en Perú y México.',num:'Precio / ganancia: 19,3 · Dividendo: cerca de 3% por año, variable · Deuda neta: US$ 0,5 mil millones · Caja libre: US$ 5,6 mil millones en 12 meses',pro:'Muy rentable y casi sin deuda.',ojo:'La mina Tía María se atrasó al primer semestre de 2028. Grupo México tiene el 88,9%. El CEDEAR se opera poco: conviene orden con precio límite.',res:'2 de febrero de 2027 (a confirmar)'},
  RIO:{f:'23/12/2026',que:'Minera grande. De dónde sale su ganancia, aproximado: hierro 43%, cobre 36%, aluminio 20%, litio 1%.',num:'Precio / ganancia: 10,6 · Dividendo: cerca de 6% por año, variable · Deuda neta: unos US$ 14 mil millones · Caja libre: US$ 5,8 mil millones en 12 meses',pro:'Barata para lo que gana, y espera producir más cobre en 2027.',ojo:'Sobra hierro en el mundo, depende de China y la caja libre viene bajando.',res:'24 de febrero de 2027 (a confirmar)'},
  VIG:{que:'Fondo con empresas de EE.UU. que vienen subiendo su dividendo año tras año.'}};
 const sigoActs=()=>(ST.sigo||[]).map(k=>{const [t,y]=k.split(':');
  if(t==='cot')return COT[y]?{s:k,x:1,cot:y,n:COT[y].n,tv:COT[y].tv,keys:[]}:null;const m=meta(k);
- return{s:k,x:1,t,y,n:esc(m.n),tv:t==='cripto'?'BITGET:'+y+'USDT':t==='accion'?'BCBA:'+y:TVX[y]||y,keys:[k],...(t==='cedear'?{ced:y,cedD:parD(y)}:{})}}).filter(Boolean);
+ return{s:k,x:1,t,y,n:esc((ST.sigoN||{})[k]||m.n),tv:t==='cripto'?'BITGET:'+y+'USDT':t==='accion'||t==='on'?'BCBA:'+y:TVX[y]||y,keys:[k],...(t==='cedear'?{ced:y,cedD:parD(y)}:{})}}).filter(Boolean);
 const pxTxt=(a,v)=>{const c=a.cot&&COT[a.cot];return c?(c.u?c.u+' ':'')+nf(v,c.d)+(c.post||''):'US$ '+nf(v,v<1?Math.min(8,2-Math.floor(Math.log10(v))):a.t==='cripto'&&v>=1000?0:2)};
 // Precio de un CEDEAR en dólares: su versión en dólares o, si no opera, pesos al MEP
 function cedUsd(a){const c=a.cedD&&CEDP&&CEDP[a.cedD];if(c&&c.c>0||!a.x||!a.ced)return c;const p=precioDe(a.s),M=mep();return p&&M?{c:p.precio/M,pct_change:p.var}:null}
 function pxSigo(a){const Q=D&&D.cotiz||{};if(a.cot){const q=Q[a.cot];return q?{v:q[0]*(COT[a.cot].f||1),var:q[1],f:q[2]}:null}
- if(a.ced){const x=USP[a.y],q=Q['US_'+a.y];return x&&x.c>0?{v:x.c,var:x.pct_change}:q?{v:q[0],var:q[1],f:q[2]}:(c=>USP.NVDA&&c&&c.c>0?{v:c.c,var:c.pct_change,ced:true}:null)(cedUsd(a))}
- const p=precioDe(a.s),M=mep();return p&&p.precio>0?a.t==='cripto'?{v:p.precio,var:p.var}:M?{v:p.precio/M,var:p.var}:null:null}
+ if(a.ced){const x=USP[usDe(a.y)],q=Q['US_'+a.y];return x&&x.c>0?{v:x.c,var:x.pct_change}:q?{v:q[0],var:q[1],f:q[2]}:(c=>USP.NVDA&&c&&c.c>0?{v:c.c,var:c.pct_change,ced:true}:null)(cedUsd(a))}
+ const p=precioDe(a.s),M=mep();return p&&p.precio>0?a.t==='cripto'||meta(a.s).cur==='USD'?{v:p.precio,var:p.var}:M?{v:p.precio/M,var:p.var}:null:null}
 function abrirSigo(){const b=$('sigoB');b.hidden=!b.hidden;$('sigoBtn').textContent=b.hidden?'+ Agregar':'Cerrar';$('sigoBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden){$('sigoIn').value='';buscarSigo();$('sigoIn').focus()}}
 const sinTil=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function buscarSigo(){const q=sinTil($('sigoIn').value.trim()),L=D&&D.lista||{},fijos=new Set(ACTS.flatMap(a=>a.keys)),R=[];
  const add=(k,n,sub)=>{const y=sinTil(k.split(':')[1]),nn=sinTil(n),p=!q?(k.startsWith('cot:')?1:0):y===q?4:nn.startsWith(q)?3:y.startsWith(q)?2:nn.includes(q)?1:0;if(p)R.push({k,n,sub,p})};
  Object.keys(COT).forEach(c=>add('cot:'+c,COT[c].n,'Cotización'));
  for(const t of ['cedear','cripto','accion'])Object.keys(L[t]||{}).forEach(y=>{const n=meta(t+':'+y).n;add(t+':'+y,n===y?y:n+(n.includes(y)?'':' ('+y+')'),t==='cripto'?'Cripto':TIPOS[t])});
+ if(q)Object.keys(L.on||{}).filter(y=>/D$/.test(y)).forEach(y=>add('on:'+y,y,'Obligación'));
  R.sort((a,b)=>b.p-a.p);const V=q?R.slice(0,8):R;
  $('sigoR').innerHTML=(V.length?V.map(r=>{const ya=ST.sigo.includes(r.k)||fijos.has(r.k);return `<button class="btn ghost sm" ${ya?'disabled':`onclick="agregarSigo('${r.k}')"`}>${ya?'✓':'+'} ${esc(r.n)} <span class="fa">· ${r.sub}</span></button>`}).join(''):'<span class="sm mu">No lo encontré. Probá con la sigla (por ejemplo KO para Coca-Cola).</span>')}
 function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(k);guardarST();abrirSigo();pintarTodo();preciosVivos().then(pintarTodo)}
-function quitarSigo(k){ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.metas[k];delete ST.metas[k+'.ced'];if(PXSEL===k)PXSEL=null;guardarST();pintarTodo()}
+// Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
+function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}
+function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
+function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
+function quitarSigo(k){ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.sigoN[k];delete ST.metas[k];delete ST.metas[k+'.ced'];if(PXSEL===k)PXSEL=null;guardarST();pintarTodo()}
 function fichaDe(a){const c=a.cot&&COT[a.cot],f=a.ced&&FICHA[a.y];
  return (c?`<div class="ficha"><p>${c.q}</p></div>`:f?`<div class="ficha"><p>${f.que}</p>${f.num?`<p class="mu">${f.num}</p><p><b class="up">A favor:</b> ${f.pro}</p><p><b class="wa">Ojo con:</b> ${f.ojo}</p><p><b>Próximos resultados:</b> ${f.res}</p><p class="xs fa">Datos de la empresa al ${f.f}: no se actualizan solos. No es una recomendación.</p>`:''}</div>`:'')+`<div style="margin-top:10px"><button class="btn ghost sm" onclick="quitarSigo('${a.s}')">Dejar de seguir</button></div>`}
 // El objetivo sobre el valor del CEDEAR se guarda aparte del de la acción: así nunca se comparan precios distintos
@@ -1424,13 +1431,13 @@ document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on
  const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;const lug=$(a.x?'fxSigo':'fxline');if(lug.nextElementSibling!==el)lug.after(el);
  const r=pxReal(a),mt=ST.metas[metaK(a,r)],rat=a.ced?ratioCed(a):null,cd=cedUsd(a),viejo=r&&r.f&&Date.now()-new Date(r.f)>4*864e5;
  const ops=ST.ops.filter(o=>a.keys.includes(o.k)&&o.tipo==='compra'&&o.precio!=null).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||'')),u=ops[ops.length-1];
- const lineas=a.keys.map(k=>{const os=ops.filter(o=>o.k===k);if(!os.length)return'';const u=os[os.length-1],m=meta(k),fx=m.cur==='USD'?1:mepAt(u.fecha),pu=u.precio/m.div,usd=fx?pu/fx:null,cuando=u.fecha?`El ${fFecha(u.fecha)}`:'Sin fecha';
-  let l=k.startsWith('cedear:')&&usd?`${cuando}: $ ${nf(u.precio,2)} por CEDEAR (US$ ${nf(usd,2)})${rat?` ≈ <b>US$ ${nf(usd*rat,2)}</b> por acción`:''}`:`${cuando}: <b>US$ ${nf(pu,2)}</b> por ${k==='cripto:RNVDA'?'token rNVDA':'unidad'}`;
-  if(os.length>1){const q=os.reduce((s,o)=>s+o.q,0),c=os.reduce((s,o)=>s+o.q*o.precio/m.div,0);if(q>0&&m.cur==='USD')l+=` · promedio de tus ${os.length} compras: US$ ${nf(c/q,2)}`}
+ const lineas=a.keys.map(k=>{const os=ops.filter(o=>o.k===k);if(!os.length)return'';const u=os[os.length-1],m=meta(k),fx=m.cur==='USD'?1:mepAt(u.fecha),dv=a.t==='on'?1:m.div,pu=u.precio/dv,usd=fx?pu/fx:null,cuando=u.fecha?`El ${fFecha(u.fecha)}`:'Sin fecha';
+  let l=k.startsWith('cedear:')&&usd?`${cuando}: $ ${nf(u.precio,2)} por CEDEAR (US$ ${nf(usd,2)})${rat?` ≈ <b>US$ ${nf(usd*rat,2)}</b> por acción`:''}`:`${cuando}: <b>US$ ${nf(pu,2)}</b> por ${k==='cripto:RNVDA'?'token rNVDA':a.t==='on'?'cada 100 nominales':'unidad'}`;
+  if(os.length>1){const q=os.reduce((s,o)=>s+o.q,0),c=os.reduce((s,o)=>s+o.q*o.precio/dv,0);if(q>0&&m.cur==='USD')l+=` · promedio de tus ${os.length} compras: US$ ${nf(c/q,2)}`}
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
  const dist=mt&&r?(mt/r.v-1)*100:null;
  el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
- <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
+ <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:a.t==='on'?' cada 100 nominales':''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
  ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
  <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
  <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">Tiene que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${a.x?fichaDe(a):''}`;
@@ -1514,7 +1521,7 @@ async function preciosVivos(){
  const J=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
  tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0&&!(/^(mep|ccl)$/.test(k)&&dolarRoto(x)))FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
  const ks=[...new Set([...ST.ops.map(o=>o.k),...ST.sigo.filter(k=>!k.startsWith('cot:'))])],tipos=new Set(['cedear',...ks.map(k=>k.split(':')[0])]); // CEDEARs siempre: precios de referencia de arriba
- tareas.push(J('https://data912.com/live/usa_stocks').then(j=>{const by={};j.forEach(x=>{if(['NVDA','GOOGL','ANT','SPY'].includes(x.symbol)||ST.sigo.includes('cedear:'+x.symbol))by[x.symbol]=x});USP=by;ok++}).catch(()=>{}));
+ tareas.push(J('https://data912.com/live/usa_stocks').then(j=>{const by={};j.forEach(x=>{if(['NVDA','GOOGL','ANT','SPY'].includes(x.symbol)||ST.sigo.some(k=>k.startsWith('cedear:')&&usDe(k.slice(7))===x.symbol))by[x.symbol]=x});USP=by;ok++}).catch(()=>{}));
  tareas.push(J('https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSPYUSDT').then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)SPYB={v:+d.lastPr,var:Math.round(+d.change24h*10000)/100,bg:true}}).catch(()=>{}));
  for(const t of tipos){if(!PANEL[t])continue;tareas.push(J('https://data912.com/live/'+PANEL[t]).then(j=>{const by={};j.forEach(x=>by[x.symbol]=x);if(t==='cedear')CEDP=by;ks.filter(k=>k.startsWith(t+':')).forEach(k=>{const x=by[k.split(':')[1]];if(x&&fin(x.c)&&x.c>0)PX[k]={precio:x.c,var:x.pct_change}});ok++}).catch(()=>{}))}
  ks.filter(k=>k.startsWith('cripto:')).forEach(k=>tareas.push(J(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${encodeURIComponent(k.split(':')[1])}USDT`).then(j=>{const d=j.data&&j.data[0];if(d&&+d.lastPr>0)PX[k]={precio:+d.lastPr,var:Math.round(+d.change24h*10000)/100};ok++}).catch(()=>{})));

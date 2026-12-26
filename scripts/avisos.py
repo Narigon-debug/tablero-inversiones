@@ -30,7 +30,7 @@ TITULO = {"BTC": "Bitcoin", "GOOGL": "Google", "NVDA": "Nvidia", "ANT": "Anthrop
           "cedear:SCCO": "Southern Copper", "cedear:RIO": "Rio Tinto", "cedear:VIG": "Dividendos (VIG)", "cot:HG": "Cobre", "cot:TIO": "Hierro", "cot:GC": "Oro",
           "cot:SI": "Plata", "cot:CL": "Petróleo", "cot:ZS": "Soja", "cot:NDX": "Nasdaq 100", "cot:VIX": "Índice del miedo (VIX)", "cot:TNX": "Bono EE.UU. 10 años",
           "cot:EURUSD": "Euro", "cot:BRL": "Real brasileño", "fx:mep": "Dólar MEP", "fx:oficial": "Dólar oficial", "fx:blue": "Dólar blue", "fx:ccl": "Dólar CCL"}
-CLAVE_RX = re.compile(r"\b(cedear|ced|cripto|accion|cot|fx):([A-Za-z0-9.]{1,15})")
+CLAVE_RX = re.compile(r"\b(cedear|ced|cripto|accion|cot|fx|on):([A-Za-z0-9.]{1,15})")
 
 
 def _llave(token):
@@ -103,7 +103,7 @@ def entender(texto, existe):
                 break
     if not clave:  # una sigla suelta: KO, TSLA, DOGE…
         for w in re.findall(r"(?<![\w.])[A-Za-z][A-Za-z0-9.]{1,9}", t):
-            for pre in ("cedear:", "cripto:", "accion:"):
+            for pre in ("cedear:", "cripto:", "accion:", "on:"):
                 if (w.isupper() or len(low.split()) <= 2) and existe(pre + w.upper()):
                     clave = pre + w.upper()
                     break

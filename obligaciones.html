@@ -57,8 +57,9 @@ dialog::backdrop{background:#000a}
 .cp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;margin-top:14px;padding:8px}
 .nx{display:flex;gap:8px;margin-top:14px}.nx button{flex:1;height:44px;border:1px solid var(--line);background:none;border-radius:10px;cursor:pointer}
 .tv{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 0 14px;border-radius:10px;border:1px solid rgba(240,176,74,.4);background:rgba(240,176,74,.1);color:var(--ac);font-weight:600;text-decoration:none}
+.ac{display:flex;gap:8px;margin:0 0 14px}.ac>*{flex:1;margin:0;padding:0 8px;font:inherit;font-weight:600;cursor:pointer}.ac .sg{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink)}.ac .sg.si{color:var(--v)}
 .lk{padding:0 0 10px}.lk a{display:block;padding:7px 0;color:var(--ac);text-decoration:none}.lk a small{padding:0}
-.cod{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}.cod a{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ac);text-decoration:none}
+.cod{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}.cod span{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--in);overflow:hidden}.cod a{padding:8px 11px;color:var(--ac);text-decoration:none}.cod button{border:0;border-left:1px solid var(--line);background:none;min-width:40px;cursor:pointer}.cod button.si{color:var(--v)}
 @media(max-width:600px){dialog{height:auto;max-height:88dvh;margin:auto 0 0;border-radius:18px 18px 0 0}}
 </style></head><body>
 <header><h1>¿Dónde quedó cada empresa?</h1>
@@ -115,11 +116,20 @@ const cards=d=>{let h='';
  return h};
 const TV='https://es.tradingview.com/symbols/',A=(u,h,c='')=>`<a ${c?`class="${c}" `:''}href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`;
 // BF39D ya venció y no tiene página en TradingView
-const tv=d=>{const c=d.on?d.t:d.r||d.o[0];return c==='BF39D'?'':A(TV+'BCBA-'+c+'/',`📈 Ver ${c} en TradingView ↗`,'tv')};
+const tv=d=>{const c=d.on?d.t:d.r||d.o[0];return c==='BF39D'?'':`<div class="ac">${A(TV+'BCBA-'+c+'/',`📈 Ver ${c} ↗`,'tv')}${d.g==='venc'?'':sg('on:'+c,nomON(d,c),c)}</div>`};
+const nomON=(d,c)=>d.n.replace(/ \d\d\/\d{4}$/,'')+' '+c;
+// Seguir el precio: lo guarda index.html, solo en este dispositivo. Si la página se abre suelta, el botón no aparece
+const P=(()=>{try{return parent!==self&&parent.sigueA?parent:null}catch(e){return null}})();
+const sgT=(k,c)=>P.sigueA(k)?'✓ Siguiendo · ver':'＋ Seguir '+c;
+const sg=(k,n,c)=>P?`<button class="sg ${P.sigueA(k)?'si':''}" data-k="${esc(k)}" data-n="${esc(n)}" data-c="${esc(c)}">${sgT(k,c)}</button>`:'';
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(P.sigueA(k)){$('dl').close();P.verPrecio(k);return}
+ if(!P.seguirDesde(k,b.dataset.n)){b.textContent='Ya seguís 40: sacá alguno';return}
+ $('card').querySelectorAll('[data-k]').forEach(x=>{if(x.dataset.k===k){x.classList.add('si');x.textContent=x.dataset.c?sgT(k,x.dataset.c):'✓'}})});
 let cur;
 const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
  const w=[];for(let i=1;i<=5;i++){let c='?',x='–';const s=d.s||(d.on?1:2);if(i<s){c='V';x='Pasó'}else if(i===s){c=d.s===0||d.s===4?'A':'R';x=d.s===0?'Espera':d.s===4?'Acá':'Frenó'}w.push([['Plazo','Respaldo','Fortaleza','Contrato','Precio'][i-1],c,x])}
- $('card').innerHTML=`<div class="hd"><div><h2 id="dn">${esc(d.n)}</h2><p>${esc(d.i)}</p></div><button class="x" id="cl">Cerrar</button></div><p class="say">${esc(say(d))}</p><div class="path">${w.map(([n,c,x],i)=>`<i style="--c:${C[c]};height:${58+i*11}px">${n}<em>${x}</em></i>`).join('')}</div>${tv(d)}${cards(d)}${d.o?`<details class="m"><summary><span>Obligaciones hasta 3 años</span><u>${d.o.length}</u></summary><small>Tocá una para ver su gráfico en TradingView.</small><div class="cod">${d.o.map(c=>A(TV+'BCBA-'+c+'/',c)).join('')}</div></details>`:''}${d.s>0&&d.s<4&&d.g!=='pesos'&&d.g!=='venc'?`<button class="cp" id="cp">Copiar pedido para rescatarla</button>`:''}<div class="nx"><button id="pv">Anterior</button><button id="nt">Siguiente</button></div>`;
+ $('card').innerHTML=`<div class="hd"><div><h2 id="dn">${esc(d.n)}</h2><p>${esc(d.i)}</p></div><button class="x" id="cl">Cerrar</button></div><p class="say">${esc(say(d))}</p><div class="path">${w.map(([n,c,x],i)=>`<i style="--c:${C[c]};height:${58+i*11}px">${n}<em>${x}</em></i>`).join('')}</div>${tv(d)}${cards(d)}${d.o?`<details class="m"><summary><span>Obligaciones hasta 3 años</span><u>${d.o.length}</u></summary><small>Tocá el código para ver el gráfico${P?', o ＋ para seguir su precio':''}.</small><div class="cod">${d.o.map(c=>`<span>${A(TV+'BCBA-'+c+'/',c)}${P?`<button class="${P.sigueA('on:'+c)?'si':''}" data-k="on:${c}" data-n="${esc(nomON(d,c))}" data-c="" aria-label="Seguir ${c}">${P.sigueA('on:'+c)?'✓':'＋'}</button>`:''}</span>`).join('')}</div></details>`:''}${d.s>0&&d.s<4&&d.g!=='pesos'&&d.g!=='venc'?`<button class="cp" id="cp">Copiar pedido para rescatarla</button>`:''}<div class="nx"><button id="pv">Anterior</button><button id="nt">Siguiente</button></div>`;
  $('cl').onclick=()=>$('dl').close();
  const go=k=>{const i=vis.findIndex(x=>x.t===cur);open(vis[(i+k+vis.length)%vis.length].t)};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);
  if($('cp'))$('cp').onclick=async()=>{const s=`Rescatá a ${d.n}${d.on?` (${d.t})`:''} del escalón ${d.s} de obligaciones. Vi esto: `;try{await navigator.clipboard.writeText(s);$('cp').textContent='Copiado: pegalo en el chat y completá qué viste'}catch{$('cp').textContent=s}};

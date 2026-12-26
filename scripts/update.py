@@ -1355,11 +1355,14 @@ def precio_aviso(clave, p, lista, cot):
     t, x = clave.split(":", 1)
     fila = lambda panel: ((lista.get(panel) or {}).get(x) or [None])[0]
     if t == "cedear":
-        return USA.get(x) or (cot.get("US_" + x) or [None])[0]
+        us = {"BRKB": "BRK.B", "DISN": "DIS", "BA.C": "BAC"}.get(x, x)  # la sigla del CEDEAR no siempre es la de la acción
+        return USA.get(us) or (cot.get("US_" + x) or [None])[0]
     if t == "ced":
         return fila("cedear") and mep and fila("cedear") / mep
     if t == "accion":
         return fila("accion") and mep and fila("accion") / mep
+    if t == "on":  # cada 100 nominales; las que terminan en D o C ya están en dólares
+        return fila("on") if x[-1:] in "DC" else fila("on") and mep and fila("on") / mep
     if t == "cripto":
         return fila("cripto")
     if t == "cot":

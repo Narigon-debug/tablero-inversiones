@@ -58,6 +58,7 @@ dialog::backdrop{background:#000a}
 .cp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;margin-top:14px;padding:8px}
 .nx{display:flex;gap:8px;margin-top:14px}.nx button{flex:1;height:44px;border:1px solid var(--line);background:none;border-radius:10px;cursor:pointer}
 .tv{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 0 14px;border-radius:10px;border:1px solid rgba(240,176,74,.4);background:rgba(240,176,74,.1);color:var(--ac);font-weight:600;text-decoration:none}
+.ac{display:flex;gap:8px;margin:0 0 14px}.ac>*{flex:1;margin:0;padding:0 8px;font:inherit;font-weight:600;cursor:pointer}.ac .sg{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink)}.ac .sg.si{color:var(--v)}
 .lk{padding:0 0 10px}.lk a{display:block;padding:7px 0;color:var(--ac);text-decoration:none}.lk a small{padding:0}
 .cod{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 14px}.cod a{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ac);text-decoration:none}
 @media(max-width:600px){dialog{height:auto;max-height:88dvh;margin:auto 0 0;border-radius:18px 18px 0 0}}
@@ -109,10 +110,18 @@ const cards=d=>{let h='';const lc=d.g==='vol'?'?':d.l==null?'?':d.l>=20000?'V':'
  return h};
 const TV='https://es.tradingview.com/symbols/',A=(u,h,c='')=>`<a ${c?`class="${c}" `:''}href="${esc(u)}" target="_blank" rel="noopener">${h}</a>`;
 const mas=d=>`<details class="m"><summary><span>Más enlaces</span></summary><div class="lk">${[[TV+'BCBA-'+d.b+'/','CEDEAR en pesos','Gráfico en TradingView'],[TV+d.e+'/financials-overview/','Cuentas','Ventas, ganancia y deuda, en TradingView'],['https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+d.t.replace('.','-')+'&type=10-K','Balance oficial','Organismo de EE.UU., en inglés']].map(([u,t,n])=>A(u,`${t} ↗<small>${n}</small>`)).join('')}</div></details>`;
+// Seguir el precio: lo guarda index.html, solo en este dispositivo. Si la página se abre suelta, el botón no aparece
+const P=(()=>{try{return parent!==self&&parent.sigueA?parent:null}catch(e){return null}})();
+const sgT=(k,c)=>P.sigueA(k)?'✓ Siguiendo · ver':'＋ Seguir '+c;
+const sg=(k,n,c)=>P?`<button class="sg ${P.sigueA(k)?'si':''}" data-k="${esc(k)}" data-n="${esc(n)}" data-c="${esc(c)}">${sgT(k,c)}</button>`:'';
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(P.sigueA(k)){$('dl').close();P.verPrecio(k);return}
+ if(!P.seguirDesde(k,b.dataset.n)){b.textContent='Ya seguís 40: sacá alguno';return}
+ $('card').querySelectorAll('[data-k]').forEach(x=>{if(x.dataset.k===k){x.classList.add('si');x.textContent=x.dataset.c?sgT(k,x.dataset.c):'✓'}})});
 let cur;
 const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
  const w=[];for(let i=1;i<=5;i++){let c='?',x='–';if(d.s>0){if(i<d.s){c='V';x='Pasó'}else if(i===d.s){c=d.s===3?'A':'R';x=d.s===3?'Acá':'Frenó'}}else if((d.g==='cic'||d.g==='dato')&&i===1){c='V';x='Pasó'}else if(((d.g==='cic'||d.g==='dato')&&i===2)||(d.g==='vol'&&i===1)){c='A';x='Espera'}w.push([['Liquidez','Solidez','Negocio','Precio','A fondo'][i-1],c,x])}
- $('card').innerHTML=`<div class="hd"><div><h2 id="dn">${esc(d.n)}</h2><p>${esc(d.i)} · ${esc(d.t)}</p></div><button class="x" id="cl">Cerrar</button></div><p class="say">${say(d)}</p><div class="path">${w.map(([n,c,x],i)=>`<i style="--c:${C[c]};height:${58+i*11}px">${n}<em>${x}</em></i>`).join('')}</div>${A(TV+d.e+'/','📈 Ver en TradingView ↗','tv')}${d.s===0&&d.g==='sector'?M('Cuánto se opera por día',d.l==null||d.l<1000?'?':d.l>=20000?'V':'R','',d.l==null||d.l<1000?'Falta un dato confiable.':'USD '+nf(d.l,0)+' por día.')+'<p>Deuda, caja y rentabilidad no se muestran: en este sector engañan.</p>':cards(d)}${mas(d)}${d.s===1||d.s===2?`<button class="cp" id="cp">Copiar pedido para rescatarla</button>`:''}<div class="nx"><button id="pv">Anterior</button><button id="nt">Siguiente</button></div>`;
+ $('card').innerHTML=`<div class="hd"><div><h2 id="dn">${esc(d.n)}</h2><p>${esc(d.i)} · ${esc(d.t)}</p></div><button class="x" id="cl">Cerrar</button></div><p class="say">${say(d)}</p><div class="path">${w.map(([n,c,x],i)=>`<i style="--c:${C[c]};height:${58+i*11}px">${n}<em>${x}</em></i>`).join('')}</div><div class="ac">${A(TV+d.e+'/','📈 TradingView ↗','tv')}${sg('cedear:'+d.b,d.n,'precio')}</div>${d.s===0&&d.g==='sector'?M('Cuánto se opera por día',d.l==null||d.l<1000?'?':d.l>=20000?'V':'R','',d.l==null||d.l<1000?'Falta un dato confiable.':'USD '+nf(d.l,0)+' por día.')+'<p>Deuda, caja y rentabilidad no se muestran: en este sector engañan.</p>':cards(d)}${mas(d)}${d.s===1||d.s===2?`<button class="cp" id="cp">Copiar pedido para rescatarla</button>`:''}<div class="nx"><button id="pv">Anterior</button><button id="nt">Siguiente</button></div>`;
  $('cl').onclick=()=>$('dl').close();
  const go=k=>{const i=vis.findIndex(x=>x.t===cur);open(vis[(i+k+vis.length)%vis.length].t)};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);
  if($('cp'))$('cp').onclick=async()=>{const s=`Rescatá a ${d.n} (${d.t}) del escalón ${d.s}. Vi esto: `;try{await navigator.clipboard.writeText(s);$('cp').textContent='Copiado: pegalo en el chat y completá qué viste'}catch{$('cp').textContent=s}};
