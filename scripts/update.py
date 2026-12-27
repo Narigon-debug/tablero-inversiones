@@ -694,12 +694,30 @@ def history(p, errors):
             stale = age.total_seconds() > 6 * 3600
         except Exception:
             pass
-    if stale:
+    if stale or "SPY" not in (h.get("series") or {}):
         series = {}
 
         def ced(sym):
             rows = get_json(f"https://data912.com/historical/cedears/{sym}")
             return {r["date"]: r["c"] for r in rows[-HIST_DAYS:] if r.get("c")}
+
+        def sp500():
+            """CEDEAR del S&P 500 desde 2023, corregido: saca los días con un precio roto y ajusta los cambios de proporción."""
+            r = [(x["date"], x["c"]) for x in get_json("https://data912.com/historical/cedears/SPY") if x.get("c")]
+            normal = lambda a, b: 0.6 < b / a < 1.6
+            r = [x for i, x in enumerate(r) if not (0 < i < len(r) - 1 and not normal(r[i - 1][1], x[1]) and normal(r[i - 1][1], r[i + 1][1]))]
+            out, f = {}, 1.0
+            for i in range(len(r) - 1, -1, -1):
+                if i < len(r) - 1 and not normal(r[i][1], r[i + 1][1]):
+                    q = r[i][1] / r[i + 1][1]
+                    f *= 1 / round(q) if q > 1 else round(1 / q)
+                out[r[i][0]] = round(r[i][1] * f, 1)
+            return dict(sorted(out.items()))
+
+        def letras():
+            """Interés anual de la letra del Tesoro de EE.UU. a 3 meses, por mes (FRED)."""
+            t = get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=TB3MS&cosd=2023-01-01").decode("utf-8")
+            return {f[:7]: float(v) for f, v in (x.split(",") for x in t.strip().splitlines()[1:]) if re.fullmatch(r"-?[\d.]+", v)}
 
         def bitget_days(sym):
             rows = get_json(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}&granularity=1day&limit={HIST_DAYS}")["data"]
@@ -711,7 +729,7 @@ def history(p, errors):
 
         for key, fn in (("GOOGL", lambda: ced("GOOGL")), ("NVDA", lambda: ced("NVDA")),
                         ("BTC", lambda: bitget_days("BTCUSDT")), ("rNVDA", lambda: bitget_days("RNVDAUSDT")),
-                        ("mep", mep_days)):
+                        ("SPY", sp500), ("TB", letras), ("mep", mep_days)):
             got = safe(fn, errors, f"historial {key}")
             if got:
                 series[key] = got

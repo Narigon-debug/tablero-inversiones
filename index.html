@@ -311,6 +311,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="exp">Cuánto pusiste, cuánto vale hoy y cuánto ganaste o perdiste, en dólares (las compras en pesos, al MEP del día de cada compra).</div>
   <div class="scroll"><table id="rend"></table></div>
   <div class="sm mu" id="rendNota" style="margin-top:8px"></div>
+  <div id="rendSP" style="margin-top:12px"></div>
 </section>
 
 <!-- 4. EVOLUCIÓN -->
@@ -606,6 +607,8 @@ function validar(s){
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
  o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2)){const t=o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:'',w:String(v.w||'').slice(0,160),p:2}; // test de Análisis
+  const I=v.i;if(I&&Array.isArray(I.r)&&Array.isArray(I.n)&&I.r.length===9&&I.n.length===9&&I.r.every(x=>x===null||x===0||x===1||x===2))t.i={r:[...I.r],n:I.n.map(x=>String(x||'').slice(0,240)),f:fe(I.f)}; // estudio a fondo
+  const G=v.d;if(G&&['comprar','esperar','no'].includes(G.e)&&fe(G.f)&&+G.px>0)t.d={e:G.e,f:G.f,px:+G.px,sp:+G.sp>0?+G.sp:null,rv:(Array.isArray(G.rv)?G.rv:[]).filter(x=>x&&(x.m===6||x.m===12)).map(x=>({m:x.m,ok:x.ok?1:0,f:fe(x.f)})).slice(0,2)}; // diario de decisiones
   if(k.startsWith('emp:')&&v.p!==2){const r=t.r;t.r=[r[0],Math.min(r[1],r[2]),r[3],r[4],1,r[5]];if(t.v&&t.v!=='R')t.v='A'}} // preguntas de antes del 27/12/2026: futuro y ventaja ahora son una, y la de la moda queda en No sé
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
  o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
@@ -923,17 +926,36 @@ function pintarReparto(it){
   return `<div class="grp${ab?' ab':''}" style="--c:${x.c}" role="button" tabindex="0" title="Tocá para ver qué tenés acá" onclick="abrirGrupo('${esc(String(x.id)).replace(/'/g,"\\'")}')"><span class="dot" style="background:${x.c}"></span><span class="n">${esc(x.n)}</span><span class="p">${nf(p)}% <span class="sm mu" style="font-weight:400">${money(x.v)}</span></span>${det?`<span class="d">${det}</span>`:''}${ab?torta(it.filter(y=>VISTA==='cat'?y.cat===x.id:(VISTA==='emp'?y.emp:y.cta)===x.id),x.v):''}</div>`}).join('');
  $('objNota').classList.toggle('ayuda',!ST.obj);$('objNota').innerHTML=VISTA==='cat'?(ST.obj?'La rayita blanca es tu objetivo. Lo cambiás en el Simulador → "¿Y si reparto distinto?".':'¿Querés fijar un reparto objetivo? Armalo en el Simulador → "¿Y si reparto distinto?" y guardalo.'):'';
  // alertas de concentración
- const al=[],emp={};it.forEach(x=>{if(x.cat!=='liquidez')emp[x.emp]=(emp[x.emp]||0)+x.usd});
- const inv=Object.values(emp).reduce((s,v)=>s+v,0);
+ const al=[],emp={};let fon=0;it.forEach(x=>{if(x.cat==='liquidez')return;if(FONDOS.has(meta(x.id).under)){fon+=x.usd;return}const e=empDe(x.id);emp[e]=(emp[e]||0)+x.usd});
+ const inv=fon+Object.values(emp).reduce((s,v)=>s+v,0),arg=it.filter(x=>x.pos&&esArg(x.id)).reduce((s,x)=>s+x.usd,0),pesosC=it.filter(x=>x.caja&&x.caja.cur==='ARS').reduce((s,x)=>s+x.usd,0);
  for(const [n,v] of Object.entries(emp)){if(t&&v/t>=.3)al.push(`El ${nf(v/t*100)}% de toda tu plata depende de <b>${esc(n)}</b>.`);else if(inv>100&&v/inv>=.5)al.push(`De lo que tenés invertido, el ${nf(v/inv*100)}% está en <b>${esc(n)}</b>.`)}
  const g=porCat(it);for(const c of RIESGO)if(t&&g[c]/t>=.5)al.push(`El ${nf(g[c]/t*100)}% de tu plata está en <b>${CAT[c].n}</b>.`);
- if(t&&pesos/t>=.3)al.push(`El ${nf(pesos/t*100)}% de tu plata está en <b>pesos</b>: si sube el dólar, vale menos en dólares.`);
+ if(arg>0&&t&&(arg+pesosC)/t>=.3)al.push(`El ${nf((arg+pesosC)/t*100)}% de tu plata depende de la <b>Argentina</b>: inversiones de acá${pesosC>=1?' y pesos':''}. Una crisis las golpea a todas juntas.`);
+ else if(t&&pesos/t>=.3)al.push(`El ${nf(pesos/t*100)}% de tu plata está en <b>pesos</b>: si sube el dólar, vale menos en dólares.`);
  if(t&&g.liquidez/t>=.6)al.push(`El ${nf(g.liquidez/t*100)}% de tu plata está <b>sin invertir</b>.`);
  $('alertas').innerHTML=al.length>1?`<details class="alertas" ${LS('alOpen')?'open':''} ontoggle="SV('alOpen',this.open)"><summary class="alert">⚠ <b>${al.length} cosas para mirar</b> en tu reparto</summary>${al.map(a=>`<div class="alert">${a}</div>`).join('')}</details>`:al.map(a=>`<div class="alert">⚠ ${a}</div>`).join('');
 }
 
 /* ================= 3. Cómo me fue ================= */
-function pintarRend(P){
+// Tus compras contra el S&P 500: la misma plata, los mismos días, en el CEDEAR SPY. Las ventas también se restan de los dos lados
+function contraSP(P){
+ const s=HI&&HI.series&&HI.series.SPY,hoy=precioDe('cedear:SPY'),M=mep();if(!s||!hoy||!M||!MEPH||!MEPH.length)return null;
+ const fs=Object.keys(s).sort(),en=f=>{if(f<fs[0]||f<MEPH[0][0])return null;let lo=0,hi=fs.length-1;while(lo<hi){const m=(lo+hi+1)>>1;fs[m]<=f?lo=m:hi=m-1}return s[fs[lo]]/mepAt(fs[lo])},ult=hoy.precio/M,filas=[],fuera=[],T=HI.series.TB,tm=T?Object.keys(T).sort():[];
+ // Cuánto crece un dólar en letras del Tesoro de EE.UU. a 3 meses desde esa fecha, mes a mes
+ const letra=f=>{let r=0;const h=new Date(hoyISO());for(let d=new Date(f);d<h;d.setUTCDate(d.getUTCDate()+1)){const m=d.toISOString().slice(0,7);let i=tm.length-1;while(i>0&&tm[i]>m)i--;r+=T[tm[i]]/36500}return Math.exp(r)};
+ for(const p of Object.values(P)){const ops=ST.ops.filter(o=>o.k===p.k).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0);if(!ops.length)continue;
+  if(ops.some(o=>!o.fecha||o.precio==null||!en(o.fecha))||!p.px){fuera.push(nomK(p.k));continue}
+  let q=0,u=0,puse=0,cobre=0,tb=0;for(const o of ops){const fx=p.m.cur==='USD'?1:mepAt(o.fecha),x=en(o.fecha);
+   if(o.tipo==='compra'){const c=(o.q*o.precio/p.m.div+o.com)/fx;q+=o.q;puse+=c;u+=c/x;if(tm.length)tb+=c*letra(o.fecha)}
+   else{const n=Math.min(o.q,q);if(n<=0)continue;const c=(n*o.precio/p.m.div-o.com)/fx;q-=n;cobre+=c;u-=c/x;if(tm.length)tb-=c*letra(o.fecha)}}
+  filas.push({n:nomK(p.k),puse,yo:p.valUsd+cobre-puse,sp:u*ult+cobre-puse,tb:tm.length?tb+cobre-puse:null})}
+ return{filas,fuera}}
+function pintarSP(P){const r=contraSP(P),el=$('rendSP');if(!r||(!r.filas.length&&!r.fuera.length)){el.innerHTML='';return}
+ const t=r.filas.reduce((a,f)=>({puse:a.puse+f.puse,yo:a.yo+f.yo,sp:a.sp+f.sp,tb:a.tb==null||f.tb==null?null:a.tb+f.tb}),{puse:0,yo:0,sp:0,tb:0}),d=t.yo-t.sp,pc=(x,b)=>`<b class="${cls(x)}">${pct(x/b*100)}</b>`;
+ el.innerHTML='<b>¿Y si ponías esa plata en el S&P 500?</b>'+(r.filas.length?`<div style="margin-top:6px">Vos ${pc(t.yo,t.puse)} · S&P 500 ${pc(t.sp,t.puse)}${t.tb==null?'':` · Letra de EE.UU. ${pc(t.tb,t.puse)}`}</div><div class="sm mu">${Math.abs(d)<t.puse*.005?'Por ahora van casi iguales.':d>0?`Elegir a mano te dio ${money(d)} más.`:`Con el S&P 500 tendrías ${money(-d)} más.`}</div>
+  <details class="aprende xs"><summary>Ver por inversión y cómo se calcula</summary><div class="scroll"><table><tr><th>Inversión</th><th>Vos</th><th>S&P 500</th></tr>${r.filas.sort((a,b)=>b.puse-a.puse).map(f=>`<tr><td>${esc(f.n)}</td><td>${pc(f.yo,f.puse)}</td><td>${pc(f.sp,f.puse)}</td></tr>`).join('')}</table></div><p>Es como si cada compra hubiera ido, ese mismo día y con la misma plata, al CEDEAR del S&P 500 (las 500 empresas más grandes de EE.UU.). ${t.tb==null?'':'La letra del Tesoro de EE.UU. es lo más prudente en dólares: si no le ganás, el riesgo no te está pagando. '}En dólares, sin contar dividendos. Con menos de 3 años, ganar o perder puede ser suerte.</p></details>`:'')+
+  (r.fuera.length?`<div class="sm wa" style="margin-top:4px">No cuento ${esc(r.fuera.join(', '))}: falta la fecha o el precio de alguna compra, o es de antes de 2023.</div>`:'')}
+function pintarRend(P){pintarSP(P);
  const rows=RIESGO.map(c=>{const ps=Object.values(P).filter(p=>p.cat===c&&(p.q>0||Math.abs(p.realUsd)>0.01)),con=ps.filter(p=>!p.sinPrecio);
   const puse=con.reduce((s,p)=>s+p.costoUsd,0),vale=ps.reduce((s,p)=>s+p.valUsd,0),valeC=con.reduce((s,p)=>s+p.valUsd,0),real=ps.reduce((s,p)=>s+p.realUsd,0);
   const ars=con.filter(p=>p.m.cur==='ARS'&&p.q>0),cp=ars.reduce((s,p)=>s+p.costoCur,0),vp=ars.reduce((s,p)=>s+p.valCur,0),cu=ars.reduce((s,p)=>s+p.costoUsd,0),vu=ars.reduce((s,p)=>s+p.valUsd,0);
@@ -1093,6 +1115,25 @@ function yaCompre(id){const p=ST.plan.find(x=>x.id===id);if(!p)return;PLANC={id,
  $('fEst').innerHTML='Poné la <b>cantidad</b> y el <b>precio</b> que pagaste de verdad, y tocá Guardar.';
  $('detTen').open=true;setTimeout(()=>{scrollTo({top:$('opForm').getBoundingClientRect().top+scrollY-60,behavior:'instant'});$('fQ').focus({preventScroll:true})},120)}
 function quitarPlan(id){ST.plan=ST.plan.filter(p=>p.id!==id);guardarST();pintarTodo();sim2()}
+// Riesgo juntado: una sola empresa, o la Argentina. Los fondos (SPY, QQQ…) no cuentan como una empresa
+const FONDOS=new Set(['SPY','QQQ','DIA','IWM','VIG','EEM','ACWI','VEA','EFA','EWZ','EWJ','FXI','IVV','IVW','IVE','IBB','IEUR','XLF','XLE','XLK','XLV','XLI','XLP','XLU','XLB','XLC','XLY','XLRE','SMH','SPXL','PSQ','SH','GLD','SLV','GDX','USO','URA','ARKK','COPX','ILF','VXX','IBIT','ETHA','CIBR','IJH','ITA']);
+const esArg=k=>/^(accion|bono|letra|on):/.test(k)||/^cedear:(VIST|LAR)$/.test(k); // Vista (petróleo en Neuquén) y Lithium Argentina cotizan afuera, pero su negocio está acá
+const empDe=k=>{const x=k.startsWith('on:')&&fichaK(k);return x?x.n.replace(/ [A-Z0-9]{5}$/,''):meta(k).emp};
+function avisoJunto(it,comp,t){ // comp: compras simuladas {k,usd}; t: total después
+ if(!t||!comp.length)return'';const e={},al=[];let a=0,inv=0;const S=(k,u)=>{inv+=u;if(esArg(k))a+=u;if(!FONDOS.has(meta(k).under)&&!/^(bono|letra):/.test(k)){const n=empDe(k);e[n]=(e[n]||0)+u}};
+ it.forEach(x=>{if(x.pos)S(x.id,x.usd)});comp.forEach(c=>S(c.k,c.usd));
+ for(const n of new Set(comp.filter(c=>c.usd>0).map(c=>empDe(c.k))))if(e[n]/t>=.3)al.push(`Quedarías con el ${nf(e[n]/t*100)}% de tu plata en <b>${esc(n)}</b>.`);else if(inv>100&&e[n]/inv>=.5)al.push(`De lo invertido, el ${nf(e[n]/inv*100)}% quedaría en <b>${esc(n)}</b>.`);
+ if(comp.some(c=>c.usd>0&&esArg(c.k))&&a/t>=.3)al.push(`Quedarías con el ${nf(a/t*100)}% de tu plata en inversiones de la <b>Argentina</b>, sin contar tus pesos.`);
+ return al.map(x=>`<div class="alert">⚠ ${x}</div>`).join('')}
+// Costo de entrar y salir. Comisiones de arranque: IOL (hasta $ 7,5 millones por mes) 0,5% + IVA + derechos; bonos y obligaciones sin IVA; Bitget 0,1%. Cada uno pone la suya
+const COM0={iol:.67,rf:.51,bitget:.1},comT=k=>k.startsWith('cripto:')?'bitget':RF.test(k)?'rf':'iol',comV=t=>{const c=(LS('comi5')||{})[t];return fin(c)&&c>=0&&c<=5?c:COM0[t]};
+function ponerCom(t,v){const n=parseNum(v);if(fin(n)&&n>=0&&n<=5){const c=LS('comi5')||{};c[t]=n;SV('comi5',c)}COSAB=true;sim2()}
+let COSAB=false;
+function costoOp(k,usd){const m=meta(k),t=comT(k),c=comV(t),q=m.tipo==='cedear'&&CEDP&&CEDP[m.sym],sp=q&&q.px_bid>0&&q.px_ask>q.px_bid?(q.px_ask/q.px_bid-1)*100:null,T=2*c+(sp||0),mp=FX.mep,dv=m.cur==='ARS'&&mp&&mp.compra>0&&mp.venta>mp.compra&&!dolarRoto(mp)?(mp.venta/mp.compra-1)*100:null;
+ return`<details class="aprende sm" ${COSAB?'open':''} ontoggle="COSAB=this.open"><summary>Entrar y salir te cuesta ${sp==null?'al menos ':'unos '}<b>${money(usd*T/100)}</b> (${nf(T,1)}%)</summary><div style="margin-top:8px">Comisión de cada operación: <input class="in" style="width:72px;display:inline-block;padding:5px 8px" inputmode="decimal" aria-label="Tu comisión en porcentaje" value="${nf(c,2)}" onchange="ponerCom('${t}',this.value)"> %. Se paga al comprar y al vender.</div>
+ <div style="margin-top:6px">Diferencia entre el precio de compra y el de venta: ${sp==null?(m.tipo==='cedear'?'<span class="mu">se ve con la bolsa abierta.</span>':'<span class="mu">no tengo el dato: miralo en tu bróker antes de comprar.</span>'):`<b>${nf(sp,2)}%</b>${sp>1.5?' <span class="wa">Es mucho: cuesta salir. Poné un precio límite.</span>':''}`}</div>
+ ${dv?`<div style="margin-top:6px">Si pasás dólares a pesos para comprar y después volvés a dólares, sumá cerca de <b>${nf(dv,1)}%</b> más las comisiones de esos cambios.</div>`:''}
+ <p class="mu">Tiene que subir más de ${nf(T,1)}% en dólares para que empieces a ganar. La comisión de arranque es de tarifarios publicados: cambiala por la que te cobra tu bróker.</p></details>`}
 function aplicarOp(g,k,mto,tipo,pago){const c=catDe(k);if(tipo==='compra'){g[c]+=mto;if(pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-mto)}else{g[c]-=mto;if(!SOLOINV)g.liquidez+=mto}}
 function sim2(){
  const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML='';$('planL').innerHTML='';return}
@@ -1107,6 +1148,7 @@ function sim2(){
   aplicarOp(g1,k,mto,tipo,pago);
   const px=precioDe(k),cant=px&&px.precio?(m.cur==='USD'?mto:mto*mep())/(px.precio/m.div):null;
   desc=`<div class="sm">${tipo==='compra'?'Comprar':'Vender'} ${money(mto)} de <b>${esc(SIMF&&SIMF.k===k?SIMF.n:m.n)}</b> <span class="mu">(${CAT[cat].n}${cant?` · son unos ${nfx(cant)} ${m.div===100?'nominales':'unidades'} a ${m.cur==='USD'?'US$':'$'} ${nf(px.precio,2)}`:''})</span></div>`;
+  if(mto>0)desc+=costoOp(k,mto);
   const i=SIMF&&SIMF.k===k&&tipo==='compra'&&SIMF.i;if(i&&/^\d/.test(i.f))desc+=`<div class="sm" style="margin-top:6px">📅 ${i.q==='#'?'Devuelve en cuotas, la última el':'Devuelve la plata el'} <b>${esc(i.f)}</b>${i.q==='!'?' <span class="wa">(a confirmar)</span>':''}.${i.g>0?` Si paga todo hasta ahí, ganarías unos <b class="up">${money(mto*i.g/1000)}</b> <span class="mu">(estimado con precios del 23 y 24/12)</span>.`:''}${i.e?' <span class="wa">Puede devolver antes, y ahí ganarías menos.</span>':''}</div>`}
  const usaLiq=plan.filter(p=>p.pago==='liq').reduce((s,p)=>s+p.usd,0)+(hayOp&&tipo==='compra'&&pago==='liq'?mto:0);
  if(!SOLOINV&&usaLiq>g0.liquidez+0.01)aviso+=(aviso?' ':'')+`Tu efectivo es ${money(g0.liquidez)}: para todo esto te faltarían ${money(usaLiq-g0.liquidez)}.`;
@@ -1116,7 +1158,8 @@ function sim2(){
  const caida=gg=>RIESGO.reduce((s,c)=>s+gg[c]*CAIDA[c],0),D0=distObj(g0),D1=distObj(g1);
  const e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),e1=Math.max(0,e0+plan.reduce((s,p)=>s+extraON(p.k,p.usd),0)+(hayOp?extraON(k,mto)*(tipo==='venta'?-1:1):0)),hayON=[...plan.map(p=>p.k),hayOp?k:'',...it.map(x=>x.id)].some(x=>RF.test(x));
  if(hayOp&&tipo==='compra'&&RF.test(k)&&avisoON(k))desc+=`<div class="sm wa" style="margin-top:6px">⚠ ${avisoON(k)}${catDe(k)==='conservador'?' Suma en "Conservador" solo por el tipo de inversión.':''}</div>`;
- $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+desc+
+ const junto=avisoJunto(it,[...plan.map(p=>({k:p.k,usd:p.usd})),...(hayOp?[{k,usd:tipo==='venta'?-mto:mto}]:[])],t1);
+ $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+junto+desc+
   barraCat('Hoy',g0,t)+barraCat(lbl,g1,t1)+
   `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Con la lista':'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
   ${D0&&D1?`<div class="sm" style="margin-top:10px">Distancia a tu objetivo: <b>${nf(D0.d)}%</b> hoy → <b class="${D1.d<D0.d?'up':'dn'}">${nf(D1.d)}%</b> ${D1.d<D0.d?'(te acercás)':'(te alejás)'}</div>`:''}
@@ -1451,12 +1494,18 @@ function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
 // Cuánto pesa una inversión en lo invertido, y cuál es la que más pesa (sin contar la plata sin invertir)
-function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>m[x.emp]=(m[x.emp]||0)+x.usd/t*100);const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return{p:e?m[e.emp]:0,n:M[0],m:M[1]}}
-function guardarTest(k,t){if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi()}
+function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return{p:e?m[empDe(e.id)]:0,n:M[0],m:M[1]}}
+// Diario de decisiones: al decidir se guarda la fecha, el precio en dólares y el del S&P 500 de ese día
+const usdDe=k=>{const p=k&&precioDe(k),M=mep();return p&&p.precio>0?(meta(k).cur==='USD'?p.precio:M?p.precio/M:null):null};
+function decision(k){const t=ST.tests[k],d=t&&t.d;if(!d)return null;const hoy=usdDe(t.k),sp=k.startsWith('emp:')&&d.sp?usdDe('cedear:SPY'):null,dias=Math.floor((new Date(hoyISO())-new Date(d.f))/864e5),v=hoy?(hoy/d.px-1)*100:null,ya=m=>d.rv.some(x=>x.m===m);
+ return{e:d.e,f:d.f,dias,v,sp:sp?(sp/d.sp-1)*100:null,rv:d.rv,raro:v!=null&&(v<-45||v>120),toca:dias>=365?(ya(12)?0:12):dias>=182?(ya(6)?0:6):0}}
+function revisar(k,ok){const x=decision(k);if(!x||!x.toca)return;ST.tests[k].d.rv.push({m:x.toca,ok:ok?1:0,f:hoyISO()});guardarST();pintarCandi()}
+function guardarTest(k,t){if(t){const a=ST.tests[k];if(!t.e)delete t.d;else if(!a||a.e!==t.e||!t.d){const px=usdDe(t.k);if(px)t.d={e:t.e,f:hoyISO(),px,sp:usdDe('cedear:SPY'),rv:[]};else delete t.d}}
+ if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi()}
 // Lo que quedó por hacer en Mis candidatas (Análisis), a un toque desde el resumen
 function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['on:','#obligaciones','Obligaciones']].map(([p,h,n])=>{const c={V:0,A:0,comprar:0};
  for(const [k,t] of Object.entries(ST.tests))if(k.startsWith(p)&&t.v in c&&!(t.v==='comprar'&&t.f&&t.k&&compreDesde(x=>p==='on:'?x.slice(0,7)===t.k.slice(0,7):x===t.k,t.f)))c[t.v]++;
- const x=[c.V&&c.V+' para decidir',c.comprar&&c.comprar+' para comprar',c.A&&c.A+(c.A>1?' pendientes':' pendiente')].filter(Boolean).join(' · ');
+ const rv=Object.keys(ST.tests).filter(k=>k.startsWith(p)&&(decision(k)||{}).toca).length,x=[rv&&'🔔 '+rv+(rv>1?' decisiones':' decisión')+' para revisar',c.V&&c.V+' para decidir',c.comprar&&c.comprar+' para comprar',c.A&&c.A+(c.A>1?' pendientes':' pendiente')].filter(Boolean).join(' · ');
  return x?`<button class="candi" onclick="verCandi('${h}')"><b>🧭 ${n}</b><span>${x}</span>›</button>`:''}).join('')}
 function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}

@@ -1,0 +1,53 @@
+name: Actualizar el análisis de empresas
+
+# Lunes: precios. Primer lunes del mes: también balances oficiales y foto del Puntaje.
+on:
+  schedule:
+    - cron: "17 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      completo:
+        description: "También balances y foto"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analisis
+  cancel-in-progress: false
+
+jobs:
+  analisis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Ver si toca el completo
+        id: que
+        run: |
+          if [ "${{ inputs.completo }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%-d)" -le 7 ]; }; then echo "todo=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Balances oficiales
+        if: steps.que.outputs.todo == 'si'
+        continue-on-error: true
+        run: python scripts/balances.py
+      - name: Precios
+        run: node scripts/precio.js
+      - name: Foto del Puntaje
+        if: steps.que.outputs.todo == 'si'
+        run: test -f "fotos/$(date -u +%F).json" || node scripts/foto.js
+      - name: Cómo viene la prueba
+        run: node scripts/foto.js comparar
+      - name: Guardar
+        run: |
+          git config user.name "tablero-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add empresas.html scripts/base_precio.json fotos
+          git diff --cached --quiet && exit 0
+          git commit -qm "Análisis de empresas al $(date -u +%d/%m/%Y)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 4; done
+          exit 1
