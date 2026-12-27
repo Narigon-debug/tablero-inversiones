@@ -580,7 +580,7 @@ function meta(k){
 let ST=null;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const SIGO0=['cedear:SCCO','cedear:RIO','cot:HG','cot:TIO','cedear:VIG']; // de arranque; después cada uno agrega o quita
-function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null,hist:{fotos:[],mov:[]},plan:[],metas:{},sigo:[...SIGO0],sigoN:{},dest:[],bot:''}}
+function nuevoST(){return{v:5,ops:[],cash:[],cats:{},obj:null,hist:{fotos:[],mov:[]},plan:[],metas:{},sigo:[...SIGO0],sigoN:{},dest:[],bot:'',tests:{}}}
 function desdeViejo(h){ // formato anterior: {GOOGL:{q,cost},...}
  const s=nuevoST();const map={GOOGL:'cedear:GOOGL',NVDA:'cedear:NVDA',rNVDA:'cripto:RNVDA',BTC:'cripto:BTC'};
  for(const [old,k] of Object.entries(map)){const h0=h[old];if(h0&&+h0.q>0)s.ops.push({id:uid(),k,tipo:'compra',fecha:'',q:+h0.q,precio:+h0.cost>0?+h0.cost:null,com:0})}
@@ -603,6 +603,7 @@ function validar(s){
  o.sigoN={};for(const k of o.sigo){const n=(s.sigoN||{})[k];if(typeof n==='string'&&n.trim())o.sigoN[k]=n.trim().slice(0,40)}
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
+ o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&v.r.length===7&&v.r.every(x=>x===0||x===1||x===2))o.tests[k]={r:[...v.r],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f)}; // test de Análisis
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
  o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
@@ -1444,6 +1445,9 @@ function buscarSigo(){const q=sinTil($('sigoIn').value.trim()),L=D&&D.lista||{},
  $('sigoR').innerHTML=(V.length?V.map(r=>{const ya=ST.sigo.includes(r.k)||fijos.has(r.k);return `<button class="btn ghost sm" ${ya?'disabled':`onclick="agregarSigo('${r.k}')"`}>${ya?'✓':'+'} ${esc(r.n)} <span class="fa">· ${r.sub}</span></button>`}).join(''):'<span class="sm mu">No lo encontré. Probá con la sigla (por ejemplo KO para Coca-Cola).</span>')}
 function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(k);guardarST();abrirSigo();pintarTodo();preciosVivos().then(pintarTodo)}
 // Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
+function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
+function leerTests(){return ST.tests}
+function guardarTest(k,t){if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST()}
 function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}
 function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
 function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
