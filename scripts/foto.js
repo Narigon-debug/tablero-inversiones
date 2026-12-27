@@ -3,11 +3,7 @@
 //   node scripts/foto.js comparar   dice cómo le fue a cada tercio del Puntaje desde cada foto y lo escribe al pie de empresas.html
 // Solo datos públicos: nunca lo que tiene el usuario. Los precios no cuentan dividendos y hay que revisar si hubo división de acciones (split).
 const fs = require('fs');
-const precios = async () => {
-  const r = await fetch('https://data912.com/live/usa_stocks', {headers: {'User-Agent': 'tablero-inversiones'}, signal: AbortSignal.timeout(30000)});
-  if (!r.ok) throw Error('data912 respondió ' + r.status);
-  return Object.fromEntries((await r.json()).filter(x => x.c > 0).map(x => [x.symbol, x.c]));
-};
+const precios = () => require('./precios.js')(JSON.parse(fs.readFileSync('empresas.html', 'utf8').match(/^const D=(.*);\r?$/m)[1]));
 const medir = () => { // usa las mismas cuentas de empresas.html, así no hay dos versiones de la regla
   const h = fs.readFileSync('empresas.html', 'utf8').replace(/\r/g, '');
   const linea = i => { const l = h.split('\n').filter(x => x.startsWith(i)); if (l.length !== 1) throw Error('No encuentro una sola vez: ' + i); return l[0]; };
@@ -39,4 +35,4 @@ const medir = () => { // usa las mismas cuentas de empresas.html, así no hay do
   const h = fs.readFileSync('empresas.html', 'utf8');
   if (!/<p id="prueba">.*?<\/p>/.test(h)) throw Error('No encuentro dónde escribir la prueba');
   fs.writeFileSync('empresas.html', h.replace(/<p id="prueba">.*?<\/p>/, () => `<p id="prueba">${txt}</p>`));
-})().catch(e => { console.error(e.message); process.exit(1); });
+})().catch(e => { console.error(e.message); process.exitCode = 1; });

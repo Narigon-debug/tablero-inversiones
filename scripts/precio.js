@@ -5,11 +5,8 @@
 // El PER de las competidoras se mueve con lo que cambió la empresa del medio de su grupo.
 const fs = require('fs'), B = 'scripts/base_precio.json';
 (async () => {
-  const r = await fetch('https://data912.com/live/usa_stocks', {headers: {'User-Agent': 'tablero-inversiones'}, signal: AbortSignal.timeout(30000)});
-  if (!r.ok) throw Error('data912 respondió ' + r.status);
-  const px = Object.fromEntries((await r.json()).filter(x => x.c > 0).map(x => [x.symbol, x.c])), P = t => px[t.replace('.', '-')] ?? px[t];
   let h = fs.readFileSync('empresas.html', 'utf8');
-  const D = JSON.parse(h.match(/^const D=(.*);\r?$/m)[1]), hoy = new Date().toISOString().slice(0, 10);
+  const D = JSON.parse(h.match(/^const D=(.*);\r?$/m)[1]), px = await require('./precios.js')(D), P = t => px[t.replace('.', '-')] ?? px[t], hoy = new Date().toISOString().slice(0, 10);
   const con = D.filter(d => P(d.t));
   if (con.length < D.length * .8) throw Error('Faltan demasiados precios: no se cambió nada');
   if (process.argv[2] === 'base') {
@@ -26,13 +23,13 @@ const fs = require('fs'), B = 'scripts/base_precio.json';
     mov[d.t] = P(d.t) / b[2]; b[3] = P(d.t);
   }
   const med = a => { a = [...a].sort((x, y) => x - y); const n = a.length >> 1; return a.length % 2 ? a[n] : (a[n - 1] + a[n]) / 2; };
-  const todo = med(Object.values(mov)), g = {};
-  for (const d of D) if (mov[d.t]) (g[GR(d)] ??= []).push(mov[d.t]);
+  const todo = med(D.filter(d => !d.w && mov[d.t]).map(d => mov[d.t])), g = {};
+  for (const d of D) if (mov[d.t] && !d.w) (g[GR(d)] ??= []).push(mov[d.t]); // la vara son las 158 de base (sin w)
   const r1 = x => Math.round(x * 10) / 10, camb = [];
   for (const d of D) {
     const b = base.e[d.t]; if (!b || !mov[d.t]) continue;
     if (b[0]) d.pe = r1(b[0] * mov[d.t]);
-    if (b[1]) d.k = r1(b[1] * (g[GR(d)].length >= 5 ? med(g[GR(d)]) : todo));
+    if (b[1]) d.k = r1(b[1] * ((g[GR(d)] || []).length >= 5 ? med(g[GR(d)]) : todo));
     if (d.s === 3 && d.pe) {
       const v = [d.h, d.k].filter(Boolean), n = v.filter(x => d.pe < x).length, a = d.g;
       d.g = v.length < 2 ? 'sin' : ['cara', 'una', 'buen'][n];
@@ -47,4 +44,4 @@ const fs = require('fs'), B = 'scripts/base_precio.json';
   fs.writeFileSync(B, JSON.stringify(base).replace(/\],"/g, '],\n"') + '\n');
   console.log(Object.keys(mov).length, 'precios al', f, '· cambiaron de grupo:', camb.join(', ') || 'ninguna');
   if (raro.length) console.log('::warning::Saltos raros de precio, revisar si dividieron acciones: ' + raro.join(', '));
-})().catch(e => { console.error(e.message); process.exit(1); });
+})().catch(e => { console.error(e.message); process.exitCode = 1; });

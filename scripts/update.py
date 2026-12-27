@@ -205,14 +205,15 @@ def catalog(prev, errors):
 
     def panel(tipo):
         rows = get_json(f"https://data912.com/live/{panels[tipo]}")
-        syms = {r["symbol"] for r in rows}
+        syms = {r["symbol"]: r.get("c") or 0 for r in rows}
         res = {}
         for r in rows:
             s, c = r.get("symbol"), r.get("c")
             if not s or not c:
                 continue
             # En CEDEARs y acciones, las versiones en dólares (terminan en D o C) se omiten.
-            if tipo in ("cedear", "accion") and len(s) > 2 and s[-1] in "DC" and s[:-1] in syms:
+            # Se mira también el precio: BBD (Bradesco, en pesos) no es la versión en dólares de BB (BlackBerry).
+            if tipo in ("cedear", "accion") and s[-1] in "DC" and s[:-1] in syms and c < syms[s[:-1]] / 50:
                 continue
             res[s] = [c, r.get("pct_change")]
         return res
