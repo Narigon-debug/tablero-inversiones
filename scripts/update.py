@@ -424,7 +424,7 @@ ANALISIS = [
     (r"(bitcoin|btc|crypto|cripto).*" + SUBE, "+", "Las subas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto para arriba."),
 ]
 ANALISIS = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in ANALISIS]
-IMPACTO = {"+": "🟢 Positivo", "-": "🔻 Negativo", "?": "⚖️ Incierto"}
+IMPACTO = {"+": "🟢 Suele ayudar", "-": "🔻 Suele pegar", "?": "⚖️ No está claro"}
 
 
 ANALISIS_AR = [(re.compile(rx, re.I), imp, txt) for rx, imp, txt in [
@@ -1294,7 +1294,7 @@ def linea_noticia(i):
     tit, fuente = i["titulo"], i.get("fuente") or ""
     if fuente == "Google News" and " - " in tit:  # Google News pega el diario al final del título
         tit, fuente = tit.rsplit(" - ", 1)
-    datos = [fuente, hace(i.get("fecha")), {"+": "🟢 Positivo para vos", "-": "🔻 Negativo para vos"}.get(i.get("impacto"), ""),
+    datos = [fuente, hace(i.get("fecha")), {"+": "🟢 Suele ayudarte", "-": "🔻 Suele pegarte"}.get(i.get("impacto"), ""),
              "⏭ Todavía no pasó" if i.get("anticipa") else ""]
     L = [f'{NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")} <b><a href="{e(link_castellano(i["link"]))}">{e(tit.strip())}</a></b>',
          f"<i>{e(' · '.join(x for x in datos if x))}</i>"]
