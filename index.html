@@ -605,7 +605,8 @@ function validar(s){
  o.sigoN={};for(const k of o.sigo){const n=(s.sigoN||{})[k];if(typeof n==='string'&&n.trim())o.sigoN[k]=n.trim().slice(0,40)}
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
- o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2))o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:''}; // test de Análisis
+ o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2)){const t=o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:'',w:String(v.w||'').slice(0,160),p:2}; // test de Análisis
+  if(k.startsWith('emp:')&&v.p!==2){const r=t.r;t.r=[r[0],Math.min(r[1],r[2]),r[3],r[4],1,r[5]];if(t.v&&t.v!=='R')t.v='A'}} // preguntas de antes del 27/12/2026: futuro y ventaja ahora son una, y la de la moda queda en No sé
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
  o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
@@ -1449,6 +1450,8 @@ function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(
 // Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
+// Cuánto pesa una inversión en lo invertido, y cuál es la que más pesa (sin contar la plata sin invertir)
+function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>m[x.emp]=(m[x.emp]||0)+x.usd/t*100);const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return{p:e?m[e.emp]:0,n:M[0],m:M[1]}}
 function guardarTest(k,t){if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi()}
 // Lo que quedó por hacer en Mis candidatas (Análisis), a un toque desde el resumen
 function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['on:','#obligaciones','Obligaciones']].map(([p,h,n])=>{const c={V:0,A:0,comprar:0};

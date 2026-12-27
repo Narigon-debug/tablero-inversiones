@@ -20,6 +20,7 @@ p,li{color:var(--tx)}
 .mu{color:var(--mu);font-size:14px}
 ol,ul{padding-left:20px;margin:6px 0}
 li{margin:3px 0}
+summary{cursor:pointer;padding:9px 0}details{border-top:1px solid var(--bd)}
 nav a{display:inline-block;margin:3px 8px 3px 0;font-size:14px}
 b{font-weight:650}
 </style>
@@ -142,23 +143,57 @@ b{font-weight:650}
 <h3>🧭 El test: de "me interesa" a una decisión</h3>
 <p>Está en la ficha de cada empresa. Son 6 preguntas cortas y contestás <b>Sí</b>, <b>No sé</b> o <b>No</b>. En cada una la app te muestra el dato que tiene. Lo que ya se puede medir lo mira sola: vos contestás lo que necesita tu criterio. Al terminar, la empresa queda en <b>Mis candidatas</b>, arriba de los escalones, según lo que falta hacer:</p>
 <ul>
-<li><b>🟡 Falta resolver algo:</b> cada "No sé" queda como pendiente, con dónde mirarlo. Cuando lo sepas, tocá Sí o No ahí mismo. También podés copiar tus dudas para preguntarle a Claude. Si hay algo en contra, o si a la app le faltan sus números, elegís si lo aceptás o la descartás.</li>
-<li><b>🟢 Lista para decidir:</b> no queda nada pendiente. Copiás el pedido para estudiarla a fondo y después elegís: comprar, esperar mejor precio o descartar.</li>
+<li><b>🟡 Falta resolver algo:</b> cada "No sé" queda como pendiente, con dónde mirarlo. Cuando lo sepas, tocá Sí o No ahí mismo. También podés copiar tus dudas para preguntarle a Claude. Si hay algo en contra, o si a la app le faltan sus números, elegís si lo aceptás o la descartás. Para aceptarlo tenés que escribir el motivo en una frase: si no aparece, es una señal.</li>
+<li><b>🟢 Lista para decidir:</b> no queda nada pendiente. Copiás el pedido para estudiarla a fondo, anotás qué te haría venderla y ves cuánto pesa en lo tuyo. Después elegís: comprar, esperar mejor precio o descartar.</li>
 <li><b>🧪 La querés comprar:</b> te lleva al Simulador con la inversión elegida.</li>
 <li><b>🎯 Esperás mejor precio:</b> la suma sola a En seguimiento y te lleva a poner tu objetivo o pedir el aviso por Telegram.</li>
 <li><b>💼 Ya la compraste:</b> pasa sola a este grupo cuando cargás la compra con su fecha.</li>
 <li><b>✕ Descartada:</b> queda en gris al final de las listas, con el motivo. Si cambiás de idea, la recuperás.</li>
 </ul>
+<p>En acciones hay una pregunta contra uno mismo: si la elegís por sus números o porque está de moda. Si ya la tenés, cambia: <b>Si no la tuvieras, ¿la comprarías hoy?</b> Los tests hechos antes del 27/12/2026 se pasaron solos, con esa pregunta en No sé.</p>
 <p><b>Cómo se decide:</b> la app muestra aparte lo que miden los números y lo que contestás vos, y la decisión queda para el final. Se descarta si contestás No en una pregunta clave o tres No en total. Son claves: entender el negocio y poder esperar (en acciones, si baja a la mitad; en obligaciones, hasta la fecha). Esa regla es nuestra. <b>Pasar el test no quiere decir comprar:</b> sirve para elegir cuáles vale la pena estudiar.</p>
-<h3>¿En qué se apoya, y qué tan firme es?</h3>
-<p>Un solo estudio no alcanza: puede tener errores o no repetirse. Por eso miramos <a href="https://doi.org/10.1080/0015198X.2019.1567194">revisiones de muchos trabajos</a> y también los que no pudieron repetir resultados.</p>
+<h3>¿En qué se apoya cada regla?</h3>
+<p>Un solo estudio no alcanza: puede tener errores o no repetirse. Por eso cada regla tiene su estudio, dónde se probó y si vale para esta lista, que es de empresas grandes de EE.UU.</p>
+<details open><summary><b>Acciones</b></summary>
 <ul>
-<li><b>🟢 Firme</b> (se repitió en varias regiones y con distintas formas de medir): que la empresa sea <b>rentable</b>, que la ganancia esté <b>respaldada por plata que entró</b>, que <b>no reparta la empresa en más acciones</b> y que <b>no crezca de golpe</b>. En las que deben, que la <b>deuda alta y el poco resto de corto plazo</b> aumentan el riesgo de no pagar.</li>
-<li><b>🟡 Discutido:</b> la <b>ventaja difícil de copiar</b>. Ayuda a entender el negocio, pero los estudios no coinciden en que alcance para ganarle al mercado. El <b>precio barato</b> tiene mucho respaldo histórico, pero puede fallar durante años.</li>
-<li><b>⚪ Criterio de especialistas, no prueba:</b> entender el negocio, su futuro y quién lo maneja (<a href="https://www.berkshirehathaway.com/letters/1977.html">Warren Buffett</a>), y en obligaciones la historia de pago, los dólares, el contrato y la garantía (lo que miran las calificadoras).</li>
-<li><b>✕ Lo que dejamos afuera:</b> el puntaje de <b>Piotroski</b>, muy usado. Un estudio lo confirmó fuera de EE.UU., pero la <a href="https://theinvestmentcapm.com/uploads/1/2/2/6/122679606/houxuezhang2019rfs.pdf">revisión más grande</a> no pudo repetirlo en EE.UU., donde están estas acciones.</li>
-</ul>
-<p>Hasta lo firme rinde menos después de conocerse: <a href="https://doi.org/10.1111/jofi.12365">un estudio de 97 señales</a> midió una baja promedio de 58%. Y habla de promedios de muchas empresas: no dice qué va a pasar con una. Los límites exactos, los colores y la combinación son nuestros y no están probados como sistema.</p>
+<li><b>Que rinda más que las de su grupo.</b> <a href="https://doi.org/10.1016/j.jfineco.2013.01.003">Novy-Marx, 2013</a>: EE.UU. y 19 países, sin bancos. Funciona también en empresas grandes y mejora al comparar dentro del sector. Él mide la ganancia bruta; acá usamos la rentabilidad, porque ese dato falta o viene mal en muchos balances. 🟢 De lo mejor respaldado.</li>
+<li><b>Que la ganancia esté respaldada por plata que entró.</b> <a href="https://doi.org/10.1080/0015198X.2019.1567194">Hsu, Kalesnik y Kose, 2019</a>: EE.UU., Europa, Japón y Asia-Pacífico. Otra revisión encontró que depende de cómo se mida. 🟡 Bueno, con dudas.</li>
+<li><b>Que no reparta la empresa en más acciones.</b> El mismo trabajo, mismas regiones. 🟢 De lo mejor respaldado.</li>
+<li><b>Que no crezca de golpe rindiendo poco.</b> <a href="https://doi.org/10.1016/j.jfineco.2014.10.010">Fama y French, 2015</a>: EE.UU. El problema está en las chicas que crecen mucho y ganan poco. Por eso a Nvidia ya no se le marca en rojo crecer. 🟢 De lo mejor respaldado, más en chicas que en grandes.</li>
+<li><b>Que el precio sea razonable.</b> <a href="https://doi.org/10.1007/s11142-018-9470-2">Asness, Frazzini y Pedersen, 2019</a>: 24 países. Buena y a precio razonable anduvo mejor que solo buena o solo barata. 🟡 Puede fallar durante años.</li>
+<li><b>No comprar por moda ni poner todo en una.</b> <a href="https://doi.org/10.1016/B978-0-44-459406-8.00022-6">Barber y Odean, 2013</a>: revisión sobre cómo invierte la gente. Pierde por comprar y vender mucho, vender lo que sube, quedarse con lo que baja y tener muy pocas. <a href="https://doi.org/10.1016/j.jfineco.2018.06.004">Bessembinder, 2018</a>: EE.UU., 1926 a 2016; cerca de 4 de cada 100 acciones explican toda la ganancia del mercado. 🟢 Muy repetido.</li>
+<li><b>Anotar el motivo cuando aceptás algo en rojo.</b> <a href="https://doi.org/10.1037/a0034156">Kuncel y otros, 2013</a>: aplicar siempre la misma regla acertó más que el ojo del experto. Es sobre elegir personas para trabajos y estudios, no sobre bolsa. 🟡</li>
+<li><b>Entender el negocio, su futuro, de qué depende y quién la maneja.</b> ⚪ Criterio de <a href="https://www.berkshirehathaway.com/letters/1977.html">Warren Buffett</a> y de las calificadoras. No es un estudio.</li>
+</ul></details>
+<details><summary><b>Obligaciones</b></summary>
+<ul>
+<li><b>Deuda, resto de corto plazo y ganancias guardadas.</b> González-Aguado y Moral-Benito, Banco de España, 2012: empresas de EE.UU., teniendo en cuenta el sector. 🟡 Sirve de guía; no se probó en Argentina.</li>
+<li><b>Si ya falló antes, cuánto debe y cuánta caja tiene.</b> Asis, Chari y Haas, 2019: empresas con acciones en la bolsa de 25 países emergentes, Argentina incluida. También encontró que hay más fallas cuando sube la tasa de EE.UU. o hay miedo en el mundo. 🟡 Es el más cercano a lo nuestro.</li>
+<li><b>Dólares, contrato y garantía.</b> ⚪ Criterio de las calificadoras (metodología de UNTREF e informe de FIX sobre Arcor). Ojo: a la calificadora le paga la empresa.</li>
+</ul></details>
+<details><summary><b>Lo que cambia según el sector</b></summary>
+<ul>
+<li>La rentabilidad se compara en grupos: chips, software e internet, equipos de tecnología, aviación y defensa, salud, consumo de todos los días, consumo no esencial, materiales, industria y transporte, energía, y pagos. Telefonía tiene 3 empresas y se compara con toda la lista.</li>
+<li><b>Bancos, seguros, inmobiliarias y eléctricas</b> no se miden con esto.</li>
+<li><b>Chips, software y laboratorios</b> gastan mucho en investigación, y eso achica la ganancia del balance.</li>
+<li><b>Petróleo y materiales</b> dependen del precio de la materia prima: un año bueno no alcanza.</li>
+</ul></details>
+<details><summary><b>Lo que dejamos afuera, y los límites</b></summary>
+<ul>
+<li><b>Puntaje de Piotroski:</b> anduvo fuera de EE.UU., pero la <a href="https://doi.org/10.1093/rfs/hhy131">revisión de 452 señales</a> (Hou, Xue y Zhang, 2020) no pudo repetirlo en EE.UU.</li>
+<li><b>Precio objetivo de los analistas:</b> suelen ser demasiado optimistas, sobre todo con las empresas flojas.</li>
+<li><b>Los estudios se pelean entre sí.</b> Hou, Xue y Zhang dicen que falla el 65% de las señales; <a href="https://doi.org/10.1561/104.00000112">Chen y Zimmermann, 2022</a> y <a href="https://doi.org/10.1111/jofi.13249">Jensen, Kelly y Pedersen, 2023</a> dicen que la mayoría se repite. Usamos lo que aguanta en los dos lados siempre que se puede.</li>
+<li><b>Rinden menos después de publicarse:</b> 58% menos en promedio, según <a href="https://doi.org/10.1111/jofi.12365">McLean y Pontiff, 2016</a>. Y el costo de comprar y vender se lleva buena parte del resto.</li>
+<li><b>Algunos autores tienen interés:</b> Asness, Pedersen y Kelly trabajan con el fondo AQR; Fama y French, con Dimensional; Morningstar vende su propia calificación.</li>
+<li>Son promedios de muchas empresas: no dicen qué va a pasar con una. Los límites, los colores y el Puntaje son nuestros y <b>no están probados como sistema</b>. Sirven más para descartar lo flojo que para encontrar ganadoras.</li>
+</ul></details>
+<details><summary><b>Qué se leyó, y qué falta</b></summary>
+<ul>
+<li><b>Texto completo:</b> los nombrados arriba, además de Walkshäusl (2020), Haggard (2024), Penman y Zhu (2011), Anderson y otros (2024), el fondo de Noruega (2015) y una <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11564005/">revisión de 250 trabajos sobre empresas que no pagan</a> (2024). De algunos se leyó la versión previa a la revista, y no todas las tablas de números.</li>
+<li><b>Solo resumen:</b> Bessembinder (2018).</li>
+<li><b>Para leer después:</b> <a href="https://doi.org/10.1016/j.jfineco.2016.03.002">Ball y otros, 2016</a>, sobre rentabilidad medida con plata que entró; Harvey, Liu y Zhu (2016), sobre cuántos hallazgos son casualidad; Richardson, Tuna y Wysocki (2010), la revisión sobre balances.</li>
+<li><b>Libros para empezar:</b> Pensar rápido, pensar despacio (Kahneman) y El inversor inteligente (Graham).</li>
+</ul></details>
 <p><b>En el Resumen</b>, un renglón con 🧭 te recuerda qué te quedó por decidir, comprar o resolver. Tocalo y vas directo a Mis candidatas.</p>
 <p>Tus respuestas se guardan solo en tu dispositivo y viajan en tu link personal.</p>
 <h3>Qué quieren decir los colores</h3>
@@ -178,7 +213,8 @@ b{font-weight:650}
 <li><b>A fondo:</b> ¿la estudiamos y convence?</li>
 </ol>
 <p>En la ficha, <b>Más enlaces</b> suma el CEDEAR en pesos, las cuentas y el balance oficial (en inglés).</p>
-<p><b>Calidad de la ganancia</b> (columna Calidad, y en la ficha): tres señales de los balances oficiales de EE.UU. Si entró tanta plata como la que declaró ganar, si no repartió la empresa en más acciones y si no creció más que 8 de cada 10 de la lista. Una en contra es algo para averiguar, no un defecto seguro.</p>
+<p><b>Calidad</b> (columna y ficha): cuatro señales. Si rinde más que las de su grupo, si la ganancia está respaldada por plata que entró, si no repartió la empresa en más acciones y si no creció de golpe rindiendo poco. Una en contra queda en amarillo; dos o más, en rojo. En la ficha, cada una dice de qué estudio sale.</p>
+<p><b>Puntaje</b> (escalón Negocio): de 0 a 100, mitad calidad y mitad precio, comparada con las otras de la lista. Sirve para saber por cuál empezar a mirar. Un puntaje alto puede ser una empresa barata por un buen motivo: para eso está el test.</p>
 <h3>Obligaciones: los cinco escalones</h3>
 <p>Una obligación negociable es un préstamo que le hacés a una empresa: te paga intereses y te devuelve la plata en una fecha. Están las que IOL muestra en dólares.</p>
 <ol>
