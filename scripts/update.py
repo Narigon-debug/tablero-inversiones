@@ -79,6 +79,31 @@ def safe(fn, errors, label):
         return None
 
 
+def sano(v):
+    """Un precio de verdad: número, mayor que cero y posible."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 1e12
+
+
+def varia(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) < 1e5 else None
+
+
+def limpio(x):
+    """Lo que se publica tiene que poder leerlo el navegador: infinito o "no es un número" romperían el archivo entero."""
+    if isinstance(x, dict):
+        return {k: limpio(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [limpio(v) for v in x]
+    return None if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))) else x
+
+
+def filas(d):
+    """De una respuesta deja solo los renglones bien formados: uno roto no puede frenar a los demás."""
+    if not isinstance(d, list):
+        raise ValueError("la respuesta vino con otra forma")
+    return [x for x in d if isinstance(x, dict)]
+
+
 def load(path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -92,11 +117,13 @@ USA = {}  # precio de las acciones en Wall Street de esta corrida (para los avis
 def dolar_roto(v):
     """Con poco movimiento (feriados) la fuente a veces trae puntas disparatadas: compra 1.597 y venta 1.929."""
     c, x = (v or {}).get("compra"), (v or {}).get("venta")
-    return not x or bool(c and (x / c > 1.06 or x < c * 0.98))
+    if not sano(x) or (c is not None and not sano(c)):
+        return True
+    return bool(c and (x / c > 1.06 or x < c * 0.98))
 
 
 def ultimo_dolar_sano(casa):
-    for r in reversed(get_json(f"https://api.argentinadatos.com/v1/cotizaciones/dolares/{casa}")):
+    for r in reversed(filas(get_json(f"https://api.argentinadatos.com/v1/cotizaciones/dolares/{casa}"))):
         if not dolar_roto(r):
             return {"compra": r.get("compra"), "venta": r["venta"], "fecha": r["fecha"] + "T20:00:00.000Z", "viejo": True}
 
@@ -104,12 +131,12 @@ def ultimo_dolar_sano(casa):
 def prices(prev, errors):
     p = {"fx": {}, "assets": {}}
 
-    dol = safe(lambda: get_json("https://dolarapi.com/v1/dolares"), errors, "dolarapi")
+    dol = safe(lambda: filas(get_json("https://dolarapi.com/v1/dolares")), errors, "dolarapi")
     if dol:
         names = {"oficial": "oficial", "blue": "blue", "bolsa": "mep", "contadoconliqui": "ccl", "cripto": "cripto", "tarjeta": "tarjeta"}
         for x in dol:
-            k = names.get(x.get("casa"))
-            if k:
+            k = names.get(str(x.get("casa")))
+            if k and sano(x.get("venta")):
                 p["fx"][k] = {"compra": x.get("compra"), "venta": x.get("venta"), "fecha": x.get("fechaActualizacion")}
         for k, casa in (("mep", "bolsa"), ("ccl", "contadoconliqui")):
             if k in p["fx"] and dolar_roto(p["fx"][k]):
@@ -118,30 +145,35 @@ def prices(prev, errors):
                 if v:
                     p["fx"][k] = v  # "viejo": se muestra, pero no dispara avisos ni entra al historial
 
-    ced = safe(lambda: get_json("https://data912.com/live/arg_cedears"), errors, "data912 cedears")
+    ced = safe(lambda: filas(get_json("https://data912.com/live/arg_cedears")), errors, "data912 cedears")
     if ced:
         for sym in ("GOOGL", "NVDA"):
             row = next((x for x in ced if x.get("symbol") == sym), None)
-            if row and row.get("c"):
-                p["assets"][sym] = {"precio": row["c"], "moneda": "ARS", "var_dia": row.get("pct_change"),
+            if row and sano(row.get("c")):
+                p["assets"][sym] = {"precio": row["c"], "moneda": "ARS", "var_dia": varia(row.get("pct_change")),
                                     "compra": row.get("px_bid"), "venta": row.get("px_ask"), "fuente": "data912 (BYMA, puede tener demora)"}
 
-    usa = safe(lambda: get_json("https://data912.com/live/usa_stocks"), errors, "data912 usa")
+    usa = safe(lambda: filas(get_json("https://data912.com/live/usa_stocks")), errors, "data912 usa")
     if usa:
-        USA.update({x["symbol"]: x["c"] for x in usa if x.get("symbol") and x.get("c")})
+        USA.update({x["symbol"]: x["c"] for x in usa if isinstance(x.get("symbol"), str) and sano(x.get("c"))})
         for sym in ("GOOGL", "NVDA"):
             row = next((x for x in usa if x.get("symbol") == sym), None)
-            if row and row.get("c"):
-                p["assets"][sym + "_US"] = {"precio": row["c"], "moneda": "USD", "var_dia": row.get("pct_change"), "fuente": "data912 (Nasdaq)"}
+            if row and sano(row.get("c")):
+                p["assets"][sym + "_US"] = {"precio": row["c"], "moneda": "USD", "var_dia": varia(row.get("pct_change")), "fuente": "data912 (Nasdaq)"}
 
     def bitget(sym):
         d = get_json(f"https://api.bitget.com/api/v2/spot/market/tickers?symbol={sym}")["data"][0]
-        return {"precio": float(d["lastPr"]), "moneda": "USD", "var_dia": round(float(d.get("change24h") or 0) * 100, 2), "fuente": "Bitget"}
+        px = float(d["lastPr"])
+        if not sano(px):
+            raise ValueError("sin precio")
+        return {"precio": px, "moneda": "USD", "var_dia": varia(round(float(d.get("change24h") or 0) * 100, 2)), "fuente": "Bitget"}
 
     btc = safe(lambda: bitget("BTCUSDT"), errors, "bitget BTC")
     if not btc:
         def cg():
             d = get_json("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true")["bitcoin"]
+            if not sano(d["usd"]):
+                raise ValueError("sin precio")
             return {"precio": d["usd"], "moneda": "USD", "var_dia": round(d.get("usd_24h_change") or 0, 2), "fuente": "CoinGecko"}
         btc = safe(cg, errors, "coingecko BTC")
     if btc:
@@ -204,37 +236,42 @@ def catalog(prev, errors):
     panels = {"cedear": "arg_cedears", "accion": "arg_stocks", "bono": "arg_bonds", "letra": "arg_notes", "on": "arg_corp"}
 
     def panel(tipo):
-        rows = get_json(f"https://data912.com/live/{panels[tipo]}")
-        syms = {r["symbol"]: r.get("c") or 0 for r in rows}
+        rows = [r for r in filas(get_json(f"https://data912.com/live/{panels[tipo]}")) if isinstance(r.get("symbol"), str) and r["symbol"] and sano(r.get("c"))]
+        syms = {r["symbol"]: r["c"] for r in rows}
         res = {}
         for r in rows:
-            s, c = r.get("symbol"), r.get("c")
-            if not s or not c:
-                continue
+            s, c = r["symbol"], r["c"]
             # En CEDEARs y acciones, las versiones en dólares (terminan en D o C) se omiten.
             # Se mira también el precio: BBD (Bradesco, en pesos) no es la versión en dólares de BB (BlackBerry).
             if tipo in ("cedear", "accion") and s[-1] in "DC" and s[:-1] in syms and c < syms[s[:-1]] / 50:
                 continue
-            res[s] = [c, r.get("pct_change")]
+            res[s] = [c, varia(r.get("pct_change"))]
         return res
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {t: ex.submit(safe, lambda t=t: panel(t), errors, f"lista {t}") for t in panels}
 
-        fc = ex.submit(safe, lambda: get_json("https://api.bitget.com/api/v2/spot/market/tickers")["data"], errors, "lista cripto")
+        fc = ex.submit(safe, lambda: filas(get_json("https://api.bitget.com/api/v2/spot/market/tickers")["data"]), errors, "lista cripto")
         for t, f in futs.items():
             out[t] = f.result() or (prev.get("lista") or {}).get(t) or {}
         rows = fc.result()
 
+    def usdt(r):
+        try:
+            float(r.get("usdtVolume") or 0), float(r.get("change24h") or 0)
+            return r["symbol"].endswith("USDT") and sano(float(r["lastPr"]))
+        except Exception:
+            return False
+
+    rows = [r for r in rows or [] if usdt(r)]
     if rows:
-        rows = [r for r in rows if r["symbol"].endswith("USDT") and float(r.get("lastPr") or 0) > 0]
         rows.sort(key=lambda r: -float(r.get("usdtVolume") or 0))
         # Los tokens de acciones (rNVDA, rSPY...) van aparte: Bitget les infla el volumen.
         es_tok = lambda r: r["symbol"].startswith("R") and r.get("openUtc") == "0"
         tok = [r for r in rows if es_tok(r)]
         coins = [r for r in rows if not es_tok(r)]
         pick = coins[:150] + tok[:80]
-        out["cripto"] = {r["symbol"][:-4]: [float(r["lastPr"]), round(float(r.get("change24h") or 0) * 100, 2)] for r in pick}
+        out["cripto"] = {r["symbol"][:-4]: [float(r["lastPr"]), varia(round(float(r.get("change24h") or 0) * 100, 2))] for r in pick}
     else:
         out["cripto"] = (prev.get("lista") or {}).get("cripto") or {}
     return out
@@ -745,7 +782,7 @@ def history(p, errors):
             v = value_of(p, key)
             if v and key in h["series"]:
                 h["series"][key][today] = v
-        HIST.write_text(json.dumps(h, separators=(",", ":")), encoding="utf-8")
+        HIST.write_text(json.dumps(limpio(h), separators=(",", ":")), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- Agenda
@@ -1370,7 +1407,7 @@ def precio_aviso(clave, p, lista, cot):
             return USA.get("SPY") or safe(lambda: float(get_json("https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSPYUSDT")["data"][0]["lastPr"]), [], "")
         if clave == "BTC":  # ojo: en Wall Street hay un papel con la sigla BTC que no es Bitcoin
             return value_of(p, "BTC")
-        return USA.get(clave)
+        return USA.get(clave) or value_of(p, clave + "_US")  # si Wall Street no contesta, el último precio conocido
     t, x = clave.split(":", 1)
     fila = lambda panel: ((lista.get(panel) or {}).get(x) or [None])[0]
     if t == "cedear":
@@ -1444,7 +1481,7 @@ def avisos_de_precio(p, lista, cot, state, errors):
         o = avisos.entender(txt[:200], lambda k: precio(k) is not None or (k.startswith("cedear:") and precio("ced:" + k[7:]) is not None))
         if o[0] == "nuevo":
             _, k, v, sentido = o
-            if precio(k) is None and k.startswith("cedear:"):
+            if precio(k) is None and k.startswith("cedear:") and USA:  # con la fuente caída no se cambia la acción por el CEDEAR: se pide de nuevo
                 k = "ced:" + k[7:]  # no hay precio de la acción en EE.UU.: vale el CEDEAR en dólares
             hoy = precio(k)
             if hoy is None:
@@ -1651,8 +1688,8 @@ def main():
         "umbral_aviso": ALERT_PCT,
         "errores": errors,
     }
-    DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    DATA.write_text(json.dumps(limpio(data), ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
+    STATE.write_text(json.dumps(limpio(state), ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
     print(f"OK {now} · activos {len(p['assets'])} · dólares {len(p['fx'])} · noticias {len(n)} · telegram {sent} · errores {len(errors)}")
     for e in errors:
         print("  -", e)

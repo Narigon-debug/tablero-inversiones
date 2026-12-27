@@ -27,7 +27,7 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .marca .t{display:flex;flex-direction:column;line-height:1.15}.marca .t small{font-size:11.5px;color:var(--fa);font-weight:500}
 .mu{color:var(--mu)}.fa{color:var(--fa)}.sm{font-size:13px}.xs{font-size:12px}.up{color:var(--ok)}.dn{color:var(--ko)}.wa{color:var(--wa)}
 .num{font-variant-numeric:tabular-nums}
-.big{font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.big{overflow-wrap:anywhere;font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
 .top{display:flex;align-items:center;gap:10px;margin:2px 2px 12px}
@@ -62,6 +62,10 @@ body.oculto #detTen input.in,body.oculto #detTen td input{filter:blur(6px)}
 .nav a.on{background:#232b36;color:var(--tx)}
 section[id],details[id]{scroll-margin-top:10px}
 @media(max-width:400px){.nav a{min-width:0;padding:5px 6px;font-size:10px}}
+@media(max-width:359px){.nav{gap:0;padding:4px}.nav a{padding:5px 3px;font-size:9px}}
+@media(max-width:400px){.marca{gap:6px}.solo{padding:5px 7px!important}}
+@media(max-width:374px){.marca svg{display:none}}
+@media(max-width:339px){.marca h1{font-size:14px!important}.top{gap:4px!important}.top .seg button{padding:5px 6px}}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 /* Resumen para invertir */
 .stats.claves{grid-template-columns:1fr}
@@ -167,6 +171,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
 .chips button{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .chips button:hover{border-color:var(--ac)}
 .result{background:var(--card2);border-radius:14px;padding:16px;margin-top:4px}
+.bars .b>*{overflow-wrap:anywhere;min-width:0}
 .bars .b{display:grid;grid-template-columns:130px 1fr 104px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
 .track{position:relative;height:12px;background:#1f2630;border-radius:6px}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
@@ -532,7 +537,8 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 "use strict";
 const $=id=>document.getElementById(id);
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Si el teléfono se queda sin lugar, primero se borran las copias de precios (se vuelven a bajar solas); lo tuyo nunca se pierde en silencio
+const SV=(k,v)=>{const t=JSON.stringify(v);try{localStorage.setItem(k,t)}catch(e){try{Object.keys(localStorage).filter(x=>/^h\d:|^mepH/.test(x)).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,t)}catch(e2){if(k==='cartera5'&&!SV.av){SV.av=1;alert('No pude guardar el último cambio: el navegador no tiene lugar o está en modo privado. Copiá tu link desde Mis inversiones para no perderlo.')}}}};
 const fin=n=>typeof n==='number'&&isFinite(n);
 const nf=(n,d=0)=>fin(n)?n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const nfx=n=>fin(n)?n.toLocaleString('es-AR',{maximumFractionDigits:Math.abs(n)<1?8:Math.abs(n)<100?4:2}):'—';
@@ -542,7 +548,7 @@ const clsM=n=>Math.abs(n)<0.5?'mu':cls(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoyISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 function parseNum(s){s=String(s??'').trim().replace(/\s|\$|US/g,'');if(!s)return NaN;
- if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)}
+ if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(/^\d{1,3}(,\d{3}){2,}$/.test(s))s=s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)} // 0.001 es un decimal, no mil
 
 /* ================= Categorías ================= */
 const CATS=[
@@ -618,14 +624,18 @@ function validar(s){
 }
 (function cargarST(){
  const m=location.hash.match(/[#&]d=([^&]+)/);
- if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5');
+ if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5'),hay=s=>s.ops.length>0||s.cash.some(c=>c.q>0)||Object.keys(s.tests).length>0,lo=s=>JSON.stringify([s.ops.map(({id,...x})=>x),s.cash.map(c=>[c.n,c.cur,c.q]),s.tests,s.plan.map(({id,...x})=>x),s.metas,s.sigo]);
+   // un link vacío no pisa nada; si acá ya hay algo distinto, pregunta y guarda una copia de lo que había
+   if(!hay(nu))throw 0;const va=prev&&prev.v?validar(prev):null;
+   if(va&&hay(va)&&lo(va)!==lo(nu)){const c=s=>`${s.ops.length} ${s.ops.length===1?'compra o venta':'compras y ventas'} y ${Object.keys(s.tests).length} de Análisis`;if(!confirm(`Este link trae ${c(nu)}.\nEn este dispositivo ya hay ${c(va)}.\n\n¿Reemplazo lo de este dispositivo por lo del link?`))throw 0;SV('cartera5ant',prev)}
    if(prev&&prev.v){const vh=validar(prev).hist; // no perder historial: junta el del link con el que ya había en este dispositivo
     const F={};[...vh.fotos,...nu.hist.fotos].forEach(x=>{if(!F[x.m]||x.f>=F[x.m].f)F[x.m]=x});nu.hist.fotos=Object.values(F).sort((a,b)=>a.m.localeCompare(b.m));
     const vis=new Set(),M=[];[...vh.mov,...nu.hist.mov].forEach(x=>{const k=JSON.stringify(x);if(!vis.has(k)){vis.add(k);M.push(x)}});nu.hist.mov=M.sort((a,b)=>a.f.localeCompare(b.f))}
    SV('cartera5',nu)}catch(e){}
   history.replaceState(null,'',location.pathname+location.search)}
  ST=LS('cartera5');
- if(!ST){const old=LS('hold2');ST=old?desdeViejo(old):nuevoST();SV('cartera5',ST)}
+ if(!ST){const roto=localStorage.getItem('cartera5');if(roto&&roto.length>4)SV('cartera5mal',roto); // si algún día no se puede leer, no se borra
+  const old=LS('hold2');ST=old?desdeViejo(old):nuevoST();SV('cartera5',ST)}
  ST=validar(ST);
 })();
 window.addEventListener('hashchange',()=>{if(/[#&]d=/.test(location.hash))location.reload()});
@@ -648,7 +658,7 @@ function precioDe(k){
  if(PX[k]&&fin(PX[k].precio))return PX[k];
  const m=meta(k),L=D&&D.lista&&D.lista[m.tipo];
  if(L&&L[m.sym])return{precio:L[m.sym][0],var:L[m.sym][1]};
- const a=BASE[k]&&D&&D.assets[BASE[k]];if(a&&fin(a.precio))return{precio:a.precio,var:a.var_dia};
+ const a=BASE[k]&&D&&D.assets&&D.assets[BASE[k]];if(a&&fin(a.precio))return{precio:a.precio,var:a.var_dia};
  return null;
 }
 function mepAt(f){ // último MEP conocido hasta esa fecha
@@ -668,8 +678,7 @@ async function cargarMEPH(){
 /* ================= Posiciones (salen de las operaciones) ================= */
 function posiciones(){
  const P={};
- const ops=[...ST.ops].sort((a,b)=>(a.fecha||'0')<(b.fecha||'0')?-1:(a.fecha||'0')>(b.fecha||'0')?1:0);
- for(const o of ops){
+ for(const o of porFecha(ST.ops)){
   const m=meta(o.k);const p=P[o.k]||(P[o.k]={k:o.k,m,q:0,costoCur:0,costoUsd:0,realUsd:0,sinFecha:false,sinPrecio:false});
   const fx=m.cur==='USD'?1:mepAt(o.fecha);
   if(o.tipo==='compra'){
@@ -792,7 +801,7 @@ function lineChart(svg,{xs,lines,band,fmtX,fmtY,tipEl,tipFmt,h=230,zero=false}){
  let all=[];lines.forEach(l=>all.push(...l.v.filter(fin)));if(band){all.push(...band[0].filter(fin),...band[1].filter(fin))}
  if(!all.length){svg.innerHTML='';return}
  let mn=Math.min(...all),mx=Math.max(...all);if(zero)mn=Math.min(0,mn);
- if(mx-mn<1e-9){mx+=1;mn-=1}const pad=(mx-mn)*.06;mx+=pad;if(!zero||mn<0)mn-=pad;if(zero&&mn>0)mn=0;
+ const eps=Math.max(1e-9,Math.abs(mx)*1e-9);if(mx-mn<eps){const e=Math.max(1,Math.abs(mx)*.01);mx+=e;mn-=e}const pad=(mx-mn)*.06;mx+=pad;if(!zero||mn<0)mn-=pad;if(zero&&mn>0)mn=0;
  const raw=(mx-mn)/4,p10=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(m=>m*p10).find(s=>s>=raw);
  mn=Math.floor(mn/step)*step;mx=Math.ceil(mx/step)*step;const ticks=[];for(let v=mn;v<=mx+step/2;v+=step)ticks.push(v);
  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(h-T-B)*(1-(v-mn)/(mx-mn));
@@ -866,15 +875,15 @@ function pintarDet(){
  `<details class="aprende xs"><summary>Cómo se calcula</summary><p>${esc(exp)}</p></details>`;
 }
 function pintarResumen(P,it){pintarClaves(P,it);
- const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez;
- $('total').textContent=money(t);
- $('totalOtra').textContent=OCULTO?'Montos ocultos · tocá 👁 para verlos':M?(MON==='ARS'?`US$ ${nf(t)} al dólar MEP de $ ${nf(M)}`:`$ ${nf(t*M)} al dólar MEP de $ ${nf(M)}`):'';
+ const t=total(it),M=mep(),g=porCat(it),inv=t-g.liquidez,ten=Object.values(P).filter(p=>p.q>0),sinPx=ten.filter(p=>!p.px),nada=(ten.length>0&&sinPx.length===ten.length)||(!M&&it.some(x=>(x.caja||x.pos.m).cur==='ARS'));
+ $('total').textContent=nada?'—':money(t); // sin precios no se muestra un cero que asusta
+ $('totalOtra').textContent=nada?(D?'Faltan precios para calcularlo.':'Esperando los precios…'):sinPx.length?`Sin sumar ${sinPx.map(p=>p.m.n).join(', ')}: hoy no hay precio.`:OCULTO?'Montos ocultos · tocá 👁 para verlos':M?(MON==='ARS'?`US$ ${nf(t)} al dólar MEP de $ ${nf(M)}`:`$ ${nf(t*M)} al dólar MEP de $ ${nf(M)}`):'';
  $('invSplit').innerHTML=t?`<i style="width:${inv/t*100}%;background:var(--ac)"></i><i style="width:${g.liquidez/t*100}%;background:${CAT.liquidez.c}"></i>`:'';
  $('invTxt').innerHTML=t?`<span style="color:var(--ac)">■</span> Invertido <b>${money(inv)}</b> <span class="mu">(${nf(inv/t*100)}%)</span> &nbsp; <span style="color:${CAT.liquidez.c}">■</span> Disponible sin invertir <b>${money(g.liquidez)}</b> <span class="mu">(${nf(g.liquidez/t*100)}%)</span>`:'';
  let ayer=0,hoyV=0,con=false;it.forEach(x=>{if(!x.pos)return;hoyV+=x.usd;if(fin(x.var)){ayer+=x.usd/(1+x.var/100);con=true}else ayer+=x.usd});
  const vh=hoyV-ayer;$('stHoy').innerHTML=con&&hoyV?`<span class="${clsM(vh)}">${moneyS(vh)}</span> <span class="sm ${clsM(vh)}">${pct(ayer?vh/ayer*100:0,2)}</span>`:'—';
  const m30=gananciaMes(),sinFe=ST.ops.some(o=>!o.fecha);$('stMesE').textContent='Cuánto ganaron o perdieron tus inversiones en 30 días por el precio. Lo que compraste en ese tiempo cuenta desde lo que pagaste. No cuenta el efectivo.'+(sinFe?' Hay compras sin fecha: las cuento como si ya las tuvieras hace 30 días.':'');$('stMes').innerHTML=m30&&m30.base?`<span class="${clsM(m30.g)}">${moneyS(m30.g)}</span> <span class="sm ${clsM(m30.g)}">${pct(m30.g/m30.base*100)}</span>`:'—';
- let c=0,v=0,sinP=[],sinF=false,real=0;Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q<=0)return;if(p.sinPrecio){sinP.push(p.m.n);return}c+=p.costoUsd;v+=p.valUsd;if(p.sinFecha&&p.m.cur==='ARS')sinF=true});
+ let c=0,v=0,sinP=[],sinF=false,real=0;Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q<=0)return;if(p.sinPrecio){sinP.push(p.m.n);return}if(!p.px)return;c+=p.costoUsd;v+=p.valUsd;if(p.sinFecha&&p.m.cur==='ARS')sinF=true});
  const gan=v-c+real;
  $('stGan').innerHTML=c?`<span class="${clsM(gan)}">${moneyS(gan)}</span> <span class="sm ${clsM(gan)}">${pct(gan/c*100)}</span>`:'—';
  $('stGanE').textContent=!c?'Cargá el precio de tus compras para verla':sinP.length?`Sin contar ${sinP.join(', ')} (falta lo que pagaste)`:sinF?'Hay compras en pesos sin fecha: para esas uso el dólar de hoy':'Lo que valen hoy menos lo que pagaste (comisiones incluidas, en dólares con el MEP del día de cada compra), más lo que ganaste o perdiste en ventas. No cuenta el efectivo.';
@@ -896,7 +905,10 @@ function pintarResumen(P,it){pintarClaves(P,it);
 let VISTA=LS('vista5')||'cat';
 const VEXP={cat:'Cómo se reparte tu plata entre tipos de inversión, de menos a más riesgo.',emp:'Cuánto depende de cada empresa o activo. Nvidia en CEDEAR y en token cuentan juntos.',cta:'Dónde está guardada tu plata.'};
 const PAL=['#5aa9ff','#76b900','#f7a531','#c792ea','#2bb3a3','#ff8a65','#9aa6b6','#e57373','#4dd0e1','#aed581'];
-function pesosUsd(it){return it.filter(x=>x.caja?x.caja.cur==='ARS':x.pos.m.cur==='ARS'&&!x.pos.m.cedLike).reduce((s,x)=>s+x.usd,0)}
+// Una obligación o un bono que paga en dólares también se compra en pesos (YM42O): su precio en pesos sube con el dólar, así que no es plata en pesos.
+// Se nota en el precio: cada 100 vale decenas de miles, y uno en pesos vale cerca de 100. Los viejos bonos en pesos ajustados por inflación son la excepción.
+const pagaUsd=k=>{if(!/^(on|bono|letra):/.test(k)||/:(CUAP|DICP|DIP0|PARP|PAP0|CARP)$/.test(k))return false;const m=meta(k),p=precioDe(k),M=mep();return m.cur==='ARS'&&!!p&&!!M&&p.precio>=20*M};
+function pesosUsd(it){return it.filter(x=>x.caja?x.caja.cur==='ARS':x.pos.m.cur==='ARS'&&!x.pos.m.cedLike&&!pagaUsd(x.id)).reduce((s,x)=>s+x.usd,0)}
 let ABIERTO=null;
 function abrirGrupo(id){const k=VISTA+':'+id;ABIERTO=ABIERTO===k?null:k;pintarReparto(itemsCache)}
 function torta(xs,tot){ // torta de lo que hay dentro de un grupo
@@ -1036,7 +1048,7 @@ function multItem(x){ // cuánto cambia el valor en dólares
  const d=1+S.dolar/100;
  if(x.caja)return x.caja.cur==='ARS'?1/d:1;
  const m=x.pos.m,s=1+pctI(x)/100;
- return m.cur==='USD'||m.cedLike?s:s/d;
+ return m.cur==='USD'||m.cedLike||pagaUsd(x.id)?s:s/d;
 }
 function sim1(){
  const it=itemsCache;
@@ -1297,22 +1309,28 @@ function pintarTabla(P){
   <td>${o.precio==null?`<input class="in" inputmode="decimal" placeholder="falta" data-op="${o.id}" aria-label="Precio">`:s+nf(o.precio,2)}</td><td>${o.com?s+nf(o.com,2):'—'}</td>
   <td><button class="x" title="Borrar" data-ox="${o.id}">✕</button></td></tr>`}).join(''):'<tr><td class="mu">Sin compras ni ventas.</td></tr>';
  const O=id=>ST.ops.find(o=>o.id===id);
- $('opsT').querySelectorAll('[data-of]').forEach(e=>e.onchange=()=>{const v=e.value;if(v&&v>hoyISO()){alert('La fecha no puede ser futura.');e.value=O(e.dataset.of).fecha;return}O(e.dataset.of).fecha=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';guardarST();pintarTodo()});
- $('opsT').querySelectorAll('[data-op]').forEach(e=>e.onchange=()=>{const v=parseNum(e.value);if(fin(v)&&v>0){O(e.dataset.op).precio=v;guardarST();pintarTodo()}});
+ $('opsT').querySelectorAll('[data-of]').forEach(e=>e.onchange=()=>{const v=e.value;if(v&&v>hoyISO()){alert('La fecha no puede ser futura.');e.value=O(e.dataset.of).fecha;return}const o=O(e.dataset.of),n=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';if(!sobra(ST.ops,o.k)&&sobra(ST.ops.map(x=>x===o?{...o,fecha:n}:x),o.k)){alert('Con esa fecha, la venta quedaría antes que la compra.');e.value=o.fecha;return}o.fecha=n;guardarST();pintarTodo()});
+ $('opsT').querySelectorAll('[data-op]').forEach(e=>e.onchange=()=>{const v=precioTxt(e.value,refP(O(e.dataset.op).k));if(fin(v)&&v>0){O(e.dataset.op).precio=v;guardarST();pintarTodo()}});
  $('opsT').querySelectorAll('[data-ox]').forEach(e=>e.onclick=()=>{const o=O(e.dataset.ox);if(!confirm(`¿Borrar esta ${o.tipo} de ${meta(o.k).n}?`))return;ST.ops=ST.ops.filter(x=>x.id!==o.id);guardarST();armarSerie();pintarTodo()});
 }
 function pintarHist(){const F=ST.hist.fotos;if(!$('histEst'))return;$('histEst').textContent=`Se guarda solo: una foto de tu plata por mes${F.length?` (${F.length} ${F.length===1?'foto':'fotos'}, desde ${F[0].m.split('-').reverse().join('/')})`:''}, tus compras y ventas, y cada cambio de efectivo. Baja un archivo para Google Sheets o Excel: guardalo en tu Drive como copia.`}
 function agregarCaja(){ST.cash.push({id:uid(),n:'Efectivo',cur:'USD',q:0});guardarST();pintarTodo();const a=document.querySelectorAll('[data-cq]');if(a.length)a[a.length-1].focus()}
+const refP=k=>{const p=k&&precioDe(k);return p?p.precio:0};
+// Ordena las compras y ventas por fecha. Sin fecha: la compra es vieja; la venta, la última
+const porFecha=l=>{const f=o=>o.fecha||(o.tipo==='venta'?'9':'0');return[...l].sort((a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:0)};
+// ¿Alguna venta es de más de lo que tenías en esa fecha?
+const sobra=(l,k)=>{let q=0;for(const o of porFecha(l.filter(o=>o.k===k))){q+=o.tipo==='compra'?o.q:-o.q;if(q<-1e-9)return true}return false};
 function guardarOp(){
- const k=claveDesdeTexto($('fAct').value),tipo=$('fTipo').value,fecha=$('fFecha').value,q=parseNum($('fQ').value),pr=parseNum($('fP').value),com=parseNum($('fCom').value);
+ const k=claveDesdeTexto($('fAct').value),tipo=$('fTipo').value,fecha=$('fFecha').value,q=parseNum($('fQ').value),pr=precioTxt($('fP').value,refP(k)),com=parseNum($('fCom').value);
  const err=t=>{$('fEst').innerHTML=`<span class="dn">${t}</span>`};
  if(!k)return err('No encontré ese activo. Escribí el símbolo (por ejemplo GOOGL, AL30, BTC) y elegilo de la lista.');
  if(!fin(q)||q<=0)return err('Poné una cantidad mayor a cero.');
  if(!fin(pr)||pr<=0)return err('Poné el precio por unidad.');
  if(fecha&&fecha>hoyISO())return err('La fecha no puede ser futura.');
- if(tipo==='venta'){const p=posiciones()[k];if(!p||p.q+1e-9<q)return err(`No tenés tanta cantidad para vender (tenés ${nfx(p?p.q:0)}).`)}
+ if(tipo==='venta'){const p=posiciones()[k];if(!p||p.q+1e-9<q)return err(`No tenés tanta cantidad para vender (tenés ${nfx(p?p.q:0)}).`);
+  if(sobra([...ST.ops,{k,tipo,fecha:fecha||'',q}],k))return err('En esa fecha todavía no tenías tanto para vender. Revisá la fecha.')}
  ST.ops.push({id:uid(),k,tipo,fecha:fecha||'',q,precio:pr,com:fin(com)&&com>0?com:0});guardarST();
- $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(nomK(k))}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
+ $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(nomK(k))}, por ${meta(k).cur==='USD'?'US$':'$'} ${nf(q*pr/meta(k).div,0)}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
  if(PLANC&&PLANC.k===k&&tipo==='compra'&&ST.plan.some(p=>p.id===PLANC.id)){ST.plan=ST.plan.filter(p=>p.id!==PLANC.id);guardarST();$('fEst').innerHTML+=' La saqué de tus compras planeadas.'}PLANC=null;$('fQ').placeholder='Ej: 10';
  if(tipo==='compra'&&k.startsWith('on:')&&(fichaK(k)||{}).f)$('fEst').innerHTML+=` En la Agenda te muestro cuándo te devuelven la plata: ${fichaK(k).f.split('-').reverse().map(Number).join('/')}.`;
  ['fQ','fP','fCom'].forEach(i=>$(i).value='');cargarHistNecesarios();pintarTodo();
@@ -1494,7 +1512,8 @@ function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
 // Cuánto pesa una inversión en lo invertido, y cuál es la que más pesa (sin contar la plata sin invertir)
-function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return{p:e?m[empDe(e.id)]:0,n:M[0],m:M[1]}}
+function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];const pl=(ST.plan||[]).filter(x=>x.usd>0),mio=pl.filter(x=>es(x.k)).reduce((s,x)=>s+x.usd,0),p=e?m[empDe(e.id)]:0;
+ return{p,n:M[0],m:M[1],f:mio?(p*t/100+mio)/(t+pl.reduce((s,x)=>s+x.usd,0))*100:0}} // f: cuánto pesaría con las compras planeadas
 // Diario de decisiones: al decidir se guarda la fecha, el precio en dólares y el del S&P 500 de ese día
 const usdDe=k=>{const p=k&&precioDe(k),M=mep();return p&&p.precio>0?(meta(k).cur==='USD'?p.precio:M?p.precio/M:null):null};
 function decision(k){const t=ST.tests[k],d=t&&t.d;if(!d)return null;const hoy=usdDe(t.k),sp=k.startsWith('emp:')&&d.sp?usdDe('cedear:SPY'):null,dias=Math.floor((new Date(hoyISO())-new Date(d.f))/864e5),v=hoy?(hoy/d.px-1)*100:null,ya=m=>d.rv.some(x=>x.m===m);
@@ -1521,14 +1540,14 @@ function ratioCed(a){const r=pxReal(a),c=CEDP&&CEDP[a.ced],M=mep();return r&&!r.
 function selPx(s){PXSEL=PXSEL===s?null:s;pintarPx()}
 // Aviso por Telegram: la app no puede mandar nada sola (la clave del bot es secreta). Abre el chat del bot con el mensaje listo.
 let AVTXT='';
-function pedirAviso(){const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL),r=a&&pxReal(a),v=parseNum($('avIn').value),e=$('avEst');if(!r)return;
+function pedirAviso(){const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL),r=a&&pxReal(a),v=r?precioTxt($('avIn').value,r.v):NaN,e=$('avEst');if(!r)return;
  if(!fin(v)||v<=0){e.textContent='Poné a qué precio querés que te avise.';return}
  const nom=a.n.replace(/&amp;/g,'&').replace(/ \(.*\)$/,''),cl=a.x?` (${r.ced?'ced:'+a.y:a.s})`:'';
  AVTXT=`Avisame cuando ${nom}${cl} ${v>=r.v?'suba':'baje'} a ${v.toLocaleString('es-AR',{maximumFractionDigits:10})}`;
  if(ST.bot)abrirBot();else{e.innerHTML='Una sola vez: ¿cuál es el usuario de tu bot? Lo ves al tocar su nombre en Telegram.<br><input class="in" id="botIn" placeholder="@mi_bot" autocomplete="off" autocapitalize="off" style="width:150px;margin-top:6px"> <button class="btn sm" onclick="guardarBot()">Seguir</button>';$('botIn').focus()}}
 function guardarBot(){const b=$('botIn').value.trim().replace(/^(https?:\/\/)?(t\.me\/)?@?/,'');if(!/^[A-Za-z0-9_]{4,32}$/.test(b)){$('botIn').focus();return}ST.bot=b;guardarST();abrirBot()}
 function abrirBot(){const u=`https://t.me/${ST.bot}?text=${encodeURIComponent(AVTXT)}`;$('avEst').innerHTML=`Tocá enviar en Telegram. Si no se abrió, <a href="${u}" target="_blank" rel="noopener" style="color:var(--ac)">abrilo acá</a>. <a href="#" style="color:var(--ac)" onclick="ST.bot='';guardarST();pedirAviso();return false">Cambiar bot</a>`;window.open(u,'_blank','noopener')}
-function guardarMeta(s){if(document.activeElement)document.activeElement.blur();const v=parseNum($('metaIn').value);if(fin(v)&&v>0)ST.metas[s]=v<1?v:Math.round(v*100)/100;else delete ST.metas[s];guardarST();pintarTodo()}
+function guardarMeta(s){if(document.activeElement)document.activeElement.blur();const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL),r=a&&pxReal(a),v=precioTxt($('metaIn').value,r?r.v:0);if(fin(v)&&v>0)ST.metas[s]=v<1?v:Math.round(v*100)/100;else delete ST.metas[s];guardarST();pintarTodo()}
 function pintarPx(){const el=$('pxPanel');
  if(PXSEL&&el.dataset.s===PXSEL&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // está escribiendo: no le borro lo que puso
  const avV=el.dataset.s===PXSEL&&$('avIn')?[$('avIn').value,$('avEst').innerHTML]:null;el.dataset.s=PXSEL||'';
@@ -1625,10 +1644,12 @@ function pintarEventos(){
 
 /* ================= Precios en vivo (desde la página) ================= */
 let vivoCorriendo=false;
+// Si una fuente no contesta en 15 segundos se sigue sin ella: antes podía frenar los precios de todas
+const conTope=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('no contesta')),15000))]);
 async function preciosVivos(){
  if(vivoCorriendo)return;vivoCorriendo=true;
  const tareas=[];let ok=0;
- const J=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const J=u=>conTope(fetch(u,{cache:'no-store'})).then(r=>{if(!r.ok)throw 0;return r.json()});
  tareas.push(J('https://dolarapi.com/v1/dolares').then(j=>{const nm={oficial:'oficial',blue:'blue',bolsa:'mep',contadoconliqui:'ccl',cripto:'cripto',tarjeta:'tarjeta'};j.forEach(x=>{const k=nm[x.casa];if(k&&fin(x.venta)&&x.venta>0&&!(/^(mep|ccl)$/.test(k)&&dolarRoto(x)))FX[k]={compra:x.compra,venta:x.venta}});ok++}).catch(()=>{}));
  const ks=[...new Set([...ST.ops.map(o=>o.k),...ST.sigo.filter(k=>!k.startsWith('cot:'))])],tipos=new Set(['cedear',...ks.map(k=>k.split(':')[0])]); // CEDEARs siempre: precios de referencia de arriba
  tareas.push(J('https://data912.com/live/usa_stocks').then(j=>{const by={};j.forEach(x=>{if(['NVDA','GOOGL','ANT','SPY'].includes(x.symbol)||ST.sigo.some(k=>k.startsWith('cedear:')&&usDe(k.slice(7))===x.symbol))by[x.symbol]=x});USP=by;ok++}).catch(()=>{}));
@@ -1641,7 +1662,7 @@ async function preciosVivos(){
 function pintarEstado(){
  const s=Math.round((Date.now()-LIVE_T)/1000);
  if(LIVE_T&&s<300){$('estado').innerHTML=`<span class="up">●</span> <span class="mu">Precios en vivo</span>`;return}
- if(D){const min=Math.round((Date.now()-new Date(D.actualizado))/60000);$('estado').innerHTML=min>60?`<span class="dn">Precios de hace ${min>120?Math.round(min/60)+' h':min+' min'}</span>`:`<span class="mu">Precios de hace ${min<1?'menos de 1':min} min</span>`}
+ if(D){const min=Math.round((Date.now()-new Date(D.actualizado))/60000);$('estado').innerHTML=min>60?`<span class="dn">Precios de hace ${min>2880?Math.round(min/1440)+' días':min>120?Math.round(min/60)+' h':min+' min'}</span>`:`<span class="mu">Precios de hace ${min<1?'menos de 1':min} min</span>`}
 }
 
 /* ================= Carga ================= */
@@ -1682,9 +1703,9 @@ async function cargarHistNecesarios(){
  const ks=[...new Set([...ST.ops.map(o=>o.k),'cedear:GOOGL','cedear:NVDA','cripto:BTC'])];
  await Promise.all(ks.map(cargarHist));armarSerie();pintarTodo();
 }
-async function getJ(u){const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('error '+r.status);return r.json()}
+async function getJ(u){const r=await conTope(fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}));if(!r.ok)throw new Error('error '+r.status);return r.json()}
 async function cargar(){
- try{D=await getJ('data.json');for(const [k,v] of Object.entries(D.fx||{}))if((!FX[k]||!LIVE_T)&&!(/^(mep|ccl)$/.test(k)&&dolarRoto(v)))FX[k]=v}catch(e){if(!D){$('estado').innerHTML='<span class="dn">No pude traer los precios. Revisá tu conexión.</span>';return}}
+ try{const d=await getJ('data.json');if(!d||!d.lista||!d.assets)throw 0;D=d;for(const [k,v] of Object.entries(D.fx||{}))if((!FX[k]||!LIVE_T)&&!(/^(mep|ccl)$/.test(k)&&dolarRoto(v)))FX[k]=v}catch(e){if(!D){$('estado').innerHTML='<span class="dn">No pude traer los precios. Revisá tu conexión.</span>';return}}
  if(!HI){try{HI=await getJ('history.json')}catch(e){}}
  llenarCatalogo();pintarTodo();
  await preciosVivos();pintarTodo();
