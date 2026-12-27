@@ -147,6 +147,7 @@ details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.ca
 .alert{background:#2a2116;border:1px solid #4a3a20;color:var(--wa);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:8px}
 .alert b{color:#ffe1b0}
 .prox{background:rgba(255,193,94,.09);border:1px solid rgba(255,193,94,.35);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.candi{display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:1px solid rgba(240,176,74,.35);border-radius:12px;padding:10px 12px;margin-bottom:12px;font:inherit;font-size:14px;color:var(--tx);text-align:left;cursor:pointer}.candi span{flex:1;color:var(--mu)}
 .prox .pt{font-size:12px;color:var(--wa);font-weight:700}
 .prox button{display:grid;grid-template-columns:auto 1fr auto;gap:1px 10px;align-items:baseline;width:100%;background:none;border:0;padding:6px 0 2px;font:inherit;font-size:14px;color:var(--tx);text-align:left;cursor:pointer}
 .prox .pc1{font-size:12.5px;color:var(--wa);font-weight:700;white-space:nowrap}.prox .pc3{grid-column:2/-1;font-size:12.5px;color:var(--mu)}.prox .pc4{color:var(--fa)}
@@ -267,6 +268,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 <!-- 1. RESUMEN -->
 <section class="card" id="secResumen">
   <div id="proximo"></div>
+  <div id="candi"></div>
   <div class="row"><span class="mu sm" id="lblTotal">Todo lo que tengo hoy</span><span class="sp"></span><span class="sm" id="estado">Cargando precios…</span></div>
   <div class="big" id="total" style="margin-top:6px">—</div>
   <div class="sm mu num" id="totalOtra"></div>
@@ -603,7 +605,7 @@ function validar(s){
  o.sigoN={};for(const k of o.sigo){const n=(s.sigoN||{})[k];if(typeof n==='string'&&n.trim())o.sigoN[k]=n.trim().slice(0,40)}
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
- o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&v.r.length===7&&v.r.every(x=>x===0||x===1||x===2))o.tests[k]={r:[...v.r],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f)}; // test de Análisis
+ o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2))o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:''}; // test de Análisis
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
  o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
@@ -1447,7 +1449,13 @@ function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(
 // Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
-function guardarTest(k,t){if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST()}
+function guardarTest(k,t){if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi()}
+// Lo que quedó por hacer en Mis candidatas (Análisis), a un toque desde el resumen
+function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['on:','#obligaciones','Obligaciones']].map(([p,h,n])=>{const c={V:0,A:0,comprar:0};
+ for(const [k,t] of Object.entries(ST.tests))if(k.startsWith(p)&&t.v in c&&!(t.v==='comprar'&&t.f&&t.k&&compreDesde(x=>p==='on:'?x.slice(0,7)===t.k.slice(0,7):x===t.k,t.f)))c[t.v]++;
+ const x=[c.V&&c.V+' para decidir',c.comprar&&c.comprar+' para comprar',c.A&&c.A+(c.A>1?' pendientes':' pendiente')].filter(Boolean).join(' · ');
+ return x?`<button class="candi" onclick="verCandi('${h}')"><b>🧭 ${n}</b><span>${x}</span>›</button>`:''}).join('')}
+function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}
 function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
 function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
@@ -1613,7 +1621,7 @@ function pintarTodo(){
  const P=posiciones(),it=items(P);itemsCache=it;
  // cada parte por separado: si una falla, el resto de la página sigue andando
  const S=f=>{try{f()}catch(e){console.error('Falló una parte de la página:',e)}};
- S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(pintarDet);S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
+ S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(pintarCandi);S(pintarDet);S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
  S(()=>{if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4()});
  S(()=>pintarTabla(P));S(pintarEstado);S(pintarMercados);S(pintarFNG);if(D){S(pintarDolares);S(pintarPD);S(pintarTg);S(pintarNoticias);S(pintarEventos)} // estas necesitan data.json
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a> · <a href="como-esta-hecha.html" style="color:var(--ac)">🛠 Cómo está hecha</a>`;

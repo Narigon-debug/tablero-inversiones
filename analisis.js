@@ -25,7 +25,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dt{background:var(--in);border-radius:12px;padding:11px 13px;margin:0 0 18px;color:var(--soft);font-size:14.5px}.dt b{color:var(--ink)}
 .rs{display:grid;gap:8px}.rs button{min-height:54px;border:1px solid var(--line);border-radius:12px;background:var(--in);cursor:pointer;font-size:16.5px;font-weight:600;color:var(--c)}
 .rs button.el{border-color:var(--c)}
-.pd{border-top:1px solid var(--line);padding:10px 0 0}.pd small{display:block;color:var(--soft);font-size:13.5px;margin:2px 0 9px}.vr{border-left:4px solid var(--c);padding:2px 0 2px 13px;margin:16px 0}.vr b{display:block;font-size:21px;color:var(--c)}
+.or{font-size:12.5px;padding:12px 0 0}.pd{border-top:1px solid var(--line);padding:10px 0 0}.pd small{display:block;color:var(--soft);font-size:13.5px;margin:2px 0 9px}.vr{border-left:4px solid var(--c);padding:2px 0 2px 13px;margin:16px 0}.vr b{display:block;font-size:21px;color:var(--c)}
 .li{margin:0 0 14px;padding:0;list-style:none}.li li{padding:7px 0;border-top:1px solid var(--line)}
 .lt{font-weight:600;margin:0 0 4px;color:var(--c)}
 #no{width:100%;margin:6px 0 14px}
@@ -66,11 +66,12 @@ let td,tr,ti;
 const cab=x=>`<div class="hd"><div><h2 id="dn">${esc(td.n)}</h2><p>${x}</p></div><button class="x" data-te="ficha">Volver</button></div>`;
 const pregunta=()=>{const p=o.preg[ti],dt=p.h(td),B=(v,t,c)=>`<button data-te="r${v}" class="${tr[ti]===v?'el':''}" style="--c:${C[c]}">${t}</button>`;
  const au=o.auto(td),ok=au.filter(x=>x[1]==='V').length;
- $('card').innerHTML=cab(`Pregunta ${ti+1} de ${o.preg.length}`)+`<div class="pr"><s style="width:${(ti+1)/o.preg.length*100}%"></s></div>${ti===0&&au.length?`<p class="nt" style="padding-top:0">La app ya miró ${au.length} cosas y ${ok===au.length?'están todas bien':`${ok} ${ok===1?'está':'están'} bien`}: ${au.map(x=>`<span style="color:${C[x[1]]};white-space:nowrap">${x[0]}</span>`).join(' · ')}. Ahora va lo que solo podés contestar vos.</p>`:''}<h3 class="qq">${p.q}</h3>${dt?`<div class="dt">${dt}</div>`:''}<div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,'No','R')}</div>${ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;$('dl').scrollTop=0};
+ $('card').innerHTML=cab(`Pregunta ${ti+1} de ${o.preg.length}`)+`<div class="pr"><s style="width:${(ti+1)/o.preg.length*100}%"></s></div>${ti===0&&au.length?`<p class="nt" style="padding-top:0">La app ya miró ${au.length} cosas y ${ok===au.length?'están todas bien':`${ok} ${ok===1?'está':'están'} bien`}: ${au.map(x=>`<span style="color:${C[x[1]]};white-space:nowrap">${x[0]}</span>`).join(' · ')}. Ahora va lo que solo podés contestar vos.</p>`:''}<h3 class="qq">${p.q}</h3>${dt?`<div class="dt">${dt}</div>`:''}<div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,'No','R')}</div><p class="nt or">${p.o}</p>${ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;$('dl').scrollTop=0};
 const K=()=>o.h+':'+td.t;
-const guardar=(c)=>{P.guardarTest(K(),{...test(td),...c});cand();refrescar()};
+const guardar=c=>{const t={...test(td),...c};P.guardarTest(K(),{...t,v:estado(td,t),k:o.k(td)}); // v y k: para el aviso de la pantalla principal
+ cand();refrescar()};
 const resultado=()=>{const t=test(td);if(!t)return;const v=estado(td,t),R=rojas(td),nos=o.preg.map((p,i)=>i).filter(i=>t.r[i]===0),dud=o.preg.map((p,i)=>i).filter(i=>t.r[i]===1),si=o.preg.filter((p,i)=>t.r[i]===2);
- const contra=[...nos.map(i=>o.preg[i].q+' <b>No</b>'),...R.map(x=>x+': la app la ve en rojo')],B=(x,n,c='')=>`<button class="sg ${c}" data-te="${x}">${n}</button>`,li=l=>`<ul class="li">${l.map(z=>`<li>${z}</li>`).join('')}</ul>`;
+ const contra=[...nos.map(i=>o.preg[i].q+' <b>No</b>'),...R.map(x=>/^(Falta|Frenó)/.test(x)?x:x+': la app la ve en rojo')],B=(x,n,c='')=>`<button class="sg ${c}" data-te="${x}">${n}</button>`,li=l=>`<ul class="li">${l.map(z=>`<li>${z}</li>`).join('')}</ul>`;
  let q='';
  if(v==='A'){
   if(dud.length)q+=`<p class="lt" style="--c:${C.A}">Te falta averiguar</p>${dud.map(i=>{const p=o.preg[i];return`<div class="pd"><b>${p.q}</b><small>${p.m}</small><div class="ac">${B('p2'+i,'Sí')}${B('p0'+i,'No')}</div></div>`}).join('')}<div class="ac">${B('copiar','📋 Copiar las dudas para preguntarle a Claude','te full')}</div>`;
@@ -81,15 +82,16 @@ const resultado=()=>{const t=test(td);if(!t)return;const v=estado(td,t),R=rojas(
   q+=v==='comprar'?`<div class="ac">${B('simular','🧪 Simular cuánto comprar','te full')}</div><p class="nt">Ahí la sumás a tus compras planeadas. Cuando compres de verdad, tocá "Ya la compré".</p>`:v==='esperar'?`<div class="ac">${B('precio','🎯 Poner a qué precio la querés','te full')}</div><p class="nt">Ya está en tus seguimientos. Poné un objetivo, y si querés pedí el aviso por Telegram.</p>`:'';
   q+=`<div class="ac">${v==='comprar'?'':B('comprar','🧪 La quiero comprar','full')}${v==='esperar'?'':B('esperar','🎯 Espero mejor precio','full')}${B('no','✕ La descarto','full')}</div>`}
  const T=({V:'No quedó nada pendiente. Faltan dos pasos.',A:`${faltan(td,t)===1?'Queda 1 cosa':'Quedan '+faltan(td,t)+' cosas'} por resolver. Podés volver cuando quieras: queda guardada.`,comprar:'Falta ver cuánto y cómo te queda repartida la plata.',tengo:'La seguís en Mis inversiones. Si algo de lo que contestaste cambia, repetí el test.',esperar:'La app te muestra 🎯 cuando llegue al precio que pongas.',R:'Queda al final de las listas, en gris, para no volver a perder tiempo.'})[v];
+ const au=o.auto(td),cn=c=>au.filter(x=>x[1]===c).length,num=au.length?`<details class="m"><summary><span>Los números</span><u style="--c:${cn('R')?C.R:cn('A')?C.A:C.V}">${cn('V')} de ${au.length} bien</u></summary><small>${au.map(x=>`<span style="color:${C[x[1]]}">●</span> ${x[0]}`).join('<br>')}<br><br>Los mide la app con los balances. El detalle está en la ficha.</small></details>`:'';
  const prox=sig();
  $('card').innerHTML=cab(t.f?'Test del '+t.f.split('-').reverse().map(Number).join('/'):'Resultado del test')+`<div class="vr" style="--c:${C[EST[v][1]]}"><b>${EST[v][0]}</b>${T}</div>${q}
- ${si.length?`<details class="m"><summary><span>A favor</span><u style="--c:${C.V}">${si.length}</u></summary>${li(si.map(p=>p.c))}</details>`:''}<details class="m" ${t.n?'open':''}><summary><span>Mi nota</span></summary><input id="no" maxlength="200" aria-label="Mi nota" placeholder="Ej: si sube mucho su deuda, la vendo" value="${esc(t.n||'')}"></details>
+ ${num}${si.length?`<details class="m"><summary><span>A favor</span><u style="--c:${C.V}">${si.length}</u></summary>${li(si.map(p=>p.c))}</details>`:''}<details class="m" ${t.n?'open':''}><summary><span>Mi nota</span></summary><input id="no" maxlength="200" aria-label="Mi nota" placeholder="Ej: si sube mucho su deuda, la vendo" value="${esc(t.n||'')}"></details>
  <div class="nx">${B2('otra',v==='R'?'Cambié de idea':'Repetir el test')}${prox?B2('sig','Test a '+esc(prox.n)+' →'):''}</div>`;
  $('no').onchange=e=>guardar({n:e.target.value.trim()});$('dl').scrollTop=0};
 const B2=(x,n)=>`<button data-te="${x}">${n}</button>`;
 const sig=()=>{const l=o.vis(),i=l.indexOf(td);return i<0?null:[...l.slice(i+1),...l.slice(0,i)].find(d=>!test(d))};
 const pedido=()=>{const t=test(td),l=x=>o.preg.filter((p,i)=>t.r[i]===x).map(p=>'- '+p.q).join('\n'),dudas=estado(td,t)==='A';
- return`${dudas?'Ayudame a resolver mis dudas sobre':'Estudiá a fondo a'} ${o.pide(td)}.\n${l(1)?`\nNo sé:\n${l(1)}\n`:''}${l(0)||rojas(td).length?`\nEn contra:\n${[l(0),...rojas(td).map(x=>'- '+x)].filter(Boolean).join('\n')}\n`:''}${t.n?`\nMi nota: ${t.n}\n`:''}\n${dudas?'Contestame cada una con un sí o un no, el motivo en una frase y de dónde sale.':'Usá los balances oficiales, explicámelo simple y decime qué puede salir mal.'}`};
+ return`${dudas?'Ayudame a resolver mis dudas sobre':'Estudiá a fondo a'} ${o.pide(td)}.\n${l(1)?`\nNo sé:\n${l(1)}\n`:''}${l(0)||rojas(td).length?`\nEn contra:\n${[l(0),...rojas(td).map(x=>'- '+x)].filter(Boolean).join('\n')}\n`:''}${t.n?`\nMi nota: ${t.n}\n`:''}\n${dudas?'Contestame cada una con un sí o un no, el motivo en una frase y de dónde sale.':o.guia}`};
 $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-te]');if(!b)return;const x=b.dataset.te;
  if(x==='abrir'){td=D.find(d=>d.t===b.dataset.d);if(test(td))return resultado();x0()}
  else if(x==='otra'){const t=test(td);if(t.e==='no'){guardar({e:''});resultado()}else x0()}
@@ -104,6 +106,7 @@ $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-t
  else if(x==='ficha')o.open(td.t);
  else if(x==='copiar'){const s=pedido();try{await navigator.clipboard.writeText(s);b.textContent='✓ Copiado: pegalo en el chat con Claude'}catch(e){b.outerHTML=`<textarea readonly style="width:100%;height:150px;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px">${esc(s)}</textarea>`}}});
 const verTest=t=>{o.open(t);td=D.find(d=>d.t===t);resultado()};
+window.verCandidatas=()=>{const el=$('can');if(!el)return;if($('dl').open)$('dl').close();cand();el.open=true;scrollTo(0,0)};
 const x0=()=>{tr=[];ti=0;pregunta()};
 const refrescar=()=>document.querySelectorAll('#st [data-ps]').forEach(w=>w.innerHTML=adentro(w.dataset.ps));
 const boton=d=>{if(!P||!P.guardarTest)return'';const t=test(d),v=t&&estado(d,t);return`<button class="sg te" data-te="abrir" data-d="${esc(d.t)}"${v?` style="color:${C[EST[v][1]]}"`:''}>${v?EST[v][0]:'🧭 Hacer el test'}</button>`};
