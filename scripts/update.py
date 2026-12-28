@@ -961,6 +961,7 @@ def agenda(prev, errors):
                 res.append(elegido)
                 break
     a["resultados"] = resultados_empresas(a, res, now, errors)
+    safe(lambda: resultados_todas(a, now, errors), errors, "resultados de todas")
     a.pop("resultados_t", None)
     seguimiento(a, now, errors)
     resultados_reales(a, now, errors)
@@ -976,6 +977,26 @@ def finnhub(ruta):
     req = urllib.request.Request("https://finnhub.io/api/v1/" + ruta, headers={**UA, "X-Finnhub-Token": FINNHUB_KEY})
     with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode("utf-8"))
+
+
+def resultados_todas(a, now, errors):
+    """Qué día presenta resultados cada empresa de Análisis, en las próximas 4 semanas: {sigla: [fecha, "bmo" (antes de la apertura) | "amc" (después del cierre) | ""]}.
+    Se baja el calendario entero, así nadie puede saber cuáles le interesan a cada persona."""
+    r = dict(a.get("res_emp") or {})
+    if not FINNHUB_KEY or not _viejo(r, "t", 12, now):
+        return
+    de = {d["t"].replace("-", "."): d["t"] for d in empresas_lista()}
+    hoy, dias, bien = now.date(), {}, 0
+    for i in range(0, 28, 4):  # de a 4 días: cada pedido trae como mucho 1.500 filas
+        j = safe(lambda: finnhub(f"calendar/earnings?from={hoy + timedelta(days=i)}&to={hoy + timedelta(days=i + 3)}"), errors, "Finnhub calendario")
+        filas_ = (j or {}).get("earningsCalendar")
+        bien += filas_ is not None
+        for x in filas_ or []:
+            t = de.get(x.get("symbol") or "")
+            if t and re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("date") or "") and x.get("epsActual") is None and x["date"] < dias.get(t, ["9999"])[0]:
+                dias[t] = [x["date"], x["hour"] if x.get("hour") in ("bmo", "amc") else ""]
+    if bien == 7:  # con un pedido caído quedan las fechas anteriores
+        a["res_emp"] = {"t": now.isoformat(timespec="seconds"), "d": dict(sorted(dias.items(), key=lambda x: (x[1][0], x[0])))}
 
 
 def resultados_empresas(a, estimados, now, errors):
