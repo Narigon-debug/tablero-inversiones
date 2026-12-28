@@ -1688,6 +1688,7 @@ function pintarEventos(){
  const ev=[...(A.eventos||[]),...extra,...(A.indec||[]),...(A.fed||[]).filter(f=>!(A.eventos||[]).some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))].sort((a,b)=>a.fecha<b.fecha?-1:1).filter((e,i,arr)=>!arr.slice(0,i).some(x=>x.fecha===e.fecha&&x.nombre===e.nombre));
  const hoy=new Date().toLocaleDateString('en-CA',{timeZone:AR_TZ}),ahora=Date.now(),MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mN=m=>MES[+m.slice(5)-1]+' '+m.slice(0,4);
  const num=s=>{const m=String(s??'').replace(',','.').match(/-?[\d.]+/);return m?+m[0]:null};
+ const es=t=>String(t||'').replace('.',',').replace(/K$/,' mil').replace(/M$/,' millones');
  const fmt={cpi:v=>`${v>0?'+':''}${nf(v,1)}%`,nfp:v=>`${v>0?'+':''}${nf(v,0)} mil`};
  const filas=ev.filter(e=>new Date(e.fecha).getTime()>ahora-3*864e5).map(e=>{const d=new Date(e.fecha),dia=d.toLocaleDateString('en-CA',{timeZone:AR_TZ}),pasado=d.getTime()<ahora-3600e3,esHoy=dia===hoy,k=tipo(e);
   const f=d.toLocaleDateString('es-AR',{timeZone:AR_TZ,weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-AR',{timeZone:AR_TZ,hour:'2-digit',minute:'2-digit',hour12:false})+' h';
@@ -1695,12 +1696,12 @@ function pintarEventos(){
   const esp=e.esperado||(S.esperados||{})[k+':'+fd]||'',bls=ref!=null&&serie[ref]!=null?serie[ref]:null;
   // cuánto dio: BLS (IPC y empleo), FRED (el resto de EE.UU.) o INDEC
   const real=bls!=null?fmt[k](bls):e.real||(A.reales||{})[e.fecha+'|'+e.original]||'',salio=pasado||!!real,cif=[];
-  if(real){const r=bls!=null?bls:num(real),en=esp?num(esp):null,infl=/CPI|PCE|PPI/.test(e.original||'')||k==='cpi';
-   cif.push(`salió <b style="color:var(--tx)">${esc(real)}</b>`+(en!=null&&r!=null?` · <b class="${infl?(r>en?'dn':r<en?'up':''):''}">${r>en?'más alto que':r<en?'más bajo que':'igual a'} lo esperado</b>`:''))}
+  if(real){const r=bls!=null?bls:num(real),en=esp?num(esp):null,infl=/CPI|PCE|PPI|Federal Funds/.test(e.original||'')||k==='cpi';
+   cif.push(`salió <b style="color:var(--tx)">${esc(es(real))}</b>`+(en!=null&&r!=null?` · <b class="${infl?(r>en?'dn':r<en?'up':''):''}">${r>en?'más alto que':r<en?'más bajo que':'igual a'} lo esperado</b>`:''))}
   else if(pasado&&k!=='fed')cif.push('resultado todavía no cargado');
-  if(esp)cif.push(`esperado <b>${esc(esp)}</b>`);
+  if(esp)cif.push(`esperado <b>${esc(es(esp))}</b>`);
   if(k==='fed'){if(S.tasa)cif.push(`${S.tasa.fecha>fd?'quedó en':'hoy'} <b>${nf(S.tasa.desde,2)}–${nf(S.tasa.hasta,2)}%</b>`)}
-  else if(e.anterior)cif.push(`anterior ${esc(e.anterior)}`);else if(!real&&ult)cif.push(`anterior ${fmt[k](serie[ult])}`);
+  else if(e.anterior)cif.push(`anterior ${esc(es(e.anterior))}`);else if(!real&&ult)cif.push(`anterior ${fmt[k](serie[ult])}`);
   const url=e.pais==='AR'?'https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31':(FUENTE_EV.find(([rx])=>rx.test(e.original||({cpi:'CPI',nfp:'Non-Farm'})[k]||''))||[0,'https://es.investing.com/economic-calendar/'])[1];
   const links=[[url,salio?'Ver resultado':'Dónde va a salir']];if(k==='fed'&&!salio)links.push(['https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html','Qué se espera']);
   PROX.push({t:d.getTime(),k:e.fecha+e.nombre+(e.original||''),n:e.nombre,salio:!!real,c:cif[0]&&!cif[0].startsWith('anterior')?(k==='fed'?'tasa ':'')+cif[0]:''});

@@ -28,7 +28,7 @@ summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertic
 #fuera{padding:16px}
 .tema span small{display:block}
 .cuando{margin:0 0 6px;padding:0;list-style:none;color:var(--mu);font-size:14px;line-height:1.45}.cuando li{padding:7px 0}.cuando b{display:block;color:var(--tx);font-size:15px;font-weight:600}
-.viene{margin:0;padding:0;list-style:none;font-size:14.5px}.viene li{display:flex}.viene b{flex:0 0 78px;font-weight:600;white-space:nowrap}.viene li{padding:0}.viene a,.viene span{display:flex;gap:10px;flex:1;padding:8px 0;color:inherit;text-decoration:none;align-items:baseline}.viene a i{margin-left:auto;font-style:normal;color:var(--ac)}.viene a:focus-visible{outline:2px solid var(--ac)}
+.viene{margin:0;padding:0;list-style:none;font-size:14.5px}.viene li{display:flex}.viene b{flex:0 0 78px;font-weight:600;white-space:nowrap}.viene li{padding:0}.viene a,.viene span{display:flex;gap:10px;flex:1;padding:8px 0;color:inherit;text-decoration:none;align-items:baseline}.viene a i{margin-left:auto;font-style:normal;color:var(--ac)}.viene small{display:block}.viene a:focus-visible{outline:2px solid var(--ac)}
 .dias{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.dias .chip{padding:8px 0;color:var(--mu)}.dias .si{background:#17304a;color:var(--tx)}
 .horas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;align-items:center}.hora{display:flex;align-items:center;background:var(--card2);border:1px solid var(--bd);border-radius:12px}.hora select{width:auto;border:0;background:none;height:44px;padding:0 0 0 10px}.hora option{background:var(--card)}.hora .x{margin:0;width:38px}
 .fila{display:flex;align-items:center;gap:10px;min-height:46px;border-top:1px solid var(--bd)}
@@ -169,12 +169,13 @@ const baseDe=x=>new Set(x.k.filter(k=>!k.includes(':')));
 const sigoDe=x=>{const B=baseDe(x);return new Set([...[...B].filter(t=>!x.n.includes(t)),...x.e.filter(t=>!B.has(t))])},sigo=()=>sigoDe(S);
 function pintaG(){const G=(DAT||{}).agenda||{},L=[],s=sigo(),AR=f=>new Date(f.length>10?f:f+'T15:00:00Z'),dia=f=>AR(f).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',day:'numeric',month:'numeric'}).replace(/[.,]/g,'').replace('-','/');
  const ev=[...(G.eventos||[]),...(G.indec||[]),...(G.fijos||[])];for(const f of G.fed||[])if(!ev.some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))ev.push(f);
- for(const e of ev)if(S.o.includes(e.c||'eeuu'))L.push([AR(e.fecha),e.fecha,e.nombre.replace(' (nóminas no agrícolas)',''),e.l]);
+ const es=t=>String(t||'').replace('.',',').replace(/K$/,' mil').replace(/M$/,' millones');
+ for(const e of ev)if(S.o.includes(e.c||'eeuu'))L.push([AR(e.fecha),e.fecha,(e.paso||e.nombre).replace(' (nóminas no agrícolas)',''),e.l,e.dio?(e.paso?'':'dio ')+e.dio+(e.esperado?' · se esperaba '+es(e.esperado):''):e.esperado?'se espera '+es(e.esperado):'',!!e.dio]);
  for(const h of G.habla||[])if(S.o.includes(h.c))L.push([AR(h.fecha),h.fecha,h.reu?h.quien[0].toUpperCase()+h.quien.slice(1):'Habla '+h.quien,h.l]);
  for(const r of G.resultados||[])if(r.fecha&&r.real==null&&s.has({Google:'GOOGL',Nvidia:'NVDA'}[r.empresa]))L.push([AR(r.fecha),r.fecha,'Resultados de '+r.empresa,r.l]);
  for(const [t,x] of Object.entries((G.res_emp||{}).d||{}))if(s.has(t)&&t!=='GOOGL'&&t!=='NVDA')L.push([AR(x[0]),x[0],'Resultados de '+nomN(t),x[2]]);
- const V=L.filter(x=>+x[0]>Date.now()-36e5).sort((a,b)=>a[0]-b[0]).filter((x,i,A)=>!A.slice(0,i).some(y=>y[1]===x[1]&&y[2]===x[2]));
- $('viene').replaceChildren(...(V.length?V.slice(0,MAS?20:4).map(x=>{const l=crea('li'),ok=/^https:\/\//.test(x[3]||''),a=crea(ok?'a':'span');a.append(crea('b','',dia(x[1])),x[2]);
+ const V=L.filter(x=>+x[0]>Date.now()-(x[5]?864e5:36e5)).sort((a,b)=>a[0]-b[0]).filter((x,i,A)=>!A.slice(0,i).some(y=>y[1]===x[1]&&y[2]===x[2]));
+ $('viene').replaceChildren(...(V.length?V.slice(0,MAS?20:4).map(x=>{const l=crea('li'),ok=/^https:\/\//.test(x[3]||''),a=crea(ok?'a':'span'),t=crea('div','',x[2]);if(x[4])t.append(crea('small','',x[4]));a.append(crea('b','',dia(x[1])),t);
   if(ok){a.href=x[3];a.target='_blank';a.rel='noopener';a.append(crea('i','','↗'));a.onclick=e=>{if(enTg&&W.openLink)try{W.openLink(x[3]);e.preventDefault()}catch(_){}}}l.append(a);return l}):[crea('li','mu',DAT?'Nada importante por ahora.':'Buscando…')]));
  if(!MAS&&V.length>4){const l=crea('li'),b=chip('Ver más',()=>{MAS=true;pintaG()});b.classList.add('mas');b.style.marginTop='6px';l.append(b);$('viene').append(l)}resumen()}
 function resumen(){const j=L=>L.length>4?L.slice(0,3).join(', ')+' y '+(L.length-3)+' más':L.join(', '),A=[...S.a.map(x=>nomA(x[0])),...S.p.filter(x=>x[1]).map(x=>nomA(x[0])),...S.f.map(nomA)];

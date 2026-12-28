@@ -300,6 +300,7 @@ def parse_date(s):
 # Todo pasa por clasificar(): si después se suma IA, se reemplaza solo esa función.
 EMP = r"(nvidia|nvda|google|alphabet|googl|youtube|gemini|waymo)"
 CRIPTO = r"(bitcoin|btc|cripto|crypto|ethereum|stablecoin)"
+HABLA_DE = r"(rates?\b|tasas?\b|inflation|inflaci|\bfed\b|d[oó]lar|dollar|impuest|tax(es)?\b|petr[oó]leo|oil\b|chips?\b|bitcoin|crypto|cripto|econom|aranc|tariff)"
 REGLAS = [
     ("Tus inversiones", 3, EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|quarter|guidance|revenue|beats|misses|resultados|trimestr|balance)|(earnings|results|resultados) (de|of) " + EMP,
      "Los resultados de la empresa suelen mover fuerte su precio."),
@@ -325,6 +326,8 @@ REGLAS = [
     ("Mundo", 2, r"^(?!.*(brazil|india|japan|\buk\b|britain|euro|germany|china|mexico|canada|australia|turkey|brasil|m[eé]xico|jap[oó]n|alemania)).*(inflation|\bcpi\b|\bpce\b|jobs report|payrolls|unemployment|jobless|inflaci[oó]n (de|en) (ee\.? ?uu|estados unidos)|empleo (de|en) (ee\.? ?uu|estados unidos))",
      "La inflación y el empleo de EE.UU. definen qué va a hacer la Fed."),
     ("Mundo", 2, r"(tariffs?|aranceles?|trade war|guerra comercial|sanctions?|sanciones)", "Los aranceles y los conflictos comerciales golpean a las tecnológicas."),
+    ("Mundo", 2, r"(?=.*\b" + HABLA_DE + r")\b(trump|bessent|lagarde|powell|warsh|goolsbee|hammack|waller)\b(\W*:|.{0,40}?\b(says?|said|calls?|threatens?|announces?|vows?|warns?|wants?|urges?|orders?|signals?|sees|dice|dijo|anunci|amenaz|advi[er]|pid|promet|quiere|orden|asegur|firm))",
+     "Lo que dicen los que manejan la economía puede mover el mercado."),
     ("Mundo", 2, r"(recession|recesi[oó]n|\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack on|ataque)", "Los conflictos y la recesión asustan al mercado y lo hacen bajar."),
     ("Mundo", 2, r"(s&p 500|s&p|nasdaq|dow|wall street|stocks|acciones|bolsas?).*(plunge|tumble|sell-?off|record|rout|slump|soar|desplom|r[eé]cord|cae fuerte|se hunde)",
      "Cuando se mueve todo Wall Street, se mueven tus CEDEARs."),
@@ -385,7 +388,7 @@ def clasificar(i):
         return i
     g = mejor[0]
     # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
-    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|wall street|china|europa|\bue\b|uni[oó]n europea|india|jap[oó]n|mundial|global|brasil", t, re.I):
+    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|reserva federal|trump|bessent|lagarde|powell|warsh|wall street|china|europa|\bue\b|uni[oó]n europea|india|jap[oó]n|mundial|global|brasil", t, re.I):
         g = "Argentina"
     i.update(nivel=mejor[1], grupo=g, por_que=mejor[2], anticipa=bool(ANTICIPA.search(t)))
     i["impacto"], i["por_que"] = analizar(i)
@@ -455,7 +458,7 @@ ANALISIS = [
     (r"(inflaci[oó]n|\bipc\b|\bindec\b).*" + BAJA, "+", "Inflación más baja: tus pesos pierden menos valor, y suelen bajar las tasas de plazos fijos y cauciones."),
     (r"(inflaci[oó]n|\bipc\b).*" + SUBE, "-", "Inflación más alta: tus pesos pierden valor más rápido; suele subir la presión sobre el dólar."),
     (r"(\bfmi\b|\bimf\b|georgieva)", "?", "Una buena relación con el FMI suele bajar el riesgo país y calmar al dólar; un problema con el FMI, lo contrario."),
-    (r"(cedears?|\bcnv\b|impuesto|ganancias|retenciones|blanqueo|fideicomiso)", "?", "Puede cambiar cómo operás o cuánto pagás al comprar o vender. Conviene leer el detalle."),
+    (r"^(?!.*\btrump\b).*(cedears?|\bcnv\b|impuesto|ganancias|retenciones|blanqueo|fideicomiso)", "?", "Puede cambiar cómo operás o cuánto pagás al comprar o vender. Conviene leer el detalle."),
     # Cripto
     (r"\betfs?\b.*(inflows?|entradas)|(inflows?|entradas).*\betfs?\b", "+", "Plata entrando a los fondos de Bitcoin suele empujar su precio para arriba."),
     (r"\betfs?\b.*(outflows?|salidas)|(outflows?|salidas).*\betfs?\b", "-", "Plata saliendo de los fondos de Bitcoin suele presionar su precio a la baja."),
@@ -1120,12 +1123,15 @@ def agenda(prev, errors):
                 break
     a["resultados"] = resultados_empresas(a, res, now, errors)
     safe(lambda: resultados_todas(a, now, errors), errors, "resultados de todas")
+    safe(lambda: ganaron(a, now, errors), errors, "lo que ganó cada empresa")
     a.pop("resultados_t", None)
+    safe(lambda: decision_fed(a, now, errors), errors, "decisión de la Fed")
     seguimiento(a, now, errors)
     resultados_reales(a, now, errors)
     a["fijos"] = safe(lambda: proximos_bls(a, now), errors, "próximos datos") or []
     for e in (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fed") or []) + a["fijos"]:
         e["c"] = botoncito(e)
+    safe(lambda: poner_dio(a, now), errors, "lo que dio cada dato")
     safe(lambda: poner_enlaces(a), errors, "links de la agenda")
     return a
 
@@ -1169,7 +1175,27 @@ def resultados_todas(a, now, errors):
             if t and re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("date") or "") and x.get("epsActual") is None and x["date"] < dias.get(t, ["9999"])[0]:
                 dias[t] = [x["date"], x["hour"] if x.get("hour") in ("bmo", "amc") else ""]
     if bien == 7:  # con un pedido caído quedan las fechas anteriores
-        a["res_emp"] = {"t": now.isoformat(timespec="seconds"), "d": dict(sorted(dias.items(), key=lambda x: (x[1][0], x[0])))}
+        a["res_emp"] = {**(a.get("res_emp") or {}), "t": now.isoformat(timespec="seconds"), "d": dict(sorted(dias.items(), key=lambda x: (x[1][0], x[0])))}
+
+
+def ganaron(a, now, errors):
+    """Cuánto ganó por acción cada empresa que presentó ayer u hoy: res_emp["s"] = {sigla: [fecha, esperado, lo que dio]}. También son todas, sin decir cuáles sigue cada uno."""
+    r = dict(a.get("res_emp") or {})
+    if not FINNHUB_KEY or not _viejo(r, "st", 0.4, now):
+        return
+    de, ayer = {d["t"].replace("-", "."): d["t"] for d in empresas_lista()}, now.date() - timedelta(days=1)
+    j = safe(lambda: finnhub(f"calendar/earnings?from={ayer}&to={now.date()}"), errors, "Finnhub resultados")
+    if not j or j.get("earningsCalendar") is None:
+        return
+    s = {t: x for t, x in (r.get("s") or {}).items() if x[0] >= ayer.isoformat()}
+    for x in j["earningsCalendar"]:
+        t = de.get(x.get("symbol") or "")
+        if t and isinstance(x.get("epsActual"), (int, float)) and re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("date") or ""):
+            s[t] = [x["date"], x["epsEstimate"] if isinstance(x.get("epsEstimate"), (int, float)) else None, x["epsActual"]]
+    for x in a.get("resultados") or []:  # Google y Nvidia tienen su propio pedido
+        if x.get("real") is not None and (x.get("fecha") or "") >= ayer.isoformat():
+            s.setdefault(FINNHUB_SYM[x["empresa"]], [x["fecha"], x.get("esp"), x["real"]])
+    a["res_emp"] = {**r, "s": dict(sorted(s.items())), "st": now.isoformat(timespec="seconds")}
 
 
 def resultados_empresas(a, estimados, now, errors):
@@ -1279,6 +1305,105 @@ def resultados_reales(a, now, errors):
     a["reales"] = rs
 
 
+def fraccion(t):
+    """'4-1/4' → 4.25. Así escribe la Fed la tasa."""
+    m = re.fullmatch(r"(?:(\d+)\D)?(\d)/(\d)|(\d+)", t.strip())
+    return int(m[4]) if m[4] else int(m[1] or 0) + int(m[2]) / int(m[3])
+
+
+def decision_fed(a, now, errors):
+    """Qué decidió la Fed, según su comunicado oficial, que sale a la hora exacta. Se busca hasta encontrarlo, una vez por reunión."""
+    for e in a.get("fed") or []:
+        f = datetime.fromisoformat(e["fecha"])
+        dia = f.date().isoformat()
+        if not f <= now < f + timedelta(days=3) or (a.get("fed_dijo") or {}).get("fecha") == dia:
+            continue
+        pag = safe(lambda: get(f"https://www.federalreserve.gov/newsevents/pressreleases/monetary{dia.replace('-', '')}a.htm").decode("utf-8", "replace"), [] if now - f < timedelta(hours=2) else errors, "comunicado de la Fed")
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", pag or "")))
+        m = re.search(r"decided to (\w+) the target range for the federal funds rate (?:by [^ ]+ (?:of a )?percentage points?,? )?(?:at|to) ([^ ]+) to ([^ ]+) percent", t)
+        if m:
+            v = "subió" if m[1] in ("raise", "increase") else "bajó" if m[1] in ("lower", "reduce", "decrease", "cut") else "dejó igual"
+            a["fed_dijo"] = {"fecha": dia, "v": v, "desde": fraccion(m[2]), "hasta": fraccion(m[3])}
+            for x in a.get("eventos") or []:
+                if x["fecha"][:10] == dia and x.get("original") == "Federal Funds Rate":
+                    a.setdefault("reales", {})[f"{x['fecha']}|{x['original']}"] = f"{a['fed_dijo']['hasta']:.2f}%"
+
+
+def cifra(t):
+    """'0.3%' → '0,3%' · '226K' → '226 mil' · '7.71M' → '7,71 millones'."""
+    t = str(t or "").strip().replace(".", ",")
+    return re.sub(r"(?<=\d)[KMB]$", lambda m: {"K": " mil", "M": " millones", "B": " mil millones"}[m[0]], t)
+
+
+def numero(t):
+    m = re.search(r"-?\d+(\.\d+)?", str(t or "").replace(",", "."))
+    return float(m[0]) if m else None
+
+
+def poner_dio(a, now):
+    """A cada dato que ya salió le anota cuánto dio (y lo esperado, si se sabía). Lo usan los avisos, el resumen y la pantallita del bot."""
+    s, dijo = a.get("seg") or {}, a.get("fed_dijo") or {}
+    for e in (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fed") or []) + (a.get("fijos") or []):
+        o, dia = e.get("original") or "", e["fecha"][:10]
+        k = next((k for k, rx in FF_TITULO.items() if re.search(rx, o)), None)
+        v = (s.get(k) or {}).get(next((m for f, m in (s.get("fechas") or {}).get(k) or [] if f == dia), None)) if k else None
+        real = f"{v}{'%' if k == 'cpi' else 'K'}" if v is not None else e.get("real") or (a.get("reales") or {}).get(f"{e['fecha']}|{o}")
+        e.pop("dio", None), e.pop("paso", None)
+        if o in ("Federal Funds Rate", "FOMC"):
+            real = f"{dijo['hasta']:.2f}%" if dijo.get("fecha") == dia else None
+            if real:
+                e["paso"] = "La Fed " + ("dejó igual la tasa" if dijo["v"] == "dejó igual" else dijo["v"] + " la tasa")
+        if real and datetime.fromisoformat(e["fecha"]) <= now:
+            e["dio"] = cifra(real)
+        if k and not e.get("esperado"):
+            e["esperado"] = (s.get("esperados") or {}).get(f"{k}:{dia}") or ""
+
+
+def dice_dato(e):
+    """'Inflación de EE.UU.: dio 0,3% · se esperaba 0,2%', o '… · antes 0,2%' si nadie publica lo esperado. Es HTML."""
+    esp, ant = cifra(e.get("esperado")), cifra(e.get("anterior"))
+    return con_enlace(e.get("paso") or e["nombre"], e.get("l")) + (": " if e.get("paso") else ": dio ") + f"<b>{html.escape(e['dio'])}</b>" + html.escape(f" · se esperaba {esp}" if esp else f" · antes {ant}" if ant else "")
+
+
+def sorpresa(e):
+    """Si salió más o menos de lo esperado, y qué suele pasar cuando es inflación o la tasa."""
+    r, x = numero(e["dio"]), numero(e.get("esperado"))
+    if r is None or x is None:
+        return ""
+    if r == x:
+        return "Igual a lo esperado"
+    if re.search(r"CPI|PCE|PPI|Federal Funds", e.get("original") or ""):
+        return "🔻 Más de lo esperado: suele pesar en acciones y Bitcoin" if r > x else "🟢 Menos de lo esperado: suele ayudar a acciones y Bitcoin"
+    return "Más de lo esperado" if r > x else "Menos de lo esperado"
+
+
+# Noticias que solo cuentan el número de un dato: ese número va en la agenda, así que no se repite en Noticias.
+CUENTA = ((r"CPI|PCE", r"\bcpi\b|\bpce\b|consumer prices?|inflation|inflaci[oó]n"), (r"PPI", r"\bppi\b|producer prices?|wholesale|precios mayoristas|precios al productor"),
+          (r"Non-Farm|Unemployment Rate|Earnings", r"payrolls?|jobs report|unemployment|n[oó]minas|empleos?\b|desempleo"), (r"Claims", r"jobless|unemployment claims|(pedidos|solicitudes|subsidios).*desempleo"),
+          (r"GDP", r"\bgdp\b|\bpbi\b|\bpib\b|economy (grew|grows|expand)"), (r"Retail Sales", r"retail sales|ventas minoristas"), (r"JOLTS", r"jolts|job openings|vacantes"),
+          (r"Federal Funds|^FOMC$", r"(\bfed\b|federal reserve|reserva federal).*\b(raises?|cuts?|lowers?|holds?|keeps?|leaves|hikes?|sube|subi[oó]|baja|baj[oó]|recort|mantiene|mantuvo|dej[oó])"))
+SIN_NUMERO = re.compile(r"stocks?|shares|acciones|bolsas?\b|wall street|nasdaq|s&p|bitcoin|crypto|cripto|bonds?\b|bonos|yields?|d[oó]lar|dollar|oro\b|gold|trump|\bwhy\b|por qu[eé]|qu[eé] (significa|esperar)|what", re.I)
+
+
+def marcar_datos(L, a):
+    """Le anota a cada noticia qué botoncito de la agenda ya dio ese número. Las que cuentan cómo reaccionó el mercado quedan."""
+    ya = [(datetime.fromisoformat(e["fecha"]), e) for e in todos_eventos(a) if e.get("dio")]
+    for i in L:
+        t = f"{i.get('titulo') or ''} | {i.get('titulo_en') or ''}"
+        if i.get("grupo") not in ("Mundo", "Argentina") or SIN_NUMERO.search(t):
+            continue
+        try:
+            f = datetime.fromisoformat(i["fecha"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        for cuando, e in ya:
+            ar = e.get("pais") == "AR"
+            rx = r"inflaci[oó]n|\bipc\b" if ar else next((y for x, y in CUENTA if re.search(x, e.get("original") or "")), None)
+            if rx and ar == (i["grupo"] == "Argentina") and timedelta(0) <= f - cuando <= timedelta(hours=36) and re.search(rx, t, re.I) and (re.search(r"\d", t) or "Fed" in (e.get("paso") or "")):
+                i["dato"] = e.get("c") or botoncito(e)
+                break
+
+
 # ---------- Los 4 datos que sigo: fecha, expectativa del mercado y resultado real ----------
 # Fechas oficiales de la BLS para 2027 (bls.gov/schedule/2027, actualizado el 9/11/2026). Hora: 8:30 de Nueva York.
 BLS_2027 = {
@@ -1331,6 +1456,9 @@ def seguimiento(a, now, errors):
         except Exception:
             pass
         s["fed_t"] = now.isoformat(timespec="seconds")
+    dijo = a.get("fed_dijo") or {}
+    if dijo and (s.get("tasa") or {}).get("fecha", "") <= dijo["fecha"]:  # la tasa nueva rige desde el día siguiente: hasta que figure, vale la del comunicado
+        s["tasa"] = {"desde": dijo["desde"], "hasta": dijo["hasta"], "fecha": (date.fromisoformat(dijo["fecha"]) + timedelta(days=1)).isoformat()}
     s["fechas"] = BLS_2027
     a["seg"] = s
     a.pop("_ff", None)
@@ -1582,13 +1710,14 @@ def recordar_enviada(state, i):
     state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
-def del_dia(a, dia, desde=None, corto=False, quita=lambda h: False, resultados=True):
-    """Lo de ese día (hora argentina), por hora: ['10:30 Inflación de EE.UU. · se espera 0,2%', '15:00 habla Trump', 'Resultados de Netflix']. Es HTML: cada cosa lleva su link."""
+def del_dia(a, dia, desde=None, corto=False, quita=lambda h: False, resultados=True, ya=None):
+    """Lo de ese día (hora argentina), por hora: ['10:30 Inflación de EE.UU. · se espera 0,2%', '15:00 habla Trump', 'Resultados de Netflix']. Es HTML: cada cosa lleva su link.
+    De lo que ya pasó, desde `ya` va lo que tenga su número: '10:30 Inflación de EE.UU.: dio 0,3% · se esperaba 0,2%'."""
     ar, L = timezone(timedelta(hours=-3)), []
     for e in todos_eventos(a):
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        if f.date() == dia and (not desde or f >= desde):
-            L.append((f"{f:%H:%M}", con_enlace(e["nombre"], e.get("l")) + (html.escape(f" · se espera {e['esperado']}") if e.get("esperado") and not corto else "")))
+        if f.date() == dia and (not desde or f >= desde or (ya and e.get("dio") and f >= ya)):
+            L.append((f"{f:%H:%M}", dice_dato(e) if e.get("dio") else con_enlace(e["nombre"], e.get("l")) + (html.escape(f" · se espera {cifra(e['esperado'])}") if e.get("esperado") and not corto else "")))
     for h in a.get("habla") or []:
         f = datetime.fromisoformat(h["fecha"]).astimezone(ar)
         if f.date() == dia and (not desde or f >= desde) and not quita(h):
@@ -1650,7 +1779,8 @@ def turno_de(per, ahora_ar):
     if not L:
         return None
     d, m = max(L)
-    return {"clave": f"{d.isoformat()} {dicho(m)}", "hora": dicho(m), "primero": m == horas(d)[0], "ultimo": m == horas(d)[-1], "semana": m == horas(d)[0] and d.weekday() == w["d"][0],
+    antes = max((x for x in horas(d) if x < m), default=0)  # desde el resumen anterior de ese día
+    return {"clave": f"{d.isoformat()} {dicho(m)}", "hora": dicho(m), "antes": datetime(d.year, d.month, d.day, antes // 60, antes % 60, tzinfo=ahora_ar.tzinfo), "primero": m == horas(d)[0], "ultimo": m == horas(d)[-1], "semana": m == horas(d)[0] and d.weekday() == w["d"][0],
             "falta": next(n for n in range(1, 8) if horas(d + timedelta(days=n)))}  # falta: en cuántos días es el próximo
 
 
@@ -1674,7 +1804,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
 
     ev = []
     for n in range(lejos + 1):  # de mañana en adelante, solo en el último del día; lo de más lejos, solo si pesa
-        X = del_dia(a, hoy_ar + timedelta(days=n), None if n else ahora_ar - timedelta(minutes=30), quita=lambda h: n > 1 and not h.get("alto") and not h.get("reu"), resultados=n > 0 or turno["primero"])
+        X = del_dia(a, hoy_ar + timedelta(days=n), None if n else ahora_ar - timedelta(minutes=30), quita=lambda h: n > 1 and not h.get("alto") and not h.get("reu"), resultados=n > 0 or turno["primero"], ya=turno["antes"])
         if not n and turno["primero"]:
             X += [f"{r['empresa']} presenta resultados por estos días (estimado)" for r in a.get("resultados") or [] if not r.get("fecha") and r["desde"] <= hoy_ar.isoformat() <= r["hasta"] and r.get("real") is None]
         if X:
@@ -1831,7 +1961,7 @@ def pone_fija(per, t, si):
 
 def quiere(per, i):
     """Si esa persona quiere esta noticia: por el tema y, en las de "Tus inversiones", por la empresa que nombra."""
-    if i.get("grupo") in per["t"]:
+    if i.get("grupo") in per["t"] or (i.get("dato") and opcion(per, i["dato"])):  # ese número ya le llega por la agenda
         return False
     if i.get("grupo") != "Tus inversiones" or "id" in per:
         return True
@@ -2527,6 +2657,7 @@ def para_otro(i):
 
 def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
     """El resumen de otra persona: las mismas noticias (menos los temas que sacó), sus precios y las empresas que pidió."""
+    noticias = [i for i in noticias if quiere(g, i)]
     claves = [k for k in dict.fromkeys(a["k"] for a in g["p"] + g["a"])][:8]
     V = [(k, precio_aviso(k, p, lista, cot)) for k in claves or ["BTC"]]
     pedidas = safe(lambda: noticias_pedidas(g, noticias), [], "") or []
@@ -2537,6 +2668,22 @@ def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
         g["v"] += [huella(x) for _, x in pedidas]
         return True
     return False
+
+
+def avisar_ganaron(per, ag, manda):
+    """Lo que ganó cada empresa de su agenda, apenas se sabe. Qué se avisó queda cifrado con lo demás de esa persona."""
+    s, nom, L = sigue(per), nombres_nots(), []
+    plata = lambda v: ("una pérdida de " if v < 0 else "") + f"US$ {num(abs(v))}"
+    for t, (f, esp, real) in ((ag.get("res_emp") or {}).get("s") or {}).items():
+        k = hashlib.sha256(f"res {t} {f}".encode()).hexdigest()[:10]
+        if t in s and t in nom and k not in per["v"]:
+            r, x = round(real, 2), None if esp is None else round(esp, 2)
+            L.append((k, html.escape(f"📊 {nom[t]}: {'perdió' if r < 0 else 'ganó'} US$ {num(abs(r))} por acción" + ("" if x is None else f" · se esperaba {plata(x)}\n" + ("Igual a lo esperado" if r == x else "🟢 Más de lo esperado" if r > x else "🔻 Menos de lo esperado")), quote=False)))
+    L = L[:10]
+    if L and manda("\n\n".join(m for _, m in L), True):
+        per["v"] += [k for k, _ in L]
+        return 1
+    return 0
 
 
 def resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot):
@@ -2614,6 +2761,10 @@ def main():
                 bases[key] = val
                 sent += tg_on
     if YO:
+        if 8 <= datetime.now(timezone(timedelta(hours=-3))).hour:
+            sent += safe(lambda: avisar_ganaron(YO, ag, lambda t, f: telegram(t, errors, f)), [], "") or 0
+            for g in G["g"]:
+                safe(lambda: avisar_ganaron(g, ag, lambda t, f: a_invitado(g, t, f)), [], "")
         guardar_nots(state, YO)
 
     # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
@@ -2642,6 +2793,7 @@ def main():
         if not any(misma_noticia(i, x) for x in rec if x["ts"] > dos_dias):  # sin mirar lo que ya recibió el dueño: cada uno eligió lo suyo
             rec.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto")}, "ts": corrida})
     state["news_rec"] = rec = rec[-60:]
+    safe(lambda: marcar_datos(pend + rec, ag), errors, "noticias que repiten un dato")
     state["news_seen"] = list(vistas)[-1500:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
@@ -2709,7 +2861,7 @@ def main():
             if clave_ev in avisados or not (ahora_utc <= f <= ahora_utc + timedelta(hours=2)):
                 continue
             hora = f.astimezone(timezone(timedelta(hours=-3))).strftime("%H:%M")
-            datos = " · ".join(x for x in (f"esperado {e['esperado']}" if e.get("esperado") else "", f"anterior {e['anterior']}" if e.get("anterior") else "") if x)
+            datos = " · ".join(x for x in (f"se espera {cifra(e['esperado'])}" if e.get("esperado") else "", f"antes {cifra(e['anterior'])}" if e.get("anterior") else "") if x)
             L = [f"⏰ {hora} h · {con_enlace(e['nombre'], e.get('l'))}"] + ([html.escape(datos)] if datos else []) + ["Puede mover fuerte el precio: si ibas a operar, mejor esperar el dato."]
             if a_todos("\n".join(L), e.get("c") or botoncito(e)):
                 avisados.add(clave_ev)
@@ -2735,29 +2887,16 @@ def main():
                 if a_todos(msg_r, "resultados", r["empresa"]):
                     avisados.add(clave_r)
                     sent += 1
-        # Salió el dato real de IPC o empleo: lo comparo con lo esperado.
-        seg = ag.get("seg") or {}
-        for k, nom, unidad in (("cpi", "Inflación EE.UU.", "%"), ("nfp", "Empleo EE.UU.", " mil")):
-            for fecha, mes in (seg.get("fechas") or {}).get(k, []):
-                clave_d = f"real {k} {fecha}"
-                real = (seg.get(k) or {}).get(mes)
-                if fecha != hoy_s or real is None or clave_d in avisados:
-                    continue
-                esp = (seg.get("esperados") or {}).get(f"{k}:{fecha}")
-                L = [f"📊 {nom}: salió {signo(real, 1 if k == 'cpi' else 0)}{unidad}"]
-                try:
-                    en = float(re.search(r"-?[\d.]+", esp.replace(",", ".")).group())
-                    if k == "cpi":
-                        L[0] += f" · esperado {esp}"
-                        L.append("🔻 Más alta de lo esperado: suele pesar en acciones y BTC" if real > en else "🟢 Más baja de lo esperado: suele ayudar a acciones y BTC" if real < en else "Igual a lo esperado")
-                    else:
-                        L[0] += f" · esperado {esp}"
-                        L.append("Más empleo de lo esperado" if real > en else "Menos empleo de lo esperado" if real < en else "Igual a lo esperado")
-                except Exception:
-                    pass
-                if a_todos(html.escape("\n".join(L), quote=False), "ipc"):
-                    avisados.add(clave_d)
-                    sent += 1
+        # Ya salió el dato: cuánto dio, contra lo que se esperaba. Los de un mismo botoncito que salen juntos van en un solo mensaje.
+        salieron = {}
+        for e in todos_eventos(ag):
+            clave_d = f"dio {e['fecha']} {e['nombre']}"
+            if e.get("dio") and clave_d not in avisados and ahora_ar.hour >= 8 and timedelta(0) <= ahora_utc - datetime.fromisoformat(e["fecha"]) < timedelta(hours=36):
+                salieron.setdefault(e.get("c") or botoncito(e), []).append((clave_d, "📊 " + dice_dato(e) + "\n" * bool(sorpresa(e)) + sorpresa(e)))
+        for c, L in salieron.items():
+            if a_todos("\n\n".join(m for _, m in L), c):
+                avisados.update(k for k, _ in L)
+                sent += 1
     state["ev_avisados"] = sorted(avisados)[-100:]
     if tg_on:
         guardar_gente(state, G)
