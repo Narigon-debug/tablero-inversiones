@@ -14,10 +14,11 @@ import unicodedata
 MAX = 30
 MAX_PCT = 500
 EJEMPLOS = ("• BTC 5% → cada vez que suba o baje 5%\n• Google baja 3% → solo si baja\n• Ethereum 1400 → cuando llegue a ese precio")
-AYUDA = ("Escribime qué querés que mire, uno por renglón:\n" + EJEMPLOS + "\n\n"
+BOTON = "⚙️ Elegir avisos y noticias"
+AYUDA = ("Lo más rápido: tocá el botón \"" + BOTON + "\", abajo de todo. Se abre al instante.\n\n"
+         "También podés escribirme, uno por renglón (contesto cada 30 a 60 minutos):\n" + EJEMPLOS + "\n\n"
          "\"mis avisos\" para verlos y \"borrar BTC\" para sacar uno.\n\n"
-         "Noticias: \"noticias tesla\", \"noticias SOL\" o \"noticias cripto\", y \"no más noticias tesla\" para sacarlas. \"ver noticias\" te muestra cuáles recibís.\n\n"
-         "También podés tocar el botón Menú y elegir de la lista.")
+         "Noticias: \"noticias tesla\", \"noticias SOL\" o \"noticias cripto\", y \"no más noticias tesla\" para sacarlas. \"ver noticias\" te muestra cuáles recibís.")
 
 # Cómo se puede nombrar cada cosa -> clave
 NOMBRES = {
