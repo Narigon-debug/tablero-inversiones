@@ -13,8 +13,19 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0 auto;max-width:560px;padding:14px 14px 96px;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h2{font-size:17px;font-weight:650;margin:0 0 6px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;font-weight:650;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-radius:18px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:9px;height:9px;border:solid var(--fa);border-width:0 2px 2px 0;transform:rotate(45deg);grid-row:1/3;grid-column:2;margin-right:4px;transition:transform .15s}
+[open]>summary:after{transform:rotate(-135deg)}
+summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[open]>summary small{display:none}
+.den{padding:0 16px 16px}
+#fuera{padding:16px}
+.tema span small{display:block}
+.viene{margin:0;padding:0;list-style:none;font-size:14.5px}.viene li{display:flex;gap:10px;padding:5px 0}.viene b{flex:0 0 78px;font-weight:600;white-space:nowrap}
 .fila{display:flex;align-items:center;gap:10px;min-height:46px;border-top:1px solid var(--bd)}
 .fila:first-child{border-top:0}
 .fila span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -29,6 +40,7 @@ button{cursor:pointer;border:0;background:none}
 input,select{width:100%;height:46px;background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:0 12px;min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip.si{border-color:var(--ac);color:var(--ac)}.chip.mas{border-style:dashed}
 .chip{background:var(--card2);border:1px solid var(--bd);border-radius:99px;padding:8px 14px;min-height:40px}
 .sub{margin:14px 0 8px;font-weight:600;font-size:15px}
 .edita{background:var(--card2);border:1px solid var(--ac);border-radius:14px;padding:12px;margin-top:12px}
@@ -45,11 +57,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 <body>
 <div class="card" id="fuera" hidden><h2>Se abre desde Telegram</h2><p class="mu">En el chat con el bot, tocá el botón <b>⚙️ Elegir avisos y noticias</b>, abajo de todo. Desde acá no se puede guardar. <a href="manual.html#temas" style="color:var(--ac)">Cómo funciona</a></p></div>
 <p class="wa" id="nota" role="status" hidden></p>
-<section class="card"><h2>📰 Noticias</h2><div id="temas"></div>
-<p class="sub">De una en particular</p><div id="notas"></div><input id="buscaN" type="search" autocomplete="off" placeholder="Buscar empresa o cripto" aria-label="Buscar empresa o cripto para las noticias"><div class="chips" id="chipsN"></div></section>
-<section class="card"><h2>🔔 Avisos de precio</h2><div id="avisos"></div>
-<p class="sub">Agregar</p><input id="buscaA" type="search" autocomplete="off" placeholder="Buscar: Tesla, KO, Solana…" aria-label="Buscar qué vigilar"><div class="chips" id="chipsA"></div><div id="edita"></div></section>
-<p class="mu">Los avisos empiezan a andar en la próxima pasada del bot: hasta 1 hora. Las noticias llegan con los resúmenes. Es información, no un consejo de inversión.</p>
+<details class="card"><summary><h2>📰 Noticias</h2><small id="rN"></small></summary><div class="den"><div id="temas"></div>
+<p class="sub">De una en particular</p><div id="notas"></div><input id="buscaN" type="search" autocomplete="off" placeholder="Buscar empresa o cripto" aria-label="Buscar empresa o cripto para las noticias"><div class="chips" id="chipsN"></div></div></details>
+<details class="card"><summary><h2>📅 Agenda</h2><small id="rG"></small></summary><div class="den"><p class="mu" style="margin:0">Tocá lo que querés que te avise.</p><div class="chips" id="cal"></div><div id="agenda" style="margin-top:12px"></div>
+<p class="sub">Lo que viene</p><ul class="viene" id="viene"></ul></div></details>
+<details class="card"><summary><h2>🔔 Avisos de precio</h2><small id="rA"></small></summary><div class="den"><div id="avisos"></div>
+<p class="sub">Agregar</p><input id="buscaA" type="search" autocomplete="off" placeholder="Buscar: Tesla, KO, Solana…" aria-label="Buscar qué vigilar"><div class="chips" id="chipsA"></div><div id="edita"></div></div></details>
+<p class="mu">Lo que guardes empieza a andar en la próxima pasada del bot: hasta 1 hora. Es información, no un consejo de inversión.</p>
 <div class="pie"><button class="bot" id="guardar" disabled>Sin cambios</button></div>
 <script>
 'use strict';
@@ -61,14 +75,18 @@ const TIT={BTC:'Bitcoin',GOOGL:'Google',NVDA:'Nvidia',ANT:'Anthropic',SPY:'S&P 5
 const MON={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',ADA:'Cardano',BNB:'BNB',LTC:'Litecoin',LINK:'Chainlink',AVAX:'Avalanche',TRX:'Tron',DOT:'Polkadot'};
 const ACC={GGAL:'Galicia',YPFD:'YPF',BMA:'Banco Macro',PAMP:'Pampa Energía',SUPV:'Supervielle',CEPU:'Central Puerto',EDN:'Edenor',ALUA:'Aluar',TXAR:'Ternium',TRAN:'Transener',LOMA:'Loma Negra'};
 const TEMAS=[['cripto','Cripto',''],['mundo','Mundo','Fed, Wall Street'],['argentina','Argentina','Dólar, inflación'],['empresas','Google y Nvidia','']];
+// Los mismos nombres que OPCIONES y DE_ENTRADA, en scripts/update.py. Los primeros 7 vienen prendidos; el resto aparece con "Ver más"
+const CAL=[['fed','La Fed'],['trump','Trump'],['opep','OPEP'],['europa','Europa (Lagarde)'],['indec','Inflación argentina'],['ipc','Inflación y empleo de EE.UU.'],['eeuu','Otros datos de EE.UU.'],
+ ['tesoro','Tesoro de EE.UU.'],['fmi','FMI'],['g20','G7 y G20'],['davos','Davos'],['brics','BRICS'],['ue','Unión Europea'],['inglaterra','Inglaterra'],['japon','Japón'],['china','China']],BASICO=CAL.slice(0,7).map(x=>x[0]);
+const AGENDA=[['resultados','Resultados de empresas','De las que elegiste acá, en el resumen del día antes y del mismo día'],['semana','La semana','Los lunes, en el resumen de las 9, lo que viene']];
 const POPA=['BTC','cripto:ETH','cripto:SOL','GOOGL','NVDA','cedear:TSLA','fx:mep','cot:GC','SPY'],POPN=['cripto:BTC','cripto:ETH','cripto:SOL','GOOGL','NVDA','TSLA','AAPL','AMZN','MELI'];
 const FIJO={TSLA:'Tesla',AAPL:'Apple',AMZN:'Amazon',MELI:'MercadoLibre',GOOGL:'Google',NVDA:'Nvidia'};
 const MAXA=30,MAXN=15,USDE={BRKB:'BRK.B',DISN:'DIS','BA.C':'BAC'};
 
 // ---- lo que ya tenía elegido
-let S={t:[],k:[],a:[],p:[],f:[],d:[]},S0,ops=[],leido=false,quedo=false;
+let S={t:[],k:[],a:[],p:[],f:[],d:[],o:['fed','trump','opep','europa','indec','ipc','eeuu','resultados']},S0,ops=[],leido=false,quedo=false;
 const okL=(L,n)=>Array.isArray(L)?L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&(n==='p'||Number.isFinite(x[1]))).map(x=>[x[0],x[1],x[2]||'']):[],okS=L=>Array.isArray(L)?L.filter(x=>typeof x==='string'):[];
-const limpia=x=>({h:x.h,i:x.i,u:+x.u||3,t:okS(x.t),k:okS(x.k),f:okS(x.f),d:okS(x.d),a:okL(x.a),p:okL(x.p)});
+const limpia=x=>({h:x.h,i:x.i,u:+x.u||3,t:okS(x.t),k:okS(x.k),f:okS(x.f),d:okS(x.d),o:Array.isArray(x.o)?okS(x.o):x.d?BASICO.slice():[...BASICO,'resultados'],a:okL(x.a),p:okL(x.p)});
 try{const b=location.hash.slice(1).split(/[?&]/)[0];
  if(b&&!b.includes('=')){S=limpia(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));leido=true;
   const l=JSON.parse(localStorage.getItem('bot:'+S.i)||'null');if(l&&l.h===S.h){S=limpia(l);quedo=true}}}catch(e){}
@@ -98,9 +116,10 @@ function numero(s){s=s.trim().replace(/^[^\d]+|[^\d]+$/g,'');if(!/^\d[\d.,]*$/.t
  const v=+s;return Number.isFinite(v)&&v>0?v:null}
 
 // ---- cambios
-const mismo=()=>{const o=x=>JSON.stringify([[...x.t].sort(),[...x.k].sort(),x.a,x.p,x.f]);return o(S)===o(S0)};
+const mismo=()=>{const o=x=>JSON.stringify([[...x.t].sort(),[...x.k].sort(),x.a,x.p,x.f,[...x.o].sort()]);return o(S)===o(S0)};
 function cambios(){const R=[];
  for(const [t] of TEMAS)if(S.t.includes(t)!==S0.t.includes(t))R.push([S.t.includes(t)?'t-':'t+',t]);
+ for(const [t] of [...CAL,...AGENDA])if(S.o.includes(t)!==S0.o.includes(t))R.push([S.o.includes(t)?'o+':'o-',t]);
  for(const k of S0.k)if(!S.k.includes(k))R.push(['k-',k]);for(const k of S.k)if(!S0.k.includes(k))R.push(['k+',k]);
  return R.concat(ops)}
 function toque(){const b=$('guardar'),no=mismo()&&!$('edita').firstChild;b.disabled=no||!enTg;b.textContent=no?'Sin cambios':'Guardar';if(!no)nota('');
@@ -121,8 +140,29 @@ function pintaA(){const L=[];
  for(const x of S.p)if(x[1])L.push(fila(nomA(x[0]),({'+':'si sube ','-':'si baja '}[x[2]]||'cada ')+nf(x[1],2)+'%',()=>{S.p=S.p.filter(y=>y!==x);ops.push(['p-',x[0],x[1],x[2]]);pinta()},nomA(x[0])));
  for(const k of S.f)L.push(fila(nomA(k),'cada '+nf(S.u,2)+'%',()=>{S.f=S.f.filter(y=>y!==k);ops.push(['p-',k,0,'']);pinta()},nomA(k)));
  $('avisos').replaceChildren(...(L.length?L:[crea('p','mu','Todavía no elegiste ninguno.')]))}
-function pintaT(){$('temas').replaceChildren(...TEMAS.map(([t,n,q])=>{const b=crea('button','fila tema'),s=crea('span'),w=crea('i','sw');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked',!S.t.includes(t));s.append(n);if(q)s.append(' ',crea('small','',q));w.append(crea('i'));b.append(s,w);
-  b.onclick=()=>{S.t=S.t.includes(t)?S.t.filter(x=>x!==t):[...S.t,t];b.setAttribute('aria-checked',!S.t.includes(t));toque()};return b}));
+const llave=(n,q,esta,cambia)=>{const b=crea('button','fila tema'),s=crea('span'),w=crea('i','sw');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked',esta());s.append(n);if(q)s.append(crea('small','',q));w.append(crea('i'));b.append(s,w);
+ b.onclick=()=>{cambia();b.setAttribute('aria-checked',esta());pintaG();toque()};return b};
+const alterna=(L,t)=>L.includes(t)?L.filter(x=>x!==t):[...L,t];
+// Las mismas reglas que sigue() y agenda_para(), en scripts/update.py
+function sigo(){const de=k=>/^(cedear|ced):/.test(k)?(EMP.find(d=>d.b===k.split(':')[1])||{}).t:k.includes(':')||k==='BTC'?null:k;
+ return new Set([...S.k.filter(k=>!k.includes(':')),...[...S.a,...S.p.filter(x=>x[1])].map(x=>de(x[0])).filter(Boolean),...(S.d.length||!S.t.includes('empresas')?['GOOGL','NVDA']:[])])}
+function pintaG(){const G=(DAT||{}).agenda||{},L=[],s=sigo(),AR=f=>new Date(f.length>10?f:f+'T15:00:00Z'),dia=f=>AR(f).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',day:'numeric',month:'numeric'}).replace(/[.,]/g,'').replace('-','/');
+ const ev=[...(G.eventos||[]),...(G.indec||[])];for(const f of G.fed||[])if(!ev.some(e=>e.fecha.slice(0,10)===f.fecha.slice(0,10)&&/tasa|fed/i.test(e.nombre)))ev.push(f);
+ for(const e of ev)if(S.o.includes(e.c||'eeuu'))L.push([AR(e.fecha),e.fecha,e.nombre]);
+ for(const h of G.habla||[])if(S.o.includes(h.c))L.push([AR(h.fecha),h.fecha,h.reu?h.quien[0].toUpperCase()+h.quien.slice(1):'Habla '+h.quien]);
+ for(const r of G.resultados||[])if(r.fecha&&r.real==null&&s.has({Google:'GOOGL',Nvidia:'NVDA'}[r.empresa]))L.push([AR(r.fecha),r.fecha,'Resultados de '+r.empresa]);
+ for(const [t,x] of Object.entries((G.res_emp||{}).d||{}))if(s.has(t)&&t!=='GOOGL'&&t!=='NVDA')L.push([AR(x[0]),x[0],'Resultados de '+nomN(t)]);
+ const V=L.filter(x=>+x[0]>Date.now()-36e5).sort((a,b)=>a[0]-b[0]).slice(0,6);
+ $('viene').replaceChildren(...(V.length?V.map(x=>{const l=crea('li');l.append(crea('b','',dia(x[1])),x[2]);return l}):[crea('li','mu',DAT?'Nada importante por ahora.':'Buscando…')]));resumen()}
+function resumen(){const j=L=>L.join(', '),A=[...S.a.map(x=>nomA(x[0])),...S.p.filter(x=>x[1]).map(x=>nomA(x[0])),...S.f.map(nomA)];
+ $('rN').textContent=j([...TEMAS.filter(x=>!S.t.includes(x[0])).map(x=>x[1]),...S.k.map(nomN)])||'Ninguna';
+ $('rG').textContent=j([...CAL,...AGENDA].filter(x=>S.o.includes(x[0])).map(x=>x[1]))||'Apagada';$('rA').textContent=j([...new Set(A)])||'Ninguno todavía'}
+let TODOS=false;
+function pintaC(){const V=CAL.filter(x=>TODOS||BASICO.includes(x[0])||S.o.includes(x[0])),B=V.map(([t,n])=>{const si=S.o.includes(t),b=chip((si?'✓ ':'')+n,()=>{S.o=alterna(S.o,t);pintaC();pintaG();toque();const x=$('cal').querySelector('[data-c="'+t+'"]');if(x)x.focus()});b.dataset.c=t;b.classList.toggle('si',si);b.setAttribute('aria-pressed',si);return b});
+ if(!TODOS&&V.length<CAL.length){const m=chip('Ver más',()=>{TODOS=true;pintaC()});m.classList.add('mas');B.push(m)}
+ $('cal').replaceChildren(...B)}
+function pintaT(){pintaC();$('temas').replaceChildren(...TEMAS.map(([t,n,q])=>llave(n,q,()=>!S.t.includes(t),()=>{S.t=alterna(S.t,t)})));
+ $('agenda').replaceChildren(...AGENDA.map(([t,n,q])=>llave(n,t==='resultados'&&S.d.length?'Google y Nvidia te llegan siempre. Esto suma las otras que elegiste acá':q,()=>S.o.includes(t),()=>{S.o=alterna(S.o,t)})));
  $('notas').replaceChildren(...S.k.map(k=>fila(nomN(k),'',()=>{S.k=S.k.filter(x=>x!==k);pinta()},nomN(k))))}
 const chip=(t,f)=>{const b=crea('button','chip',t);b.type='button';b.onclick=f;return b};
 function halla(q,L){q=LL(q).trim();const P=[];
@@ -164,11 +204,11 @@ function elige(k){if(k.startsWith('cedear:')&&Object.keys(USA).length&&!precio(k
  par.append(sel,inp);c.append(t,modo,par,dice,av,ok);$('edita').replaceChildren(c);pone('=','');toque();c.pinto=pinto;c.scrollIntoView({block:'nearest'});
  const y=k==='BTC'?'BTC':k==='SPY'?'RSPY':k.startsWith('cripto:')?k.slice(7):'';
  if(y)fetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol='+encodeURIComponent(y)+'USDT').then(r=>r.json()).then(j=>{const v=+j.data[0].lastPr;if(v>0){vivo=v;pinto()}}).catch(()=>{})}
-function pinta(){pintaA();pintaT();chips();toque()}
+function pinta(){pintaA();pintaT();pintaG();chips();toque()}
 $('buscaA').oninput=chips;$('buscaN').oninput=chips;
 pinta();
 try{W.ready();W.expand();W.setHeaderColor('#0b0f14');W.setBackgroundColor('#0b0f14')}catch(e){}
-const llego=()=>{pintaA();pintaT();chips();const c=$('edita').firstChild;if(c&&c.pinto)c.pinto()};
+const llego=()=>{pintaA();pintaT();pintaG();chips();const c=$('edita').firstChild;if(c&&c.pinto)c.pinto()};
 fetch('empresas.html').then(r=>r.text()).then(t=>{EMP=JSON.parse(t.match(/^const D=(.*);\r?$/m)[1]).map(d=>({t:d.t,b:d.b,n:d.n.replace(/\s*\(.*/,'')}));llego()}).catch(()=>{});
 fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{DAT=d;llego()}).catch(()=>{});
 fetch('https://data912.com/live/usa_stocks').then(r=>r.json()).then(j=>{j.forEach(x=>{if(x.c>0)USA[x.symbol]=x.c});llego()}).catch(()=>{});
