@@ -365,7 +365,7 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <li>En la ficha de una acción, abrí <b>📰 Noticias importantes</b>: están las de los últimos 14 días, como mucho 4.</li>
 <li>Tocá <b>🔔 Recibir sus noticias</b>. También está en el panel de su precio. <b>Seguir el precio no manda noticias:</b> son dos botones distintos.</li>
 <li>En la app aparecen en Noticias, en <b>🔔 Las que elegí</b>. Para que lleguen a Telegram, tocá enviar en el chat que se abre.</li>
-<li>En Telegram vienen dentro del resumen, en <b>De las que elegiste</b>: como mucho 5, y cada una una sola vez. También podés escribirle al bot: <b>noticias KO</b>, <b>no más noticias KO</b> o <b>mis noticias</b>.</li>
+<li>En Telegram vienen dentro del resumen, en <b>De las que elegiste</b>: como mucho 5, y cada una una sola vez. También podés <a href="#temas">elegirlas desde el chat</a>.</li>
 </ol>
 <p><b>Cuáles entran:</b> solo hechos que pueden cambiar el negocio: resultados, compra o venta de empresas, juicios y multas, permisos y reglas, medicamentos, quién la maneja, deuda y riesgo, dividendos y cómo opera. Quedan afuera las opiniones, los precios objetivo y el "¿conviene comprar?". Lo elige una regla que lee el título: se le puede escapar alguna. Hasta 15 empresas, solo acciones. En las obligaciones hay un botón que busca en Google Noticias.</p>
 <p>Se descartan opiniones, "¿conviene comprar…?", listas de acciones, lo que compró un inversor famoso y las notas de todos los días ("dólar hoy").</p>
@@ -377,10 +377,49 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <ul>
 <li><b>Resumen:</b> de lunes a viernes a las 9, 13 y 16 h; sábados y domingos a las 8:30 h. Trae precios, los datos de EE.UU. del día y las noticias más importantes desde el resumen anterior.</li>
 <li><b>Antes de cada dato importante:</b> entre 2 h y 30 min antes de una decisión de tasas de la Fed, la inflación o el empleo de EE.UU. o la inflación argentina, con qué es y por qué te importa. Y el primer día del período en que Google o Nvidia suelen presentar resultados.</li>
-<li><b>Avisos de precio:</b> tocá un precio en la app, poné a cuánto querés que te avise y tocá <b>Pedir</b>: se abre el chat de tu bot con el mensaje listo y lo enviás. También podés escribirle directo: <b>BTC 52000</b>, <b>Google 300</b>, <b>YM42D 100</b> (una obligación), <b>mis avisos</b> o <b>borrar BTC</b>. El bot contesta y revisa cada 30 a 60 minutos, no al segundo. Cada aviso llega una sola vez.</li>
+<li><b>Tus avisos de precio:</b> los que pidas, por precio o por porcentaje. <a href="#escribir">Cómo se escriben</a>.</li>
 <li><b>🔔 Noticias de las que elegiste:</b> dentro del resumen, solo si hay algo importante y nuevo. <a href="#elegidas">Cómo se eligen</a>.</li>
 <li><b>👀 Nueva para mirar:</b> los lunes, solo si una empresa nueva pasa todos los filtros. La primera vez llega la lista completa.</li>
-<li><b>Al instante:</b> si Google, Nvidia o el Bitcoin se mueven 3% o más (para arriba o para abajo), y las noticias 🔴 críticas (como mucho 4 por día).</li>
+<li><b>Sin esperar al resumen:</b> si Google, Nvidia, rNVDA, el Bitcoin, el MEP o el CCL se mueven 3% o más (para arriba o para abajo), y las noticias 🔴 críticas (como mucho 4 por día).</li>
+</ul>
+<h3 id="escribir">Cómo se escriben los avisos</h3>
+<p>Le escribís al bot, en el chat. Mayúsculas y acentos dan igual. Podés mandar varios juntos, uno por renglón.</p>
+<ul>
+<li><b>BTC 52000</b> → una sola vez, cuando llegue a US$ 52.000.</li>
+<li><b>BTC 5%</b> → cada vez que suba o baje 5% desde el último aviso.</li>
+<li><b>BTC baja 5%</b> → solo cuando baja. Con <b>sube</b>, solo cuando sube.</li>
+<li><b>BTC sube 5% o baja 3%</b> → un porcentaje para cada lado.</li>
+<li><b>BTC 0%</b> → nunca más por porcentaje.</li>
+<li><b>mis avisos</b> → te muestra lo que tenés pedido.</li>
+<li><b>borrar BTC</b> · <b>borrar todo</b> → los saca.</li>
+</ul>
+<ul>
+<li><b>Sirve para:</b> cripto (BTC, ETH, SOL, DOGE…), acciones y CEDEARs (Google, Tesla, KO…), acciones argentinas (GGAL, YPF), obligaciones (YM42D), oro, petróleo, soja y dólar (MEP, blue, CCL). Si el nombre no lo reconoce, probá con la sigla.</li>
+<li><b>Los precios van en dólares.</b> En una acción es el precio en Wall Street, no el del CEDEAR. El dólar va en pesos.</li>
+<li><b>El % no es el del día:</b> se cuenta desde que lo pediste o desde el último aviso.</li>
+<li><b>Desde la app:</b> tocá un precio, poné a cuánto querés que te avise y tocá <b>Pedir</b>: se abre el chat con el mensaje listo.</li>
+<li>El bot lee y contesta cada 30 a 60 minutos, no al segundo.</li>
+</ul>
+<h3 id="temas">Elegir las noticias desde el chat</h3>
+<ul>
+<li><b>no más noticias cripto</b> → saca un tema. Son cuatro: <b>cripto</b>, <b>mundo</b>, <b>argentina</b> y <b>empresas</b> (Google y Nvidia).</li>
+<li><b>noticias cripto</b> → lo vuelve a poner.</li>
+<li><b>solo noticias cripto</b> → deja ese y saca los demás.</li>
+<li><b>no más noticias</b> · <b>quiero noticias</b> → saca todos los temas, o los pone de nuevo.</li>
+<li><b>noticias KO</b> · <b>no más noticias KO</b> → suma o saca las de una empresa.</li>
+<li><b>mis noticias</b> → te muestra qué recibís.</li>
+</ul>
+<p>Esto cambia solo Telegram: en la app siguen estando todas.</p>
+<h3 id="gente">Que lo use otra persona</h3>
+<ol>
+<li>Pasale este link: <a href="https://t.me/Info_Financiera_Mundial_bot">t.me/Info_Financiera_Mundial_bot</a>. Tiene que tocar <b>Iniciar</b>.</li>
+<li>A vos te llega quién es. Si lo conocés, contestale al bot <b>aceptar 1</b> (el número que diga). Si no, <b>rechazar 1</b>.</li>
+<li>Listo: recibe las mismas noticias y pide sus propios avisos, igual que vos.</li>
+</ol>
+<ul>
+<li><b>Cada uno lo suyo:</b> no ve tus avisos ni las empresas que elegiste, y vos no ves los suyos. Tus inversiones no pasan nunca por el bot.</li>
+<li><b>Nadie entra sin tu permiso.</b> Con <b>gente</b> ves quiénes están y con <b>echar 1</b> sacás a alguien. La otra persona puede irse escribiendo <b>salir</b>. Entran hasta 10.</li>
+<li>No le llegan los avisos de 3% ni "Nueva para mirar": esos son tuyos.</li>
 </ul>
 <p class="mu">Los mensajes llegan del bot <b>Info_Financiera_Mundial_bot</b>. Pueden demorar hasta una hora, porque el sistema revisa cada 30 a 60 minutos.</p>
 </section>
@@ -392,7 +431,8 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <li><b>Si los conectaste</b>, además hay una copia en un lugar privado de tu GitHub. Sale cifrada de tu aparato: ni GitHub puede leerla. Sí puede ver cuándo se guardó algo.</li>
 <li><b>El código para conectar abre todo lo tuyo.</b> No le saques foto ni lo mandes por chat. Tampoco compartas la clave.</li>
 <li>La página es pública, pero sin tus datos muestra cero.</li>
-<li><b>De qué empresas pedís noticias por Telegram</b> lo guarda el robot, cifrado. Baja las noticias de todas las empresas de la lista, así nadie puede saber cuáles te interesan.</li>
+<li><b>Tus avisos de Telegram, los de quien sumes y quién es</b> los guarda el robot, cifrados.</li>
+<li><b>De qué empresas pedís noticias por Telegram</b> también va cifrado. Baja las noticias de todas las empresas de la lista, así nadie puede saber cuáles te interesan.</li>
 <li><b>Tu link personal sí lleva tus datos:</b> no se lo pases a nadie.</li>
 <li>Si borrás los datos del navegador, se borran también los del tablero: conectá ese aparato de nuevo, o abrí tu link de respaldo.</li>
 </ul>

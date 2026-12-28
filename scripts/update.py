@@ -61,6 +61,8 @@ WATCH = {
     "mep": ("Dólar MEP", "$"),
     "ccl": ("Dólar CCL", "$"),
 }
+# Los mismos, como se piden en el chat: si el dueño elige otro porcentaje ("BTC 5%"), manda el suyo.
+FIJOS = {"GOOGL_US": ("GOOGL", "Google"), "NVDA_US": ("NVDA", "Nvidia"), "rNVDA": ("cripto:RNVDA", "rNVDA"), "BTC": ("BTC", "Bitcoin"), "mep": ("fx:mep", "dólar MEP"), "ccl": ("fx:ccl", "dólar CCL")}
 
 
 def get(url, timeout=15):
@@ -674,10 +676,11 @@ def news(errors):
     return sorted(imp + resto, key=lambda i: i["fecha"] or "", reverse=True)
 
 
-def telegram(text, errors, con_formato=False):
+def telegram(text, errors, con_formato=False, chat=None):
+    """Al dueño, salvo que se diga otro chat."""
     if not (TG_TOKEN and TG_CHAT):
         return False
-    body = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text, "disable_web_page_preview": "true", **({"parse_mode": "HTML"} if con_formato else {})}).encode()
+    body = urllib.parse.urlencode({"chat_id": chat or TG_CHAT, "text": text, "disable_web_page_preview": "true", **({"parse_mode": "HTML"} if con_formato else {})}).encode()
     try:
         req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=body)
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -1327,13 +1330,13 @@ def hace(iso):
     return "recién" if m < 5 else f"hace {m} min" if m < 60 else f"hace {round(m / 60)} h" if m < 1440 else "ayer" if m < 2880 else f"hace {m // 1440} días"
 
 
-def linea_noticia(i):
-    """Título con link, y abajo quién lo dice, cuándo, si te ayuda o no, y por qué importa."""
+def linea_noticia(i, otro=False):
+    """Título con link, y abajo quién lo dice, cuándo, si te ayuda o no, y por qué importa. `otro`: para quien no tiene las inversiones del dueño."""
     e = html.escape
     tit, fuente = i["titulo"], i.get("fuente") or ""
     if fuente == "Google News" and " - " in tit:  # Google News pega el diario al final del título
         tit, fuente = tit.rsplit(" - ", 1)
-    datos = [fuente, hace(i.get("fecha")), {"+": "🟢 Suele ayudarte", "-": "🔻 Suele pegarte"}.get(i.get("impacto"), ""),
+    datos = [fuente, hace(i.get("fecha")), ({"+": "🟢 Suele ser bueno", "-": "🔻 Suele ser malo"} if otro else {"+": "🟢 Suele ayudarte", "-": "🔻 Suele pegarte"}).get(i.get("impacto"), ""),
              "⏭ Todavía no pasó" if i.get("anticipa") else ""]
     L = [f'{NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")} <b><a href="{e(link_castellano(i["link"]))}">{e(tit.strip())}</a></b>',
          f"<i>{e(' · '.join(x for x in datos if x))}</i>"]
@@ -1351,16 +1354,17 @@ def recordar_enviada(state, i):
     state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
-def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=()):
-    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 5 noticias."""
+def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro=None):
+    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 6 noticias. `otro`: los precios que eligió, si es para otra persona."""
     ar = timezone(timedelta(hours=-3))
-    pr = []
-    for k, nom in (("BTC", "BTC"), ("NVDA_US", "NVDA"), ("GOOGL_US", "GOOGL")):
+    noticias = [i if otro is None else para_otro(i) for i in noticias if i.get("grupo") not in temas_no]
+    pr = list(otro or [])
+    for k, nom in (("BTC", "BTC"), ("NVDA_US", "NVDA"), ("GOOGL_US", "GOOGL")) if otro is None else ():
         v, x = value_of(p, k), (p["assets"].get(k) or {}).get("var_dia")
         if v:
             pr.append(f"{nom} US$ {num(v)}" + (f" ({signo(x)}%)" if isinstance(x, (int, float)) else ""))
     mep = (p["fx"].get("mep") or {}).get("venta")
-    if mep:
+    if mep and not any(x.startswith("Dólar MEP") for x in pr):
         pr.append(f"MEP $ {num(mep)}")
     L = [f"<b>Resumen de las {turno} h</b>", html.escape(" · ".join(pr)), ""]
 
@@ -1391,10 +1395,10 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=()):
         for grupo, titulo in TEMAS + ((None, "🗞 Otras"),):
             de = [i for i in elegidas if i.get("grupo") == grupo or (grupo is None and i.get("grupo") not in dict(TEMAS))]
             if de:
-                L += [f"<b>{titulo}</b>", ""] + [linea_noticia(i) + "\n" for i in de]
+                L += [f"<b>{titulo if otro is None or grupo != 'Tus inversiones' else '💼 Google y Nvidia'}</b>", ""] + [linea_noticia(i, otro is not None) + "\n" for i in de]
         if len(noticias) > len(elegidas):
             L.append(f"+{len(noticias) - len(elegidas)} en la app")
-    elif not ev and not pedidas:
+    elif not ev and not pedidas and len(temas_no) < len(TEMAS):
         L.append("Sin noticias importantes.")
     if pedidas:
         L += ["", "<b>De las que elegiste</b>", ""] + [linea_pedida(n, x) + "\n" for n, x in pedidas]
@@ -1410,12 +1414,12 @@ MAX_NOTS = 15
 def leer_nots(state):
     x = avisos.descifrar(state.get("nots"), TG_TOKEN)
     if not isinstance(x, dict) or not isinstance(x.get("k"), list) or not isinstance(x.get("v"), list):
-        return {"k": [], "v": []}
-    return {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:]}
+        return {"k": [], "v": [], "t": []}
+    return {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:], "t": [t for t in x.get("t") or [] if t in dict(TEMAS)]}
 
 
 def guardar_nots(state, n):
-    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:]}, TG_TOKEN, 4096)
+    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:], "t": n["t"]}, TG_TOKEN, 4096)
 
 
 def empresas_lista():
@@ -1459,16 +1463,52 @@ def linea_pedida(nombre, x):
     return f"🔔 <b>{e(nombre)}</b> · {e(x['c'])}\n<a href=\"{e(link_castellano(x['l']))}\">{e(x['t'])}</a>\n<i>{e(x['s'])} · {hace(x['f'])}</i>"
 
 
+TEMA_NOM = {"Tus inversiones": "empresas (Google y Nvidia)", "Cripto": "cripto", "Argentina": "Argentina", "Mundo": "mundo"}
+TEMA_DICHO = {"cripto": "Cripto", "criptos": "Cripto", "crypto": "Cripto", "criptomonedas": "Cripto", "bitcoin": "Cripto", "argentina": "Argentina", "mundo": "Mundo", "internacionales": "Mundo",
+              "empresas": "Tus inversiones", "acciones": "Tus inversiones", "google y nvidia": "Tus inversiones", "nvidia y google": "Tus inversiones"}
+
+
+def temas_dichos(txt):
+    """(temas, solo) si el pedido nombra temas y nada más: "no más noticias cripto", "solo noticias de argentina". [] es todos; None, que habla de otra cosa."""
+    low = "".join(c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn").lower()
+    solo = bool(re.search(r"\b(solo|solamente)\b", low))
+    t = " ".join(re.sub(r"\b(quiero|quitar?|recibir|recibo|mas|las|los|la|el|de|del|sobre|no|sin|menos|basta|dejar?|dejes|mandar|mandame|mandes|me|noticias?|borrar?|sacar?|solo|solamente|si|todas?|temas?|generales|general)\b|[^\w ]", " ", low.replace(",", " y ")).split())
+    if not t or t in TEMA_DICHO:
+        return ([TEMA_DICHO[t]] if t else []), solo
+    P = [x for x in re.split(r"(?:^|\s+)y(?:\s+|$)", t) if x]
+    return ([TEMA_DICHO[x] for x in P], solo) if P and all(x in TEMA_DICHO for x in P) else (None, solo)
+
+
+def contestar_temas(si, T, solo, nots, nom):
+    todos = [g for g, _ in TEMAS]
+    if solo and T:
+        nots["t"] = [g for g in todos if g not in T]
+    elif si:
+        nots["t"] = [g for g in nots["t"] if T and g not in T]
+    else:
+        nots["t"] = [g for g in todos if g in nots["t"] or not T or g in T]
+    van = [TEMA_NOM[g] for g in todos if g not in nots["t"]]
+    r = "✅ Listo. Te mando noticias de: " + ", ".join(van) + "." if van else "🔕 Listo, no te mando más noticias por tema. El resumen te sigue llegando con los precios y las fechas. Para volver: \"quiero noticias\"."
+    if nots["k"] and not van:
+        r += "\nSiguen las de las empresas que elegiste: " + ", ".join(nom.get(t, t) for t in nots["k"]) + "."
+    return r
+
+
 def contestar_noticias(si, txt, nots):
-    """Alta, baja o lista. Devuelve (respuesta, con formato)."""
+    """Alta, baja o lista, por tema o por empresa. Devuelve (respuesta, con formato)."""
     E = empresas_lista()
     nom = {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in E}
     if si is None:
-        L = [nom.get(t, t) for t in nots["k"]]
-        return ("🔔 Te mando noticias de:\n" + "\n".join("• " + x for x in L) if L else "Todavía no pediste noticias de ninguna empresa. Escribime, por ejemplo: noticias KO"), False
+        van, no = ([TEMA_NOM[g] for g, _ in TEMAS if (g in nots["t"]) == x] for x in (False, True))
+        return ("🔔 Tus noticias\nTemas: " + (", ".join(van) or "ninguno") + (f"\nApagados: {', '.join(no)}" if no else "")
+                + "\nEmpresas: " + (", ".join(nom.get(t, t) for t in nots["k"]) or "ninguna")
+                + "\n\n\"no más noticias cripto\" saca un tema y \"noticias cripto\" lo vuelve a poner. \"noticias KO\" suma una empresa y \"no más noticias KO\" la saca."), False
+    T, solo = temas_dichos(txt)
+    if T is not None:
+        return contestar_temas(si, T, solo, nots, nom), False
     d = empresa_en(txt, E)
     if not d:
-        return "No encontré esa empresa. Tengo noticias de las que están en Análisis → Acciones. Probá con la sigla, por ejemplo: noticias KO", False
+        return "No encontré esa empresa. Tengo noticias de las que están en Análisis → Acciones. Probá con la sigla, por ejemplo: noticias KO\nTemas: cripto, mundo, argentina o empresas.", False
     n, t = nom[d["t"]], d["t"]
     if not si:
         estaba = t in nots["k"]
@@ -1556,96 +1596,348 @@ def txt_precio(clave, v):
     return n + "%" if clave == "cot:TNX" else ("$ " if clave.startswith("fx:") else "R$ " if clave == "cot:BRL" else "US$ ") + n
 
 
+VELAS = {}  # velas de esta corrida: se piden una sola vez por cripto, aunque la sigan varias personas
+
+
 def extremos(clave, desde, errors):
     """Máximo y mínimo de una cripto desde la última revisión: así no se pierde un precio que se tocó entre dos corridas."""
     sym = "BTC" if clave == "BTC" else clave[7:] if clave.startswith("cripto:") else None
     if not sym:
         return None
-    d = safe(lambda: get_json(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=5min&limit=200")["data"], errors, "velas para avisos")
-    v = [r for r in d or [] if int(r[0]) / 1000 >= desde]
+    if sym not in VELAS:
+        VELAS[sym] = safe(lambda: get_json(f"https://api.bitget.com/api/v2/spot/market/candles?symbol={sym}USDT&granularity=5min&limit=200")["data"], errors, "velas para avisos") or []
+    v = [r for r in VELAS[sym] if int(r[0]) / 1000 >= desde]
     return (max(float(r[2]) for r in v), min(float(r[3]) for r in v)) if v else None
 
 
-def avisos_de_precio(p, lista, cot, state, errors):
-    """Lee lo que se le escribió al bot, guarda los avisos (cifrados) y manda los que se cumplieron."""
+nombre_aviso = lambda k: avisos.TITULO.get(k) or k.split(":")[-1]
+plazo = lambda s: "suba" if s == "+" else "baje" if s == "-" else "suba o baje"
+
+
+def txt_pct(v):
+    return f"{v:g}".replace(".", ",") + "%"
+
+
+def lista_avisos(per, duenio):
+    """La respuesta a "mis avisos"."""
+    L = [f"• {nombre_aviso(a['k'])} {'sube' if a['s'] == '+' else 'baja'} a {txt_precio(a['k'], a['v'])}" for a in per["a"]]
+    L += [f"• {nombre_aviso(a['k'])}: " + (f"{ {'+': 'si sube', '-': 'si baja'}.get(a['s'], 'cada')} {txt_pct(a['p'])}" if a["p"] else "sin aviso por porcentaje") for a in per["p"]]
+    fijos = [n for k, n in FIJOS.values() if not any(a["k"] == k for a in per["p"])] if duenio else []
+    r = "🔔 Tus avisos:\n" + "\n".join(L) if L else "No tenés avisos de precio."
+    if fijos:
+        r += f"\n\nAdemás te aviso si se mueven {txt_pct(ALERT_PCT)}: {', '.join(fijos)}. Para cambiar uno: \"BTC 5%\". Para apagarlo: \"BTC 0%\"."
+    return r if L else r + "\n\n" + avisos.AYUDA
+
+
+def atender_pedido(per, o, txt, fecha, precio, duenio):
+    """Hace lo que pide un mensaje ya entendido. `per` es la persona: a (avisos por precio), p (por porcentaje), k y v (noticias) y t (temas que no quiere). Devuelve (respuesta, con formato)."""
+    ahora = int(datetime.now(timezone.utc).timestamp())
+    if o[0] == "noticias":
+        return safe(lambda: contestar_noticias(o[1], txt, per), [], "") or ("No pude anotarlo en este momento. Probá de nuevo en un rato.", False)
+    if o[0] == "lista":
+        return lista_avisos(per, duenio), False
+    if o[0] == "borrar":
+        antes = len(per["a"]) + len(per["p"])
+        fuera = lambda a: not o[1] or a["k"] in (o[1], o[1].replace("cedear:", "ced:"))
+        per["a"], per["p"] = [a for a in per["a"] if not fuera(a)], [a for a in per["p"] if not fuera(a)]
+        n = antes - len(per["a"]) - len(per["p"])
+        return f"🗑 Borré {n} aviso(s)." if n else "No tenías avisos de eso.", False
+    if o[0] not in ("nuevo", "pct"):
+        return avisos.AYUDA, False
+    k = o[1]
+    if precio(k) is None and k.startswith("cedear:") and USA:  # con la fuente caída no se cambia la acción por el CEDEAR: se pide de nuevo
+        k = "ced:" + k[7:]  # no hay precio de la acción en EE.UU.: vale el CEDEAR en dólares
+    hoy, que = precio(k), f"{nombre_aviso(k)}{' (un CEDEAR)' if k.startswith('ced:') else ''}"
+    if o[0] == "pct" and all(v == 0 for v, _ in o[2]):
+        per["p"] = [a for a in per["p"] if a["k"] != k] + ([{"k": k, "p": 0, "s": None, "b": None}] if duenio and k in {x for x, _ in FIJOS.values()} else [])
+        return f"🔕 Listo. No te aviso más por porcentaje de {que}.", False
+    if hoy is None:
+        return f"No tengo el precio de {nombre_aviso(k)} en este momento. Probá más tarde o con otra sigla.", False
+    if o[0] == "nuevo":
+        _, _, v, sentido = o
+        lejos = f"\nSi querías un porcentaje, poné el signo: \"{nombre_aviso(k)} 5%\"." if not hoy / 5 < v < hoy * 5 else ""
+        if lejos and (v <= hoy if sentido == "+" else v >= hoy and sentido == "-"):  # "BTC sube 5"
+            return f"{que} ya está en {txt_precio(k, hoy)}.{lejos}", False
+        sentido = sentido or ("+" if v >= hoy else "-")
+        quedan = [a for a in per["a"] if (a["k"], a["v"]) != (k, v)]
+        if len(quedan) >= avisos.MAX:
+            return f"Ya tenés {avisos.MAX} avisos. Borrá alguno y volvé a pedirlo.", False
+        per["a"] = quedan + [{"k": k, "v": v, "s": sentido, "t": min(ahora, fecha or ahora)}]
+        return f"✅ Listo. Te aviso cuando {que} {'suba' if sentido == '+' else 'baje'} a {txt_precio(k, v)}.\nHoy está en {txt_precio(k, hoy)}.{lejos}", False
+    if not all(1 <= v <= avisos.MAX_PCT and (s != "-" or v < 100) for v, s in o[2]):
+        return f"Poné un porcentaje entre 1 y {avisos.MAX_PCT} (para una baja, menos de 100). Por ejemplo: BTC 5%", False
+    for v, s in o[2]:  # "sube 5%" y "baja 3%" conviven; "5%" reemplaza a los dos
+        per["p"] = [a for a in per["p"] if a["k"] != k or (a["p"] and s and a["s"] and a["s"] != s)]
+        if len(per["p"]) >= avisos.MAX:
+            return f"Ya tenés {avisos.MAX} avisos por porcentaje. Borrá alguno y volvé a pedirlo.", False
+        per["p"].append({"k": k, "p": v, "s": s, "b": hoy})
+    return f"✅ Listo. Te aviso cada vez que {que} {' o '.join(plazo(s) + ' ' + txt_pct(v) for v, s in o[2])}.\nHoy está en {txt_precio(k, hoy)}.", False
+
+
+def contestar(per, textos, precio, duenio, manda):
+    """Contesta todo lo que escribió una persona desde la última corrida. Un mensaje puede traer varios pedidos."""
+    existe = lambda k: precio(k) is not None or (k.startswith("cedear:") and precio("ced:" + k[7:]) is not None)
+
+    def empresa(t):
+        """"tesla 5%", "avisame si coca cola baja 3%": la empresa, sin importar guiones ni espacios."""
+        E = safe(empresas_lista, [], "") or []
+        llano = lambda s: re.sub(r"[\W_]", "", "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower())
+        t = " ".join(w for w in re.sub(r"[^\w.&' -]", " ", t).split() if llano(w) and llano(w) not in avisos.COMUNES and not w[0].isdigit())
+        d = t and (next((d for d in E if any(llano(n) == llano(t) for n in noticias_emp.nombres(d))), None) or empresa_en(t, E))
+        return "cedear:" + d["b"] if d else None
+    entiende = lambda x: avisos.entender(x[:200], existe, empresa)
+    n, ayuda = 0, False
+    for txt, fecha in textos[:20]:
+        R, partes = [], avisos.partir(txt[:1500], entiende)
+        for x in partes:
+            o = entiende(x)
+            if o[0] == "ayuda" and len(partes) > 1:
+                R.append(("🤔 No entendí: " + x[:60], False))
+            elif o[0] != "ayuda" or not ayuda:
+                ayuda = ayuda or o[0] == "ayuda"
+                R.append(atender_pedido(per, o, x[:200], fecha, precio, duenio))
+        if len(R) == 1:
+            n += manda(*R[0])
+        elif R:  # todo junto, en un solo mensaje
+            for f in (False, True):
+                L = [r for r, con in R if con == f]
+                n += bool(L) and manda("\n\n".join(L)[:4000] if not f else L[0], f)
+                for r in L[1:] if f else []:
+                    n += manda(r, True)
+    return n
+
+
+def revisar(per, p, precio, errors, manda):
+    """Manda los avisos que se cumplieron. Los de precio llegan una sola vez; los de porcentaje, cada vez que se mueve eso desde el último."""
+    ahora, n, quedan = int(datetime.now(timezone.utc).timestamp()), 0, []
+    vieja = lambda k: k.startswith("fx:") and (p["fx"].get(k[3:]) or {}).get("viejo")  # precio viejo: no alcanza para avisar
+    for a in per["a"]:
+        k, v, hoy = a["k"], a["v"], precio(a["k"])
+        if vieja(k):
+            quedan.append(a)
+            continue
+        x = extremos(k, a["t"], errors)
+        cumple = lambda alto, bajo: alto >= v if a["s"] == "+" else bajo <= v
+        ya = hoy is not None and cumple(hoy, hoy)
+        if ya or (x and cumple(*x)):
+            msg = f"🔔 {nombre_aviso(k)} {'subió' if a['s'] == '+' else 'bajó'} a {txt_precio(k, v)}"
+            msg += f"\nAhora está en {txt_precio(k, hoy)}." if ya else f"\nLo tocó y ahora está en {txt_precio(k, hoy)}." if hoy else ""
+            if manda(msg):
+                n += 1
+                continue
+        quedan.append({**a, "t": ahora} if hoy is not None else a)
+    per["a"] = quedan
+    for a in per["p"]:
+        k, hoy = a["k"], precio(a["k"])
+        if not a["p"] or not sano(hoy) or vieja(k):
+            continue
+        if not sano(a.get("b")):
+            a["b"] = hoy
+            continue
+        ch = (hoy / a["b"] - 1) * 100
+        if abs(ch) < a["p"] - 1e-9:
+            continue
+        if a["s"] and a["s"] != ("+" if ch > 0 else "-"):  # se movió para el lado que no pidió: no avisa, pero desde acá se cuenta el próximo
+            a["b"] = hoy
+            continue
+        msg = f"{'📈' if ch > 0 else '📉'} {nombre_aviso(k)} {signo(ch)}% · {txt_precio(k, hoy)}\n   antes {txt_precio(k, a['b'])}"
+        if abs(ch) >= 45 and not k.startswith("cripto:"):
+            msg += "\nEs un salto muy grande: puede ser que la acción se haya dividido."
+        if manda(msg):
+            a["b"] = hoy
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------- Otras personas en el bot
+# Entran solo si el dueño las acepta por chat. Reciben las mismas noticias; precios y temas los elige cada una. Nada de esto se muestra
+# entre personas, y todo (también quiénes son) va cifrado en state.json. Sus errores no se anotan: data.json es público.
+MAX_GENTE = 10
+MAX_ESPERA = 5
+AVISO_LEGAL = "Es información, no un consejo de inversión."
+
+
+def leer_gente(state):
+    x = avisos.descifrar(state.get("gente"), TG_TOKEN)
+    x = x if isinstance(x, dict) else {}
+    G = {"g": [], "e": [e for e in x.get("e") or [] if isinstance(e, dict) and e.get("id")], "no": dict(x.get("no") or {}), "c": int(x.get("c") or 0)}
+    for g in x.get("g") or []:
+        if isinstance(g, dict) and g.get("id"):
+            G["g"].append({**{"a": [], "p": [], "k": [], "v": [], "t": []}, **g})
+    return G
+
+
+def guardar_gente(state, G):
+    for g in G["g"]:
+        g["v"] = g["v"][-120:]
+    state["gente"] = avisos.cifrar(G, TG_TOKEN, 4096) if G["g"] or G["e"] or G["no"] else ""
+
+
+def a_invitado(g, text, con_formato=False):
+    """Si bloqueó el bot no se insiste hasta que vuelva a escribir."""
+    if g.get("x"):
+        return False
+    err = []
+    ok = telegram(text, err, con_formato, g["id"])
+    if not ok and any(e.startswith("telegram: 403") for e in err):
+        g["x"] = 1
+    return ok
+
+
+def quien(m):
+    f = m.get("from") or {}
+    nom = " ".join(re.sub(r"[^\w '-]", "", f"{f.get('first_name') or ''} {f.get('last_name') or ''}").split())[:30] or "Alguien"
+    usu = re.sub(r"[^A-Za-z0-9_]", "", f.get("username") or "")[:32]
+    return nom + (f" (@{usu})" if usu else "")
+
+
+def orden_duenio(txt, G):
+    """aceptar 1 · rechazar 1 · gente · echar 1. None si es otra cosa."""
+    low = "".join(c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn").lower().strip(" .!/\"")
+    if low in ("gente", "personas"):
+        L = [f"{g['c']}. {g['n']}{' · bloqueó el bot' if g.get('x') else ''}" for g in G["g"]] + [f"{e['c']}. {e['n']} · esperando: \"aceptar {e['c']}\"" for e in G["e"]]
+        return "👥 Usan tu bot:\n" + "\n".join(L) + "\n\nPara sacar a alguien: \"echar\" y su número." if L else "👥 Por ahora solo vos. Para sumar a alguien, que le escriba a este bot: te llega un mensaje para aceptarlo."
+    m = re.fullmatch(r"(aceptar|acepto|rechazar|rechazo|echar)(?:\s+(?:a\s+)?(\d{1,6}))?", low)
+    if not m:
+        return None
+    que, num_, echar = m.group(1), m.group(2), m.group(1) == "echar"
+    de = G["g"] if echar else G["e"]
+    x = next((e for e in de if str(e["c"]) == num_), None) if num_ else de[0] if len(de) == 1 and not echar else None
+    if not x:
+        return ("No encontré ese número. " if num_ else "¿A quién? Falta el número. " if de else "No hay nadie esperando. ") + "Escribí \"gente\" para ver la lista."
+    if echar:
+        G["g"].remove(x)
+        a_invitado(x, "Ya no vas a recibir mensajes de este bot.")
+        return f"🗑 Listo, {x['n']} no recibe más nada y borré sus avisos."
+    if que.startswith("rech"):
+        G["e"].remove(x)
+        G["no"][str(x["id"])] = datetime.now(timezone.utc).date().isoformat()
+        return f"🚫 Listo, {x['n']} no entra."
+    if len(G["g"]) >= MAX_GENTE:
+        return f"Ya hay {MAX_GENTE} personas. Para hacer lugar, escribí \"gente\"."
+    G["e"].remove(x)
+    g = {"id": x["id"], "n": x["n"], "c": x["c"], "a": [], "p": [], "k": [], "v": [], "t": []}
+    G["g"].append(g)
+    a_invitado(g, "✅ Ya estás adentro.\n\nLas noticias importantes te llegan solas, con un resumen a las 9, 13 y 16 h (sábados y domingos, 8:30 h).\n\n"
+                  "Los precios los elegís vos. Escribime, uno por renglón:\n" + avisos.EJEMPLOS + "\n\nSirve para cripto, CEDEARs, acciones y dólar. \"mis avisos\" para verlos, \"borrar BTC\" para sacar uno.\n\n"
+                  "Noticias: \"no más noticias cripto\" saca un tema y \"noticias KO\" suma las de una empresa. Para irte: \"salir\".\n\n"
+                  "Reviso cada 30 a 60 minutos: no contesto al instante. " + AVISO_LEGAL)
+    return f"✅ Listo, {x['n']} ya está adentro. Recibe las noticias y pone sus propios avisos. No ve los tuyos."
+
+
+def pedir_entrar(m, G):
+    """Alguien nuevo le escribió al bot: se anota una sola vez y se le pregunta al dueño."""
+    chat = m["chat"]["id"]
+    if (m.get("chat") or {}).get("type") != "private" or (m.get("from") or {}).get("is_bot") or str(chat) in G["no"]:
+        return
+    if len(G["e"]) >= MAX_ESPERA or any(e["id"] == chat for e in G["e"]):
+        return
+    G["c"] += 1
+    G["e"].append({"id": chat, "n": quien(m), "c": G["c"], "f": datetime.now(timezone.utc).date().isoformat()})
+
+
+def avisar_espera(G, errors):
+    """Le avisa al dueño (y a quien espera) una sola vez."""
+    n = 0
+    for e in G["e"]:
+        if not e.get("av") and telegram(f"👤 {e['n']} quiere usar tu bot.\n\nSi sabés quién es, contestame: aceptar {e['c']}\nSi no: rechazar {e['c']}\n\nVa a recibir las mismas noticias y a poner sus propios avisos. No ve los tuyos.", errors):
+            e["av"], n = 1, n + 1
+            a_invitado(e, "👋 Hola. Este bot es privado. Ya pregunté si podés entrar: cuando me contesten, te escribo.")
+    return n
+
+
+def avisos_de_precio(p, lista, cot, state, G, errors):
+    """Lee lo que se le escribió al bot, guarda los avisos de cada persona (cifrados) y manda los que se cumplieron."""
     memo = {}
 
     def precio(k):
         if k not in memo:
             memo[k] = precio_aviso(k, p, lista, cot)
         return memo[k]
-    nombre = lambda k: avisos.TITULO.get(k) or k.split(":")[-1]
-    ahora = int(datetime.now(timezone.utc).timestamp())
-    lista_av = avisos.descifrar(state.get("avisos"), TG_TOKEN)
-    nots = leer_nots(state)
-    if lista_av is None:
-        telegram("⚠️ No pude leer tus avisos de precio guardados (puede ser porque cambió la clave del bot). Volvé a pedírmelos.", errors)
-        lista_av = []
+    yo = {"a": avisos.descifrar(state.get("avisos"), TG_TOKEN), "p": avisos.descifrar(state.get("pct"), TG_TOKEN) or [], **leer_nots(state)}
+    manda_yo = lambda text, con_formato=False: telegram(text, errors, con_formato)
+    if any(avisos.descifrar(state.get(c), TG_TOKEN) is None for c in ("avisos", "pct", "gente")):
+        manda_yo("⚠️ No pude leer tus avisos guardados (puede ser porque cambió la clave del bot). Volvé a pedírmelos. Si habías sumado a alguien, que le escriba de nuevo al bot.")
+    yo["a"] = yo["a"] or []
 
     def pedir():
         q = urllib.parse.urlencode({"offset": state.get("tg_offset") or 0, "timeout": 0, "allowed_updates": '["message"]'}).encode()
         with urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates", data=q), timeout=20) as r:
             return json.loads(r.read().decode("utf-8"))["result"]
 
-    enviados, ayuda = 0, False
-    for u in safe(pedir, errors, "telegram (leer mensajes)") or []:
-        state["tg_offset"] = u["update_id"] + 1
-        m = u.get("message") or {}
-        txt = m.get("text") or ""
-        if str((m.get("chat") or {}).get("id")) != TG_CHAT or not txt:
-            continue  # solo le hace caso al dueño
-        o = avisos.entender(txt[:200], lambda k: precio(k) is not None or (k.startswith("cedear:") and precio("ced:" + k[7:]) is not None))
-        if o[0] == "nuevo":
-            _, k, v, sentido = o
-            if precio(k) is None and k.startswith("cedear:") and USA:  # con la fuente caída no se cambia la acción por el CEDEAR: se pide de nuevo
-                k = "ced:" + k[7:]  # no hay precio de la acción en EE.UU.: vale el CEDEAR en dólares
-            hoy = precio(k)
-            if hoy is None:
-                r = f"No tengo el precio de {nombre(k)} en este momento. Probá más tarde o con otra sigla."
-            elif len(lista_av) >= avisos.MAX:
-                r = f"Ya tenés {avisos.MAX} avisos. Borrá alguno y volvé a pedirlo."
-            else:
-                sentido = sentido or ("+" if v >= hoy else "-")
-                lista_av = [a for a in lista_av if (a["k"], a["v"]) != (k, v)] + [{"k": k, "v": v, "s": sentido, "t": min(ahora, m.get("date") or ahora)}]
-                que = f"{nombre(k)}{' (un CEDEAR)' if k.startswith('ced:') else ''}"
-                r = f"✅ Listo. Te aviso cuando {que} {'suba' if sentido == '+' else 'baje'} a {txt_precio(k, v)}.\nHoy está en {txt_precio(k, hoy)}."
-        elif o[0] == "borrar":
-            antes = len(lista_av)
-            lista_av = [a for a in lista_av if o[1] and a["k"] not in (o[1], o[1].replace("cedear:", "ced:"))]
-            r = f"🗑 Borré {antes - len(lista_av)} aviso(s)." if antes > len(lista_av) else "No tenías avisos de eso."
-        elif o[0] == "noticias":
-            r, fmt = safe(lambda: contestar_noticias(o[1], txt[:200], nots), [], "") or ("No pude anotarlo en este momento. Probá de nuevo en un rato.", False)
-            enviados += telegram(r, errors, fmt)
-            continue
-        elif o[0] == "lista":
-            r = "🔔 Tus avisos de precio:\n" + "\n".join(f"• {nombre(a['k'])} {'sube' if a['s'] == '+' else 'baja'} a {txt_precio(a['k'], a['v'])}" for a in lista_av) if lista_av else "No tenés avisos de precio. " + avisos.AYUDA
-        else:
-            r = "" if ayuda else avisos.AYUDA
-            ayuda = True
-        if r:
-            enviados += telegram(r, errors)
-
-    quedan, velas = [], {}
-    for a in lista_av:
-        k, v, hoy = a["k"], a["v"], precio(a["k"])
-        if k.startswith("fx:") and (p["fx"].get(k[3:]) or {}).get("viejo"):  # precio viejo: no alcanza para avisar
-            quedan.append(a)
-            continue
-        if (k, a["t"]) not in velas:
-            velas[k, a["t"]] = extremos(k, a["t"], errors)
-        x = velas[k, a["t"]]
-        cumple = lambda alto, bajo: alto >= v if a["s"] == "+" else bajo <= v
-        ya = hoy is not None and cumple(hoy, hoy)
-        if ya or (x and cumple(*x)):
-            msg = f"🔔 {nombre(k)} {'subió' if a['s'] == '+' else 'bajó'} a {txt_precio(k, v)}"
-            msg += f"\nAhora está en {txt_precio(k, hoy)}." if ya else f"\nLo tocó y ahora está en {txt_precio(k, hoy)}." if hoy else ""
-            if telegram(msg, errors):
-                enviados += 1
+    hoy = datetime.now(timezone.utc).date()
+    dias = lambda f: (hoy - datetime.fromisoformat(f).date()).days
+    G["no"] = {k: f for k, f in G["no"].items() if dias(f) <= 30}
+    G["e"] = [e for e in G["e"] if dias(e["f"]) <= 30]
+    enviados, mios, de_otros = 0, [], {}
+    for _ in range(5):  # de a 100: que nadie pueda tapar los mensajes del dueño escribiendo mucho
+        U = safe(pedir, errors, "telegram (leer mensajes)") or []
+        for u in U:
+            state["tg_offset"] = u["update_id"] + 1
+            m = u.get("message") or {}
+            chat, txt = (m.get("chat") or {}).get("id"), m.get("text")
+            if chat is None:
                 continue
-        quedan.append({**a, "t": ahora} if hoy is not None else a)
-    state["avisos"] = avisos.cifrar(quedan, TG_TOKEN) if quedan else ""
-    guardar_nots(state, nots)
+            if str(chat) == TG_CHAT:
+                r = isinstance(txt, str) and txt and safe(lambda: orden_duenio(txt, G), [], "")
+                if r:
+                    enviados += manda_yo(r)
+                elif isinstance(txt, str) and txt:
+                    mios.append((txt, m.get("date")))
+                continue
+            g = next((g for g in G["g"] if g["id"] == chat), None)
+            if not g:
+                safe(lambda: pedir_entrar(m, G), [], "")
+                continue
+            g.pop("x", None)
+            if not isinstance(txt, str) or not txt:
+                continue
+            if txt.lower().strip(" .!/") in ("salir", "stop"):
+                G["g"].remove(g)
+                de_otros.pop(chat, None)
+                a_invitado(g, "👋 Listo, no te escribo más y borré tus avisos. Si querés volver, escribime.")
+                enviados += manda_yo(f"👤 {g['n']} dejó el bot.")
+                continue
+            de_otros.setdefault(chat, []).append((txt, m.get("date")))
+        if len(U) < 100:
+            break
+    enviados += avisar_espera(G, errors)
+    enviados += contestar(yo, mios, precio, True, manda_yo)
+    enviados += revisar(yo, p, precio, errors, manda_yo)
+    state["avisos"] = avisos.cifrar(yo["a"], TG_TOKEN) if yo["a"] else ""
+    state["pct"] = avisos.cifrar(yo["p"], TG_TOKEN, 2048) if yo["p"] else ""
+    guardar_nots(state, yo)
+    for g in G["g"]:  # lo que falle con una persona no frena a las demás
+        manda = lambda text, con_formato=False: a_invitado(g, text, con_formato)
+        safe(lambda: contestar(g, de_otros.get(g["id"], []), precio, False, manda), [], "")
+        safe(lambda: revisar(g, p, precio, [], manda), [], "")
     return enviados
+
+
+def sin_lo_mio(t):
+    """El análisis de una noticia, sin lo que habla de las inversiones del dueño: para mandárselo a otra persona."""
+    for a, b in ((r" \(tu CEDEAR [^)]*\)| \(tus CEDEARs[^)]*\)", ""), (r"tu CEDEAR (?:NVDA|GOOGL)(?: y el token rNVDA)?|tu CEDEAR", "su CEDEAR"), (r"\btus CEDEARs", "los CEDEARs"), (r"\bTus CEDEARs", "Los CEDEARs"),
+                 (r"su CEDEAR se mueven igual", "su CEDEAR se mueve igual"), (r"Son resultados de otra empresa, no de las tuyas\.", "Son resultados de otra empresa."), (r"donde tenés tu plata \(Bitget\)", "donde tenés tu plata"),
+                 (r"[Aa] tus inversiones las afecta poco", "a Google, Nvidia y el Bitcoin los afecta poco"), (r"A tus inversiones casi no las afecta", "A las acciones de EE.UU. casi no las afecta"), (r"No toca directo tus inversiones", "No toca directo a las acciones de EE.UU."),
+                 (r"en dólares quedan igual: te protegen\.", "en dólares quedan igual."), (r"Habla de (?:una empresa|Google|Nvidia) que tenés\.", ""), (r"Habla del Bitcoin, que tenés\.", "")):
+        t = re.sub(a, b, t)
+    return t.strip()
+
+
+def para_otro(i):
+    return {**i, "por_que": sin_lo_mio(i.get("por_que") or "")}
+
+
+def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
+    """El resumen de otra persona: las mismas noticias (menos los temas que sacó), sus precios y las empresas que pidió."""
+    claves = [k for k in dict.fromkeys(a["k"] for a in g["p"] + g["a"])][:8]
+    V = [(k, precio_aviso(k, p, lista, cot)) for k in claves or ["BTC"]]
+    pedidas = safe(lambda: noticias_pedidas(g), [], "") or []
+    t = armar_resumen(p, ag, noticias, ahora_ar, turno, pedidas, g["t"], [f"{nombre_aviso(k)} {txt_precio(k, v)}" for k, v in V if v])
+    if not claves:
+        t = t.replace("\n\n", "\nTodavía no elegiste precios. Escribime, por ejemplo: BTC 5%\n\n", 1)
+    if a_invitado(g, t, True):
+        g["v"] += [huella(x) for _, x in pedidas]
 
 
 def main():
@@ -1665,19 +1957,32 @@ def main():
 
     sent = 0
     tg_on = bool(TG_TOKEN and TG_CHAT)
+    G = leer_gente(state) if tg_on else {"g": []}
+
+    def a_todos(text):
+        """Lo que es igual para todos: datos de EE.UU. y resultados."""
+        for g in G["g"]:
+            a_invitado(g, text)
     if tg_on and not state.get("tg_ok"):
         if telegram(f"✅ Conectado. Te aviso: precios ±{ALERT_PCT:g}%, noticias críticas, datos de EE.UU. antes y cuando salen, y un resumen a las 9, 13 y 16 h.", errors):
             state["tg_ok"] = True
 
     if tg_on:
-        sent += safe(lambda: avisos_de_precio(p, lista, cot, state, errors), errors, "avisos de precio") or 0
+        try:
+            sent += avisos_de_precio(p, lista, cot, state, G, errors)
+        except Exception as e:  # sin el detalle: podría nombrar lo que alguien sigue, y data.json es público
+            errors.append(f"avisos de precio: {type(e).__name__}")
 
-    # Avisos de precio: ±ALERT_PCT desde el último aviso.
+    # Avisos de precio: ±ALERT_PCT desde el último aviso. Si el dueño eligió su propio porcentaje para uno, acá no se repite.
+    propios = {a["k"] for a in avisos.descifrar(state.get("pct"), TG_TOKEN) or []} if tg_on else set()
     for key, (label, cur) in WATCH.items():
         val = value_of(p, key)
+        bases = state.setdefault("base_usd", {})  # en dólares (antes era en pesos)
+        if FIJOS[key][0] in propios:
+            bases.pop(key, None)
+            continue
         if not val:
             continue
-        bases = state.setdefault("base_usd", {})  # en dólares (antes era en pesos)
         base = bases.get(key)
         if not base:
             bases[key] = val
@@ -1713,14 +2018,19 @@ def main():
     hoy = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
     if state.get("criticas_dia") != hoy:
         state["criticas_dia"], state["criticas_n"] = hoy, 0
-    queda = []
+    queda, temas_no = [], leer_nots(state)["t"] if tg_on else []
     for i in pend:
         sin_traducir = es_ingles(i["titulo"]) and not i.get("titulo_en")  # espera a la traducción o al resumen
         if tg_on and i.get("nivel") == 3 and not sin_traducir and state["criticas_n"] < 4:
-            if telegram(linea_noticia(i), errors, True):
+            yo, otros = i.get("grupo") not in temas_no, [g for g in G["g"] if i.get("grupo") not in g["t"]]
+            if not yo and not otros:
+                continue  # nadie quiere ese tema
+            if not yo or telegram(linea_noticia(i), errors, True):
+                for g in otros:
+                    a_invitado(g, linea_noticia(para_otro(i), True), True)
                 recordar_enviada(state, i)
                 state["criticas_n"] += 1
-                sent += 1
+                sent += yo
                 continue
         queda.append(i)
     state["news_pend"] = queda[-30:]
@@ -1735,7 +2045,9 @@ def main():
     if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
         nots = leer_nots(state)
         pedidas = safe(lambda: noticias_pedidas(nots), [], "") or []  # sin anotar el error: data.json es público
-        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno, pedidas), errors, True):
+        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno, pedidas, nots["t"]), errors, True):
+            for g in G["g"]:
+                safe(lambda: resumen_otro(g, p, ag, state["news_pend"], ahora_ar, turno, lista, cot), [], "")
             if pedidas:
                 nots["v"] += [huella(x) for _, x in pedidas]
                 guardar_nots(state, nots)
@@ -1762,6 +2074,7 @@ def main():
             datos = " · ".join(x for x in (f"esperado {e['esperado']}" if e.get("esperado") else "", f"anterior {e['anterior']}" if e.get("anterior") else "") if x)
             L = [f"⏰ {hora} h · {e['nombre']}"] + ([datos] if datos else []) + ["Puede mover fuerte el precio: si ibas a operar, mejor esperar el dato."]
             if telegram("\n".join(L), errors):
+                a_todos("\n".join(L))
                 avisados.add(clave_ev)
                 sent += 1
         # Resultados de Google y Nvidia: aviso el primer día del período estimado.
@@ -1776,6 +2089,7 @@ def main():
                 else:
                     msg_r = f"📅 {r['empresa']} presenta resultados por estos días (estimado)\nEse día el precio se mueve fuerte. Fecha exacta: https://es.investing.com/earnings-calendar/"
                 if telegram(msg_r, errors):
+                    a_todos(msg_r)
                     avisados.add(clave_r)
                     sent += 1
         # Salió el dato real de IPC o empleo: lo comparo con lo esperado.
@@ -1799,9 +2113,12 @@ def main():
                 except Exception:
                     pass
                 if telegram("\n".join(L), errors):
+                    a_todos("\n".join(L))
                     avisados.add(clave_d)
                     sent += 1
     state["ev_avisados"] = sorted(avisados)[-100:]
+    if tg_on:
+        guardar_gente(state, G)
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     data = {

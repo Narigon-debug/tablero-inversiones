@@ -1516,7 +1516,7 @@ function pintarTg(){
  const on=D.telegram_activo,parts=location.pathname.split('/').filter(Boolean),own=location.hostname.split('.')[0],repo=parts[0]||'tablero-inversiones';
  const url=`https://github.com/${own}/${repo}/settings/secrets/actions`;
  $('tgEstado').innerHTML=on?'<span class="up">● Activos</span>':'<span class="mu">○ Sin configurar</span>';
- $('tgInfo').innerHTML=(on?`<div class="exp">Te llega un mensaje cuando Google, Nvidia, el token rNVDA, Bitcoin, el dólar MEP o el CCL se mueven <b>${nf(D.umbral_aviso,1)}% o más</b> desde el último aviso, y cuando sale una noticia importante. Funciona aunque tengas la compu apagada.</div>`:
+ $('tgInfo').innerHTML=(on?`<div class="exp">Te llega un mensaje cuando Google, Nvidia, el token rNVDA, Bitcoin, el dólar MEP o el CCL se mueven <b>${nf(D.umbral_aviso,1)}% o más</b> desde el último aviso, y cuando sale una noticia importante. Funciona aunque tengas la compu apagada.<br>Para elegir otro porcentaje, escribile al bot: <b>BTC 5%</b>. <a href="manual.html#tg" style="color:var(--ac)">Cómo se escribe cada aviso</a>.</div>`:
   `<div class="exp">Para que te lleguen avisos al celular cuando se mueven los precios o sale una noticia importante:</div>
   <ol class="steps sm"><li>En Telegram, buscá <b>@BotFather</b>, mandale <code>/newbot</code> y seguí los pasos. Al final te da un <b>token</b> (un texto largo con dos puntos).</li>
   <li>Abrí el chat con tu bot nuevo y mandale cualquier mensaje.</li>
