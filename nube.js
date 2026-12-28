@@ -72,7 +72,7 @@ const lugar=async t=>{const r=await pedir(t,REPO);if(r.status!==200)throw falla(
 const bajar=async(N,et)=>{const r=await pedir(N.t,ARCH+'?ref=main',et?{headers:{'If-None-Match':et}}:{});if(r.status===304)return{igual:1};
  if(r.status===404){await lugar(N.t);return null}if(r.status!==200)throw falla('red');const j=js(r);let c=j.content;
  if(j.encoding==='none'||(!c&&j.size)){const q=await pedir(N.t,ARCH+'?ref=main',{headers:{Accept:'application/vnd.github.raw+json'}});if(q.status!==200)throw falla('red');c=q.cuerpo}else c=new TextDecoder().decode(de64(c||''));
- if(!N.k)return{sinllave:1};const x=await descifrar(N.k,c);if(!x||!x.st||typeof x.st!=='object')throw falla('llave');if(x.ver>VER)throw falla('version');return{st:o.validar(x.st),n:x.n||0,mod:x.mod||0,sha:j.sha,et:r.headers.get('etag')||''}};
+ if(!N.k)return{sinllave:1,sha:j.sha};const x=await descifrar(N.k,c);if(!x||!x.st||typeof x.st!=='object')throw falla('llave');if(x.ver>VER)throw falla('version');return{st:o.validar(x.st),n:x.n||0,mod:x.mod||0,sha:j.sha,et:r.headers.get('etag')||''}};
 const subir=async(N,st,sha,n,mod)=>{const body=JSON.stringify({message:'Copia',branch:'main',content:b64(new TextEncoder().encode(await cifrar(N.k,{ver:VER,n,mod,st}))),...(sha?{sha}:{})}),r=await pedir(N.t,ARCH,{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:document.hidden&&body.length<6e4});
  if(r.status===409||r.status===422)return null;if(r.status===404){await lugar(N.t);throw falla('permiso')}if(r.status!==200&&r.status!==201)throw falla('red');const s=(js(r).content||{}).sha;if(!s)throw falla('red');return s};
 // Una vuelta: base es como estaban las dos cuando fueron iguales por última vez. Va siempre de la mano con su sha y su número
@@ -102,10 +102,16 @@ const empezar=x=>{o=x;let N=nb();if(N&&x.perdido){N={...N,sha:'',et:'',n:0,mod:0
 /* ---------- Conectar un aparato ---------- */
 const PRE='github_pat_',codigo=()=>{const N=nb();return N?`c1.${N.t.slice(PRE.length)}.${N.k}`:''};
 const leerCod=x=>{x=String(x).trim();const m=x.match(/c1\.([A-Za-z0-9_]{20,})\.([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/);if(m)return{t:PRE+m[1],k:m[2]};if(/^github_pat_[A-Za-z0-9_]{20,}$/.test(x))return{t:x};if(/^(gh[a-z]_|[0-9a-f]{40}$)/.test(x))throw falla('abretodo');throw falla('codigo')};
-// Devuelve {trajo:true} si había copia, {creada:true} si es el primero, o null si dijo que no
-const conectar=async(x,preg)=>{const c=leerCod(x);if(andando)await andando;const prev=nb();await lugar(c.t);const k=c.k||(prev&&prev.k),rem=await bajar({t:c.t,k});if(rem&&rem.sinllave)throw falla('faltacodigo');
- o.refrescar();const loc=o.leer();
- if(!rem){if(!o.hay(loc))throw falla('vacio');o.SV('nube5b',null);guardaN({t:c.t,k:k||url64(crypto.getRandomValues(new Uint8Array(32))),n:0,mod:Date.now()});await sinc();if(est.t!=='ok'){const t=est.t;if(!prev)cortar();throw falla(t)}return{creada:true}}
+// Devuelve {trajo:true} si había copia, {creada:true} si es el primero, {pendiente:true} si falta que vuelva la conexión, o null si dijo que no. preg.deNuevo: reemplaza una copia que ya nadie puede abrir
+// De a uno: con dos toques seguidos, cada uno armaba su llave y la copia quedaba sin nadie que la abra
+let enCurso=null;const conectar=(x,preg)=>enCurso||(enCurso=unir(x,preg).finally(()=>{enCurso=null}));
+// Copia nueva desde acá. Si se corta la respuesta, la copia puede haber quedado igual: la llave no se tira, y sola prueba de nuevo
+const crear=async(t,k,loc,prev,sha)=>{const N={t,k,n:0,mod:Date.now()};o.SV('nube5b',null);guardaN(N);
+ if(sha){let s;try{s=await subir(N,loc,sha,1,N.mod)}catch(e){if(e.nube!=='red'){cortar();throw e}}if(s){o.SV('nube5b',loc);guardaN({...N,sha:s,n:1})}}
+ await sinc();if(est.t==='red')await sinc();if(est.t==='ok')return{creada:true};const e=est.t;if(['red','espera'].includes(e))return{pendiente:true};if(!prev)cortar();throw falla(e==='llave'&&sha?'red':e)};
+const unir=async(x,preg)=>{const c=leerCod(x);if(andando)await andando;const prev=nb();await lugar(c.t);const k=c.k||(prev&&prev.k),rem=await bajar({t:c.t,k});if(rem&&rem.sinllave&&!preg.deNuevo)throw falla('faltacodigo');
+ o.refrescar();const loc=o.leer();if(rem&&rem.sinllave){if(!o.hay(loc))throw falla('vacio');return crear(c.t,url64(crypto.getRandomValues(new Uint8Array(32))),loc,null,rem.sha)}
+ if(!rem){if(!o.hay(loc))throw falla('vacio');return crear(c.t,k||url64(crypto.getRandomValues(new Uint8Array(32))),loc,prev)}
  if(prev&&prev.k===k&&o.LS('nube5b')){guardaN({...prev,t:c.t});await sinc();if(MALAS.includes(est.t))throw falla(est.t);return{trajo:true}} // la misma copia con una clave nueva
  let m=rem.st,mod=rem.mod;if(o.hay(loc)){let N=Juntar.nuevas(loc,rem.st);if(!o.igual(loc,rem.st)&&!preg.usar(loc,rem.st)){if(!preg.reves(loc,rem.st))return null;m=o.validar(Juntar.primera(rem.st,loc));mod=Date.now();N=[]}else m=o.validar(Juntar.primera(loc,rem.st));if(N.length&&preg.sumar(N))m=o.validar({...m,ops:[...m.ops,...N]});o.SV('cartera5ant',loc)}
  o.poner(m);o.SV('nube5b',rem.st);guardaN({t:c.t,k,sha:rem.sha,n:rem.n,et:rem.et,mod});await sinc();return{trajo:true}};
