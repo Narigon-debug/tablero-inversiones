@@ -685,6 +685,7 @@ def panel(per, duenio):
     """(botón para Telegram, marca). El botón abre bot.html con lo que la persona ya eligió, escrito en la parte de la dirección que no viaja a ningún servidor (#)."""
     fijos = [k for k, _ in FIJOS.values() if not any(a["k"] == k for a in per["p"])] if duenio else []
     S = {"t": [TEMA_ORDEN[g] for g in per["t"]], "k": per["k"], "a": [[a["k"], a["v"], a["s"]] for a in per["a"]], "p": [[a["k"], a["p"], a["s"] or ""] for a in per["p"] if a["p"]], "o": [x for x in OPCIONES if opcion(per, x)],
+         "e": [k[2:] for k, v in per["o"].items() if k.startswith("e:") and v], "n": [k[2:] for k, v in per["o"].items() if k.startswith("e:") and not v],
          **({"d": [k for k, _ in FIJOS.values()], "f": fijos, "u": ALERT_PCT} if duenio else {})}
     sello = lambda x: hmac.new(TG_TOKEN.encode(), json.dumps(x).encode(), hashlib.sha256).hexdigest()[:12]
     marca = sello([PANEL, S])
@@ -1611,8 +1612,10 @@ def leer_nots(state):
     x = avisos.descifrar(state.get("nots"), TG_TOKEN)
     if not isinstance(x, dict) or not isinstance(x.get("k"), list) or not isinstance(x.get("v"), list):
         return {"k": [], "v": [], "t": [], "ya": [], "o": {}}
-    return {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:], "t": [t for t in x.get("t") or [] if t in dict(TEMAS)],
-            "ya": [h for h in x.get("ya") or [] if isinstance(h, str)][-40:], "o": {k: bool(v) for k, v in (x.get("o") or {}).items() if k in OPCIONES}}
+    n = {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:], "t": [t for t in x.get("t") or [] if t in dict(TEMAS)],
+            "ya": [h for h in x.get("ya") or [] if isinstance(h, str)][-40:], "o": {k: bool(v) for k, v in (x.get("o") or {}).items() if k in OPCIONES or k.startswith("e:")}}
+    ordena_agenda(n)
+    return n
 
 
 def guardar_nots(state, n):
@@ -1699,14 +1702,25 @@ def temas_dichos(txt):
     return ([TEMA_DICHO[x] for x in P], solo) if P and all(x in TEMA_DICHO for x in P) else (None, solo)
 
 
+def temas_de(per):
+    """Los temas que puede prender esa persona. "Tus inversiones" (Google y Nvidia) es del dueño: los demás eligen sus empresas una por una."""
+    return [g for g, _ in TEMAS if g != "Tus inversiones" or "id" not in per]
+
+
+def sin_lo_del_duenio(g):
+    g["t"] = list(dict.fromkeys(["Tus inversiones"] + g["t"]))
+
+
 def contestar_temas(si, T, solo, nots, nom):
-    todos = [g for g, _ in TEMAS]
+    todos = temas_de(nots)
     if solo and T:
         nots["t"] = [g for g in todos if g not in T]
     elif si:
         nots["t"] = [g for g in nots["t"] if T and g not in T]
     else:
         nots["t"] = [g for g in todos if g in nots["t"] or not T or g in T]
+    if "id" in nots:
+        sin_lo_del_duenio(nots)
     van = [TEMA_NOM[g] for g in todos if g not in nots["t"]]
     r = "✅ Listo. Te mando noticias de: " + ", ".join(van) + "." if van else "🔕 Listo, no te mando más noticias por tema. El resumen te sigue llegando con los precios y las fechas. Para volver: \"quiero noticias\"."
     if nots["k"] and not van:
@@ -1714,10 +1728,10 @@ def contestar_temas(si, T, solo, nots, nom):
     return r
 
 
-# Agenda: se prende y se apaga en la pantallita. Lo que no se tocó: los de DE_ENTRADA, prendidos para todos; los resultados de las empresas elegidas, para los que no son el dueño (él los ve en la app).
+# Agenda: se prende y se apaga en la pantallita. Lo que no se tocó: los de DE_ENTRADA, prendidos para todos.
 OPCIONES = {"fed": "la Fed", "trump": "Trump", "opep": "la OPEP", "europa": "Europa (Lagarde)", "indec": "inflación argentina", "ipc": "inflación y empleo de EE.UU.", "eeuu": "otros datos de EE.UU.",
             "tesoro": "Tesoro de EE.UU.", "fmi": "FMI", "g20": "G7 y G20", "davos": "Davos", "brics": "BRICS", "ue": "Unión Europea", "inglaterra": "Inglaterra", "japon": "Japón", "china": "China",
-            "resultados": "resultados de empresas", "semana": "la semana (los lunes)"}
+            "semana": "lo que viene en la semana"}
 
 
 DE_ENTRADA = ("fed", "trump", "opep", "europa", "indec", "ipc", "eeuu")
@@ -1725,25 +1739,38 @@ DE_ENTRADA = ("fed", "trump", "opep", "europa", "indec", "ipc", "eeuu")
 
 def opcion(per, x):
     v = (per.get("o") or {}).get(x)
-    return v if v is not None else x in DE_ENTRADA or (x == "resultados" and per is not YO)
+    return v if v is not None else x in DE_ENTRADA
+
+
+MAX_AGENDA = 45
+
+
+def de_noticias(per):
+    """Empresas que esa persona tiene en Noticias. "Tus inversiones" (solo del dueño) son Google y Nvidia."""
+    return {t for t in per["k"] if ":" not in t} | (set() if "Tus inversiones" in per["t"] else {"GOOGL", "NVDA"})
+
+
+def ordena_agenda(per):
+    """Resultados de empresas: van las de Noticias, salvo las apagadas en Agenda ("e:KO": False), más las que tienen las noticias apagadas ("e:KO": True).
+    Acá se borra lo que quedó sin sentido. La pantallita manda aparte cada llave; escribiendo "no más noticias KO", sale de los dos lados."""
+    B = de_noticias(per)
+    per["o"] = {k: v for k, v in per["o"].items() if not k.startswith("e:") or (k[2:] in B) != v}
 
 
 def sigue(per):
-    """Siglas de las empresas que eligió una persona, en noticias o en avisos de precio."""
-    de = {d["b"]: d["t"] for d in empresas_lista()}
-    K = [a["k"] for a in per["a"] + per["p"] if a.get("p") != 0]
-    return ({t for t in per["k"] if ":" not in t} | {de.get(k.split(":")[1]) if k.startswith(("cedear:", "ced:")) else k for k in K if not k.startswith(("cripto:", "fx:", "cot:", "accion:", "on:")) and k != "BTC"}
-            | ({"GOOGL", "NVDA"} if per is YO or "Tus inversiones" not in per["t"] else set()))
+    """Siglas de las empresas de las que quiere saber cuándo presentan resultados."""
+    B = de_noticias(per)
+    return {t for t in B if per["o"].get("e:" + t) is not False} | {k[2:] for k, v in per["o"].items() if v and k.startswith("e:")}
 
 
 def agenda_para(per, ag):
     """La agenda con lo que esa persona tiene prendido. Es una copia: `ag` se publica y no puede llevar lo que eligió nadie."""
-    d, s, res = dict(ag), sigue(per) if "p" in per else {"GOOGL", "NVDA"}, opcion(per, "resultados")
+    d, s = dict(ag), sigue(per)
     for k in ("eventos", "indec", "fed", "habla"):
         d[k] = [e for e in ag.get(k) or [] if opcion(per, e.get("c") or botoncito(e))]
     nom = nombres_nots()
-    d["resultados"] = [r for r in ag.get("resultados") or [] if per is YO or res and FINNHUB_SYM[r["empresa"]] in s]
-    d["mias"] = [(x[0], nom[t]) for t, x in ((ag.get("res_emp") or {}).get("d") or {}).items() if res and t in s and t in nom and t not in ("GOOGL", "NVDA")]
+    d["resultados"] = [r for r in ag.get("resultados") or [] if per is YO and FINNHUB_SYM[r["empresa"]] in s]  # Google y Nvidia, con más detalle; para los demás son como cualquier otra
+    d["mias"] = [(x[0], nom[t]) for t, x in ((ag.get("res_emp") or {}).get("d") or {}).items() if t in s and t in nom and not (per is YO and t in ("GOOGL", "NVDA"))]
     d["semana"] = opcion(per, "semana")
     return d
 
@@ -1779,7 +1806,7 @@ def nombres_nots():
 def lista_noticias(nots):
     """La respuesta a "ver noticias"."""
     nom = nombres_nots()
-    L = [f"{'▫️' if g in nots['t'] else '✅'} {TEMA_NOM[g][0].upper() + TEMA_NOM[g][1:]}" for g, _ in TEMAS]
+    L = [f"{'▫️' if g in nots['t'] else '✅'} {TEMA_NOM[g][0].upper() + TEMA_NOM[g][1:]}" for g in temas_de(nots)]
     return ("📰 Tus noticias\n" + "\n".join(L) + "\n\nDe una en particular: " + (", ".join(nom.get(t, t) for t in nots["k"]) or "ninguna")
             + ".\n\nPara cambiar, tocá \"" + avisos.BOTON + "\", abajo.")
 
@@ -1790,6 +1817,15 @@ def contestar_noticias(si, txt, nots):
         return lista_noticias(nots), False
     E, nom = empresas_lista(), nombres_nots()
     T, solo = temas_dichos(txt)
+    if T and "id" in nots and "Tus inversiones" in T:  # para los demás, "empresas" no es un tema: son las que cada uno eligió
+        if re.search(r"google|nvidia", sin_acentos(txt)):
+            T = None
+        else:
+            T = [g for g in T if g != "Tus inversiones"]
+            if not si:
+                nots["k"] = [t for t in nots["k"] if ":" in t]
+            if not T:
+                return ("Decime de cuáles: \"noticias tesla\" o \"noticias google y nvidia\"." if si else "✅ Listo, saqué las noticias de empresas."), False
     if T is not None:
         return contestar_temas(si, T, solo, nots, nom), False
     P = [x for x in re.split(r"\s*,\s*|\s+y\s+", txt) if nombrado(x)]
@@ -1805,7 +1841,7 @@ def contestar_noticias(si, txt, nots):
     d = buscar_nota(txt, E)
     if not d:
         return ("No tengo noticias de eso por separado. Sí de las empresas que están en Análisis → Acciones (\"noticias tesla\") y de estas criptos: " + ", ".join(m["s"] for m in noticias_emp.MONEDAS)
-                + ".\nTemas: \"noticias mundo\" (Fed, Wall Street), \"noticias argentina\" (dólar, inflación), \"noticias cripto\" y \"noticias empresas\"."), False
+                + ".\nTemas: \"noticias mundo\" (Fed, Wall Street), \"noticias argentina\" (dólar, inflación), \"noticias cripto\"" + (" y \"noticias empresas\"." if "id" not in nots else ".")), False
     n, t = nom[d["t"]], d["t"]
     if not si:
         estaba = t in nots["k"]
@@ -2003,7 +2039,7 @@ def elegido(per, datos, fecha, precio, duenio):
         O = []
     if not O:
         return "No pude leer lo que elegiste. Tocá el botón de abajo y probá de nuevo."
-    G, nom, no = {v: k for k, v in TEMA_ORDEN.items()}, nombres_nots(), []
+    G, nom, no = {v: k for k, v in TEMA_ORDEN.items() if k in temas_de(per)}, nombres_nots(), []
     fijas = {k for k, _ in FIJOS.values()} if duenio else set()
     for o in O:
         q, x, v = o[0], str(o[1])[:24], o[2] if len(o) > 2 else None
@@ -2013,6 +2049,11 @@ def elegido(per, datos, fecha, precio, duenio):
             per["t"] = [g for g in per["t"] if g != G[x]] + ([G[x]] if q == "t-" else [])
         elif q in ("o+", "o-") and x in OPCIONES:
             per["o"][x] = q == "o+"
+        elif q in ("e+", "e-") and x in nom and ":" not in x:
+            if q == "e+" and x not in de_noticias(per) and sum(v and k.startswith("e:") for k, v in per["o"].items()) >= MAX_AGENDA:
+                no.append(f"{nom[x]}: en Agenda entran hasta {MAX_AGENDA}")
+            else:
+                per["o"]["e:" + x] = q == "e+"
         elif q == "k-":
             per["k"] = [t for t in per["k"] if t != x]
         elif q == "k+" and x in nom and x not in per["k"]:
@@ -2030,10 +2071,11 @@ def elegido(per, datos, fecha, precio, duenio):
             r = atender_pedido(per, ("nuevo", x, float(v), None) if q == "a+" else ("pct", x, [(float(v), s)]), "", fecha, precio, duenio)[0]
             if not r.startswith("✅"):
                 no.append(r.split("\n")[0])
+        ordena_agenda(per)
     A = [f"{nombre_aviso(a['k'])} a {txt_precio(a['k'], a['v'])}" for a in per["a"]] + [f"{nombre_aviso(a['k'])} { {'+': 'si sube', '-': 'si baja'}.get(a['s'], 'cada')} {txt_pct(a['p'])}" for a in per["p"] if a["p"]]
     A += [f"{n} cada {txt_pct(ALERT_PCT)}" for k, n in FIJOS.values() if k in fijas and not any(a["k"] == k for a in per["p"])]
     N = [TEMA_NOM[g] for g, _ in TEMAS if g not in per["t"]] + [nom.get(t, t) for t in per["k"]]
-    return ("✅ Ya está andando lo que elegiste.\n\n🔔 " + (", ".join(A) or "Sin avisos de precio") + "\n📰 " + (", ".join(N) or "Sin noticias") + "\n📅 " + (", ".join(v for k, v in OPCIONES.items() if opcion(per, k)) or "Sin agenda") + ("\n\n🤔 No pude: " + "; ".join(no) if no else ""))[:4000]
+    return ("✅ Ya está andando lo que elegiste.\n\n🔔 " + (", ".join(A) or "Sin avisos de precio") + "\n📰 " + (", ".join(N) or "Sin noticias") + "\n📅 " + (", ".join(v for k, v in OPCIONES.items() if k != "semana" and opcion(per, k)) or "Sin agenda") + ("\n📊 Resultados de: " + ", ".join(sorted(nom.get(t, t) for t in sigue(per))) if sigue(per) else "") + ("\n🕘 Los lunes, lo que viene en la semana" if opcion(per, "semana") else "") + ("\n\n🤔 No pude: " + "; ".join(no) if no else ""))[:4000]
 
 
 def orden_menu(txt, per):
@@ -2154,6 +2196,8 @@ def leer_gente(state):
     for g in x.get("g") or []:
         if isinstance(g, dict) and g.get("id"):
             G["g"].append({**{"a": [], "p": [], "k": [], "v": [], "t": [], "ya": [], "o": {}}, **g})
+            sin_lo_del_duenio(G["g"][-1])
+            safe(lambda: ordena_agenda(G["g"][-1]), [], "")
     return G
 
 
@@ -2206,7 +2250,7 @@ def orden_duenio(txt, G):
     if len(G["g"]) >= MAX_GENTE:
         return f"Ya hay {MAX_GENTE} personas. Para hacer lugar, escribí \"gente\"."
     G["e"].remove(x)
-    g = {"id": x["id"], "n": x["n"], "c": x["c"], "a": [], "p": [], "k": [], "v": [], "t": [], "ya": [], "o": {}}
+    g = {"id": x["id"], "n": x["n"], "c": x["c"], "a": [], "p": [], "k": [], "v": [], "t": ["Tus inversiones"], "ya": [], "o": {}}
     G["g"].append(g)
     a_invitado(g, "✅ Ya estás adentro.\n\nLas noticias importantes te llegan solas, con un resumen a las 9, 13 y 16 h (sábados y domingos, 8:30 h).\n\n"
                   "Los precios y las noticias los elegís vos: tocá \"" + avisos.BOTON + "\", abajo. Se abre al instante.\n\n"
@@ -2357,11 +2401,13 @@ def main():
     G = leer_gente(state) if tg_on else {"g": []}
 
     def a_todos(text, que, empresa=None):
-        """Lo que es igual para todos los que lo tengan prendido: datos importantes y resultados de Google y Nvidia. False si falló el del dueño: se reintenta."""
-        if (que == "resultados" or opcion(YO, que)) and not telegram(text, errors):
+        """Los datos y discursos importantes, a todos los que lo tengan prendido. False si falló el del dueño: se reintenta.
+        Los resultados de Google y Nvidia van solo al dueño: a los demás les llegan en el resumen, como los de cualquier empresa que elijan."""
+        va = safe(lambda: FINNHUB_SYM[empresa] in sigue(YO), [], "") is not False if empresa else opcion(YO, que)
+        if va and not telegram(text, errors):
             return False
         for g in G["g"]:
-            if opcion(g, que) and (not empresa or FINNHUB_SYM[empresa] in (safe(lambda: sigue(g), [], "") or ())):
+            if not empresa and opcion(g, que):
                 a_invitado(g, text)
         return True
     if tg_on and not state.get("tg_ok"):
