@@ -16,7 +16,8 @@ MAX_PCT = 500
 EJEMPLOS = ("• BTC 5% → cada vez que suba o baje 5%\n• Google baja 3% → solo si baja\n• Ethereum 1400 → cuando llegue a ese precio")
 AYUDA = ("Escribime qué querés que mire, uno por renglón:\n" + EJEMPLOS + "\n\n"
          "\"mis avisos\" para verlos y \"borrar BTC\" para sacar uno.\n\n"
-         "\"mis noticias\" para ver y cambiar qué noticias te mando.")
+         "Noticias: \"noticias tesla\", \"noticias SOL\" o \"noticias cripto\", y \"no más noticias tesla\" para sacarlas. \"ver noticias\" te muestra cuáles recibís.\n\n"
+         "También podés tocar el botón Menú y elegir de la lista.")
 
 # Cómo se puede nombrar cada cosa -> clave
 NOMBRES = {
@@ -121,7 +122,7 @@ def entender(texto, existe, empresa=None):
     low = t.lower().strip()
     borrar = re.search(r"\b(borra\w*|saca\w*|quita\w*|elimina\w*)\b", low)
     if re.search(r"\bnoticias?\b", low):  # de qué empresa lo resuelve update.py; None: ver la lista
-        if re.search(r"\bmis noticias\b", low) or low in ("noticias", "noticia"):
+        if re.fullmatch(r"\W*(?:(?:quiero |quisiera )?(?:ver|elegir) )?(?:(?:mis|las|que|cuales) )*noticias?(?: recibo| tengo)?\W*", low):
             return ("noticias", None)
         return ("noticias", not (borrar or re.search(r"\b(no|sin|deja\w*|basta|menos)\b", low)))
     if not borrar and re.search(r"\b(mis avisos|avisos|lista)\b", low) and not re.search(r"\d", low):

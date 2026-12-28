@@ -1450,6 +1450,20 @@ def empresa_en(texto, E):
     return next((d for d in E if t.upper() in (d["t"], d["b"])), None)
 
 
+OTRO_NOMBRE = {"ripple": "XRP", "bnb chain": "BNB", "ether": "ETH", "btc usd": "BTC"}
+
+
+def buscar_nota(texto, E):
+    """La empresa o la cripto que nombra un pedido de noticias."""
+    junto = lambda s: re.sub(r"[\W_]", "", sin_acentos(s))
+    t = re.sub(r"\s+y\s+", " ", nombrado(texto))
+    if "cedear:" not in texto.lower():
+        c = next((m for m in noticias_emp.MONEDAS if t in (m["s"].lower(), m["n"].lower()) or OTRO_NOMBRE.get(t) == m["s"]), None)
+        if c:
+            return c
+    return empresa_en(texto, E) or (t and next((d for d in E if any(junto(n) == junto(t) for n in noticias_emp.nombres(d))), None)) or None
+
+
 def noticias_de(t):
     L = (load(ROOT / "noticias.json", {}).get("n") or {}).get(t)
     return [x for x in L if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs") and x["l"].startswith("https://")] if isinstance(L, list) else []
@@ -1464,15 +1478,24 @@ def linea_pedida(nombre, x):
 
 
 TEMA_NOM = {"Tus inversiones": "empresas (Google y Nvidia)", "Cripto": "cripto", "Argentina": "Argentina", "Mundo": "mundo"}
-TEMA_DICHO = {"cripto": "Cripto", "criptos": "Cripto", "crypto": "Cripto", "criptomonedas": "Cripto", "bitcoin": "Cripto", "argentina": "Argentina", "mundo": "Mundo", "internacionales": "Mundo",
+TEMA_ORDEN = {"Tus inversiones": "empresas", "Cripto": "cripto", "Argentina": "argentina", "Mundo": "mundo"}
+TEMA_DICHO = {"cripto": "Cripto", "criptos": "Cripto", "crypto": "Cripto", "criptomonedas": "Cripto", "argentina": "Argentina", "mundo": "Mundo", "internacionales": "Mundo",
               "empresas": "Tus inversiones", "acciones": "Tus inversiones", "google y nvidia": "Tus inversiones", "nvidia y google": "Tus inversiones"}
+
+
+def sin_acentos(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+
+
+def nombrado(txt):
+    """Lo que nombra un pedido de noticias, sin el resto: "no más noticias de Coca-Cola" -> "coca cola"."""
+    low = sin_acentos(txt)
+    return " ".join(re.sub(r"\b(quiero|quitar?|recibir|recibo|mas|las|los|la|el|de|del|sobre|no|sin|menos|basta|dejar?|dejes|mandar|mandame|mandes|me|noticias?|borrar?|sacar?|solo|solamente|si|todas?|temas?|generales|general)\b|[^\w ]", " ", low.replace(",", " y ")).split())
 
 
 def temas_dichos(txt):
     """(temas, solo) si el pedido nombra temas y nada más: "no más noticias cripto", "solo noticias de argentina". [] es todos; None, que habla de otra cosa."""
-    low = "".join(c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn").lower()
-    solo = bool(re.search(r"\b(solo|solamente)\b", low))
-    t = " ".join(re.sub(r"\b(quiero|quitar?|recibir|recibo|mas|las|los|la|el|de|del|sobre|no|sin|menos|basta|dejar?|dejes|mandar|mandame|mandes|me|noticias?|borrar?|sacar?|solo|solamente|si|todas?|temas?|generales|general)\b|[^\w ]", " ", low.replace(",", " y ")).split())
+    solo, t = bool(re.search(r"\b(solo|solamente)\b", sin_acentos(txt))), nombrado(txt)
     if not t or t in TEMA_DICHO:
         return ([TEMA_DICHO[t]] if t else []), solo
     P = [x for x in re.split(r"(?:^|\s+)y(?:\s+|$)", t) if x]
@@ -1494,29 +1517,51 @@ def contestar_temas(si, T, solo, nots, nom):
     return r
 
 
+def nombres_nots():
+    return {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in empresas_lista() + noticias_emp.MONEDAS}
+
+
+def lista_noticias(nots):
+    """La respuesta a "ver noticias". Cada /palabra se toca y pone o saca ese tema."""
+    nom = nombres_nots()
+    L = [f"{'▫️' if g in nots['t'] else '✅'} {TEMA_NOM[g][0].upper() + TEMA_NOM[g][1:]} /{TEMA_ORDEN[g]}" for g, _ in TEMAS]
+    return ("📰 Tus noticias\nTocá un tema para ponerlo o sacarlo:\n" + "\n".join(L)
+            + "\n\nAdemás, de una en particular: " + (", ".join(nom.get(t, t) for t in nots["k"]) or "ninguna")
+            + ".\nPara sumar: \"noticias tesla\" o \"noticias SOL\". Para sacar: \"no más noticias tesla\".")
+
+
 def contestar_noticias(si, txt, nots):
-    """Alta, baja o lista, por tema o por empresa. Devuelve (respuesta, con formato)."""
-    E = empresas_lista()
-    nom = {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in E}
+    """Alta, baja o lista, por tema, por empresa o por cripto. Devuelve (respuesta, con formato)."""
     if si is None:
-        van, no = ([TEMA_NOM[g] for g, _ in TEMAS if (g in nots["t"]) == x] for x in (False, True))
-        return ("🔔 Tus noticias\nTemas: " + (", ".join(van) or "ninguno") + (f"\nApagados: {', '.join(no)}" if no else "")
-                + "\nEmpresas: " + (", ".join(nom.get(t, t) for t in nots["k"]) or "ninguna")
-                + "\n\n\"no más noticias cripto\" saca un tema y \"noticias cripto\" lo vuelve a poner. \"noticias KO\" suma una empresa y \"no más noticias KO\" la saca."), False
+        return lista_noticias(nots), False
+    E, nom = empresas_lista(), nombres_nots()
     T, solo = temas_dichos(txt)
     if T is not None:
         return contestar_temas(si, T, solo, nots, nom), False
-    d = empresa_en(txt, E)
+    P = [x for x in re.split(r"\s*,\s*|\s+y\s+", txt) if nombrado(x)]
+    de = [(TEMA_DICHO.get(nombrado(x)) or (buscar_nota(x, E) or {}).get("t"), x) for x in P]
+    if len({c for c, _ in de if c}) > 1:  # "noticias google, tesla y SOL"
+        R = [contestar_noticias(si, ("noticias " if si else "no más noticias ") + nombrado(x), nots) if c else (f"🤔 No encontré: {nombrado(x)[:40]}", False) for c, x in de]
+        f = any(con for _, con in R)
+        return "\n\n".join(r if con or not f else html.escape(r, quote=False) for r, con in R)[:4000 if not f else None], f
+    if solo and buscar_nota(txt, E):
+        nots["t"] = [g for g, _ in TEMAS]
+        r, f = contestar_noticias(si, "noticias " + nombrado(txt), nots)
+        return r + "\n\nSaqué los temas generales. Para volver: \"quiero noticias\".", f
+    d = buscar_nota(txt, E)
     if not d:
-        return "No encontré esa empresa. Tengo noticias de las que están en Análisis → Acciones. Probá con la sigla, por ejemplo: noticias KO\nTemas: cripto, mundo, argentina o empresas.", False
+        return ("No tengo noticias de eso por separado. Sí de las empresas que están en Análisis → Acciones (\"noticias tesla\") y de estas criptos: " + ", ".join(m["s"] for m in noticias_emp.MONEDAS)
+                + ".\nTemas: \"noticias mundo\" (Fed, Wall Street), \"noticias argentina\" (dólar, inflación), \"noticias cripto\" y \"noticias empresas\"."), False
     n, t = nom[d["t"]], d["t"]
     if not si:
         estaba = t in nots["k"]
         nots["k"] = [x for x in nots["k"] if x != t]
-        return (f"🗑 Listo, no te mando más noticias de {n}." if estaba else f"No te estaba mandando noticias de {n}."), False
+        g = "Cripto" if t.startswith("cripto:") else "Tus inversiones" if t in ("GOOGL", "NVDA") else None
+        r = f"🗑 Listo, no te mando más noticias de {n}." if estaba else f"No te estaba mandando noticias de {n} por separado."
+        return r + (f"\nPuede aparecer en las de {TEMA_NOM[g]}. Para sacarlas también: \"no más noticias {TEMA_ORDEN[g]}\"." if g and g not in nots["t"] else ""), False
     if t not in nots["k"]:
         if len(nots["k"]) >= MAX_NOTS:
-            return f"Ya recibís noticias de {MAX_NOTS} empresas. Sacá alguna: no más noticias KO", False
+            return f"Ya recibís noticias de {MAX_NOTS}. Sacá alguna: no más noticias KO", False
         nots["k"].append(t)
     L = noticias_de(t)
     nots["v"] += [huella(x) for x in L]  # las que ya salieron no se mandan de nuevo
@@ -1524,11 +1569,18 @@ def contestar_noticias(si, txt, nots):
     return r + ("\n\nLa última que tengo:\n" + linea_pedida(n, L[0]) if L else ""), True
 
 
-def noticias_pedidas(nots):
-    """Lo nuevo de las que pidió: hasta 2 por empresa y 5 en total, de los últimos 4 días."""
-    E = {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in empresas_lista()} if nots["k"] else {}
+def noticias_pedidas(nots, otras=()):
+    """Lo nuevo de las que pidió: hasta 2 por empresa o cripto y 5 en total, de los últimos 4 días. `otras`: las del resumen, para no contar lo mismo dos veces."""
+    E = nombres_nots() if nots["k"] else {}
     lim = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
-    L = [(E.get(t, t), x) for t in nots["k"] for x in [x for x in noticias_de(t) if huella(x) not in nots["v"] and x["f"] >= lim][:2]]
+    otras = [i for i in otras if i.get("grupo") not in nots["t"]]
+    ya = lambda x: any(i.get("link") == x["l"] or misma_noticia({"titulo": x.get("o") or x["t"]}, {"titulo": i.get("titulo_en") or i["titulo"]}) for i in otras)
+    L, dichas = [], set()
+    nots["v"] += [huella(x) for t in nots["k"] for x in noticias_de(t) if x["f"] >= lim and huella(x) not in nots["v"] and ya(x)]  # tampoco en el próximo
+    for t in nots["k"]:
+        for x in [x for x in noticias_de(t) if huella(x) not in nots["v"] and x["f"] >= lim and x["l"] not in dichas][:2]:
+            dichas.add(x["l"])
+            L.append((E.get(t, t), x))
     return sorted(L, key=lambda z: z[1]["f"], reverse=True)[:5]
 
 
@@ -1674,6 +1726,40 @@ def atender_pedido(per, o, txt, fecha, precio, duenio):
     return f"✅ Listo. Te aviso cada vez que {que} {' o '.join(plazo(s) + ' ' + txt_pct(v) for v, s in o[2])}.\nHoy está en {txt_precio(k, hoy)}.", False
 
 
+# El botón Menú de Telegram: se abre en el momento, sin esperar a que corra el robot. Las noticias se ponen o se sacan con el mismo toque.
+MENU = [("avisos", "🔔 Ver mis avisos de precio"), ("noticias", "📰 Ver mis noticias"), ("ayuda", "✍️ Cómo pedir un aviso"),
+        ("cripto", "📰 Cripto · poner o sacar"), ("mundo", "📰 Mundo: Fed, Wall Street · poner o sacar"), ("argentina", "📰 Argentina: dólar, inflación · poner o sacar"), ("empresas", "📰 Google y Nvidia · poner o sacar"),
+        ("bitcoin", "📰 Solo Bitcoin · poner o sacar"), ("ethereum", "📰 Solo Ethereum · poner o sacar"), ("solana", "📰 Solo Solana · poner o sacar"), ("tesla", "📰 Solo Tesla · poner o sacar"),
+        ("apple", "📰 Solo Apple · poner o sacar"), ("amazon", "📰 Solo Amazon · poner o sacar"), ("mercadolibre", "📰 Solo MercadoLibre · poner o sacar")]
+
+
+def poner_menu(state, errors):
+    """Le pasa la lista a Telegram, solo si cambió. El dueño tiene además "gente"."""
+    listas = [({"type": "default"}, MENU), ({"type": "chat", "chat_id": TG_CHAT}, MENU[:3] + [("gente", "👥 Quiénes usan el bot")] + MENU[3:])]
+    marca = hashlib.sha1(json.dumps([m for _, m in listas]).encode()).hexdigest()[:12]
+    if state.get("menu") == marca:
+        return
+    for alcance, m in listas:
+        q = urllib.parse.urlencode({"commands": json.dumps([{"command": c, "description": d} for c, d in m]), "scope": json.dumps(alcance)}).encode()
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/setMyCommands", data=q), timeout=20) as r:
+            r.read()
+    state["menu"] = marca
+
+
+def orden_menu(txt, per):
+    """Un toque en el menú (/cripto), como si se hubiera escrito. None si no es del menú."""
+    m = re.fullmatch(r"/(\w{1,32})(?:@\w+)?\s*", txt)
+    c = m and m.group(1).lower()
+    if c in ("avisos", "noticias", "ayuda", "start"):
+        return {"avisos": ("lista",), "noticias": ("noticias", None)}.get(c, ("ayuda",)), txt
+    if c not in dict(MENU):
+        return None
+    g = TEMA_DICHO.get(c)
+    d = None if g else buscar_nota("noticias " + c, empresas_lista())
+    si = g in per["t"] if g else d["t"] not in per["k"]
+    return ("noticias", si), ("noticias " if si else "no más noticias ") + c
+
+
 def contestar(per, textos, precio, duenio, manda):
     """Contesta todo lo que escribió una persona desde la última corrida. Un mensaje puede traer varios pedidos."""
     existe = lambda k: precio(k) is not None or (k.startswith("cedear:") and precio("ced:" + k[7:]) is not None)
@@ -1686,8 +1772,15 @@ def contestar(per, textos, precio, duenio, manda):
         d = t and (next((d for d in E if any(llano(n) == llano(t) for n in noticias_emp.nombres(d))), None) or empresa_en(t, E))
         return "cedear:" + d["b"] if d else None
     entiende = lambda x: avisos.entender(x[:200], existe, empresa)
-    n, ayuda = 0, False
+    n, ayuda, tocados = 0, False, set()
     for txt, fecha in textos[:20]:
+        toque = safe(lambda: orden_menu(txt, per), [], "")
+        if toque:  # dos toques seguidos, por la demora en contestar, valen por uno
+            if txt not in tocados and not (toque[0][0] == "ayuda" and ayuda):
+                tocados.add(txt)
+                ayuda = ayuda or toque[0][0] == "ayuda"
+                n += manda(*atender_pedido(per, toque[0], toque[1], fecha, precio, duenio))
+            continue
         R, partes = [], avisos.partir(txt[:1500], entiende)
         for x in partes:
             o = entiende(x)
@@ -1932,7 +2025,7 @@ def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
     """El resumen de otra persona: las mismas noticias (menos los temas que sacó), sus precios y las empresas que pidió."""
     claves = [k for k in dict.fromkeys(a["k"] for a in g["p"] + g["a"])][:8]
     V = [(k, precio_aviso(k, p, lista, cot)) for k in claves or ["BTC"]]
-    pedidas = safe(lambda: noticias_pedidas(g), [], "") or []
+    pedidas = safe(lambda: noticias_pedidas(g, noticias), [], "") or []
     t = armar_resumen(p, ag, noticias, ahora_ar, turno, pedidas, g["t"], [f"{nombre_aviso(k)} {txt_precio(k, v)}" for k, v in V if v])
     if not claves:
         t = t.replace("\n\n", "\nTodavía no elegiste precios. Escribime, por ejemplo: BTC 5%\n\n", 1)
@@ -1968,6 +2061,7 @@ def main():
             state["tg_ok"] = True
 
     if tg_on:
+        safe(lambda: poner_menu(state, errors), errors, "menú de Telegram")
         try:
             sent += avisos_de_precio(p, lista, cot, state, G, errors)
         except Exception as e:  # sin el detalle: podría nombrar lo que alguien sigue, y data.json es público
@@ -2044,13 +2138,12 @@ def main():
     clave = f"{ahora_ar.date().isoformat()} {turno}"
     if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
         nots = leer_nots(state)
-        pedidas = safe(lambda: noticias_pedidas(nots), [], "") or []  # sin anotar el error: data.json es público
+        pedidas = safe(lambda: noticias_pedidas(nots, state["news_pend"]), [], "") or []  # sin anotar el error: data.json es público
         if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno, pedidas, nots["t"]), errors, True):
             for g in G["g"]:
                 safe(lambda: resumen_otro(g, p, ag, state["news_pend"], ahora_ar, turno, lista, cot), [], "")
-            if pedidas:
-                nots["v"] += [huella(x) for _, x in pedidas]
-                guardar_nots(state, nots)
+            nots["v"] += [huella(x) for _, x in pedidas]
+            guardar_nots(state, nots)
             for i in state["news_pend"]:
                 recordar_enviada(state, i)
             state["ult_resumen"] = clave

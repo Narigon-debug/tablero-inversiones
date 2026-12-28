@@ -1,4 +1,4 @@
-"""Noticias importantes de cada empresa de la lista de acciones -> noticias.json
+"""Noticias importantes de cada empresa de la lista de acciones, y de las criptos más conocidas -> noticias.json
 
 Se bajan las de TODAS las empresas, a propósito: el repositorio es público, y así no se sabe cuáles sigue el usuario.
 La app muestra solo las elegidas (lo guarda cada dispositivo) y el bot manda las que se le pidieron (lista cifrada en state.json).
@@ -55,6 +55,23 @@ FUERA = re.compile(
     r"s&p 500|former|supplier|investigator|resubmits|strategic alliance|predicts?|chances?|odds|overweight|underweight|initiat\w+|upgrad\w+|(?:wells fargo|jpmorgan|morgan stanley|goldman|barclays|citi|bofa|ubs|mizuho|needham|jefferies|oppenheimer|keybanc|piper) (?:says|sees|cuts|raises|lifts|lowers|keeps|maintains|downgrades)|story|narrative|setup|case for|catalysts?|play|bet|forecast to grow)\b", re.I)
 MALAS = ("fool.com", "trefis.com", "247wallst.com", "tikr.com", "marketbeat.com", "barchart.com", "stocktwits.com", "advfn.com", "gurufocus.com", "insidermonkey.com", "benzinga.com/insights", "simplywall.st")
 
+# Criptos que se pueden pedir por Telegram ("noticias SOL"). La clave lleva "cripto:" para no confundirla con la sigla de una acción.
+MONEDAS = [{"t": "cripto:" + s, "s": s, "n": n} for s, n in (("BTC", "Bitcoin"), ("ETH", "Ethereum"), ("SOL", "Solana"), ("XRP", "XRP"), ("DOGE", "Dogecoin"), ("ADA", "Cardano"), ("BNB", "BNB"),
+                                                             ("LTC", "Litecoin"), ("LINK", "Chainlink"), ("AVAX", "Avalanche"), ("TRX", "Tron"), ("DOT", "Polkadot"))]
+TIPOS_C = [
+    ("Hackeos y fallas", r"\b(hack(?:s|ed|ers?)?|exploit(?:s|ed)?|drain(?:s|ed)|stolen|steals?|security (?:incident|breach|flaw)|outage|vulnerabilit\w+|halt(?:s|ed)|goes down|froze|frozen|freezes)\b"),
+    ("Leyes y permisos", r"\b(sec|cftc|regulators?|regulation|court|judge|lawsuits?|sues?|sued|senate|congress|bill|law|ban(?:s|ned)?|approv(?:es|ed|al)|rejects?|rejected|licen[sc]es?|sanction\w*|tax(?:es)?)\b"),
+    ("Fondos y compras grandes", r"\betfs?\b.*\b(inflows?|outflows?|launch\w*|files?|filed|filing|debuts?|record)\b|\b(inflows?|outflows?)\b.*\betfs?\b|\b(buys?|bought|sells?|sold|acquires?|moves?|moved|dumps?|offloads?)\b.*(?:\$\s?\d[\d.,]*\s?(?:billion|bn|b)\b|\$\s?\d{3,}(?:\.\d+)?\s?(?:million|m)\b|\b\d\d%)"),
+    ("Cambios en la red", r"\b(upgrades?|hard fork|mainnet|goes live|halving|token burn|burns|unlock(?:s|ed)?|delist\w*|lists?|listing)\b"),
+    ("Movimiento fuerte", r"\b(tops?|hits?|drops?|falls?|fell|slides?|sinks?|plunges?|tumbles?|crash(?:es|ed)?|surges?|jumps?|soars?|climbs?|rall(?:y|ies)|breaks?|reclaims?|loses?|slips?)\b.*(?:\$\s?\d|\d%|\brecord\b|\b(?:lowest|highest)\b|\b(?:low|high)\b)"),
+]
+TIPOS_C = [(n, re.compile(r, re.I)) for n, r in TIPOS_C]
+FUERA_C = re.compile(
+    r"\?|\b(should|could|might|may|would|why|how|what|here'?s|better|best|worst|top \d+|\d+ (?:cryptos?|altcoins|reasons?|things)|versus|vs\.?|opinion|analysts?|price target|undervalued|overvalued|bull(?:ish)?|bear(?:ish)?|"
+    r"millionaire|cramer|buffett|trending|to watch|watchlist|reasons?|passive income|transcript|preview|ahead of|set to|expected|expects|law firm|class action|deadline|prediction|predicts?|forecasts?|chances?|odds|technical|rsi|"
+    r"chatgpt|gemini|grok|claude|ai (?:says|sees)|veteran|schiff|says|warns?|flags|signals?|support|resistance|the year in|year in review|crypto market today|before the bell|story|narrative|setup|case for|catalysts?|play|bet|life-changing|"
+    r"identifies|explained|guide|review|market (?:report|size)|worth|community|path to|on track|eyes|poised|buys no|zero|presale|meme ?coins?|futures lower|still can'?t)\b", re.I)
+
 
 def empresas():
     h = open(os.path.join(RAIZ, "empresas.html"), encoding="utf-8").read()
@@ -62,11 +79,15 @@ def empresas():
 
 
 def simbolo(d):
+    if d["t"].startswith("cripto:"):  # una cripto
+        return d["s"] + "-USD"
     m, s = d["e"].split("-", 1)
     return s + ".SA" if m == "BMFBOVESPA" else s + ".DE" if m == "XETR" else d["t"].replace(".", "-")
 
 
 def nombres(d):
+    if d["t"].startswith("cripto:"):
+        return [d["n"]] + ([d["s"]] if d["s"] != d["n"] else [])
     n = re.sub(r"\s*\(.*?\)", "", d["n"]).strip()
     return [x for x in dict.fromkeys([n] + ALIAS.get(d["t"], []))]
 
@@ -74,6 +95,9 @@ def nombres(d):
 def habla_de(tit, d):
     """¿El título es sobre esta empresa y no solo la nombra? Va al principio, con su sigla, o es a quien le pasó algo."""
     t = tit.replace("’", "'")
+    if d["t"].startswith("cripto:"):  # una cripto: que no haya otra nombrada antes
+        P = sorted((x.start(), m["s"]) for m in MONEDAS for x in [re.search(r"(?<![\w&-])(?:" + re.escape(m["n"]) + "|" + m["s"] + r")(?![\w&]|-linked)", t)] if x)
+        return bool(P) and P[0][1] == d["s"]
     if re.search(r"[(:]\s?" + re.escape(d["t"].replace("-", ".")) + r"\)", t):
         return True
     for n in nombres(d):
@@ -84,6 +108,8 @@ def habla_de(tit, d):
 
 
 def clase(tit, d):
+    if d["t"].startswith("cripto:"):
+        return next((n for n, r in TIPOS_C if r.search(tit)), None) if not FUERA_C.search(tit) and habla_de(tit, d) else None
     if FUERA.search(tit) or not habla_de(tit, d):
         return None
     return next((n for n, r in TIPOS if r.search(tit)), None)
@@ -164,7 +190,7 @@ def juntar(antes, nuevas, E, ahora):
 
 
 def main():
-    E, ahora = empresas(), datetime.now(timezone.utc)
+    E, ahora = empresas() + MONEDAS, datetime.now(timezone.utc)
     try:
         antes = json.load(open(SALIDA, encoding="utf-8"))["n"]
         antes = antes if isinstance(antes, dict) else {}
