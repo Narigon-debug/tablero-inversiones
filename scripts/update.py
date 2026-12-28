@@ -684,9 +684,9 @@ YO = {}  # lo que eligió el dueño, desde que se lee en esta corrida
 def panel(per, duenio):
     """(botón para Telegram, marca). El botón abre bot.html con lo que la persona ya eligió, escrito en la parte de la dirección que no viaja a ningún servidor (#)."""
     fijos = [k for k, _ in FIJOS.values() if not any(a["k"] == k for a in per["p"])] if duenio else []
-    S = {"t": [TEMA_ORDEN[g] for g in per["t"]], "k": per["k"], "a": [[a["k"], a["v"], a["s"]] for a in per["a"]], "p": [[a["k"], a["p"], a["s"] or ""] for a in per["p"] if a["p"]], "o": [x for x in OPCIONES if opcion(per, x)],
+    S = {"t": [TEMA_ORDEN[g] for g in per["t"] if g != "Tus inversiones"], "k": sorted(van_fijas(per)) + per["k"], "w": horario(per.get("w")), "a": [[a["k"], a["v"], a["s"]] for a in per["a"]], "p": [[a["k"], a["p"], a["s"] or ""] for a in per["p"] if a["p"]], "o": [x for x in OPCIONES if opcion(per, x)],
          "e": [k[2:] for k, v in per["o"].items() if k.startswith("e:") and v], "n": [k[2:] for k, v in per["o"].items() if k.startswith("e:") and not v],
-         **({"d": [k for k, _ in FIJOS.values()], "f": fijos, "u": ALERT_PCT} if duenio else {})}
+         **({"f": fijos, "u": ALERT_PCT} if duenio else {})}
     sello = lambda x: hmac.new(TG_TOKEN.encode(), json.dumps(x).encode(), hashlib.sha256).hexdigest()[:12]
     marca = sello([PANEL, S])
     datos = json.dumps({"h": int(datetime.now(timezone.utc).timestamp()), "i": sello(per.get("id") or 0)[:6], **S}, separators=(",", ":")).encode()
@@ -878,6 +878,61 @@ ORGANISMOS = [
     (r"^BOJ Policy Rate", "Japón decide su tasa, de madrugada", False, "japon"),
     (r"^1-y Loan Prime Rate", "China decide su tasa", True, "china"),
 ]
+# Adónde lleva cada cosa de la agenda: donde lo pasan en vivo o donde lo publica el organismo. Comprobados el 28/12/2026.
+# Los del G7, el G20 y los BRICS cambian de página cada año: van a las noticias en castellano.
+ENLACE_DATO = [
+    (r"Press Conference", "https://www.federalreserve.gov/live-broadcast.htm"), (r"FOMC|Fed", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"),
+    (r"PCE", "https://www.bea.gov/data/personal-consumption-expenditures-price-index-excluding-food-and-energy"), (r"GDP", "https://www.bea.gov/data/gdp/gross-domestic-product"),
+    (r"CPI", "https://www.bls.gov/news.release/cpi.nr0.htm"), (r"PPI", "https://www.bls.gov/news.release/ppi.nr0.htm"), (r"Unemployment Claims", "https://www.dol.gov/ui/data.pdf"),
+    (r"Non-Farm|Unemployment Rate|Hourly", "https://www.bls.gov/news.release/empsit.nr0.htm"), (r"JOLTS", "https://www.bls.gov/news.release/jolts.nr0.htm"),
+    (r"Retail", "https://www.census.gov/retail/sales.html"), (r"Consumer Sentiment", "https://www.sca.isr.umich.edu/"), (r"Consumer Confidence", "https://www.conference-board.org/topics/consumer-confidence"),
+]
+ENLACE_HABLA = {"trump": "https://www.whitehouse.gov/live/", "fed": "https://www.federalreserve.gov/newsevents/calendar.htm", "tesoro": "https://home.treasury.gov/news/webcasts",
+                "europa": "https://www.ecb.europa.eu/press/tvservices/webcast/html/index.en.html", "japon": "https://www.boj.or.jp/en/about/press/index.htm", "inglaterra": "https://www.bankofengland.co.uk/news/speeches"}
+ENLACE_REUNE = {"opep": "https://www.opec.org/", "fmi": "https://www.imf.org/es/News", "davos": "https://es.weforum.org/", "ue": "https://www.consilium.europa.eu/es/", "fed": "https://www.kansascityfed.org/research/jackson-hole-economic-symposium/",
+                "europa": "https://www.ecb.europa.eu/press/press_conference/html/index.en.html", "inglaterra": "https://www.bankofengland.co.uk/monetary-policy", "japon": "https://www.boj.or.jp/en/mopo/mpmdeci/index.htm",
+                "china": "https://www.chinamoney.com.cn/english/bmklpr/"}
+# Página para inversores de cada empresa: ahí pasan la presentación en vivo y publican los números. Las demás van a TradingView, en castellano.
+ENLACE_EMP = {"GOOGL": "https://abc.xyz/investor/", "NVDA": "https://investor.nvidia.com/", "AAPL": "https://investor.apple.com/", "AMZN": "https://ir.aboutamazon.com/", "MELI": "https://investor.mercadolibre.com/", "TSLA": "https://ir.tesla.com/",
+              "MSFT": "https://www.microsoft.com/en-us/investor", "META": "https://investor.atmeta.com/", "NFLX": "https://ir.netflix.net/", "KO": "https://investors.coca-colacompany.com/", "JPM": "https://www.jpmorganchase.com/ir",
+              "AMD": "https://ir.amd.com/", "INTC": "https://www.intc.com/", "MU": "https://investors.micron.com/", "TSM": "https://investor.tsmc.com/english", "BABA": "https://www.alibabagroup.com/en-US/investor-relations",
+              "DIS": "https://thewaltdisneycompany.com/investor-relations/", "V": "https://investor.visa.com/", "MA": "https://investor.mastercard.com/", "WMT": "https://stock.walmart.com/", "PFE": "https://investors.pfizer.com/",
+              "XOM": "https://investor.exxonmobil.com/", "BAC": "https://investor.bankofamerica.com/", "C": "https://www.citigroup.com/global/investors", "GS": "https://www.goldmansachs.com/investor-relations",
+              "PLTR": "https://investors.palantir.com/", "COIN": "https://investor.coinbase.com/", "JNJ": "https://www.investor.jnj.com/", "PG": "https://www.pginvestor.com/", "NKE": "https://investors.nike.com/",
+              "SBUX": "https://investor.starbucks.com/", "ORCL": "https://investor.oracle.com/", "UBER": "https://investor.uber.com/", "PYPL": "https://investor.pypl.com/"}
+
+
+def enlace(e):
+    """La página de un dato, un discurso o una reunión."""
+    if e.get("quien"):
+        l = (ENLACE_REUNE if e.get("reu") else ENLACE_HABLA).get(e.get("c"))
+        return l or "https://news.google.com/search?" + urllib.parse.urlencode({"q": e["quien"].replace("se reúne ", "").replace("se reúnen ", ""), "hl": "es-419", "gl": "AR", "ceid": "AR:es-419"})
+    if e.get("pais") == "AR":
+        return "https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31"
+    return next((l for rx, l in ENLACE_DATO if re.search(rx, e.get("original") or "")), "https://es.investing.com/economic-calendar/")
+
+
+def enlace_emp(t, bolsa):
+    """`bolsa`: la sigla de TradingView, NASDAQ-MU."""
+    return ENLACE_EMP.get(t) or (f"https://es.tradingview.com/symbols/{bolsa}/financials-earnings/" if bolsa else "https://es.investing.com/earnings-calendar/")
+
+
+def poner_enlaces(a):
+    B = {d["t"]: d.get("e") for d in empresas_lista()}
+    for e in [x for k in ("eventos", "indec", "fed", "fijos", "habla") for x in a.get(k) or []]:
+        e["l"] = enlace(e)
+    for r in a.get("resultados") or []:
+        r["l"] = enlace_emp(FINNHUB_SYM[r["empresa"]], None)
+    d = (a.get("res_emp") or {}).get("d") or {}
+    for t in d:
+        d[t] = d[t][:2] + [enlace_emp(t, B.get(t))]
+
+
+def con_enlace(txt, l):
+    """Texto para Telegram (HTML), con link si hay."""
+    return f'<a href="{html.escape(l)}">{html.escape(txt, quote=False)}</a>' if l else html.escape(txt, quote=False)
+
+
 # Temas que se repiten en el calendario oficial de la Fed. El resto lo traduce el traductor automático.
 TEMAS_FED = {"economic outlook": "cómo ve la economía", "the economic outlook": "cómo ve la economía", "monetary policy": "las tasas", "economic outlook and monetary policy": "la economía y las tasas",
              "the economic outlook and monetary policy": "la economía y las tasas", "supervision and regulation": "reglas para los bancos", "bank supervision and regulation": "reglas para los bancos",
@@ -950,13 +1005,6 @@ def al_castellano(t):
     r = get_json(f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(t)}&langpair=en%7Ces-AR")
     es = html.unescape((r.get("responseData") or {}).get("translatedText") or "").strip()
     return es if r.get("responseStatus") == 200 and es and es.upper() != es and "MYMEMORY" not in es.upper() else None
-
-
-def quienes_hablan(a, dia, desde=None, reu=False):
-    """'Trump (11:30) · Waller, de la Fed (15:00): los medios de pago', con lo de ese día (hora argentina), o ''. Con `reu`, las reuniones."""
-    ar = timezone(timedelta(hours=-3))
-    H = [(datetime.fromisoformat(h["fecha"]).astimezone(ar), h) for h in a.get("habla") or [] if bool(h.get("reu")) == reu]
-    return " · ".join(h["quien"] + (f" ({f:%H:%M})" if h.get("hora", True) else "") + (f": {h['tema']}" if h.get("tema") else "") for f, h in sorted(H, key=lambda x: x[0]) if f.date() == dia and (not desde or f >= desde))
 
 
 def _viejo(a, k, horas, now):
@@ -1075,9 +1123,22 @@ def agenda(prev, errors):
     a.pop("resultados_t", None)
     seguimiento(a, now, errors)
     resultados_reales(a, now, errors)
-    for e in (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fed") or []):
+    a["fijos"] = safe(lambda: proximos_bls(a, now), errors, "próximos datos") or []
+    for e in (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fed") or []) + a["fijos"]:
         e["c"] = botoncito(e)
+    safe(lambda: poner_enlaces(a), errors, "links de la agenda")
     return a
+
+
+def proximos_bls(a, now):
+    """La próxima inflación y el próximo empleo de EE.UU., que tienen fecha oficial todo el año. El calendario trae solo la semana en curso: sin esto, el aviso de 2 días antes faltaría los domingos y lunes."""
+    L = []
+    for k, tit in (("cpi", "CPI m/m"), ("nfp", "Non-Farm Employment Change")):
+        f = next((f for f, _ in BLS_2027[k] if f >= now.date().isoformat()), None)
+        if f and date.fromisoformat(f) <= now.date() + timedelta(days=45) and not any(e["fecha"][:10] == f and re.search(FF_TITULO[k], e.get("original") or "") for e in a.get("eventos") or []):
+            n, q = nombre_evento(tit)
+            L.append({"fecha": f"{f}T{12 if horario_verano_eeuu(date.fromisoformat(f)) else 13}:30+00:00", "nombre": n, "que": q, "original": tit, "aprende": "", "esperado": "", "anterior": ""})
+    return L
 
 
 # Google y Nvidia: fecha, esperado y lo que dio (Finnhub, con la clave gratis del secret FINNHUB_KEY).
@@ -1300,7 +1361,7 @@ RESULTADOS_EST = {
 
 
 def todos_eventos(a):
-    ev = (a.get("eventos") or []) + (a.get("indec") or [])
+    ev = (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fijos") or [])
     for f in a.get("fed") or []:  # si el calendario de la semana ya trae la decisión de la Fed, no repetirla
         if not any(e["fecha"][:10] == f["fecha"][:10] and re.search(r"tasa|fed", e["nombre"], re.I) for e in ev):
             ev.append(f)
@@ -1521,24 +1582,81 @@ def recordar_enviada(state, i):
     state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
-def la_semana(a, lunes):
-    """Un renglón por día, de martes a domingo: datos importantes y resultados."""
-    ar, D = timezone(timedelta(hours=-3)), {}
+def del_dia(a, dia, desde=None, corto=False, quita=lambda h: False, resultados=True):
+    """Lo de ese día (hora argentina), por hora: ['10:30 Inflación de EE.UU. · se espera 0,2%', '15:00 habla Trump', 'Resultados de Netflix']. Es HTML: cada cosa lleva su link."""
+    ar, L = timezone(timedelta(hours=-3)), []
     for e in todos_eventos(a):
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        D.setdefault(f.date(), []).append(f"{e['nombre']} ({f:%H:%M})")
+        if f.date() == dia and (not desde or f >= desde):
+            L.append((f"{f:%H:%M}", con_enlace(e["nombre"], e.get("l")) + (html.escape(f" · se espera {e['esperado']}") if e.get("esperado") and not corto else "")))
     for h in a.get("habla") or []:
-        if h["top"]:
-            f = datetime.fromisoformat(h["fecha"]).astimezone(ar)
-            D.setdefault(f.date(), []).append(("" if h.get("reu") else "habla ") + h["quien"].replace(", del Banco Central Europeo", "") + (f" ({f:%H:%M})" if h.get("hora", True) else ""))
-    for f, n in [(r["fecha"], r["empresa"]) for r in a.get("resultados") or [] if r.get("fecha") and r.get("real") is None] + list(a.get("mias") or []):
-        D.setdefault(date.fromisoformat(f), []).append(f"resultados de {n}")
-    L = [f"• {('Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom')[d.weekday()]} {d.day}: {', '.join(x)}" for d, x in sorted(D.items()) if lunes < d < lunes + timedelta(days=7)]
-    return L or ["Nada importante de acá al domingo."]
+        f = datetime.fromisoformat(h["fecha"]).astimezone(ar)
+        if f.date() == dia and (not desde or f >= desde) and not quita(h):
+            hora, q = f"{f:%H:%M}" if h.get("hora", True) else "", h["quien"].replace(", del Banco Central Europeo", "") if corto else h["quien"]
+            q = q if hora or corto or not h.get("reu") else q[0].upper() + q[1:]
+            L.append((hora, ("" if h.get("reu") else "habla ") + con_enlace(q, h.get("l")) + (html.escape(f": {h['tema']}", quote=False) if h.get("tema") and not corto else "")))
+    N = [con_enlace(n, l) for f, n, l in presentan(a) if f == dia.isoformat()] if resultados else []
+    return [f"{hora} {t}".strip() for hora, t in sorted(L, key=lambda x: x[0] or "99")] + ([("resultados de " if corto else "Resultados de ") + ", ".join(N)] if N else [])
+
+
+def la_semana(a, hoy):
+    """Un renglón por día, de mañana a 6 días más: el lunes, hasta el domingo."""
+    D = [(d, del_dia(a, d, corto=True, quita=lambda h: not h["top"])) for d in (hoy + timedelta(days=n) for n in range(1, 7))]
+    return [f"• <b>{DIAS[d.weekday()]} {d.day}</b>: {', '.join(x)}" for d, x in D if x] or ["Nada importante en los próximos días."]
+
+
+def presentan(a):
+    """[(fecha, empresa, link)] de las que siguen sin presentar y tienen fecha."""
+    return [(r["fecha"], r["empresa"], r.get("l")) for r in a.get("resultados") or [] if r.get("fecha") and r.get("real") is None] + [(*x, None)[:3] for x in a.get("mias") or []]
+
+
+# Días y horas del resumen: cada persona elige los suyos. Los días van de 0 (lunes) a 6; las horas, en minutos desde las 0 h de Argentina.
+DIAS = ("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
+HORARIO = {"d": [0, 1, 2, 3, 4, 5, 6], "s": [540, 780, 960], "f": [510]}  # s: lunes a viernes · f: sábado y domingo
+MAX_HORAS = 4
+
+
+def horario(x):
+    """El horario revisado, o el de siempre si no hay o no se entiende."""
+    try:
+        h = lambda L: sorted({int(m) for m in L if 0 <= int(m) < 1440})[:MAX_HORAS]
+        return {"d": sorted({int(d) for d in x["d"] if 0 <= int(d) <= 6}), "s": h(x["s"]) or HORARIO["s"], "f": h(x["f"]) or HORARIO["f"]}
+    except (TypeError, KeyError, ValueError, OverflowError):
+        return HORARIO
+
+
+def dicho(m):
+    return f"{m // 60}:{m % 60:02d}" if m % 60 else str(m // 60)
+
+
+def dice_horario(w):
+    """'Lun a vie 9, 13 y 16 h · sáb y dom 8:30 h'. Igual que diceH(), en bot.html."""
+    y = lambda L: ", ".join(L[:-1]) + " y " + L[-1] if len(L) > 1 else L[0]
+    P = []
+    for dias, horas in (([d for d in w["d"] if d < 5], w["s"]), ([d for d in w["d"] if d > 4], w["f"])):
+        if dias:
+            n = [DIAS[d].lower() for d in dias]
+            P.append((f"{n[0]} a {n[-1]}" if len(n) > 2 and dias[-1] - dias[0] == len(n) - 1 else y(n)) + " " + y([dicho(m) for m in horas]) + " h")
+    t = " · ".join(P)
+    return t[:1].upper() + t[1:] or "Sin resumen"
+
+
+def turno_de(per, ahora_ar):
+    """El resumen que le toca ahora a esa persona, o None: el último de su horario, si no pasaron 2 horas."""
+    w = horario(per.get("w"))
+    horas = lambda d: (w["s"] if d.weekday() < 5 else w["f"]) if d.weekday() in w["d"] else []
+    hoy, ya = ahora_ar.date(), ahora_ar.hour * 60 + ahora_ar.minute
+    L = [(d, m) for d, falta in ((hoy - timedelta(days=1), 1440), (hoy, 0)) for m in horas(d) if 0 <= ya + falta - m < 120]
+    if not L:
+        return None
+    d, m = max(L)
+    return {"clave": f"{d.isoformat()} {dicho(m)}", "hora": dicho(m), "primero": m == horas(d)[0], "ultimo": m == horas(d)[-1], "semana": m == horas(d)[0] and d.weekday() == w["d"][0],
+            "falta": next(n for n in range(1, 8) if horas(d + timedelta(days=n)))}  # falta: en cuántos días es el próximo
 
 
 def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro=None):
-    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 6 noticias. `otro`: los precios que eligió, si es para otra persona."""
+    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 6 noticias. `turno`: lo que da turno_de(). `otro`: los precios que eligió, si es para otra persona.
+    El último resumen del día adelanta lo de mañana y lo importante de pasado mañana: así cada cosa se avisa desde 48 h antes, una vez por día. Si después hay días sin resumen, llega hasta el próximo."""
     ar = timezone(timedelta(hours=-3))
     noticias = [i if otro is None else para_otro(i) for i in noticias if i.get("grupo") not in temas_no]
     pr = list(otro or [])
@@ -1549,35 +1667,22 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
     mep = (p["fx"].get("mep") or {}).get("venta")
     if mep and not any(x.startswith("Dólar MEP") for x in pr):
         pr.append(f"MEP $ {num(mep)}")
-    L = [f"<b>Resumen de las {turno} h</b>", html.escape(" · ".join(pr)), ""]
+    L = [f"<b>Resumen de las {turno['hora']} h</b>", html.escape(" · ".join(pr)), ""]
+    hoy_ar, semana = ahora_ar.date(), bool(a.get("semana") and turno["semana"])
+    lejos = (1 if semana else max(2, turno["falta"])) if turno["ultimo"] else 0  # con el adelanto de la semana, lo de más lejos ya está ahí
+    cuando = lambda n: ("Hoy", "Mañana")[n] if n < 2 else f"En {n} días ({DIAS[(hoy_ar + timedelta(days=n)).weekday()].lower()} {(hoy_ar + timedelta(days=n)).day})"
 
     ev = []
-    for e in todos_eventos(a):
-        f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        esp = f" · esperado {e['esperado']}" if e.get("esperado") else ""
-        if f.date() == ahora_ar.date() and f >= ahora_ar - timedelta(minutes=30):
-            ev.append(f"📅 Hoy {f:%H:%M} · {e['nombre']}{esp}")
-        elif turno == "16" and f.date() == ahora_ar.date() + timedelta(days=1):
-            ev.append(f"📅 Mañana {f:%H:%M} · {e['nombre']}{esp}")
-    if turno in ("9", "8:30"):
-        hoy_s = ahora_ar.date().isoformat()
-        ev += [f"📅 {r['empresa']} presenta resultados " + ("hoy" if r.get("fecha") else "por estos días (estimado)") for r in a.get("resultados") or [] if r["desde"] <= hoy_s <= r["hasta"] and r.get("real") is None]
-    hoy_ar = ahora_ar.date()
-    for dia, cuando, va in ((hoy_ar, "Hoy", turno in ("9", "8:30")), (hoy_ar + timedelta(days=1), "Mañana", turno in ("16", "8:30"))):
-        N = [n for f, n in a.get("mias") or [] if f == dia.isoformat()]
-        if N and va:
-            ev.append(f"📅 {cuando} {'presentan' if len(N) > 1 else 'presenta'} resultados: {', '.join(N)}")
-    for dia, cuando, va in ((hoy_ar, "Hoy", True), (hoy_ar + timedelta(days=1), "Mañana", turno in ("16", "8:30"))):
-        q = quienes_hablan(a, dia, ahora_ar - timedelta(minutes=30)) if va else ""
-        if q:
-            ev.append(f"🎤 {cuando} {'hablan' if ' · ' in q else 'habla'}: {q}")
-        q = quienes_hablan(a, dia, ahora_ar - timedelta(minutes=30), True) if va else ""
-        if q:
-            ev.append(f"🏛 {cuando}: {q}")
+    for n in range(lejos + 1):  # de mañana en adelante, solo en el último del día; lo de más lejos, solo si pesa
+        X = del_dia(a, hoy_ar + timedelta(days=n), None if n else ahora_ar - timedelta(minutes=30), quita=lambda h: n > 1 and not h.get("alto") and not h.get("reu"), resultados=n > 0 or turno["primero"])
+        if not n and turno["primero"]:
+            X += [f"{r['empresa']} presenta resultados por estos días (estimado)" for r in a.get("resultados") or [] if not r.get("fecha") and r["desde"] <= hoy_ar.isoformat() <= r["hasta"] and r.get("real") is None]
+        if X:
+            ev += [f"📅 <b>{cuando(n)}</b> · {X[0]}"] if len(X) == 1 else [f"📅 <b>{cuando(n)}</b>"] + [f"• {x}" for x in X]
     if ev:
-        L += [html.escape(x) for x in ev] + [""]
-    if a.get("semana") and turno == "9" and ahora_ar.weekday() == 0:
-        L += ["<b>📅 Esta semana</b>"] + [html.escape(x) for x in la_semana(a, hoy_ar)] + [""]
+        L += ev + [""]
+    if semana:
+        L += ["<b>📅 Adelanto de la semana</b>"] + la_semana(a, hoy_ar) + [""]
 
     if noticias:
         elegidas = []
@@ -1611,15 +1716,15 @@ MAX_NOTS = 15
 def leer_nots(state):
     x = avisos.descifrar(state.get("nots"), TG_TOKEN)
     if not isinstance(x, dict) or not isinstance(x.get("k"), list) or not isinstance(x.get("v"), list):
-        return {"k": [], "v": [], "t": [], "ya": [], "o": {}}
+        return {"k": [], "v": [], "t": [], "ya": [], "o": {}, "w": None}
     n = {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:], "t": [t for t in x.get("t") or [] if t in dict(TEMAS)],
-            "ya": [h for h in x.get("ya") or [] if isinstance(h, str)][-40:], "o": {k: bool(v) for k, v in (x.get("o") or {}).items() if k in OPCIONES or k.startswith("e:")}}
+            "ya": [h for h in x.get("ya") or [] if isinstance(h, str)][-40:], "o": {k: bool(v) for k, v in (x.get("o") or {}).items() if k in OPCIONES or k.startswith(("e:", "g:"))}, "w": x.get("w")}
     ordena_agenda(n)
     return n
 
 
 def guardar_nots(state, n):
-    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:], "t": n["t"], "ya": n["ya"][-40:], "o": n["o"]}, TG_TOKEN, 4096)
+    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:], "t": n["t"], "ya": n["ya"][-40:], "o": n["o"], "w": n.get("w")}, TG_TOKEN, 4096)
 
 
 def empresas_lista():
@@ -1677,7 +1782,7 @@ def linea_pedida(nombre, x):
     return f"🔔 <b>{e(nombre)}</b> · {e(x['c'])}\n<a href=\"{e(link_castellano(x['l']))}\">{e(x['t'])}</a>\n<i>{e(x['s'])} · {hace(x['f'])}</i>"
 
 
-TEMA_NOM = {"Tus inversiones": "empresas (Google y Nvidia)", "Cripto": "cripto", "Argentina": "Argentina", "Mundo": "mundo"}
+TEMA_NOM = {"Tus inversiones": "Google y Nvidia", "Cripto": "cripto", "Argentina": "Argentina", "Mundo": "mundo"}
 TEMA_ORDEN = {"Tus inversiones": "empresas", "Cripto": "cripto", "Argentina": "argentina", "Mundo": "mundo"}
 TEMA_DICHO = {"cripto": "Cripto", "criptos": "Cripto", "crypto": "Cripto", "criptomonedas": "Cripto", "argentina": "Argentina", "mundo": "Mundo", "internacionales": "Mundo",
               "empresas": "Tus inversiones", "acciones": "Tus inversiones", "google y nvidia": "Tus inversiones", "nvidia y google": "Tus inversiones"}
@@ -1707,6 +1812,39 @@ def temas_de(per):
     return [g for g, _ in TEMAS if g != "Tus inversiones" or "id" not in per]
 
 
+FIJAS = ("GOOGL", "NVDA")
+
+
+def van_fijas(per):
+    """Cuáles de Google y Nvidia recibe el dueño. Salen del tema "Tus inversiones", que trae el análisis para lo suyo, y cada una se apaga por separado ("g:NVDA": False)."""
+    return {t for t in FIJAS if "id" not in per and "Tus inversiones" not in per["t"] and per["o"].get("g:" + t) is not False}
+
+
+def pone_fija(per, t, si):
+    van = van_fijas(per) | {t} if si else van_fijas(per) - {t}
+    per["t"] = [g for g in per["t"] if g != "Tus inversiones"] + ([] if van else ["Tus inversiones"])
+    for x in FIJAS:
+        per["o"].pop("g:" + x, None)
+        if van and x not in van:
+            per["o"]["g:" + x] = False
+
+
+def quiere(per, i):
+    """Si esa persona quiere esta noticia: por el tema y, en las de "Tus inversiones", por la empresa que nombra."""
+    if i.get("grupo") in per["t"]:
+        return False
+    if i.get("grupo") != "Tus inversiones" or "id" in per:
+        return True
+    t = f"{i.get('titulo') or ''} {i.get('titulo_en') or ''}"
+    de = {e for e, rx in (("GOOGL", r"google|alphabet|googl|youtube|gemini|waymo"), ("NVDA", r"nvidia|nvda|\bchips?\b")) if re.search(rx, t, re.I)}
+    return bool((de or set(FIJAS)) & van_fijas(per))
+
+
+def nombres_temas(per):
+    """Los temas prendidos, por su nombre. Google y Nvidia, cada una por su lado."""
+    return [TEMA_NOM[g] for g in temas_de(per) if g not in per["t"] and g != "Tus inversiones"] + [{"GOOGL": "Google", "NVDA": "Nvidia"}[t] for t in FIJAS if t in van_fijas(per)]
+
+
 def sin_lo_del_duenio(g):
     g["t"] = list(dict.fromkeys(["Tus inversiones"] + g["t"]))
 
@@ -1721,7 +1859,9 @@ def contestar_temas(si, T, solo, nots, nom):
         nots["t"] = [g for g in todos if g in nots["t"] or not T or g in T]
     if "id" in nots:
         sin_lo_del_duenio(nots)
-    van = [TEMA_NOM[g] for g in todos if g not in nots["t"]]
+    if "Tus inversiones" in nots["t"] or (si and (not T or "Tus inversiones" in T)):
+        nots["o"] = {k: v for k, v in nots["o"].items() if not k.startswith("g:")}  # el tema entero: las dos
+    van = nombres_temas(nots)
     r = "✅ Listo. Te mando noticias de: " + ", ".join(van) + "." if van else "🔕 Listo, no te mando más noticias por tema. El resumen te sigue llegando con los precios y las fechas. Para volver: \"quiero noticias\"."
     if nots["k"] and not van:
         r += "\nSiguen las de las empresas que elegiste: " + ", ".join(nom.get(t, t) for t in nots["k"]) + "."
@@ -1734,7 +1874,7 @@ OPCIONES = {"fed": "la Fed", "trump": "Trump", "opep": "la OPEP", "europa": "Eur
             "semana": "lo que viene en la semana"}
 
 
-DE_ENTRADA = ("fed", "trump", "opep", "europa", "indec", "ipc", "eeuu")
+DE_ENTRADA = ("fed", "trump", "opep", "europa", "indec", "ipc", "eeuu", "semana")
 
 
 def opcion(per, x):
@@ -1746,13 +1886,19 @@ MAX_AGENDA = 45
 
 
 def de_noticias(per):
-    """Empresas que esa persona tiene en Noticias. "Tus inversiones" (solo del dueño) son Google y Nvidia."""
-    return {t for t in per["k"] if ":" not in t} | (set() if "Tus inversiones" in per["t"] else {"GOOGL", "NVDA"})
+    """Empresas que esa persona tiene en Noticias."""
+    return {t for t in per["k"] if ":" not in t} | van_fijas(per)
 
 
 def ordena_agenda(per):
     """Resultados de empresas: van las de Noticias, salvo las apagadas en Agenda ("e:KO": False), más las que tienen las noticias apagadas ("e:KO": True).
     Acá se borra lo que quedó sin sentido. La pantallita manda aparte cada llave; escribiendo "no más noticias KO", sale de los dos lados."""
+    if "id" not in per:  # Google y Nvidia del dueño van siempre por su tema, nunca también por separado
+        for t in [t for t in FIJAS if t in per["k"]]:
+            per["k"].remove(t)
+            pone_fija(per, t, True)
+        if "Tus inversiones" in per["t"]:
+            per["o"] = {k: v for k, v in per["o"].items() if not k.startswith("g:")}
     B = de_noticias(per)
     per["o"] = {k: v for k, v in per["o"].items() if not k.startswith("e:") or (k[2:] in B) != v}
 
@@ -1766,11 +1912,11 @@ def sigue(per):
 def agenda_para(per, ag):
     """La agenda con lo que esa persona tiene prendido. Es una copia: `ag` se publica y no puede llevar lo que eligió nadie."""
     d, s = dict(ag), sigue(per)
-    for k in ("eventos", "indec", "fed", "habla"):
+    for k in ("eventos", "indec", "fed", "fijos", "habla"):
         d[k] = [e for e in ag.get(k) or [] if opcion(per, e.get("c") or botoncito(e))]
     nom = nombres_nots()
     d["resultados"] = [r for r in ag.get("resultados") or [] if per is YO and FINNHUB_SYM[r["empresa"]] in s]  # Google y Nvidia, con más detalle; para los demás son como cualquier otra
-    d["mias"] = [(x[0], nom[t]) for t, x in ((ag.get("res_emp") or {}).get("d") or {}).items() if t in s and t in nom and not (per is YO and t in ("GOOGL", "NVDA"))]
+    d["mias"] = [(x[0], nom[t], x[2] if len(x) > 2 else None) for t, x in ((ag.get("res_emp") or {}).get("d") or {}).items() if t in s and t in nom and not (per is YO and t in ("GOOGL", "NVDA"))]
     d["semana"] = opcion(per, "semana")
     return d
 
@@ -1806,8 +1952,8 @@ def nombres_nots():
 def lista_noticias(nots):
     """La respuesta a "ver noticias"."""
     nom = nombres_nots()
-    L = [f"{'▫️' if g in nots['t'] else '✅'} {TEMA_NOM[g][0].upper() + TEMA_NOM[g][1:]}" for g in temas_de(nots)]
-    return ("📰 Tus noticias\n" + "\n".join(L) + "\n\nDe una en particular: " + (", ".join(nom.get(t, t) for t in nots["k"]) or "ninguna")
+    L = [f"{'▫️' if g in nots['t'] else '✅'} {TEMA_NOM[g][0].upper() + TEMA_NOM[g][1:]}" for g in temas_de(nots) if g != "Tus inversiones"]
+    return ("📰 Tus noticias\n" + "\n".join(L) + "\n\nDe una en particular: " + (", ".join(nom.get(t, t) for t in sorted(van_fijas(nots)) + nots["k"]) or "ninguna")
             + ".\n\nPara cambiar, tocá \"" + avisos.BOTON + "\", abajo.")
 
 
@@ -1843,13 +1989,18 @@ def contestar_noticias(si, txt, nots):
         return ("No tengo noticias de eso por separado. Sí de las empresas que están en Análisis → Acciones (\"noticias tesla\") y de estas criptos: " + ", ".join(m["s"] for m in noticias_emp.MONEDAS)
                 + ".\nTemas: \"noticias mundo\" (Fed, Wall Street), \"noticias argentina\" (dólar, inflación), \"noticias cripto\"" + (" y \"noticias empresas\"." if "id" not in nots else ".")), False
     n, t = nom[d["t"]], d["t"]
-    if not si:
+    if t in FIJAS and "id" not in nots:
+        estaba = t in van_fijas(nots)
+        pone_fija(nots, t, si)
+        if not si:
+            return (f"🗑 Listo, no te mando más noticias de {n}." if estaba else f"No te estaba mandando noticias de {n}."), False
+    elif not si:
         estaba = t in nots["k"]
         nots["k"] = [x for x in nots["k"] if x != t]
-        g = "Cripto" if t.startswith("cripto:") else "Tus inversiones" if t in ("GOOGL", "NVDA") else None
+        g = "Cripto" if t.startswith("cripto:") else None
         r = f"🗑 Listo, no te mando más noticias de {n}." if estaba else f"No te estaba mandando noticias de {n} por separado."
         return r + (f"\nPuede aparecer en las de {TEMA_NOM[g]}. Para sacarlas también: \"no más noticias {TEMA_ORDEN[g]}\"." if g and g not in nots["t"] else ""), False
-    if t not in nots["k"]:
+    elif t not in nots["k"]:
         if len(nots["k"]) >= MAX_NOTS:
             return f"Ya recibís noticias de {MAX_NOTS}. Sacá alguna: no más noticias KO", False
         nots["k"].append(t)
@@ -1863,7 +2014,7 @@ def noticias_pedidas(nots, otras=()):
     """Lo nuevo de las que pidió: hasta 2 por empresa o cripto y 5 en total, de los últimos 4 días. `otras`: las del resumen, para no contar lo mismo dos veces."""
     E = nombres_nots() if nots["k"] else {}
     lim = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
-    otras = [i for i in otras if i.get("grupo") not in nots["t"]]
+    otras = [i for i in otras if quiere(nots, i)]
     ya = lambda x: any(i.get("link") == x["l"] or misma_noticia({"titulo": x.get("o") or x["t"]}, {"titulo": i.get("titulo_en") or i["titulo"]}) for i in otras)
     L, dichas = [], set()
     nots["v"] += [huella(x) for t in nots["k"] for x in noticias_de(t) if x["f"] >= lim and huella(x) not in nots["v"] and ya(x)]  # tampoco en el próximo
@@ -2054,6 +2205,11 @@ def elegido(per, datos, fecha, precio, duenio):
                 no.append(f"{nom[x]}: en Agenda entran hasta {MAX_AGENDA}")
             else:
                 per["o"]["e:" + x] = q == "e+"
+        elif q == "w":
+            H = lambda i: [m for m in str(o[i]).split(",") if re.fullmatch(r"[0-9]{1,4}", m)] if len(o) > i else []
+            per["w"] = horario({"d": [c for c in x if c in "0123456"], "s": H(2), "f": H(3)})
+        elif q in ("k+", "k-") and x in FIJAS and duenio:
+            pone_fija(per, x, q == "k+")
         elif q == "k-":
             per["k"] = [t for t in per["k"] if t != x]
         elif q == "k+" and x in nom and x not in per["k"]:
@@ -2074,8 +2230,8 @@ def elegido(per, datos, fecha, precio, duenio):
         ordena_agenda(per)
     A = [f"{nombre_aviso(a['k'])} a {txt_precio(a['k'], a['v'])}" for a in per["a"]] + [f"{nombre_aviso(a['k'])} { {'+': 'si sube', '-': 'si baja'}.get(a['s'], 'cada')} {txt_pct(a['p'])}" for a in per["p"] if a["p"]]
     A += [f"{n} cada {txt_pct(ALERT_PCT)}" for k, n in FIJOS.values() if k in fijas and not any(a["k"] == k for a in per["p"])]
-    N = [TEMA_NOM[g] for g, _ in TEMAS if g not in per["t"]] + [nom.get(t, t) for t in per["k"]]
-    return ("✅ Ya está andando lo que elegiste.\n\n🔔 " + (", ".join(A) or "Sin avisos de precio") + "\n📰 " + (", ".join(N) or "Sin noticias") + "\n📅 " + (", ".join(v for k, v in OPCIONES.items() if k != "semana" and opcion(per, k)) or "Sin agenda") + ("\n📊 Resultados de: " + ", ".join(sorted(nom.get(t, t) for t in sigue(per))) if sigue(per) else "") + ("\n🕘 Los lunes, lo que viene en la semana" if opcion(per, "semana") else "") + ("\n\n🤔 No pude: " + "; ".join(no) if no else ""))[:4000]
+    N = nombres_temas(per) + [nom.get(t, t) for t in per["k"]]
+    return ("✅ Ya está andando lo que elegiste.\n\n🔔 " + (", ".join(A) or "Sin avisos de precio") + "\n📰 " + (", ".join(N) or "Sin noticias") + "\n📅 " + (", ".join(v for k, v in OPCIONES.items() if k != "semana" and opcion(per, k)) or "Sin agenda") + ("\n📊 Resultados de: " + ", ".join(sorted(nom.get(t, t) for t in sigue(per))) if sigue(per) else "") + "\n🕘 " + dice_horario(horario(per.get("w"))) + ("\n\n🤔 No pude: " + "; ".join(no) if no else ""))[:4000]
 
 
 def orden_menu(txt, per):
@@ -2253,7 +2409,7 @@ def orden_duenio(txt, G):
     g = {"id": x["id"], "n": x["n"], "c": x["c"], "a": [], "p": [], "k": [], "v": [], "t": ["Tus inversiones"], "ya": [], "o": {}}
     G["g"].append(g)
     a_invitado(g, "✅ Ya estás adentro.\n\nLas noticias importantes te llegan solas, con un resumen a las 9, 13 y 16 h (sábados y domingos, 8:30 h).\n\n"
-                  "Los precios y las noticias los elegís vos: tocá \"" + avisos.BOTON + "\", abajo. Se abre al instante.\n\n"
+                  "Los precios, las noticias y los horarios los elegís vos: tocá \"" + avisos.BOTON + "\", abajo. Se abre al instante.\n\n"
                   "Si preferís, escribime (\"BTC 5%\"), pero contesto recién a los 30 a 60 minutos. Para irte: \"salir\". " + AVISO_LEGAL)
     return f"✅ Listo, {x['n']} ya está adentro. Recibe las noticias y pone sus propios avisos. No ve los tuyos."
 
@@ -2379,6 +2535,21 @@ def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
         t = t.replace("\n\n", "\nTodavía no elegiste precios: tocá el botón de abajo.\n\n", 1)
     if a_invitado(g, t, True):
         g["v"] += [huella(x) for _, x in pedidas]
+        return True
+    return False
+
+
+def resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot):
+    """A cada persona, el resumen de su horario, con las noticias que salieron desde el anterior. Lo que falle con una no frena a las demás; si no salió, se reintenta en la próxima corrida."""
+    for g in G["g"]:
+        g.setdefault("ur", ult)  # quien recién entra espera al próximo
+        turno = safe(lambda: turno_de(g, ahora_ar), [], "")
+        if not turno or g["ur"] == turno["clave"]:
+            continue
+        desde = g.get("ts") or (datetime.fromisoformat(corrida) - timedelta(hours=12)).isoformat()
+        nuevas = [i for i in rec if i["ts"] > desde and claves_noticia(i)[-1] not in (g.get("nv") or [])]
+        if safe(lambda: resumen_otro(g, p, ag, nuevas, ahora_ar, turno, lista, cot), [], ""):
+            g["ur"], g["ts"], g["nv"] = turno["clave"], corrida, []
 
 
 def main():
@@ -2401,14 +2572,14 @@ def main():
     G = leer_gente(state) if tg_on else {"g": []}
 
     def a_todos(text, que, empresa=None):
-        """Los datos y discursos importantes, a todos los que lo tengan prendido. False si falló el del dueño: se reintenta.
+        """Los datos y discursos importantes, a todos los que lo tengan prendido. `text` es HTML. False si falló el del dueño: se reintenta.
         Los resultados de Google y Nvidia van solo al dueño: a los demás les llegan en el resumen, como los de cualquier empresa que elijan."""
         va = safe(lambda: FINNHUB_SYM[empresa] in sigue(YO), [], "") is not False if empresa else opcion(YO, que)
-        if va and not telegram(text, errors):
+        if va and not telegram(text, errors, True):
             return False
         for g in G["g"]:
             if not empresa and opcion(g, que):
-                a_invitado(g, text)
+                a_invitado(g, text, True)
         return True
     if tg_on and not state.get("tg_ok"):
         if telegram(f"✅ Conectado. Te aviso: precios ±{ALERT_PCT:g}%, noticias críticas, datos de EE.UU. antes y cuando salen, y un resumen a las 9, 13 y 16 h.", errors):
@@ -2448,9 +2619,13 @@ def main():
     # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
     vistas = dict.fromkeys(state.get("news_seen") or [])  # en orden: se olvidan las más viejas
     first_run = not vistas
-    pend = list(state.get("news_pend") or [])
+    corrida = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    vence, dos_dias = ((datetime.now(timezone.utc) - timedelta(days=d)).isoformat() for d in (8, 2))
+    pend = [i for i in state.get("news_pend") or [] if i.get("ts", corrida) > vence]
+    # Las mismas noticias, pero sin vaciar al mandar el resumen del dueño: cada persona tiene su horario y toma las que salieron desde su último resumen.
+    rec = [i for i in state.get("news_rec") or [] if i["ts"] > vence]
     por_link = {i["link"]: i for i in n}
-    for q in pend:  # si se tradujo después de anotarla, usar el título en castellano
+    for q in pend + rec:  # si se tradujo después de anotarla, usar el título en castellano
         x = por_link.get(q["link"])
         if x and x.get("titulo_en") and not q.get("titulo_en"):
             q["titulo_en"], q["titulo"] = x["titulo_en"], x["titulo"]
@@ -2460,20 +2635,26 @@ def main():
         for k in ks:  # las que siguen saliendo vuelven al final de la fila
             vistas.pop(k, None)
             vistas[k] = None
-        if nueva and i["nivel"] and not first_run and not any(misma_noticia(i, x) for x in pend + (state.get("news_env") or [])):
-            pend.append({k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")})
+        if not (nueva and i["nivel"]) or first_run:
+            continue
+        if not any(misma_noticia(i, x) for x in pend + (state.get("news_env") or [])):
+            pend.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")}, "ts": corrida})
+        if not any(misma_noticia(i, x) for x in rec if x["ts"] > dos_dias):  # sin mirar lo que ya recibió el dueño: cada uno eligió lo suyo
+            rec.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto")}, "ts": corrida})
+    state["news_rec"] = rec = rec[-60:]
     state["news_seen"] = list(vistas)[-1500:]
 
     # Las 🔴 críticas van al instante (como mucho 4 por día); el resto espera al próximo resumen.
     hoy = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
     if state.get("criticas_dia") != hoy:
         state["criticas_dia"], state["criticas_n"] = hoy, 0
-    queda, temas_no = [], leer_nots(state)["t"] if tg_on else []
+    queda, mis = [], leer_nots(state) if tg_on else None
     for i in pend:
         sin_traducir = es_ingles(i["titulo"]) and not i.get("titulo_en")  # espera a la traducción o al resumen
         if tg_on and i.get("nivel") == 3 and not sin_traducir:
             ya_otros = any(misma_noticia(i, x) for x in G["env"])
-            yo, otros = i.get("grupo") not in temas_no, [g for g in G["g"] if i.get("grupo") not in g["t"] and not ya_otros]
+            cl = claves_noticia(i)[-1]
+            yo, otros = quiere(mis, i), [g for g in G["g"] if quiere(g, i) and not ya_otros and cl not in (g.get("nv") or []) and i.get("ts", corrida) > (g.get("ts") or "")]
             if not yo and not otros:
                 continue  # nadie quiere ese tema
             # Las de un tema que el dueño apagó tienen su propio tope: no le gastan el suyo.
@@ -2483,7 +2664,8 @@ def main():
                 continue
             if not yo or telegram(linea_noticia(i), errors, True):
                 for g in otros:
-                    a_invitado(g, linea_noticia(para_otro(i), True), True)
+                    if a_invitado(g, linea_noticia(para_otro(i), True), True):
+                        g["nv"] = ((g.get("nv") or []) + [cl])[-30:]  # no se repite en su resumen
                 if yo:
                     recordar_enviada(state, i)
                     state["criticas_n"] += 1
@@ -2495,24 +2677,21 @@ def main():
         queda.append(i)
     state["news_pend"] = queda[-30:]
 
-    # Resúmenes: 9, 13 y 16 h (hora Argentina) los días hábiles; 8:30 h los fines de semana.
+    # Resúmenes: cada persona, en los días y horas que eligió. De entrada, 9, 13 y 16 h (hora Argentina) los días hábiles y 8:30 h los fines de semana.
     ahora_ar = datetime.now(timezone(timedelta(hours=-3)))
-    turnos = ("9", "13", "16") if ahora_ar.weekday() < 5 else ("8:30",)
-    minutos = lambda t: int(t.split(":")[0]) * 60 + (int(t.split(":")[1]) if ":" in t else 0)
-    ahora_min = ahora_ar.hour * 60 + ahora_ar.minute
-    turno = max([t for t in turnos if minutos(t) <= ahora_min], key=minutos, default=None)
-    clave = f"{ahora_ar.date().isoformat()} {turno}"
-    if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
-        nots = leer_nots(state)
+    ult = state.get("ult_resumen")
+    if tg_on:
+        safe(lambda: resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot), [], "")
+    nots = leer_nots(state) if tg_on else None
+    turno = turno_de(nots, ahora_ar) if tg_on else None
+    if turno and ult != turno["clave"]:
         pedidas = safe(lambda: noticias_pedidas(nots, state["news_pend"]), [], "") or []  # sin anotar el error: data.json es público
-        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, state["news_pend"], ahora_ar, turno, pedidas, nots["t"]), errors, True):
-            for g in G["g"]:
-                safe(lambda: resumen_otro(g, p, ag, state["news_pend"], ahora_ar, turno, lista, cot), [], "")
+        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, [i for i in state["news_pend"] if quiere(nots, i)], ahora_ar, turno, pedidas, nots["t"]), errors, True):
             nots["v"] += [huella(x) for _, x in pedidas]
             guardar_nots(state, nots)
             for i in state["news_pend"]:
                 recordar_enviada(state, i)
-            state["ult_resumen"] = clave
+            state["ult_resumen"] = turno["clave"]
             state["news_pend"] = []
             sent += 1
 
@@ -2531,7 +2710,7 @@ def main():
                 continue
             hora = f.astimezone(timezone(timedelta(hours=-3))).strftime("%H:%M")
             datos = " · ".join(x for x in (f"esperado {e['esperado']}" if e.get("esperado") else "", f"anterior {e['anterior']}" if e.get("anterior") else "") if x)
-            L = [f"⏰ {hora} h · {e['nombre']}"] + ([datos] if datos else []) + ["Puede mover fuerte el precio: si ibas a operar, mejor esperar el dato."]
+            L = [f"⏰ {hora} h · {con_enlace(e['nombre'], e.get('l'))}"] + ([html.escape(datos)] if datos else []) + ["Puede mover fuerte el precio: si ibas a operar, mejor esperar el dato."]
             if a_todos("\n".join(L), e.get("c") or botoncito(e)):
                 avisados.add(clave_ev)
                 sent += 1
@@ -2539,7 +2718,7 @@ def main():
             f = datetime.fromisoformat(h["fecha"])
             clave_h = "habla " + h["fecha"] + " " + h["quien"]
             if h["alto"] and clave_h not in avisados and ahora_utc <= f <= ahora_utc + timedelta(hours=2):
-                if a_todos(f"⏰ {f.astimezone(timezone(timedelta(hours=-3))):%H:%M} h · Habla {h['quien']}" + (f"\nTema: {h['tema']}" if h.get("tema") else "") + "\nPuede mover fuerte el precio: si ibas a operar, mejor esperar a que termine.", h["c"]):
+                if a_todos(f"⏰ {f.astimezone(timezone(timedelta(hours=-3))):%H:%M} h · Habla {con_enlace(h['quien'], h.get('l'))}" + (f"\nTema: {html.escape(h['tema'], quote=False)}" if h.get("tema") else "") + "\nPuede mover fuerte el precio: si ibas a operar, mejor esperar a que termine.", h["c"]):
                     avisados.add(clave_h)
                     sent += 1
         # Resultados de Google y Nvidia: aviso el primer día del período estimado.
@@ -2550,7 +2729,7 @@ def main():
                 cu = {"amc": "hoy, después del cierre", "bmo": "hoy, antes de la apertura"}.get(r.get("hora"), "hoy")
                 if r.get("fecha"):
                     esp = f" · esperado US$ {num(r['esp'])} por acción" if r.get("esp") is not None else ""
-                    msg_r = f"📅 {r['empresa']} presenta resultados {cu}{esp}\nEl precio puede moverse fuerte."
+                    msg_r = f"📅 {con_enlace(r['empresa'], r.get('l'))} presenta resultados {cu}{esp}\nEl precio puede moverse fuerte."
                 else:
                     msg_r = f"📅 {r['empresa']} presenta resultados por estos días (estimado)\nEse día el precio se mueve fuerte. Fecha exacta: https://es.investing.com/earnings-calendar/"
                 if a_todos(msg_r, "resultados", r["empresa"]):
@@ -2576,7 +2755,7 @@ def main():
                         L.append("Más empleo de lo esperado" if real > en else "Menos empleo de lo esperado" if real < en else "Igual a lo esperado")
                 except Exception:
                     pass
-                if a_todos("\n".join(L), "ipc"):
+                if a_todos(html.escape("\n".join(L), quote=False), "ipc"):
                     avisados.add(clave_d)
                     sent += 1
     state["ev_avisados"] = sorted(avisados)[-100:]
