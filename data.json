@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-27T23:52:32+00:00",
+ "actualizado": "2026-12-28T00:22:10+00:00",
  "fx": {
   "oficial": {
    "compra": 1605,
@@ -9,28 +9,27 @@
   "blue": {
    "compra": 1685,
    "venta": 1705,
-   "fecha": "2026-12-27T22:00:00.000Z"
+   "fecha": "2026-12-28T00:15:00.000Z"
+  },
+  "mep": {
+   "compra": 1664.79,
+   "venta": 1664.79,
+   "fecha": "2026-12-25T19:55:00.000Z"
   },
   "ccl": {
    "compra": 1748.8,
    "venta": 1751.3,
-   "fecha": "2026-12-27T22:00:00.000Z"
+   "fecha": "2026-12-28T00:15:00.000Z"
   },
   "cripto": {
    "compra": 1744.32,
    "venta": 1749.86,
-   "fecha": "2026-12-27T22:00:00.000Z"
+   "fecha": "2026-12-28T00:15:00.000Z"
   },
   "tarjeta": {
    "compra": 2086.5,
    "venta": 2151.5,
    "fecha": "2026-12-24T18:55:00.000Z"
-  },
-  "mep": {
-   "compra": 1655.9,
-   "venta": 1663.1,
-   "fecha": "2026-12-23T20:00:00.000Z",
-   "viejo": true
   }
  },
  "assets": {
@@ -63,24 +62,24 @@
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 49285.09,
+   "precio": 49300.0,
    "moneda": "USD",
-   "var_dia": -0.02,
+   "var_dia": -0.31,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 142.34,
+   "precio": 142.07,
    "moneda": "USD",
-   "var_dia": 0.86,
+   "var_dia": 0.65,
    "fuente": "Bitget"
   }
  },
  "noticias": [
   {
-   "fuente": "CNBC",
-   "titulo": "Asia’s year in review: Who had it best — and who had it worst — in 2026",
-   "link": "https://www.cnbc.com/2026/12/28/asias-year-in-review-who-had-it-best-and-who-had-it-worst-in-2026.html",
-   "fecha": "2026-12-27T23:48:13+00:00",
+   "fuente": "MarketWatch",
+   "titulo": "‘I’m tired of being gouged’: Buying an SUV could break my ‘rate lock’ and double my $1,700 car insurance. What can I do?",
+   "link": "https://www.marketwatch.com/story/im-tired-of-being-gouged-buying-an-suv-could-break-my-rate-lock-and-double-my-1-700-car-insurance-what-can-i-do-1638e5f8?mod=mw_rss_topstories",
+   "fecha": "2026-12-28T00:15:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -88,6 +87,45 @@
    "impacto": "",
    "aprende": "",
    "importante": false
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Asia’s year in review: Who had it best — and who had it worst — in 2026",
+   "link": "https://www.cnbc.com/2026/12/28/asias-year-in-review-who-had-it-best-and-who-had-it-worst-in-2026.html",
+   "fecha": "2026-12-27T23:54:57+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Taiwan Semiconductor Stock Has Done the Same Thing Every January Since 2021. History Says What to Expect in 2027.",
+   "link": "https://www.fool.com/investing/2026/12/27/taiwan-semiconductor-stock-has-done-the-same-thing-every-january-since-2021-history-says-what-to-expect-in-2027/?.tsrc=rss",
+   "fecha": "2026-12-27T23:54:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Los futuros de las acciones caen mientras Trump deja que la ley de chips de IA con China entre en vigor",
+   "link": "https://es.investing.com/news/stock-market-news/los-futuros-de-las-acciones-caen-mientras-trump-deja-que-la-ley-de-chips-de-ia-con-china-entre-en-vigor-3974594",
+   "fecha": "2026-12-27T23:42:02+00:00",
+   "nivel": 3,
+   "grupo": "Tus inversiones",
+   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
+   "importante": true
   },
   {
    "fuente": "Yahoo Finance",
@@ -103,16 +141,16 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "Bolsas asiáticas se preparan para un inicio cauteloso mientras bitcoin sube - Bloomberg Línea",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOWVA2V2dzb0NWX241bUhPV1lBcHhTUGxJR1dPXzRCTXhKMnMwUkp5OHM2Y0xKaFc0emJrMDA5RDhwVUtrMnVLOGdxTC1oVnNuMTRfRTV5YThiUUlBNlk2STA4WnZtclJqTWxyZGpKV2JrUXRkTU9TRUE1d1FnWWN0YzNZQ213S3RGdC1BaGhPRXBpekh5akFnMFNYallpOF9BVjA3VVFvcE1BMjFER3BsaUU0SXZ5ZTdTS1NycjB30gHSAUFVX3lxTE5PQTB5QUZRWktMRnFfeVRlSGZmNnQtaWRad1QwRkwzOTlqU2lUaVgtaC1rQUFtR2VJc0hJdVltT0pYWEoya1lCYmxXdWJFSFZ3ODVKV0sxWU1TRy13N1hTUVRzUi1hWFFuUDZTbEkwcU0tT1dpc2IxSkl2WkwyOV9HWWhRcU5WQkxTbWtuZFdRUks4WXN2aUk1WjlaSHQwSzBOSkdkZ1N2Slh3eUpMT0JsZDR2Sk1BVndOWmZOczRJT1UweUdRYTQ3V0FTVy0yYlZCdw?oc=5",
-   "fecha": "2026-12-27T23:29:42+00:00",
+   "fuente": "Yahoo Finance",
+   "titulo": "One Nvidia Supplier Just Made a Move That Could Boost NVDA Stock in 2027",
+   "link": "https://beincrypto.com/nvidia-stock-2027-sk-hynix-memory/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+   "fecha": "2026-12-27T23:30:00+00:00",
    "nivel": 1,
-   "grupo": "Cripto",
-   "por_que": "Cuando sube todo Wall Street, Google y Nvidia (tus CEDEARs y el token rNVDA) suelen subir con él.",
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
    "anticipa": false,
-   "impacto": "+",
-   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
    "importante": true
   },
   {
@@ -120,32 +158,6 @@
    "titulo": "Rocket Lab Just Closed Its $8 Billion Iridium Deal. Here's What the Combined Company Earns -- and What I'd Pay for the Stock.",
    "link": "https://www.fool.com/investing/2026/12/27/rocket-lab-just-closed-its-8-billion-iridium-deal-heres-what-the-combined-company-earns-and-what-id-pay-for-the-stock/?.tsrc=rss",
    "fecha": "2026-12-27T23:20:02+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "El BCRA difundirá el balance cambiario de noviembre el miércoles (mobile) - Mnews diario digital",
-   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxONmRWcWNBbzJMWWg0UnliRXhvdDJpdEVSQlFwekJDOGpoS2hoa0dzMklKQ05IbUpaR0FLTS0wdTdkNW4xdlVjSnRESk0xUG9OWjJEYm1pM1phTUR2ZGY2Y1RtZXZVLUFpdEhqNlFnT0h6cGE5Q1lsaG1pM2JuS1dHM2oyM1AyeTFOLVBJX0h1MmxHY0VJNWp3TW91TmhPODNjbnZmTTdZQjdvMng0Vmsw?oc=5",
-   "fecha": "2026-12-27T23:17:24+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "El BCRA publicará el balance cambiario de noviembre - Diario El Norte - San Nicolás",
-   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOcjJpVG9NZHlOMkNkRkMyVGxMVFpGMU5VWmprQjlTdi1CQTBaMkp0dlBUMGhKNHQ4QXJ0TFFaR0ZTTFFxdGI5MFBNS0pyQXY4WjFLZXhLcjlJZmdNU0NUaUhHc0hPbldEOUdET2QwdVhLM2M1Q2tJSFBJYXZtYmY0R1liUW01QjBH?oc=5",
-   "fecha": "2026-12-27T23:05:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -222,19 +234,6 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "El BCRA difundirá el balance cambiario de noviembre el miércoles - Agencia Noticias Argentinas",
-   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQdkxoc3dhUUlNTTNYUU5TSUxhZlJNdUhOaUYwMUczNW5KUktWMzRNUUFtNWh1T2E0MjZTbU5RODVIYmdQWnZvakV1cW1maElYcDQ0amYxMTlQU3hkQjN1SFBzaWlCZ3lNd3lCNkZDazgzZFMxeUgtZ1RTdmpsM2hWOU1mMmxxTzN3Y3hhd2pGS3N6RnFON05kcFd3WGtaWlotdllnNkluRDBZdzdHc3VjZjAtS2tyT3pjd0kyakhVRkVKSWhkNm0wM1Fn0gHYAUFVX3lxTE1ZNWJPSTMydVJkcjZrU3Z1LWpPdm5aMlF5b3dWOUNOTmprQW5POTJ2SEdPZnVTd3otVktBbGpFS3FWR210OWtGWnIyQU9zN0U1Vk9FcWFOQTdYVVRIck41YnFhMld4WFlJQ3pUR1BhOGRtT1Z6MklHUVhjYk1PZFlLRlBrWllnbUF0RkhDRXB6RnFMbW5zNGdRR1pVNjFhSVNNeEZwclFUamx6NmQ2NmhMazlmT09mVGlqdS01bXlaUVI4eUVHRlVSeWE0enVOUkdfb2NBbkoxdQ?oc=5",
-   "fecha": "2026-12-27T22:33:50+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Yahoo Finance",
    "titulo": "Fantastic News for SpaceX Stock Investors",
    "link": "https://www.fool.com/investing/2026/12/27/fantastic-news-for-spacex-stock-investors/?.tsrc=rss",
@@ -299,32 +298,6 @@
    "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
    "importante": true,
    "titulo_en": "OpenAI “Can’t Really Compete With Meta and Google” in Agents or Ads, per Bradley Tusk. That’s Great News for Meta"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Musk: Grok 3.6T Is “About 20 Days to Completion.” SpaceX’s Frontier Test Lands in Mid-January",
-   "link": "https://www.tikr.com/blog/musk-grok-3-6t-is-about-20-days-to-completion-spacexs-frontier-test-lands-in-mid-january?ref=yahoofinance&tlnk=yf-261227-8g6mf9hp&.tsrc=rss",
-   "fecha": "2026-12-27T22:20:36+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Investing",
-   "titulo": "Trump no firmará el proyecto de ley sobre chips para China, pero lo dejará entrar en vigor",
-   "link": "https://es.investing.com/news/stock-market-news/trump-dice-que-no-firmara-el-proyecto-de-ley-sobre-chips-para-china-pero-lo-dejara-convertirse-en-ley-3974589",
-   "fecha": "2026-12-27T22:16:04+00:00",
-   "nivel": 3,
-   "grupo": "Tus inversiones",
-   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
-   "importante": true
   },
   {
    "fuente": "Yahoo Finance",
@@ -418,45 +391,6 @@
    "impacto": "",
    "aprende": "",
    "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "If You'd Invested $10,000 in Each of These 5 Space Stocks at the Start of 2026, Here's How Much You'd Have Today",
-   "link": "https://www.fool.com/investing/2026/12/27/if-youd-invested-10000-in-each-of-these-5-space-stocks-at-the-start-of-2026-heres-how-much-youd-have-today/?.tsrc=rss",
-   "fecha": "2026-12-27T21:05:01+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "5 eventos que podrían mover a Bitcoin, el oro y las acciones en la última semana de 2026 - Yahoo",
-   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQTjdFclB6QXpia0ZLdE1UUExCdzVram1CeGZuWWZHdDJmVDVoNk5JMlpmdXhkVVRmbnRwaUdHdXFQUFYzM3J4UWVnRmd3NnRYU2xIaG5CYXFRTlNZZk5tRlJQWjEyTTlva25Rb3lfUFdkV0UwZmVYdVBTZ0NqSWlVcnVpM0l0eUE?oc=5",
-   "fecha": "2026-12-27T21:00:00+00:00",
-   "nivel": 1,
-   "grupo": "Cripto",
-   "por_que": "Habla del Bitcoin, que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
-   "importante": true
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "La oferta monetaria M2 de Estados Unidos alcanza un récord de 23.6 billones de dólares. ¿Impulsará esto al Bitcoin? - BeInCrypto",
-   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9DUk9SQlppSjdtSThFQ1ZMY3NUQkpzVGVNVUZNOFZHcFMydTJpRnl0QmhLTWhVRjgzU2tnT2FjR2JjSG5YVkVqeUQyQnVmTlhZVmczZGQxV3BlRElwU2MwLTZRMHpyZUtXZ3JCcFRIdzdyZw?oc=5",
-   "fecha": "2026-12-27T19:58:24+00:00",
-   "nivel": 1,
-   "grupo": "Cripto",
-   "por_que": "Habla del Bitcoin, que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Tus CEDEARs están en pesos, pero siguen a la acción en dólares: si el dólar sube, el CEDEAR sube en pesos y en dólares queda igual. Por eso protegen del dólar; tus pesos en efectivo, no.",
-   "importante": true
   },
   {
    "fuente": "Investing (EE.UU.)",
@@ -746,36 +680,10 @@
    "importante": false
   },
   {
-   "fuente": "Google News",
-   "titulo": "Mercado de criptomonedas: cuál es el valor de Bitcoin - Infobae",
-   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOTkp5UEVZZnBtcWhPZGZQZjNMLTJSYjdSQ2huc1V0VzZHczhhQVZiWVFBRFU4OVhUZUYwX2VrcTVGb0pubE1YNUs3ektJeVRiS190V1hteGIxU0xFdk9KWkZJRmpjVnhlbFlnU1I2MzRKQzhrQlgzNFYyX0ttWlhRWTlNWDJxaW8zUFF1Z2kzWjlzZWRaRmltamFn0gG0AUFVX3lxTE5kQTZYMEVILW5RWU1DNkN2MjBBQkl5alBFTVl4cmJaQlZRelVuRk0zYXNzb0wzbFVHSmIzaEp2ZmFBOWtjbW5PMlhUdEMxNW5lOXhIZmphVGVzY00wZUZ2bDVLTzcycTBjVVk1QzV1bVo2SWJBa0ZmLWVMQkdqUFU1Tmhwb053cFdIeG9WVmtzQTZURFQtTE9FMFkxdHpHSnpaR21aZ2xDMmpTcmxYMWV1bUJBRw?oc=5",
-   "fecha": "2026-12-27T14:16:00+00:00",
-   "nivel": 1,
-   "grupo": "Cripto",
-   "por_que": "Habla del Bitcoin, que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
-   "importante": true
-  },
-  {
    "fuente": "MarketWatch",
    "titulo": "I put $5,000 in a 529 plan for my nephew — his mother then adopted a $1,000 dog. Do I retaliate?",
    "link": "https://www.marketwatch.com/story/i-almost-blew-a-gasket-i-put-5-000-in-a-529-for-my-nephew-his-mother-then-adopted-a-1-000-dog-do-i-retaliate-c0cb96fb?mod=mw_rss_topstories",
    "fecha": "2026-12-27T14:15:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "Wall Street’s big year-end worry: Will Santa skip town for the 4th year in a row?",
-   "link": "https://www.marketwatch.com/story/wall-streets-big-year-end-worry-will-santa-skip-town-for-the-4th-year-in-a-row-341b81b7?mod=mw_rss_topstories",
-   "fecha": "2026-12-27T14:00:00+00:00",
    "nivel": 0,
    "grupo": "",
    "por_que": "",
@@ -850,19 +758,6 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "SpaceX planea comprarle chips a Nvidia por US$ 250.000 millones en 2027 y tendría acceso prioritario - Forbes Argentina",
-   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNcE5lTDhCTkV3YXFGdGRTTGtzRU02MmxENlhMOUVGVngzanBVemZPSFV0S3ppbzJ2elgwSEppYUViT1VJZmdFcndJUHdra3daR3dCdWs3b196MFNzY01tWUZ4WXRlMUE2blROTlpOVFkyV283Zk9QaXBSLU1TVlZKTGhOVTdZelpVMmJNdWtBOXlfekNMYmFYbm9yRXdORHBCV1lBaG1yWlRaT3hkUG9pODJGdGpfa3ZaV1NBNGNrb0hRNmI5MzQ1eGpWXzQwOHc2TV9WcdIB2gFBVV95cUxONmJldmtVcnFuZnN5SVdiczB3eWtBQy1fTnpsMUtBbEU5dXZTMWZNcld4S3c4WGotVUcyZDNCRkJZSXdGdUdSVUgxRmI2amZUX1JLeWVjTXZRQUJ3dkNaS0liNWphMVl6WDR2LWR4QnlOYjJqdXBFRVhWT2toTW1lZlJQZmNNSXFSVXJfLTg3enRKdEpGdGlkN2xidEN5RW5JWXIzcXlsRDYwbm1JN08yYWRtS25leFQtdWFFdG52LTZ4TFdiRnBDem5EOHdOejNHc3FnTUZpai1PZw?oc=5",
-   "fecha": "2026-12-27T12:00:00+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Habla de Nvidia que tenés.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "importante": true
-  },
-  {
    "fuente": "Investing (EE.UU.)",
    "titulo": "Irán prioriza el gasto militar a medida que la guerra afecta las finanzas",
    "link": "https://www.investing.com/news/economy-news/iran-prioritises-military-spending-as-war-squeezes-finances-5104192",
@@ -890,17 +785,17 @@
    "importante": true
   },
   {
-   "fuente": "Google News",
-   "titulo": "Nvidia cierra 2026 entre récords históricos, escándalos y presión - Euronews.com",
-   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQeVdXdkNqWndRcTU4dmI3Q0EzNF9DaDBLbThwZlRjR05XN2NVS292cWRPX2VtRzhKdnhjd3VVWGV0ZXRLbmxpVEJsbkVCaVFSaFYtN2tZR05xbjVXbW56VGdXMjdSemRBd0xwN1BuZEJYU05rMjVlZEhpM3JYNXBJZjV5dnljMHE1WlIyaHJaTW54eW8tS28xVm9hVC1aT2tIRDNNeXFvTzRzSjVLbFY1X1ZhUndJRzJvRlpFdzdkcVkxQQ?oc=5",
-   "fecha": "2026-12-27T07:00:17+00:00",
-   "nivel": 2,
-   "grupo": "Tus inversiones",
-   "por_que": "Nvidia ya se está moviendo para arriba: tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
+   "fuente": "Investing",
+   "titulo": "UBS selecciona sus 13 mejores valores biotecnológicos de pequeña y mediana capitalización para 2027",
+   "link": "https://es.investing.com/news/stock-market-news/ubs-selecciona-sus-13-mejores-valores-biotecnologicos-de-pequena-y-mediana-capitalizacion-para-2027-3974574",
+   "fecha": "2026-12-27T08:04:11+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
    "anticipa": false,
-   "impacto": "+",
-   "aprende": "El mercado le da mucha importancia a quién conduce una empresa. Un escándalo o un cambio de director genera dudas sobre el rumbo, y las dudas suelen bajar el precio.",
-   "importante": true
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Investing",
@@ -930,30 +825,17 @@
    "titulo_en": "China's lookalike cars are forcing Western automakers into a fight on two fronts"
   },
   {
-   "fuente": "Google News",
-   "titulo": "Bitcoin: cuánto valdrá en 2027 y la bomba de u$s80.000 M según Citi - iProUP",
-   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNVURxdWRVZHpjVzdpQnJ4b3hUWU1jUkJkUFJhYVd4Y0doSHB0TEt1MVNwUEw1dUFhSlI4aWRUcVdTczFXUkVfSy13VGtMbS02dnVGVEF4TmRwcDlTZHFMSkdFckI3Tkh4NURsNVJWNS05Q3RlRDl6LV81Z2NrX0RsSDdOcTRMTFJXZzVYeXlMZ2IzcDZnWko4ZnJpS18xRUZYMUZSMF9LM1QzS2ZkSmNB0gG0AUFVX3lxTE1GM0dpV3M3QmdabGVBWlVqQ2pXQnA4RkdHUkpGa28wbXNqZ2FKVExKdGlvRV80b3hiVWFndUMyMlZ6SkxqbXRYLXQxdlNjU0thZ0NLWHVzX2oxUkRDRGtQX1k1YmNIWXdQUXJFWjFobmUxcWtLSDVHWXZrUk0wZThHUm5TYU1sYzdiZGdsek9Rc0RLN3laYnkxOGllSjNKdkpQMGRFLXBBMDlTa3JVMEJFcXd0TQ?oc=5",
-   "fecha": "2026-12-27T05:48:42+00:00",
-   "nivel": 1,
-   "grupo": "Cripto",
-   "por_que": "Habla del Bitcoin, que tenés.",
+   "fuente": "Investing",
+   "titulo": "Israel mata al comandante militar de Hezbolá cerca de Beirut",
+   "link": "https://es.investing.com/news/stock-market-news/israel-mata-al-comandante-militar-de-hezbola-cerca-de-beirut-93CH-3974570",
+   "fecha": "2026-12-27T05:29:02+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
    "anticipa": false,
-   "impacto": "?",
-   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
-   "importante": true
-  },
-  {
-   "fuente": "Google News",
-   "titulo": "Ratio spot/futuros de Bitcoin en Binance cae al 9%: ¿Clave de la rally de $50,000? - TradingView",
-   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE14cUxVWmppWTlqbm1wM19CR29Kb2FjeVN2V28zM3JQVDN5Zk9pT0Q3TURJRWlUd3BLY1Z3dGtkRVdmaGh3eFlNYXJ2dW1WdUFmQ1RYb3hLczM2alc1cmNiemR1ck0yVGs?oc=5",
-   "fecha": "2026-12-27T05:41:00+00:00",
-   "nivel": 2,
-   "grupo": "Cripto",
-   "por_que": "El Bitcoin se movió 9% según la noticia. Las caídas fuertes del Bitcoin suelen arrastrar a todo el mercado cripto.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Un exchange es la empresa donde comprás y guardás cripto, como Bitget. Si la hackean o quiebra, los clientes pueden perder sus fondos, y el miedo hace caer a todo el mercado.",
-   "importante": true
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Infobae",
@@ -967,6 +849,32 @@
    "impacto": "?",
    "aprende": "Cada 3 meses las empresas publican cuánto vendieron y ganaron (resultados trimestrales). El precio no reacciona a si ganaron, sino a si ganaron más o menos de lo que el mercado esperaba.",
    "importante": true
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Clima de Negocios: el mercado de fusiones y ventas de empresas tuvo un año récord con cifras que no se veían desde 2010",
+   "link": "https://www.infobae.com/economia/2026/12/27/clima-de-negocios-el-mercado-de-fusiones-y-ventas-de-empresas-tuvo-un-ano-record-con-cifras-que-no-se-veian-desde-2010/",
+   "fecha": "2026-12-27T04:47:04+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Mal en pesos, bien en dólares: con la mora en alza, qué pasó con el crédito bancario durante 2026",
+   "link": "https://www.infobae.com/economia/2026/12/27/mal-en-pesos-bien-en-dolares-con-la-mora-en-alza-que-paso-con-el-credito-bancario-durante-2026/",
+   "fecha": "2026-12-27T04:35:23+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Investing (EE.UU.)",
@@ -984,6 +892,19 @@
   },
   {
    "fuente": "Infobae",
+   "titulo": "La mayoría de las monedas emergentes perdió contra el dólar en 2026: cómo le fue al peso argentino",
+   "link": "https://www.infobae.com/economia/2026/12/27/la-mayoria-de-las-monedas-emergentes-perdio-contra-el-dolar-en-2026-como-le-fue-al-peso-argentino/",
+   "fecha": "2026-12-27T04:07:49+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
    "titulo": "La presión tributaria nacional cayó en 1,1 puntos del PBI desde que gobierna Milei",
    "link": "https://www.infobae.com/economia/2026/12/27/la-presion-tributaria-nacional-cayo-en-11-puntos-del-pbi-desde-que-gobierna-milei/",
    "fecha": "2026-12-27T04:07:32+00:00",
@@ -994,6 +915,58 @@
    "impacto": "?",
    "aprende": "El PBI mide todo lo que produce el país. Si cae, las empresas argentinas venden menos. A tus CEDEARs y al Bitcoin los afecta poco, porque dependen de lo que pasa afuera.",
    "importante": true
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Desregulación en la Argentina: más allá de las reformas individuales",
+   "link": "https://www.infobae.com/opinion/2026/12/27/desregulacion-en-la-argentina-mas-alla-de-las-reformas-individuales/",
+   "fecha": "2026-12-27T04:07:14+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Infobae",
+   "titulo": "Argentina: por qué un país capaz de alimentar a 400 millones de personas vivió durante décadas como un náufrago",
+   "link": "https://www.infobae.com/opinion/2026/12/27/argentina-por-que-un-pais-capaz-de-alimentar-a-400-millones-de-personas-vivio-durante-decadas-como-un-naufrago/",
+   "fecha": "2026-12-27T04:06:27+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Musk dice que SpaceX dará dos acciones a nuevas cuentas infantiles reclamadas",
+   "link": "https://es.investing.com/news/stock-market-news/musk-dice-que-spacex-dara-dos-acciones-a-nuevas-cuentas-infantiles-reclamadas-3974565",
+   "fecha": "2026-12-27T03:09:24+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Dólar hoy: a cuánto cotiza este domingo 27 de diciembre",
+   "link": "https://www.ambito.com/finanzas/dolar-hoy-cuanto-cotiza-este-domingo-27-diciembre-n6359945",
+   "fecha": "2026-12-27T03:01:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
   },
   {
    "fuente": "Ámbito",
@@ -1037,6 +1010,19 @@
   },
   {
    "fuente": "Ámbito",
+   "titulo": "Criptomonedas: Bitcoin roza los u$s50.000 y las altcoins avanzan hasta 7%",
+   "link": "https://www.ambito.com/finanzas/bitcoin-avanza-y-roza-los-us50000-mientras-el-mercado-cripto-extiende-el-rebote-navideno-n6359642",
+   "fecha": "2026-12-25T21:51:00+00:00",
+   "nivel": 1,
+   "grupo": "Cripto",
+   "por_que": "Habla del Bitcoin, que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "El Bitcoin no tiene una empresa detrás: su precio depende solo de cuánta gente quiere comprarlo o venderlo. Por eso se mueve mucho más que las acciones, y suele arrastrar al resto de las criptos.",
+   "importante": true
+  },
+  {
+   "fuente": "Ámbito",
    "titulo": "China acelera el estímulo para 2027: promete más gasto fiscal, liquidez y vigilancia de bonos",
    "link": "https://www.ambito.com/economia/china-acelera-el-estimulo-2027-promete-mas-gasto-fiscal-liquidez-y-vigilancia-bonos-n6359656",
    "fecha": "2026-12-25T15:41:00+00:00",
@@ -1046,6 +1032,19 @@
    "anticipa": false,
    "impacto": "?",
    "aprende": "",
+   "importante": true
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Dólar: pese a nulas compras del BCRA, el oficial alcanzó los $1.630 y las reservas rozaron los u$s53.000 millones",
+   "link": "https://www.ambito.com/finanzas/dolar-pese-nulas-compras-del-bcra-el-oficial-alcanzo-los-1630-y-las-reservas-rozaron-los-us53000-millones-n6359585",
+   "fecha": "2026-12-24T20:33:00+00:00",
+   "nivel": 2,
+   "grupo": "Argentina",
+   "por_que": "Afecta el valor del peso y el precio de tus CEDEARs en pesos.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Las reservas son los dólares que tiene el Banco Central. Con más reservas puede sostener el valor del peso si hay presión sobre el dólar; por eso dan tranquilidad.",
    "importante": true
   },
   {
@@ -6642,604 +6641,604 @@
   },
   "cripto": {
    "BTC": [
-    49281.93,
-    -0.02
+    49289.67,
+    -0.3
    ],
    "ETH": [
-    1578.6,
-    0.06
+    1580.79,
+    -0.09
    ],
    "USDC": [
-    1.00052,
+    1.00048,
     -0.02
    ],
    "SOL": [
-    59.79,
-    -0.3
+    59.77,
+    -0.53
    ],
    "MTX": [
-    0.086,
-    -23.01
+    0.085,
+    -23.56
    ],
    "SKYAI": [
-    0.0982,
-    -11.04
+    0.0994,
+    -10.4
    ],
    "XRP": [
-    0.7906,
-    -1.68
+    0.7887,
+    -2.04
    ],
    "BTW": [
-    0.584012,
-    -21.58
+    0.580504,
+    -20.0
    ],
    "DGAI": [
-    0.712405,
-    3.08
-   ],
-   "COLLECT": [
-    0.031656,
-    -2.27
+    0.711089,
+    3.06
    ],
    "HYPE": [
-    69.392,
-    -0.22
+    69.657,
+    0.16
+   ],
+   "COLLECT": [
+    0.031676,
+    -2.49
    ],
    "MAGMA": [
-    0.47029,
-    134.08
+    0.45336,
+    124.74
    ],
    "ENA": [
-    0.1264,
-    -2.62
-   ],
-   "BGB": [
-    1.2208,
-    -1.05
+    0.12546,
+    -3.4
    ],
    "USDGO": [
     1.0007,
-    -0.01
+    0.0
+   ],
+   "BGB": [
+    1.2206,
+    -1.13
    ],
    "DOGE": [
-    0.04808,
-    -1.58
+    0.04815,
+    -1.55
    ],
    "ZEC": [
-    797.18,
-    -0.93
+    795.03,
+    -1.24
    ],
    "TAO": [
-    182.1,
-    -2.1
+    182.8,
+    -1.72
    ],
    "PUMP": [
-    0.003346,
-    6.97
+    0.003313,
+    5.95
    ],
    "RIVER": [
-    1.3464,
-    11.26
+    1.344,
+    11.14
    ],
    "NEAR": [
     2.201,
-    -2.09
+    -2.31
    ],
    "STRK": [
-    0.05878,
-    -3.95
+    0.0577,
+    -5.55
    ],
    "KII": [
-    0.086673,
-    0.07
+    0.086727,
+    0.01
    ],
    "GWEI": [
-    0.016239,
-    -1.42
+    0.016371,
+    -1.15
    ],
    "BLESS": [
-    0.0115381,
-    15.21
+    0.0116479,
+    15.94
    ],
    "TRX": [
-    0.28652,
-    0.18
+    0.28649,
+    0.06
    ],
    "STRATO": [
-    1.0,
-    0.0
+    1.00301,
+    0.07
    ],
    "LTC": [
-    41.85,
-    -0.73
+    41.82,
+    -0.83
    ],
    "UNI": [
-    4.553,
-    0.38
+    4.558,
+    0.42
    ],
-   "BNB": [
-    464.87,
-    -0.44
+   "XAUT": [
+    3609.27,
+    -0.47
    ],
    "SUI": [
-    0.5649,
-    -0.98
+    0.5645,
+    -0.95
+   ],
+   "BNB": [
+    465.43,
+    -0.6
    ],
    "EGL1": [
     0.00938,
-    -2.6
-   ],
-   "XAUT": [
-    3611.17,
-    -0.41
-   ],
-   "PEPE": [
-    3.757e-06,
-    -2.31
+    -3.1
    ],
    "ICNT": [
-    0.2252,
-    -5.3
+    0.2272,
+    -2.49
    ],
-   "HOME": [
-    0.009177,
-    19.28
+   "PEPE": [
+    3.761e-06,
+    -2.61
    ],
    "GEN": [
-    0.02391,
-    -6.78
+    0.02368,
+    -6.77
+   ],
+   "HOME": [
+    0.00917,
+    20.12
    ],
    "ILY": [
-    0.172692,
-    -2.23
+    0.17216,
+    -2.48
    ],
    "O": [
-    0.1801,
-    -5.46
-   ],
-   "ACN": [
-    0.002106,
-    -1.36
+    0.17592,
+    -6.17
    ],
    "LINK": [
-    7.713,
-    -1.37
+    7.693,
+    -1.8
+   ],
+   "ACN": [
+    0.002105,
+    -1.45
    ],
    "ADA": [
-    0.124,
-    -2.44
+    0.1239,
+    -2.36
    ],
    "ONDO": [
-    0.1522,
-    -1.1
+    0.1519,
+    -1.75
+   ],
+   "VTHO": [
+    0.0004607,
+    18.49
    ],
    "BLUAI": [
-    0.00683,
-    -0.5
+    0.006882,
+    0.01
    ],
    "INJ": [
-    5.074,
-    -2.12
-   ],
-   "LMWR": [
-    0.00568,
-    23.48
+    5.068,
+    -2.27
    ],
    "AVAX": [
-    5.717,
-    -0.69
+    5.712,
+    -0.94
+   ],
+   "LMWR": [
+    0.00564,
+    22.34
    ],
    "GRAM": [
-    0.717,
-    -1.38
-   ],
-   "STRN": [
-    0.047909,
-    -12.24
+    0.715,
+    -1.52
    ],
    "INIT": [
-    0.23661,
-    -9.0
+    0.25027,
+    -3.75
    ],
-   "AB": [
-    0.0005131,
-    0.12
-   ],
-   "EVAA": [
-    0.4622,
-    -4.21
+   "STRN": [
+    0.048165,
+    -10.82
    ],
    "ICP": [
-    1.405,
-    -0.85
+    1.409,
+    -0.78
    ],
-   "IDOL": [
-    0.03015,
-    3.29
+   "AB": [
+    0.0005128,
+    0.14
    ],
-   "STETH": [
-    1576.13,
-    -0.11
-   ],
-   "DOS": [
-    0.0547,
-    -1.08
+   "EVAA": [
+    0.4672,
+    -2.73
    ],
    "ZBCN": [
-    0.001364,
-    -2.08
+    0.001373,
+    -1.72
+   ],
+   "IDOL": [
+    0.0301,
+    3.44
+   ],
+   "STETH": [
+    1577.97,
+    0.04
+   ],
+   "DOS": [
+    0.0538,
+    -4.78
+   ],
+   "PORTAL": [
+    0.014931,
+    -0.32
    ],
    "XDC": [
     0.02384,
     -2.33
    ],
    "POWER": [
-    0.13656,
-    -0.1
-   ],
-   "PORTAL": [
-    0.014769,
-    -1.67
-   ],
-   "BGSC": [
-    0.001645,
-    -0.9
-   ],
-   "BIGTIME": [
-    0.004797,
-    18.71
+    0.137033,
+    0.62
    ],
    "ALGO": [
-    0.102597,
-    -3.52
+    0.102388,
+    -3.72
+   ],
+   "BGSC": [
+    0.001642,
+    -1.03
+   ],
+   "BIGTIME": [
+    0.004589,
+    6.05
    ],
    "ARB": [
-    0.10107,
-    -4.13
+    0.10097,
+    -4.2
    ],
    "LAB": [
-    0.02132,
-    -3.75
+    0.0216,
+    -2.26
    ],
    "CT": [
-    0.15608,
-    0.65
+    0.15644,
+    0.53
    ],
    "IN": [
-    0.01613,
-    -1.1
+    0.01654,
+    1.91
    ],
    "PI": [
-    0.055964,
-    -1.62
-   ],
-   "XLM": [
-    0.11338,
-    -1.87
-   ],
-   "ASTER": [
-    0.3972,
-    -0.65
+    0.055683,
+    -2.54
    ],
    "CGN": [
-    0.001874,
-    0.05
+    0.001873,
+    0.0
+   ],
+   "ASTER": [
+    0.3979,
+    -0.25
    ],
    "PSG": [
-    0.2632,
-    -2.88
-   ],
-   "LIT": [
-    2.6092,
-    -1.67
+    0.2598,
+    -0.76
    ],
    "VELO": [
-    0.001251,
-    -9.68
+    0.001252,
+    -9.21
    ],
-   "CC": [
-    0.08873,
-    -1.65
-   ],
-   "WLD": [
-    0.2476,
-    -3.17
-   ],
-   "ARIA": [
-    0.16117,
-    1.12
-   ],
-   "XAI": [
-    0.004324,
-    -2.61
+   "XLM": [
+    0.11312,
+    -2.08
    ],
    "KAS": [
-    0.02303,
-    -5.65
+    0.02295,
+    -5.83
+   ],
+   "LIT": [
+    2.6144,
+    -1.63
+   ],
+   "CC": [
+    0.08833,
+    -3.07
+   ],
+   "WLD": [
+    0.2467,
+    -3.14
+   ],
+   "ARIA": [
+    0.16056,
+    0.84
+   ],
+   "XAI": [
+    0.004382,
+    -0.97
    ],
    "BR": [
-    0.3223,
-    2.48
-   ],
-   "UP": [
-    0.04016,
-    -9.85
-   ],
-   "FIL": [
-    0.429,
-    -2.3
+    0.3224,
+    2.35
    ],
    "FF": [
-    0.0365,
-    -8.91
+    0.03665,
+    -8.24
    ],
-   "COW": [
-    0.1123,
-    -0.71
+   "FIL": [
+    0.4291,
+    -2.3
+   ],
+   "UP": [
+    0.04177,
+    -0.85
+   ],
+   "GRASS": [
+    0.3063,
+    -0.87
    ],
    "NIGHT": [
-    0.03929,
-    2.67
-   ],
-   "MMT": [
-    0.1397,
-    -2.03
+    0.03924,
+    2.86
    ],
    "PONS": [
-    0.1219,
-    -2.17
+    0.1209,
+    -2.34
+   ],
+   "MMT": [
+    0.1385,
+    -2.94
    ],
    "JCT": [
-    0.00075,
-    -5.18
+    0.000754,
+    -4.07
    ],
    "2U2": [
     0.00297,
-    0.0
+    -0.07
    ],
    "LIGHT": [
-    0.25341,
-    0.25
-   ],
-   "GRASS": [
-    0.3081,
-    0.33
+    0.25466,
+    0.22
    ],
    "XPL": [
-    0.02372,
-    -1.86
+    0.02361,
+    -2.2
    ],
    "Q": [
-    0.0240743,
-    -0.12
+    0.0242066,
+    0.95
    ],
    "FARTCOIN": [
-    0.0657,
-    -0.3
+    0.0656,
+    -0.61
    ],
    "UAI": [
-    0.02793,
-    -2.95
+    0.02827,
+    -1.6
+   ],
+   "PAXG": [
+    3600.82,
+    -0.46
+   ],
+   "COW": [
+    0.1124,
+    0.36
+   ],
+   "FET": [
+    0.0774,
+    -2.15
    ],
    "ARTX": [
     0.11098,
-    -1.4
-   ],
-   "FET": [
-    0.0778,
-    -1.77
+    -1.39
    ],
    "FROGGIE": [
     0.006267,
-    4.45
+    4.36
    ],
    "TRUST": [
-    0.08273,
-    1.03
-   ],
-   "PAXG": [
-    3602.57,
-    -0.41
-   ],
-   "FUEL": [
-    0.0004848,
-    -0.23
+    0.08334,
+    1.41
    ],
    "MIRA": [
-    0.0255,
-    1.51
+    0.02551,
+    1.71
+   ],
+   "FUEL": [
+    0.0004846,
+    -0.08
    ],
    "SOON": [
-    0.1824,
-    -1.19
+    0.1832,
+    -0.22
    ],
    "AAVE": [
-    94.14,
-    -0.7
+    94.21,
+    -0.73
    ],
    "XCX": [
     0.000761,
     -1.68
    ],
    "MOVR": [
-    0.1003,
-    -14.42
-   ],
-   "CNPY": [
-    0.0341,
-    -10.12
+    0.1031,
+    -12.63
    ],
    "UPC": [
-    0.06929,
+    0.0693,
     0.1
    ],
    "MHA": [
-    0.009961,
-    4.79
-   ],
-   "PROS": [
-    0.5752,
-    2.4
+    0.009964,
+    4.76
    ],
    "NYM": [
     0.01501,
-    1.01
-   ],
-   "SWARM": [
-    0.030274,
-    4.23
-   ],
-   "PIXEL": [
-    0.002565,
-    3.6
-   ],
-   "ETHFI": [
-    0.3434,
-    -0.64
-   ],
-   "MOCA": [
-    0.004638,
-    -5.52
+    0.87
    ],
    "MEME": [
-    0.0003653,
-    -0.63
+    0.0003669,
+    -0.33
+   ],
+   "ZRO": [
+    0.58,
+    -6.3
+   ],
+   "ETHFI": [
+    0.3443,
+    -0.38
+   ],
+   "SWARM": [
+    0.030013,
+    3.29
+   ],
+   "PIXEL": [
+    0.002556,
+    2.49
    ],
    "TIA": [
-    0.2364,
-    -2.56
-   ],
-   "ZIL": [
-    0.001106,
-    8.33
+    0.2356,
+    -2.65
    ],
    "APT": [
-    0.3367,
-    -2.38
+    0.3371,
+    -2.01
+   ],
+   "QNT": [
+    116.49,
+    -2.31
+   ],
+   "CNPY": [
+    0.03429,
+    -5.93
+   ],
+   "ZIL": [
+    0.001094,
+    6.63
    ],
    "SHIB": [
-    3.147e-06,
-    -0.85
+    3.144e-06,
+    -0.88
    ],
    "NAORIS": [
-    0.01643,
-    0.12
+    0.01649,
+    1.17
    ],
    "AERO": [
-    0.4059,
-    -1.05
-   ],
-   "ME": [
-    0.02906,
-    -11.08
+    0.4038,
+    -1.25
    ],
    "POL": [
-    0.05591,
-    -0.69
+    0.05588,
+    -0.62
+   ],
+   "PROS": [
+    0.5716,
+    1.06
+   ],
+   "MOCA": [
+    0.004622,
+    -2.18
    ],
    "MOEW": [
     0.0001077,
-    0.75
-   ],
-   "WLFI": [
-    0.00645,
-    -1.53
-   ],
-   "QNT": [
-    116.5,
-    -2.06
-   ],
-   "SNEK": [
-    0.0003181,
-    -2.96
+    0.56
    ],
    "CORE": [
-    0.00807,
-    23.21
+    0.0082,
+    26.35
+   ],
+   "WLFI": [
+    0.00644,
+    -1.07
+   ],
+   "SNEK": [
+    0.0003187,
+    -2.9
    ],
    "SEI": [
-    0.02972,
-    -2.43
-   ],
-   "AI": [
-    0.012148,
-    0.13
-   ],
-   "NOT": [
-    0.0002778,
-    -6.43
-   ],
-   "MON": [
-    0.00875,
-    -3.85
-   ],
-   "GRVT": [
-    0.1262,
-    0.0
+    0.02965,
+    -2.63
    ],
    "HBAR": [
-    0.04637,
-    -0.3
+    0.04634,
+    -0.26
+   ],
+   "AI": [
+    0.012022,
+    -0.39
+   ],
+   "MON": [
+    0.00885,
+    -2.96
+   ],
+   "RAY": [
+    1.3203,
+    -0.78
+   ],
+   "NOT": [
+    0.0002795,
+    -6.46
+   ],
+   "BIO": [
+    0.01325,
+    4.91
+   ],
+   "GRVT": [
+    0.126,
+    0.88
    ],
    "GPS": [
     0.006909,
     -0.96
    ],
-   "RAY": [
-    1.3174,
-    -1.19
-   ],
    "TCOM": [
     0.008224,
-    -3.13
+    -3.1
    ],
-   "LUNC": [
-    3.489e-05,
-    -2.41
-   ],
-   "BIO": [
-    0.01329,
-    5.9
+   "GOMINING": [
+    0.3095,
+    -0.64
    ],
    "AIO": [
-    0.021436,
-    -2.26
+    0.021563,
+    -1.38
+   ],
+   "ME": [
+    0.02884,
+    -7.0
+   ],
+   "NIL": [
+    0.03433,
+    -1.46
    ],
    "RLUSD": [
     1.0006,
     -0.01
    ],
-   "NIL": [
-    0.03443,
-    -1.18
-   ],
-   "GOMINING": [
-    0.3092,
-    -0.71
-   ],
    "PRL": [
-    0.05495,
-    -1.75
+    0.05508,
+    0.53
    ],
    "TAG": [
-    0.0007003,
-    1.18
+    0.00069804,
+    0.56
    ],
    "AWE": [
-    0.04274,
-    -1.02
-   ],
-   "RECALL": [
-    0.01572,
-    0.58
+    0.0427,
+    -2.89
    ],
    "WARD": [
-    0.001063,
-    -7.24
+    0.001064,
+    -7.32
    ],
-   "G": [
-    0.002455,
-    -2.42
+   "AIA": [
+    0.036221,
+    -2.39
    ],
    "RWMT": [
     124.45,
@@ -7565,9 +7564,9 @@
  },
  "cotiz": {
   "HG": [
-   5.5495,
-   0.65,
-   "2026-12-27"
+   5.5255,
+   0.22,
+   "2026-12-28"
   ],
   "TIO": [
    88.81,
@@ -7575,19 +7574,19 @@
    "2026-12-24"
   ],
   "GC": [
-   3641.3,
-   -0.15,
-   "2026-12-27"
+   3632.7,
+   -0.38,
+   "2026-12-28"
   ],
   "SI": [
-   42.76,
-   0.02,
-   "2026-12-27"
+   42.58,
+   -0.41,
+   "2026-12-28"
   ],
   "CL": [
-   80.41,
-   -0.64,
-   "2026-12-27"
+   80.13,
+   -0.99,
+   "2026-12-28"
   ],
   "ZS": [
    1276.0,
@@ -7610,14 +7609,14 @@
    "2026-12-24"
   ],
   "EURUSD": [
-   1.0702,
-   0.02,
-   "2026-12-27"
+   1.0712,
+   0.07,
+   "2026-12-28"
   ],
   "BRL": [
-   5.6436,
-   0.03,
-   "2026-12-27"
+   5.6487,
+   0.09,
+   "2026-12-28"
   ],
   "US_SCCO": [
    142.69,
@@ -7944,5 +7943,8 @@
  },
  "telegram_activo": true,
  "umbral_aviso": 3.0,
- "errores": []
+ "errores": [
+  "rss Google News: HTTP Error 503: Service Unavailable",
+  "traductor: no respondió (las noticias quedan en inglés)"
+ ]
 }
