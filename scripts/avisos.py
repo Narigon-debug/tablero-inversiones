@@ -14,7 +14,8 @@ import unicodedata
 MAX = 30
 AYUDA = ("Escribime qué precio querés que mire y te aviso cuando llegue. Por ejemplo:\n"
          "• BTC 52000\n• Google 300\n• Ethereum baja a 1400\n\n"
-         "También: \"mis avisos\" para verlos y \"borrar BTC\" para sacar uno.")
+         "También: \"mis avisos\" para verlos y \"borrar BTC\" para sacar uno.\n\n"
+         "Noticias de una empresa: \"noticias KO\", \"no más noticias KO\" y \"mis noticias\".")
 
 # Cómo se puede nombrar cada cosa -> clave
 NOMBRES = {
@@ -46,10 +47,10 @@ def _flujo(llave, nonce, n):
     return out[:n]
 
 
-def cifrar(lista, token):
+def cifrar(lista, token, bloque=512):
     k, nonce = _llave(token), os.urandom(16)
     txt = json.dumps(lista, ensure_ascii=False).encode()
-    txt += b" " * (-len(txt) % 512)  # relleno: el largo no delata cuántos avisos hay
+    txt += b" " * (-len(txt) % bloque)  # relleno: el largo no delata cuántos avisos hay
     c = bytes(a ^ b for a, b in zip(txt, _flujo(k, nonce, len(txt))))
     return base64.b64encode(nonce + hmac.new(k, b"mac" + nonce + c, hashlib.sha256).digest() + c).decode()
 
@@ -84,10 +85,14 @@ def numero(s):
 
 
 def entender(texto, existe):
-    """("lista",) · ("borrar", clave o None) · ("nuevo", clave, precio, sentido) · ("ayuda",). `existe(clave)` dice si hay precio."""
+    """("lista",) · ("borrar", clave o None) · ("nuevo", clave, precio, sentido) · ("noticias", True, False o None) · ("ayuda",). `existe(clave)` dice si hay precio."""
     t = "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn")
     low = t.lower().strip()
     borrar = re.search(r"\b(borra\w*|saca\w*|quita\w*|elimina\w*)\b", low)
+    if re.search(r"\bnoticias?\b", low):  # de qué empresa lo resuelve update.py; None: ver la lista
+        if re.search(r"\bmis noticias\b", low) or low in ("noticias", "noticia"):
+            return ("noticias", None)
+        return ("noticias", not (borrar or re.search(r"\b(no|sin|deja\w*|basta|menos)\b", low)))
     if not borrar and re.search(r"\b(mis avisos|avisos|lista)\b", low) and not re.search(r"\d", low):
         return ("lista",)
     clave, resto = None, low

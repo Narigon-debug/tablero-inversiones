@@ -1,0 +1,207 @@
+"""Noticias importantes de cada empresa de la lista de acciones -> noticias.json
+
+Se bajan las de TODAS las empresas, a propósito: el repositorio es público, y así no se sabe cuáles sigue el usuario.
+La app muestra solo las elegidas (lo guarda cada dispositivo) y el bot manda las que se le pidieron (lista cifrada en state.json).
+La fuente (Yahoo Finance) trae sobre todo opiniones y publicidad: acá pasa solo un hecho concreto sobre esa empresa.
+"""
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SALIDA = os.path.join(RAIZ, "noticias.json")
+UA = {"User-Agent": "tablero-inversiones"}
+DIAS, POR_EMPRESA = 14, 4
+
+# Otros nombres con los que aparece en los títulos. El resto se busca por el nombre de la lista.
+ALIAS = {"GOOGL": ["Alphabet"], "KO": ["Coke"], "BRK.B": ["Berkshire Hathaway"], "PEP": ["PepsiCo"], "TSM": ["Taiwan Semiconductor"], "XOM": ["ExxonMobil"],
+         "MSTR": ["MicroStrategy"], "KEEL": ["Keel Infrastructure", "Bitfarms"], "MGLU3": ["Magalu"], "PDD": ["PDD Holdings", "Temu"], "COST": ["Costco"], "VZ": ["Verizon"],
+         "COIN": ["Coinbase"], "F": ["Ford"], "GM": ["GM"], "HON": ["Honeywell"], "HOOD": ["Robinhood"], "GILD": ["Gilead"], "ASR": ["Asur"], "PAC": ["Grupo Aeroportuario del Pacifico"],
+         "AMX": ["America Movil"], "ITUB": ["Itau"], "VIV": ["Telefonica Brasil", "Vivo"], "TIMB": ["TIM SA", "TIM S.A."], "AKO.B": ["Embotelladora Andina"], "SBS": ["Sabesp"],
+         "CAAP": ["Corporacion America"], "B3SA3": ["B3 SA"], "RDOR3": ["Rede D'Or"], "BMY": ["Bristol Myers", "Bristol-Myers"], "BAC": ["BofA"], "LMT": ["Lockheed Martin"],
+         "USB": ["US Bancorp", "U.S. Bancorp"], "BNY": ["BNY"], "MUFG": ["MUFG"], "BSBR": ["Banco Santander Brasil"], "WDC": ["Western Digital"], "MRSH": ["Marsh McLennan"], "KEP": ["KEPCO"],
+         "SHEL": ["Shell"], "B": ["Barrick"], "DE": ["John Deere"], "ANF": ["Abercrombie & Fitch"], "MRVL": ["Marvell"], "ASTS": ["AST SpaceMobile"], "NBIS": ["Nebius"], "RIOT": ["Riot"], "BKNG": ["Booking Holdings"]}
+# Nombres que también son una palabra común en inglés: solo cuentan si abren el título o van con la sigla entre paréntesis
+COMUN = {"TGT", "XYZ", "SNAP", "ROST", "SE", "ARM", "SNA", "V", "MA", "ZM", "DOW", "MSTR", "PRIO3", "CLS", "ONDS", "ING", "RIO", "XP", "NOW", "META", "IBKR", "CCL", "LIN", "RACE", "VALE", "HUT", "VIST", "AVY", "IP", "C", "CEG", "MOS", "RIOT"}
+
+ACCION = r"(?:beats?|miss(?:es|ed)?|tops?|topped|ris(?:es|e|ing)|rose|falls?|fell|drops?|dropped|jumps?|jumped|slumps?|plunges?|surges?|climbs?|cuts?|rais(?:es|ed)|lowers?|lowered|lifts?|lifted|hikes?|reports?|reported|posts?|posted|swings?|warns?|warned|trims?|reaffirms?|withdraws?|slides?|grows?|grew|doubles?|narrows?|widens?|exceeds?|declines?)"
+TIPOS = [
+    ("Juicios y multas", r"\b(lawsuits?|su(?:es|ed|ing)|probes?|investigat\w+|fraud|fine[sd]?|antitrust|settle(?:s|d|ment)|recalls?|subpoena\w*|jury verdict|indict\w*|restat(?:es|ed|ement)|sanction\w*|bribery|on trial|court|judge|penalt(?:y|ies)|guilty|whistleblower|jury|violated)\b"),
+    ("Deuda y riesgo", r"\b(bankruptcy|chapter 11|default(?:s|ed)?|moody'?s|fitch|junk|credit rating|going concern|debt (?:offering|restructuring)|restructur\w+|delist\w*|(?:senior|convertible) notes)\b"),
+    ("Medicamentos", r"\b(?:trials?|study|drug|therapy)\b.*\b(?:fail(?:s|ed)?|miss(?:es|ed)?|meets?|met|succeeds?|halt(?:s|ed)?)\b|\b(?:fda|ema)\b"),
+    ("Quién la maneja", r"\b(ceo|cfo|chief (?:executive|financial)|chair(?:man|woman)?)\b.*\b(steps? down|resign\w*|depart\w*|retir\w+|ous?t\w*|fired|replac\w+|succe\w+|leav(?:es|ing)|names?|named|appoint\w*|dies)\b|\b(names?|named|appoints?|ousts?|fires?)\b.*\b(ceo|cfo|chief (?:executive|financial)|chair(?:man|woman)?)\b"),
+    ("Compra o venta de empresas", r"\b(acquir\w+|acquisition|merg(?:er|es|ing)|takeover|buyout|spin-?offs?|spins? off|divest\w*|to buy|agrees to (?:buy|sell)|(?:sells?|sold|buys?|takes?) (?:its|a|an|the|\d+%)?.{0,30}\b(?:stake|unit|business|division))\b"),
+    ("Permisos y reglas", r"\b(regulators?|export (?:curbs?|controls?|licen[sc]es?)|tariffs?|banned|bans?)\b|\b(approv(?:es|ed|al)|rejects?|rejected|blocks?|blocked)\b"),
+    ("Resultados", r"\b(q[1-4]|(?:first|second|third|fourth)[- ]quarter|quarter(?:ly)?|earnings|full[- ]year|fiscal|annual|guidance|outlook|forecasts?|profits?|revenues?|sales|net income)\b.*\b" + ACCION + r"\b|\b" + ACCION + r"\b.*\b(q[1-4]|quarter(?:ly)?|earnings|guidance|outlook|forecasts?|profits?|revenues?|net income|sales)\b"),
+    ("Dividendo y acciones", r"\b(cuts?|suspends?|slash(?:es)?|raises?|hikes?|increases?|boosts?|eliminates?|resumes?|declares?)\b.{0,25}\bdividend\b|\bstock split\b|\b(announces?|authorizes?|launches?|approves?|completes?)\b.{0,40}\b(buyback|repurchase)\b|\b(share|stock|equity) (sale|offering)\b"),
+    ("Cómo opera", r"\b(layoffs?|lay(?:s|ing)? off|job cuts?|cuts? .{0,20}(?:jobs|workforce)|strikes?|cyber-?attack|hack(?:ed)?|data breach|outage|explosion|shut(?:s|ting)? down|halts?|halted|suspends? production|clos(?:es|ing) .{0,20}(?:plants?|stores|factor\w+))\b"),
+]
+TIPOS = [(n, re.compile(r, re.I)) for n, r in TIPOS]
+# Opiniones, recomendaciones, listas, resúmenes automáticos y avisos de estudios de abogados
+FUERA = re.compile(
+    r"\?|\b(should|could|might|may|would|why|how|what|here'?s|better|best|worst|top|versus|vs\.?|opinion|analysts?|price target|fair value|valuation|undervalued|overvalued|upside|downside|bull(?:ish)?|bear(?:ish)?|"
+    r"retirees?|millionaire|cramer|buffett|zacks|trending|etfs?|portfolio|investors?|investing|to watch|watchlist|stocks|reasons?|dividend stock|passive income|yield|"
+    r"transcript|call highlights|preview|ahead of|to report|set to|expected|expects|insiders?|transactions?|director sold|law firm|shareholder alert|class action|deadline|lost money|encourages|reminds?|"
+    r"rosen|pomerantz|levi & korsinsky|hagens berman|market report|market size|cagr|by 20[2-9]\d|\$10,?000|\$1,?000|russell|joins|options|short interest|technical|rsi|52-week|all-time high|outpaces|gains? (?:from|as)|"
+    r"s&p 500|former|supplier|investigator|resubmits|strategic alliance|predicts?|chances?|odds|overweight|underweight|initiat\w+|upgrad\w+|(?:wells fargo|jpmorgan|morgan stanley|goldman|barclays|citi|bofa|ubs|mizuho|needham|jefferies|oppenheimer|keybanc|piper) (?:says|sees|cuts|raises|lifts|lowers|keeps|maintains|downgrades)|story|narrative|setup|case for|catalysts?|play|bet|forecast to grow)\b", re.I)
+MALAS = ("fool.com", "trefis.com", "247wallst.com", "tikr.com", "marketbeat.com", "barchart.com", "stocktwits.com", "advfn.com", "gurufocus.com", "insidermonkey.com", "benzinga.com/insights", "simplywall.st")
+
+
+def empresas():
+    h = open(os.path.join(RAIZ, "empresas.html"), encoding="utf-8").read()
+    return json.loads(re.search(r"^const D=(.*);\r?$", h, re.M).group(1))
+
+
+def simbolo(d):
+    m, s = d["e"].split("-", 1)
+    return s + ".SA" if m == "BMFBOVESPA" else s + ".DE" if m == "XETR" else d["t"].replace(".", "-")
+
+
+def nombres(d):
+    n = re.sub(r"\s*\(.*?\)", "", d["n"]).strip()
+    return [x for x in dict.fromkeys([n] + ALIAS.get(d["t"], []))]
+
+
+def habla_de(tit, d):
+    """¿El título es sobre esta empresa y no solo la nombra? Va al principio, con su sigla, o es a quien le pasó algo."""
+    t = tit.replace("’", "'")
+    if re.search(r"[(:]\s?" + re.escape(d["t"].replace("-", ".")) + r"\)", t):
+        return True
+    for n in nombres(d):
+        x = re.search(r"(?<![\w&-])" + re.escape(n) + r"(?![\w&]|-\w)", t)
+        if x and (x.start() < 4 or (d["t"] not in COMUN and x.start() < 45)):
+            return True
+    return False
+
+
+def clase(tit, d):
+    if FUERA.search(tit) or not habla_de(tit, d):
+        return None
+    return next((n for n, r in TIPOS if r.search(tit)), None)
+
+
+def bajar(d):
+    url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={urllib.parse.quote(simbolo(d))}&region=US&lang=en-US"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+        raw = r.read()
+    return leer(re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", raw), d)
+
+
+def leer(raw, d):
+    out = []
+    for it in ET.fromstring(raw).iter("item"):
+        tit = html.unescape(re.sub(r"\s+", " ", it.findtext("title") or "")).strip()
+        link = (it.findtext("link") or "").strip()
+        host = urllib.parse.urlsplit(link).hostname or ""
+        try:
+            f = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if not tit or not link.startswith("https://") or any(host.endswith(m) or m in link for m in MALAS):
+            continue
+        c = clase(tit, d)
+        if c:
+            out.append({"t": tit[:220], "c": c, "l": link.split("?")[0], "f": f.isoformat(timespec="minutes"), "s": host.replace("www.", "")})
+    return out
+
+
+VACIAS = set("the and for with from after over into its amid says said will has have been this that new more than deal company companies stock shares inc corp group update".split())
+
+
+def palabras(t, d):
+    propias = {w for n in nombres(d) for w in re.findall(r"[a-z0-9]{3,}", n.lower())} | {d["t"].lower()}
+    return {w[:6] for w in re.findall(r"[a-z0-9]{3,}", t.lower()) if w not in VACIAS and w not in propias}
+
+
+def nombradas(x, d):
+    """Otras empresas o productos que nombra el título (con mayúscula, después de la primera palabra)."""
+    return {w.lower() for w in re.findall(r"(?<=\s)[A-Z][A-Za-z]{4,}", x.get("o") or x["t"])} & {w for w in re.findall(r"[a-z]{5,}", (x.get("o") or x["t"]).lower()) if w[:6] in palabras(x.get("o") or x["t"], d)} - {"stake", "acquisition", "acquire", "completes", "approval", "lawsuit", "quarter", "revenue", "earnings", "china", "profit", "drops", "raises", "court", "judge", "settlement"}
+
+
+def sin_repetir(L, d):
+    """La misma noticia contada por varios diarios queda una sola vez: la primera que salió."""
+    out = []
+    for x in sorted(L, key=lambda x: x["f"]):
+        w = palabras(x.get("o") or x["t"], d)
+        cerca = lambda y: abs((datetime.fromisoformat(x["f"]) - datetime.fromisoformat(y["f"])).days) <= 5
+        if any(x["l"] == y["l"] or (cerca(y) and (len(w & palabras(y.get("o") or y["t"], d)) >= 2 or (x["c"] == y["c"] and nombradas(x, d) & nombradas(y, d)))) for y in out):
+            continue
+        out.append(x)
+    return out[::-1]
+
+
+def traducir(t):
+    """MyMemory, el mismo traductor que usa update.py. Si no contesta, queda en inglés."""
+    q = urllib.parse.quote(t[:450])
+    with urllib.request.urlopen(urllib.request.Request(f"https://api.mymemory.translated.net/get?q={q}&langpair=en%7Ces-AR", headers=UA), timeout=15) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    es = html.unescape((j.get("responseData") or {}).get("translatedText") or "")
+    return es if j.get("responseStatus") == 200 and es and es.upper() != es and "MYMEMORY" not in es.upper() else None
+
+
+def juntar(antes, nuevas, E, ahora):
+    """Suma lo nuevo a lo que ya había (con su traducción), saca lo viejo y deja hasta POR_EMPRESA por empresa."""
+    lim = (ahora - timedelta(days=DIAS)).isoformat()
+    n = {}
+    for d in E:
+        va = antes.get(d["t"])
+        va = [x for x in va if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs")] if isinstance(va, list) else []
+        ya = {x["l"] for x in va}
+        L = [x for x in va + [x for x in nuevas.get(d["t"], []) if x["l"] not in ya] if lim <= x["f"] <= (ahora + timedelta(hours=1)).isoformat()]
+        L = sin_repetir(L, d)[:POR_EMPRESA]
+        if L:
+            n[d["t"]] = L
+    return n
+
+
+def main():
+    E, ahora = empresas(), datetime.now(timezone.utc)
+    try:
+        antes = json.load(open(SALIDA, encoding="utf-8"))["n"]
+        antes = antes if isinstance(antes, dict) else {}
+    except Exception:
+        antes = {}
+
+    def una(d):
+        try:
+            return d["t"], bajar(d)
+        except Exception:
+            return d["t"], None
+    with ThreadPoolExecutor(6) as ex:
+        R = dict(ex.map(una, E))
+    fallas = sum(v is None for v in R.values())
+    if fallas > len(E) / 2:
+        print(f"::warning::La fuente de noticias no respondió ({fallas} de {len(E)}): quedan las anteriores")
+        return
+    n = juntar(antes, {k: v for k, v in R.items() if v}, E, ahora)
+    pend = {}  # una noticia puede estar en dos empresas: se traduce una vez
+    for x in (x for L in n.values() for x in L if not x.get("o")):
+        pend.setdefault(x["t"], []).append(x)
+
+    def tr(t):
+        try:
+            return t, traducir(t)
+        except Exception:
+            return t, None
+    with ThreadPoolExecutor(4) as ex:
+        listas = 0
+        for t, es in ex.map(tr, list(pend)[:60]):
+            if es:
+                listas += 1
+                for x in pend[t]:
+                    x["o"], x["t"] = t, es
+    open(SALIDA, "w", encoding="utf-8", newline="\n").write(json.dumps({"f": ahora.isoformat(timespec="minutes"), "n": n}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('"],"', '"],\n"').replace('}],"', '}],\n"') + "\n")
+    print(f"noticias.json: {sum(map(len, n.values()))} de {len(n)} empresas · {listas} de {len(pend)} traducidas · {fallas} sin respuesta")
+
+
+if __name__ == "__main__":
+    main()

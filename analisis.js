@@ -7,9 +7,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sol button{min-height:36px;border:1px solid var(--line);border-radius:18px;background:var(--in);padding:0 12px;cursor:pointer;color:var(--ink);font-size:14px}
 .sol button[aria-pressed=true]{border-color:var(--v);color:var(--v)}
 .tb{display:grid;margin:0 -6px}
-.tb>*{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(60px,19%));align-items:center;text-align:right}
+.tb .th,.tb .fi{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(60px,19%));align-items:center;text-align:right}
 .tb .th button{border:0;background:none;color:var(--soft);font-size:13px;min-height:38px;padding:0 4px;text-align:right;cursor:pointer;white-space:nowrap}
 .tb .th button.on{color:var(--ac);font-weight:600}
+.tb .fr{display:flex;border-top:1px solid var(--line)}.tb .fr .fi{flex:1;min-width:0;border:0}.tb.ce .th{margin-left:34px}.tb.ce .fi>:first-child{padding-left:2px}
+.es{flex:none;width:34px;min-height:44px;border:0;background:none;padding:0;cursor:pointer;font-size:18px;line-height:1;color:var(--c,var(--soft));font-weight:700}.es[aria-pressed=true]{color:var(--a)}.hd .es{font-size:21px;vertical-align:-3px}
 .tb .fi{border:0;border-top:1px solid var(--line);background:none;min-height:44px;padding:0;cursor:pointer;width:100%}
 .tb .fi:hover{background:var(--in)}
 .tb .fi>*{padding:0 6px;font-size:14.5px;white-space:nowrap}
@@ -18,7 +20,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tb .fi.no{opacity:.45}.tb em{font-style:normal;font-weight:700;margin-left:6px}
 .nt{color:var(--soft);font-size:13.5px;margin:0;padding:8px 0 12px}
 .ver{width:100%;min-height:42px;border:0;border-top:1px solid var(--line);background:none;color:var(--ac);cursor:pointer}
-#can{margin-left:0}#can h3{font-size:14px;margin:10px 0 0;color:var(--c)}
+#can,#mir{margin:0 0 8px}#card{overflow-wrap:anywhere}#can h3{font-size:14px;margin:10px 0 0;color:var(--c)}
 .ac .sg.te{border-color:rgba(240,176,74,.4);color:var(--ac)}
 .pr{height:5px;border-radius:3px;background:var(--in);margin:16px 0 20px;overflow:hidden}.pr s{display:block;height:100%;background:var(--ac)}
 .qq{font-size:21px;line-height:1.3;margin:0 0 12px;font-weight:650}
@@ -28,28 +30,33 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .or{font-size:12.5px;padding:12px 0 0}.pd{border-top:1px solid var(--line);padding:10px 0 0}.pd small{display:block;color:var(--soft);font-size:13.5px;margin:2px 0 9px}.vr{border-left:4px solid var(--c);padding:2px 0 2px 13px;margin:16px 0}.vr b{display:block;font-size:21px;color:var(--c)}
 .li{margin:0 0 14px;padding:0;list-style:none}.li li{padding:7px 0;border-top:1px solid var(--line)}
 .lt{font-weight:600;margin:0 0 4px;color:var(--c)}
-#no,#en{width:100%;margin:6px 0 14px}#en{height:auto;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink);font:inherit;font-size:16px;resize:vertical;box-sizing:border-box}
+#no,#en,#pn,#nh{width:100%;margin:6px 0 14px}#en,#pn,#nh{height:auto;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--in);color:var(--ink);font:inherit;font-size:16px;resize:vertical;box-sizing:border-box}
 .ep{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;padding:8px 0;font-size:16px}.ep i{font-style:normal;font-weight:700;color:var(--c);width:20px;text-align:center}.ep span{flex:1}.ep small{display:block;color:var(--soft);font-size:13.5px}
 .ps{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0;cursor:pointer;font:inherit;color:inherit}
 .ps i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--c);color:var(--c);font-style:normal;font-weight:700;font-size:13px}
 .ps span{flex:1}.ps b{display:block;font-size:16px}.ps small{display:block;font-size:14.5px;line-height:1.4;color:var(--c)}.ps small.oj{color:var(--a)}
 .sg.go{background:rgba(240,176,74,.14);min-height:50px;font-size:16.5px}.ac.p3{margin-top:12px}
+.hi{padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.hi>summary{cursor:pointer}.hi p{margin:6px 0 0;color:var(--soft)}.hi b{font-weight:600}
 .do p{margin:0 0 10px;font-size:14.5px;color:var(--soft)}.do b{color:var(--c)}
 </style>`);
 const est={}; // por escalón: columna que ordena, al revés, filtros 🟢 y si muestra todas
 const tests=()=>P&&P.leerTests?P.leerTests():{};
 const test=d=>tests()[o.h+':'+d.t];
 // Cómo termina cada una: V lista para decidir, A falta resolver algo, comprar y esperar son decisiones tuyas, R descartada
-const EST={V:['🟢 Lista para decidir','V'],A:['🟡 Falta resolver algo','A'],comprar:['🧪 La querés comprar','V'],esperar:['🎯 Esperás mejor precio','A'],tengo:['💼 Ya la compraste','V'],R:['✕ Descartada','R']};
+const EST={V:['🟢 Lista para decidir','V'],A:['🟡 Falta resolver algo','A'],comprar:['🧪 La querés comprar','V'],esperar:['🎯 Esperás mejor precio','A'],tengo:['💼 Ya la compraste','V'],R:['✕ Descartada','R'],P:['★ Para analizar','A']};
 const rojas=d=>o.auto(d).filter(x=>x[1]==='R').map(x=>x[0]);
 // Lo que queda sin resolver: cada "No sé", y lo que está en contra mientras no lo aceptes
 const faltan=(d,t)=>t.r.filter(x=>x===1).length+(t.ok?0:t.r.filter(x=>x===0).length+rojas(d).length);
 // Un No en una pregunta clave, o tres No, la descarta. Lo que decidiste vale aunque quede algo sin resolver: el ⚠ lo sigue mostrando
 const estado=(d,t)=>t.e==='no'||t.r.filter(x=>x===0).length>2||o.preg.some((p,i)=>p.k&&t.r[i]===0)?'R':t.e?t.e==='comprar'&&t.f&&P.compreDesde(k=>o.es(k,d),t.f)?'tengo':t.e:faltan(d,t)?'A':'V';
 const baja=d=>{const t=test(d);return!!t&&estado(d,t)==='R'};
-const marca=d=>{const t=test(d);if(!t)return'';const v=estado(d,t);return`<em style="color:${C[EST[v][1]]}" title="${EST[v][0]}">${({V:'✓',A:'●',comprar:'✓',tengo:'✓',esperar:'◷',R:'✕'})[v]}${t.e&&v!=='R'&&faltan(d,t)?' ⚠':''}</em>`};
+const KD=d=>o.h+':'+d.t,empezada=d=>!test(d)&&KD(d)in borr(),pend=d=>!test(d)&&!!P&&P.leerPend().includes(KD(d));
+// El lugar de adelante del nombre: ☆ para dejarla para después, o cómo quedó si ya la analizaste
+const star=d=>{if(!P||!P.leerPend)return'';const t=test(d),v=t&&estado(d,t);if(t||empezada(d))return`<button class="es" data-t="${esc(d.t)}" tabindex="-1" style="--c:${C[v?EST[v][1]:'A']}" title="${v?EST[v][0]:'● La empezaste'}">${v?({V:'✓',A:'●',comprar:'✓',tengo:'✓',esperar:'◷',R:'✕'})[v]:'●'}</button>`;
+ const s=pend(d);return`<button class="es" data-es="${esc(d.t)}" aria-pressed="${s}" aria-label="${esc(d.n)}: analizar después" title="Analizar después">${s?'★':'☆'}</button>`};
+const ojito=d=>{const t=test(d);return t&&t.e&&estado(d,t)!=='R'&&faltan(d,t)?'<em style="color:var(--a)" title="Queda algo sin resolver">⚠</em>':''};
 const orden=(a,c,rev)=>{const f=o.cols[c],k=d=>f.v(d);return[...a].sort((x,y)=>{const p=k(x),q=k(y);if(p==null||q==null)return(p==null)-(q==null);return(p<q?-1:p>q?1:0)*(f.up?-1:1)*(rev?-1:1)})};
-const tabla=(a,cs,e)=>`<div class="tb" style="--n:${cs.length}"><div class="th"><span></span>${cs.map(c=>`<button data-or="${c}" class="${e.c===c?'on':''}" aria-pressed="${e.c===c}">${o.cols[c].t}${e.c===c?(e.rev?' ▲':' ▼'):''}</button>`).join('')}</div>${a.map(d=>`<button class="fi${e.can||!baja(d)?'':' no'}" data-t="${esc(d.t)}"><span>${esc(d.n)}${marca(d)}</span>${cs.map(c=>{const f=o.cols[c];return`<b class="${e.c===c?'on':''}" style="--c:${f.n?'var(--ink)':C[f.c(d)]}">${f.v(d)==null&&!f.s0?'—':f.s(d)}</b>`}).join('')}</button>`).join('')}</div>`;
+const tabla=(a,cs,e)=>`<div class="tb${P&&P.leerPend?' ce':''}" style="--n:${cs.length}"><div class="th"><span></span>${cs.map(c=>`<button data-or="${c}" class="${e.c===c?'on':''}" aria-pressed="${e.c===c}">${o.cols[c].t}${e.c===c?(e.rev?' ▲':' ▼'):''}</button>`).join('')}</div>${a.map(d=>`<div class="fr">${star(d)}<button class="fi${e.can||!baja(d)?'':' no'}" data-t="${esc(d.t)}"><span>${esc(d.n)}${ojito(d)}</span>${cs.map(c=>{const f=o.cols[c];return`<b class="${e.c===c?'on':''}" style="--c:${f.n?'var(--ink)':C[f.c(d)]}">${f.v(d)==null&&!f.s0?'—':f.s(d)}</b>`}).join('')}</button></div>`).join('')}</div>`;
 const listas={};
 // Contenido de un escalón: filtros, tabla ordenada y qué significa la columna elegida
 const adentro=s=>{const {a,cs}=listas[s],e=est[s],fs=[...cs.filter(c=>!o.cols[c].n),...((o.extra||{})[s]||[])],b=orden(a.filter(d=>[...e.f].every(c=>o.cols[c].c(d)==='V')),e.c,e.rev).sort((x,y)=>baja(x)-baja(y)),n=e.todas||b.length<=10?b.length:8,f=o.cols[e.c];
@@ -57,16 +64,19 @@ const adentro=s=>{const {a,cs}=listas[s],e=est[s],fs=[...cs.filter(c=>!o.cols[c]
  return`${fs.length&&(a.length>3||e.f.size)?`<div class="sol"><span>Dejar solo</span>${fs.map(c=>`<button data-so="${c}" aria-pressed="${e.f.has(c)}">${o.cols[c].v?'🟢 ':''}${o.cols[c].t}</button>`).join('')}${e.f.size?`<span>Quedan <b>${b.length}</b></span>`:''}</div>`:''}${b.length?tabla(b.slice(0,n),cs,e):'<p class="nt">Ninguna cumple todo eso. Sacá un filtro.</p>'}${n<b.length?`<button class="ver" data-ve>Ver las ${b.length-n} que faltan</button>`:''}${b.length?`<p class="nt"><b>${f.t}:</b> ${f.d} ${e.rev?'':f.o||'Mejor primero.'}</p>`:''}`};
 const paso=(s,a,q)=>{const cs=o.pasos[s];if(!cs||!a.length)return null;listas[s]={a,cs};est[s]=est[s]||{c:cs[0],rev:false,f:new Set(),todas:false};if(q)est[s].f.clear();return`<div data-ps="${s}">${adentro(s)}</div>`};
 // Candidatas: las que pasaste por el test, agrupadas por lo que falta hacer con cada una
-const cand=()=>{const el=$('can');if(!el)return;const T=tests(),a=D.filter(d=>T[o.h+':'+d.t]),g={V:[],A:[],comprar:[],esperar:[],tengo:[],R:[]};a.forEach(d=>g[estado(d,T[o.h+':'+d.t])].push(d));
+const cand=()=>{const el=$('can');if(!el)return;const T=tests(),a=D.filter(d=>T[KD(d)]),g={P:D.filter(d=>pend(d)||empezada(d)),V:[],A:[],comprar:[],esperar:[],tengo:[],R:[]};a.forEach(d=>g[estado(d,T[o.h+':'+d.t])].push(d));
  est.can=est.can||{c:o.comp[0],rev:false,f:new Set(),can:1};const e=est.can,K=Object.keys(g);e.vis=K.flatMap(v=>g[v]=orden(g[v],e.c,e.rev));
- const ab=el.open,vb=el.querySelector('.ds')?.open,vd=el.querySelector('.ds2')?.open,h=v=>`<h3 style="--c:${C[EST[v][1]]}">${EST[v][0]}</h3>`,vivas=a.length-g.R.length;
- el.innerHTML=`<summary class="top"><div><h2>🧭 Mis candidatas</h2><span>${vivas?[g.V.length&&g.V.length+' para decidir',g.A.length&&g.A.length+' con algo pendiente',g.comprar.length&&g.comprar.length+' para comprar',g.esperar.length&&g.esperar.length+' esperando precio',g.tengo.length&&g.tengo.length+' ya comprada'+(g.tengo.length>1?'s':'')].filter(Boolean).join(' · '):'Abrí una empresa y tocá Seguir'}</span></div><b>${vivas||''}</b></summary><div data-ps="can">${a.length?K.filter(v=>v!=='R'&&g[v].length).map(v=>h(v)+tabla(g[v],o.comp,e)).join('')+(vivas?`<p class="nt"><b>${o.cols[e.c].t}:</b> ${o.cols[e.c].d}</p>`:'')+(g.R.length?`<details class="g ds" style="--c:${C.R}"><summary><span>Descartadas</span><b>${g.R.length}</b></summary>${tabla(g.R,o.comp,e)}</details>`:'')+diario(a):`<p class="nt">Son tres pasos: elegir (lo hace la app), conocerla (${o.preg.length} preguntas cortas) y decidir: comprar, esperar mejor precio o descartarla.</p>`}</div>`;el.open=ab;if(vb&&el.querySelector('.ds'))el.querySelector('.ds').open=true;if(vd&&el.querySelector('.ds2'))el.querySelector('.ds2').open=true};
+ const ab=el.open,vb=el.querySelector('.ds')?.open,vd=el.querySelector('.ds2')?.open,h=v=>`<h3 style="--c:${C[EST[v][1]]}">${EST[v][0]}</h3>`,vivas=a.length-g.R.length+g.P.length;
+ el.innerHTML=`<summary class="top"><div><h2>🧭 Mis candidatas</h2><span>${vivas?[g.P.length&&g.P.length+' para analizar',g.V.length&&g.V.length+' para decidir',g.A.length&&g.A.length+' con algo pendiente',g.comprar.length&&g.comprar.length+' para comprar',g.esperar.length&&g.esperar.length+' esperando precio',g.tengo.length&&g.tengo.length+' ya comprada'+(g.tengo.length>1?'s':'')].filter(Boolean).join(' · '):'Tocá ☆ en una empresa para analizarla después'}</span></div><b>${vivas||''}</b></summary><div data-ps="can">${a.length||vivas?K.filter(v=>v!=='R'&&g[v].length).map(v=>h(v)+tabla(g[v],o.comp,e)).join('')+(vivas?`<p class="nt"><b>${o.cols[e.c].t}:</b> ${o.cols[e.c].d}</p>`:'')+(g.R.length?`<details class="g ds" style="--c:${C.R}"><summary><span>Descartadas</span><b>${g.R.length}</b></summary>${tabla(g.R,o.comp,e)}</details>`:'')+diario(a)+(a.length?`<div class="ac" style="margin-top:12px"><button class="sg te" data-cx="todo">📋 Copiar todo para la IA</button><button class="sg te" data-cx="csv">⬇ Bajar planilla</button></div><p class="nt">Lleva tus respuestas, tus notas y el historial de cada una. No lleva cuánta plata tenés.</p>`:''):`<p class="nt">Son tres pasos: elegir (lo hace la app), conocerla (${o.preg.length} preguntas cortas) y decidir: comprar, esperar mejor precio o descartarla.</p>`}</div>`;el.open=ab;if(vb&&el.querySelector('.ds'))el.querySelector('.ds').open=true;if(vd&&el.querySelector('.ds2'))el.querySelector('.ds2').open=true};
+// Para mirar: las que pasan todos los filtros con números y todavía no analizaste. La regla (todo) es la misma que usa el aviso de los lunes
+const mira=()=>{const el=$('mir');if(!el)return;est.mir=est.mir||{c:o.comp[0],rev:false,f:new Set(),can:1};const e=est.mir,L=D.filter(o.todo),n=e.vis=orden(L.filter(d=>!o.mio(d)&&!test(d)),e.c,e.rev),mi=L.filter(o.mio),ya=L.filter(d=>!o.mio(d)&&test(d)),ab=el.open,nb=l=>l.map(d=>esc(d.n)),f=o.cols[e.c];
+ el.innerHTML=`<summary class="top"><div><h2>👀 Para mirar</h2><span>${n.length?junta(nb(n)):'Ninguna nueva: se revisa los lunes'}</span></div><b>${n.length||''}</b></summary><div data-ps="mir">${n.length?tabla(n,o.comp,e)+`<p class="nt"><b>${f.t}:</b> ${f.d}</p>`:''}<p class="nt">Pasan <b>todos</b> los filtros con números y no les falta ningún dato. No quiere decir "comprala": quiere decir que vale la pena conocerla.${mi.length?` También ${mi.length>1?'pasan':'pasa'} ${junta(nb(mi))}, que ya tenés.`:''}${ya.length?` Ya analizaste ${junta(nb(ya))}.`:''}</p></div>`;el.open=ab};
 const clic=ev=>{const w=ev.target.closest('[data-ps]');if(!w)return;const s=w.dataset.ps,e=est[s],b=ev.target.closest('button');if(!b||!e)return;
  if(b.dataset.t){o.setVis(e.vis);return} // la ficha la abre la página; Anterior y Siguiente siguen este orden
  if(b.dataset.or){e.rev=e.c===b.dataset.or?!e.rev:false;e.c=b.dataset.or}
  else if(b.dataset.so){e.f.has(b.dataset.so)?e.f.delete(b.dataset.so):e.f.add(b.dataset.so)}
  else if('ve'in b.dataset)e.todas=true;else return;
- s==='can'?cand():w.innerHTML=adentro(s)};
+ s==='can'?cand():s==='mir'?mira():w.innerHTML=adentro(s)};
 /* ---------- Quiero saber más: el estudio de 9 puntos, solo donde la página lo define (acciones) ---------- */
 let ei;
 const ES={2:['✓','V'],1:['?','A'],0:['✕','R']},vacio=()=>({r:o.est.map(()=>null),n:o.est.map(()=>''),f:''}),estu=t=>t.i&&t.i.r.length===o.est.length?t.i:vacio();
@@ -96,37 +106,55 @@ const diario=a=>{const l=a.map(d=>[d,diarioDe(d)]).filter(x=>x[1]).sort((x,y)=>(
  const n=l.filter(x=>x[1].toca).length,c=l.filter(x=>x[1].e==='comprar'&&x[1].dias>=182&&x[1].sp!=null&&x[1].v!=null),g=c.filter(x=>x[1].v>x[1].sp).length;
  return`<details class="g ds2" style="--c:${n?C.A:C['?']}"><summary><span>📓 Diario de decisiones${n?` · ${n} para revisar`:''}</span><b>${l.length}</b></summary><div class="tb" style="--n:2"><div class="th"><span></span><button tabindex="-1">Cambió</button><button tabindex="-1">${o.h==='emp'?'S&P 500':''}</button></div>${l.map(([d,x])=>`<button class="fi" data-t="${esc(d.t)}"><span>${x.toca?'🔔 ':''}${esc(d.n)}<small style="display:block;color:var(--soft);font-size:12.5px">${DEC[x.e]} · ${fe(x.f)}</small></span><b style="--c:var(--ink)">${pc(x.v)}</b><b style="--c:var(--ink)">${x.sp==null?'':pc(x.sp)}</b></button>`).join('')}</div><p class="nt">${c.length?`De las que quisiste comprar hace 6 meses o más, <b>${g} de ${c.length}</b> van mejor que el S&P 500. `:''}En dólares, desde el día que decidiste y sin dividendos. A los 6 y 12 meses la app te pide revisarlas.</p></details>`};
 /* ---------- Paso 2: conocerla (las preguntas) ---------- */
-let td,tr,ti;
+let td,tr,ti,tq,uno=0; // uno: abrió una sola pregunta para corregirla o anotar
 // Preguntas a medio contestar: se guardan aparte, solo en este dispositivo, para seguir donde quedaste
-const borr=()=>{try{return JSON.parse(localStorage.getItem('borr5'))||{}}catch(e){return{}}},medio=d=>{const r=borr()[o.h+':'+d.t];return Array.isArray(r)&&r.length&&r.length<o.preg.length&&r.every(x=>x===0||x===1||x===2)?r:null};
-const anotar=r=>{const b=borr();if(r)b[K()]=r;else if(K()in b)delete b[K()];else return;try{localStorage.setItem('borr5',JSON.stringify(b))}catch(e){}};
+const borr=()=>P&&P.leerBorr?P.leerBorr():{},medio=d=>{const b=borr()[KD(d)];return b&&b.r.length?b.r:null},VQ=()=>o.preg.map(()=>'');
+const anotar=(r,q)=>P.guardarBorr(K(),r&&(r.length||q.some(Boolean))?{r:[...r],q:[...q]}:null);
+// Lo que escribís se guarda solo mientras escribís, en la ficha que corresponde
+let tt=0;
+const salvar=()=>{clearTimeout(tt);const e=$('pn');if(!e||!td)return;const x=e.value.trim().slice(0,300);if(tq[ti]===x)return;tq[ti]=x;const t=test(td);if(t)P.guardarTest(K(),{...t,q:[...tq]});else anotar(tr.slice(0,o.preg.length-1),tq)};
 const hoyA=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
 // Si pasa a decidir sin contestar, lo que falta vale "No sé": queda a la vista como pendiente
-const tv=d=>test(d)||{r:o.preg.map((p,i)=>(medio(d)||[])[i]??1),n:'',ok:0,w:'',e:'',f:hoyA()};
+const tv=d=>test(d)||{r:o.preg.map((p,i)=>(medio(d)||[])[i]??1),q:[...((borr()[KD(d)]||{}).q||VQ())],n:'',ok:0,w:'',e:'',f:hoyA()};
 const Q=p=>typeof p.q==='function'?p.q(td):p.q; // una pregunta puede cambiar si ya tenés la inversión
 const cab=x=>`<div class="hd"><div><h2 id="dn">${esc(td.n)}</h2><p>${x}</p></div><button class="x" data-te="ficha">Volver</button></div>`;
 const pregunta=()=>{const p=o.preg[ti],dt=p.h(td),B=(v,t,c)=>`<button data-te="r${v}" class="${tr[ti]===v?'el':''}" style="--c:${C[c]}">${t}</button>`;
- $('card').innerHTML=cab(`Paso 2 de 3 · Pregunta ${ti+1} de ${o.preg.length}`)+`<div class="pr"><s style="width:${(ti+1)/o.preg.length*100}%"></s></div><h3 class="qq">${Q(p)}</h3>${dt?`<div class="dt">${dt}</div>`:''}<div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,'No','R')}</div><p class="nt or">${p.o}</p>${ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;$('dl').scrollTop=0};
+ $('card').innerHTML=cab(uno?'Paso 2 de 3 · Conocerla':`Paso 2 de 3 · Pregunta ${ti+1} de ${o.preg.length}`)+`<div class="pr"><s style="width:${(ti+1)/o.preg.length*100}%"></s></div><h3 class="qq">${Q(p)}</h3>${dt?`<div class="dt">${dt}</div>`:''}<textarea id="pn" maxlength="300" aria-label="Tus palabras" placeholder="${esc(p.e||'Anotá lo que encontraste (si querés)')}">${esc(tq[ti]||'')}</textarea><div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,'No','R')}</div><p class="nt or">${p.o}</p>${uno?'<div class="nx"><button data-te="vq">← Volver</button></div>':ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;
+ $('pn').oninput=()=>{clearTimeout(tt);tt=setTimeout(salvar,600)};$('pn').onchange=salvar;$('dl').scrollTop=0};
 const K=()=>o.h+':'+td.t;
 const guardar=c=>{const t={...tv(td),...c};anotar();P.guardarTest(K(),{...t,v:estado(td,t),k:o.k(td),p:2}); // p: versión de las preguntas; v y k: para el aviso de la pantalla principal
- cand();refrescar()};
+ cand();mira();refrescar()};
 const junta=l=>l.length<2?l.join(''):l.length<4?l.slice(0,-1).join(', ')+' y '+l.at(-1):l.slice(0,2).join(', ')+` y ${l.length-2} cosas más`;
 const cortas=(t,v)=>o.preg.filter((p,i)=>t.r[i]===v).map(p=>p.b);
 const bot=(x,n,c='')=>`<button class="sg ${c}" data-te="${x}">${n}</button>`,lis=l=>`<ul class="li">${l.map(z=>`<li>${z}</li>`).join('')}</ul>`;
 const ir=()=>['R','A'].includes(estado(td,tv(td)))?paso2():paso3();
 const pie=v=>{const s=sig();return`<div class="nx">${B2('otra',v==='R'?'Cambié de idea':'Repetir las preguntas')}${s?B2('sig','Sigue '+esc(s.n)+' →'):''}</div>`};
 // Lo que quedó sin resolver y lo que está en contra
-const paso2=()=>{const t=tv(td),v=estado(td,t),i=x=>o.preg.map((p,j)=>j).filter(j=>t.r[j]===x),dud=i(1),R=rojas(td),si=o.preg.filter((p,j)=>t.r[j]===2);
+const paso2=()=>{const t=tv(td),v=estado(td,t),i=x=>o.preg.map((p,j)=>j).filter(j=>t.r[j]===x),dud=i(1),R=rojas(td);
  const contra=[...i(0).map(j=>Q(o.preg[j])+' <b>No</b>'),...R.map(x=>/^(Falta|Frenó)/.test(x)?x:x+': la app la ve en rojo')],n=dud.length+(t.ok?0:contra.length);
  let q='';
  if(v==='R')q=`<p class="lt" style="--c:${C.R}">Por qué</p>${lis(contra.length?contra:['La descartaste vos después de mirarla.'])}`;
  else{
-  if(dud.length)q+=`<p class="lt" style="--c:${C.A}">Te falta averiguar</p>${dud.map(j=>{const p=o.preg[j];return`<div class="pd"><b>${Q(p)}</b><small>${p.m}</small><div class="ac">${bot('p2'+j,'Sí')}${bot('p0'+j,'No')}</div></div>`}).join('')}<div class="ac">${bot('copiar','📋 Copiar las dudas para preguntarle a Claude','te full')}</div>`;
+  if(dud.length)q+=`<p class="lt" style="--c:${C.A}">Te falta averiguar</p>${dud.map(j=>{const p=o.preg[j];return`<div class="pd"><b>${Q(p)}</b><small>${p.m}</small>${t.q&&t.q[j]?`<small style="color:var(--ink)">✏️ ${esc(t.q[j])}</small>`:''}<div class="ac">${bot('p2'+j,'Sí')}${bot('p0'+j,'No')}${bot('q'+j,'✏️ Anotar')}</div></div>`}).join('')}<div class="ac">${bot('copiar','📋 Copiar las dudas para preguntarle a Claude','te full')}</div>`;
   if(contra.length&&!t.ok)q+=`<p class="lt" style="--c:${C.R}">En contra</p>${lis(contra)}<div class="ac">${bot('acepto','Lo acepto igual')}${bot('no','La descarto')}</div>`;
   q+=`<div class="ac">${bot('p3',n?'Decidir igual →':'Seguir: decidir →','te go full')}</div>`}
  const T=v==='R'?['✕ Descartada','Queda al final de las listas, en gris, para no volver a perder tiempo.','R']:n?[`🟡 ${n===1?'Queda 1 cosa':'Quedan '+n+' cosas'} por resolver`,'Podés volver cuando quieras: queda guardada.','A']:['🟢 Contestaste todo','Que no falte nada acá no quiere decir que ya esté todo analizado.','V'];
  $('card').innerHTML=cab('Paso 2 de 3 · Conocerla')+`<div class="vr" style="--c:${C[T[2]]}"><b>${T[0]}</b>${T[1]}</div>${v==='R'?bloqueD():''}${q}
- ${t.ok&&contra.length?`<details class="m"><summary><span>Lo que aceptaste</span><u style="--c:${C.A}">${contra.length}</u></summary>${lis([...contra,...(t.w?['<b>Tu motivo:</b> '+esc(t.w)]:[])])}</details>`:''}${si.length?`<details class="m"><summary><span>A favor</span><u style="--c:${C.V}">${si.length}</u></summary>${lis(si.map(p=>p.c))}</details>`:''}${t.n?`<details class="m"><summary><span>Tu nota</span></summary><small>${esc(t.n)}</small></details>`:''}${pie(v)}`;$('dl').scrollTop=0};
+ ${t.ok&&contra.length?`<details class="m"><summary><span>Lo que aceptaste</span><u style="--c:${C.A}">${contra.length}</u></summary>${lis([...contra,...(t.w?['<b>Tu motivo:</b> '+esc(t.w)]:[])])}</details>`:''}${resp(t)}${bita()}${pie(v)}`;$('dl').scrollTop=0};
+// Tus respuestas: se abren de a una para corregirlas o seguir escribiendo
+const RS={2:['✓','V','Sí'],1:['?','A','No sé'],0:['✕','R','No']};
+const resp=t=>`<details class="m"><summary><span>Tus respuestas</span><u style="--c:${C.V}">${cortas(t,2).length} de ${o.preg.length} a favor</u></summary>${o.preg.map((p,j)=>{const x=RS[t.r[j]];return`<button class="ep" data-te="q${j}" style="--c:${C[x[1]]}"><i>${x[0]}</i><span>${Q(p)}<small>${t.q&&t.q[j]?esc(t.q[j]):'Sin escribir'}</small></span>›</button>`}).join('')}</details>`;
+// Historial: qué contestaste, anotaste y decidiste, con la fecha. Lo arma index.html al guardar
+const us=x=>x>0?' · US$ '+x.toLocaleString('es-AR',{maximumFractionDigits:x<10?3:2}):'',cta=r=>[2,1,0].map(v=>[r.filter(x=>x===v).length,RS[v][2]]).filter(x=>x[0]).map(x=>x.join(' ')).join(' · ');
+const renH=x=>x.c==='r'?['Contestaste: '+cta(x.r),x.r.map((v,j)=>`${RS[v][0]} ${j+1}. ${o.preg[j].b.replace(/^./,z=>z.toUpperCase())}${x.q[j]?': '+x.q[j]:''}`)]:x.c==='e'?[({comprar:'Decidiste comprar',esperar:'Decidiste esperar',no:'La descartaste'})[x.e]+us(x.px)]:x.c==='i'?[`Estudio, ${o.est?o.est[x.j].t.toLowerCase():x.j+1}: ${RS[x.r][2]}${x.x?'. '+x.x:''}`]:[({n:'Nota: ',w:'Lo aceptaste porque: ',v:'La venderías: '})[x.c]+x.x];
+const bita=()=>{const t=test(td);if(!t)return'';const h=[...(t.h||[])].reverse();return`<details class="m" id="hs"><summary><span>🗒 Historial y notas</span><u>${h.length||''}</u></summary><textarea id="nh" maxlength="600" aria-label="Agregar una nota" placeholder="Agregá algo que averiguaste"></textarea><div class="ac">${bot('nota','Guardar nota')}${bot('copiar4','📋 Copiar esta ficha')}</div>${h.map(x=>{const [a,l]=renH(x);return l?`<details class="hi"><summary><b>${fe(x.f)}</b> ${esc(a)}</summary>${l.map(z=>`<p>${esc(z)}</p>`).join('')}</details>`:`<div class="hi"><b>${fe(x.f)}</b> ${esc(a)}</div>`}).join('')}</details>`};
+// Todo lo anotado de una empresa, en texto: para la IA y para la planilla
+const colT=d=>o.comp.map(c=>`${o.cols[c].t}: ${o.cols[c].v(d)==null&&!o.cols[c].s0?'—':o.cols[c].s(d)}`).join(' · '),hisT=t=>(t.h||[]).map(x=>{const [a,l]=renH(x);return`${fe(x.f)}: ${a}${l?' ('+l.join('; ')+')':''}`});
+const texto=d=>{const a=td;td=d;const t=test(d),v=estado(d,t),x=diarioDe(d);const s=`## ${o.pide(d)}\nCómo quedó: ${EST[v][0].replace(/^\S+ /,'')}\nLa app: ${o.eleg(d).t}. ${colT(d)}\n\nMis respuestas:\n${o.preg.map((p,j)=>`${j+1}. ${Q(p)} ${RS[t.r[j]][2]}.${t.q&&t.q[j]?' '+t.q[j]:''}`).join('\n')}${t.w?`\n\nAcepté lo que está en contra porque: ${t.w}`:''}${t.n?`\n\nLa vendería: ${t.n}`:''}${x?`\n\nDecidí ${DEC[x.e].toLowerCase()} el ${fe(x.f)}.${x.v==null?'':` Desde entonces cambió ${x.v.toFixed(1)}% en dólares.`}`:''}${t.i&&o.est?`\n\nMi estudio:\n${o.est.map((p,j)=>t.i.r[j]==null&&!t.i.n[j]?'':`- ${p.t}: ${t.i.r[j]==null?'sin contestar':RS[t.i.r[j]][2]}.${t.i.n[j]?' '+t.i.n[j]:''}`).filter(Boolean).join('\n')}`:''}${(t.h||[]).length?`\n\nHistorial:\n${hisT(t).map(z=>'- '+z).join('\n')}`:''}`;td=a;return s};
+const PIDE='Revisá lo que anoté. Decime qué me falta averiguar, en qué me contradigo y qué dato habría que verificar, con su fuente. No me digas qué comprar.\n\n';
+const planilla=()=>{const q=s=>'"'+String(s??'').replace(/^(?=[=+@-])(?![+-]?[\d.,]+ ?%?$)/,"'").replace(/"/g,'""')+'"',L=[['Nombre','Sigla','Rubro','Cómo quedó','Fecha',...o.preg.flatMap((p,i)=>[`${i+1}. ${typeof p.q==='function'?p.b.replace(/^./,z=>z.toUpperCase()):p.q}`,'Lo que anoté']),'Qué me haría venderla','Por qué la acepté','Decisión','Fecha de la decisión','Cambió desde entonces (%, en dólares)',...o.comp.map(c=>o.cols[c].t),'Historial'].map(q).join(';')];
+ D.filter(d=>test(d)).forEach(d=>{const t=test(d),x=diarioDe(d);L.push([d.n,d.t,d.i||'',EST[estado(d,t)][0].replace(/^\S+ /,''),t.f,...o.preg.flatMap((p,j)=>[RS[t.r[j]][2],(t.q||[])[j]||'']),t.n,t.w,x?DEC[x.e]:'',x?x.f:'',x&&x.v!=null?x.v.toFixed(1).replace('.',','):'',...o.comp.map(c=>o.cols[c].v(d)==null&&!o.cols[c].s0?'':o.cols[c].s(d)),hisT(t).join(' | ')].map(q).join(';'))});P.bajarCSV(o.h==='emp'?'mis-analisis-acciones':'mis-analisis-obligaciones',L)};
+const copiado=async(b,s)=>{try{await navigator.clipboard.writeText(s);b.textContent='✓ Copiado: pegalo en el chat'}catch(e){b.outerHTML=`<textarea readonly aria-label="Texto para copiar" style="width:100%;height:150px;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px">${esc(s)}</textarea>`}};
 /* ---------- Paso 3: decidir ---------- */
 const TOPE=10; // % de lo invertido desde el que conviene mirar más. Límite propio
 const pesa=d=>P.pesoDe?P.pesoDe(k=>o.es(k,d)):null;
@@ -149,14 +177,14 @@ const paso3=()=>{const t=tv(td),v=estado(td,t);if(v==='R')return paso2();
  o.dec(td,t)+peso+
  `<div class="dt" style="margin-top:14px">${l.length?`<b>${hecho?'⚠ Tené en cuenta':'🔎 Te conviene mirar más'}</b>${lis(l)}`:''}<div class="ac" style="margin:0">${mas}${cortas(t,1).length?bot('p2','Resolver lo que falta','full'):''}</div></div>
  <p class="lt" style="--c:var(--ink)">¿Qué te haría venderla?</p><p class="nt" style="padding:0">Escribilo ahora, con la cabeza fría.</p><input id="no" maxlength="200" aria-label="Qué te haría venderla" placeholder="Ej: si pierde clientes o sube mucho su deuda" value="${esc(t.n||'')}">
- ${v==='tengo'?'':`<div class="ac">${v==='comprar'?'':bot('comprar','🧪 La quiero comprar','full')}${v==='esperar'?'':bot('esperar',emp?'🎯 Espero mejor precio':'🎯 Espero','full')}${bot('no','✕ La descarto','full')}</div>`}${test(td)?pie(v):''}`;
+ ${v==='tengo'?'':`<div class="ac">${v==='comprar'?'':bot('comprar','🧪 La quiero comprar','full')}${v==='esperar'?'':bot('esperar',emp?'🎯 Espero mejor precio':'🎯 Espero','full')}${bot('no','✕ La descarto','full')}</div>`}${bita()}${test(td)?pie(v):''}`;
  $('no').onchange=e=>guardar({n:e.target.value.trim()});if(o.tras)o.tras(td);$('dl').scrollTop=0};
 const B2=(x,n)=>`<button data-te="${x}">${n}</button>`;
 const sig=()=>{const l=o.vis(),i=l.indexOf(td);return i<0?null:[...l.slice(i+1),...l.slice(0,i)].find(d=>!test(d))};
-const pedido=todo=>{const t=tv(td),l=x=>o.preg.filter((p,i)=>t.r[i]===x).map(p=>'- '+Q(p)).join('\n'),dudas=!todo&&t.r.includes(1);
+const pedido=todo=>{const t=tv(td),l=x=>o.preg.map((p,i)=>t.r[i]===x?'- '+Q(p)+(t.q&&t.q[i]?' Anoté: '+t.q[i]:''):'').filter(Boolean).join('\n'),dudas=!todo&&t.r.includes(1);
  return`${dudas?'Ayudame a resolver mis dudas sobre':'Estudiá a fondo a'} ${o.pide(td)}.\n${l(1)?`\nNo sé:\n${l(1)}\n`:''}${l(0)||rojas(td).length?`\nEn contra:\n${[l(0),...rojas(td).map(x=>'- '+x)].filter(Boolean).join('\n')}\n`:''}${t.ok&&t.w?`\nLo acepté porque: ${t.w}\n`:''}${t.n?`\nMi nota (qué me haría venderla): ${t.n}\n`:''}\n${dudas?'Contestame cada una con un sí o un no, el motivo en una frase y de dónde sale.':o.guia}`};
 $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-te]');if(!b)return;const x=b.dataset.te;
- if(/^(otra|dv\d|p\d\d)$/.test(x)&&!test(td))return o.open(td.t); // se borró desde otra pestaña o se reemplazaron los datos: vuelve a la ficha
+ if(/^(otra|dv\d|p\d\d|vq|nota|copiar4)$/.test(x)&&!test(td))return o.open(td.t); // se borró desde otra pestaña o se reemplazaron los datos: vuelve a la ficha
  if(x==='abrir'){td=D.find(d=>d.t===b.dataset.d);test(td)?ir():sigue()}
  else if(x==='p2'||x==='p3'){if(b.dataset.d)td=D.find(d=>d.t===b.dataset.d);x==='p3'?paso3():test(td)?paso2():sigue()}
  else if(x==='pasa'){const l=pasan(D.find(d=>d.t===b.dataset.d));o.setVis(l);o.open(l[0].t)}
@@ -167,8 +195,14 @@ $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-t
  else if(x==='dv1'||x==='dv0'){P.revisar(K(),x==='dv1');cand();ir();if(x==='dv0')$('card').querySelector('.nx').insertAdjacentHTML('beforebegin','<p class="nt">Entonces repetí las preguntas: puede cambiar lo que conviene hacer.</p>')}
  else if(x==='otra'){const t=test(td);if(t.e==='no'){guardar({e:''});ir()}else x0()}
  else if(x==='sig'){td=sig();sigue()}
- else if(x==='atras'){ti--;pregunta()}
- else if(/^r\d$/.test(x)){tr[ti]=+x[1];if(ti<o.preg.length-1){ti++;if(!test(td))anotar(tr.slice(0,Math.max(ti,Math.min(tr.length,o.preg.length-1))));pregunta()}else{guardar({r:tr,ok:0,w:'',e:'',f:hoyA()});ir()}}
+ else if(x==='atras'){salvar();ti--;pregunta()}
+ else if(/^q\d$/.test(x)){const t=tv(td);tr=[...t.r];tq=[...(t.q||VQ())];ti=+x[1];uno=1;pregunta()}
+ else if(x==='vq'){salvar();ir()}
+ else if(x==='nota'){const e=$('nh');if(!e.value.trim()){e.focus();return}P.anotarEn(K(),e.value);ir();$('hs').open=true;$('hs').scrollIntoView({block:'nearest'})}
+ else if(x==='copiar4')copiado(b,PIDE+texto(td))
+ else if(/^r\d$/.test(x)){clearTimeout(tt);tq[ti]=$('pn').value.trim().slice(0,300);
+  if(uno){const t=tv(td),r=[...t.r],v=+x[1];r[ti]=v;guardar({r,q:[...tq],...(v===0&&t.r[ti]!==0?{ok:0,w:''}:{})});ir()}
+  else{tr[ti]=+x[1];if(ti<o.preg.length-1){ti++;if(!test(td))anotar(tr.slice(0,Math.max(ti,Math.min(tr.length,o.preg.length-1))),tq);else P.guardarTest(K(),{...test(td),q:[...tq]});pregunta()}else{guardar({r:[...tr],q:[...tq],ok:0,w:'',e:'',f:hoyA()});ir()}}}
  else if(/^p\d\d$/.test(x)){const r=[...test(td).r];r[+x[2]]=+x[1];guardar({r,...(x[1]==='0'?{ok:0,w:''}:{})});ir()}
  else if(x==='acepto'){b.closest('.ac').outerHTML=`<p class="lt" style="--c:var(--ink)">¿Por qué lo aceptás?</p><input id="mo" maxlength="160" style="width:100%;margin:6px 0 10px" aria-label="Por qué lo aceptás" placeholder="En una frase"><div class="ac"><button class="sg te full" data-te="motivo">Guardar</button></div>`;$('mo').focus()}
  else if(x==='motivo'){const w=$('mo').value.trim();if(!w){$('mo').placeholder='Si no encontrás un motivo, mejor descartala';$('mo').focus();return}guardar({ok:1,w});ir()}
@@ -176,10 +210,10 @@ $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-t
  else if(x==='precio'){P.seguirDesde(o.k(td),o.nom(td));$('dl').close();P.verPrecio(o.k(td))}
  else if(x==='simular'){if(!P.simularDesde(o.k(td),o.nom(td),o.ir,o.inf&&o.inf(td)))b.textContent='Primero cargá tus inversiones'}
  else if(x==='ficha')o.open(td.t);
- else if(x==='copiar'||x==='copiar3'||x==='ecop'||x==='ecop1'){if(x==='ecop1')notaE();const s=/^copiar/.test(x)?pedido(x==='copiar3'):pedE(x==='ecop'?o.est:[o.est[ei]]);try{await navigator.clipboard.writeText(s);b.textContent='✓ Copiado: pegalo en el chat con Claude'}catch(e){b.outerHTML=`<textarea readonly style="width:100%;height:150px;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px">${esc(s)}</textarea>`}}});
-const verTest=t=>{o.open(t);td=D.find(d=>d.t===t);ir()};
+ else if(x==='copiar'||x==='copiar3'||x==='ecop'||x==='ecop1'){if(x==='ecop1')notaE();const s=/^copiar/.test(x)?pedido(x==='copiar3'):pedE(x==='ecop'?o.est:[o.est[ei]]);copiado(b,s)}});
+const verTest=t=>{o.open(t);td=D.find(d=>d.t===t);if(test(td))ir()};
 window.verCandidatas=()=>{const el=$('can');if(!el)return;if($('dl').open)$('dl').close();cand();el.open=true;scrollTo(0,0)};
-const x0=()=>{tr=[];ti=0;pregunta()},sigue=()=>{tr=[...(medio(td)||[])];ti=tr.length;pregunta()};
+const x0=()=>{const t=tv(td);tr=[...t.r];tq=[...(t.q||VQ())];ti=uno=0;pregunta()},sigue=()=>{const b=borr()[KD(td)];tr=[...(medio(td)||[])];tq=[...((b&&b.q)||VQ())];ti=tr.length;uno=0;pregunta()};
 const refrescar=()=>document.querySelectorAll('#st [data-ps]').forEach(w=>w.innerHTML=adentro(w.dataset.ps));
 // La ficha: tres renglones y un botón. Los números van dentro del primero
 const pasan=d=>orden(D.filter(x=>x!==d&&o.pasa(x)&&!test(x)),o.mejor);
@@ -193,8 +227,12 @@ const tres=(d,nums)=>{const e=o.eleg(d),pasa=e.c==='V',j=o.ojo(d),f=o.falta(d,P&
  const q=!t&&!pasa&&e.c==='R'?pasan(d):[];
  const b=!t?m?B('abrir',`Seguir donde quedé · ${m.length+1} de ${N}`,'go'):e.c==='R'?(q.length?B('pasa','Ver una que sí pasó','go'):'')+B('abrir','Seguir igual con esta'):B('abrir',pasa?`Seguir: ${N} preguntas`:`Seguir igual: ${N} preguntas`,'go'):v==='R'?B('p2','Ver por qué la descartaste'):v==='A'?B('p2','Seguir: resolver lo que falta','go'):v==='V'?B('p3','Seguir: decidir','go'):B('p3','Ver tu decisión','go');
  return uno()+`<button class="ps" data-te="p2" data-d="${D0}">${ren(2,...dos,[ns.length&&'Falta saber: '+junta(ns),no.length&&'Contestaste No: '+junta(no)+(t.ok?' (lo aceptaste)':'')].filter(Boolean))}›</button><button class="ps" data-te="p3" data-d="${D0}">${ren(3,...des)}›</button><div class="ac p3">${b}</div>`};
-if(P&&P.guardarTest){$('st').insertAdjacentHTML('beforebegin','<details class="step" id="can"></details>');cand();$('can').addEventListener('click',ev=>{clic(ev);const b=ev.target.closest('[data-t]');if(b)verTest(b.dataset.t)})}
+if(P&&P.guardarTest){$('st').insertAdjacentHTML('beforebegin',(o.todo?'<details class="step" id="mir"></details>':'')+'<details class="step" id="can"></details>');cand();$('can').addEventListener('click',ev=>{clic(ev);const b=ev.target.closest('[data-t]'),x=ev.target.closest('[data-cx]');if(b)verTest(b.dataset.t);
+  if(x&&x.dataset.cx==='csv'){planilla();x.textContent='✓ Bajada'}else if(x)copiado(x,PIDE+D.filter(d=>test(d)).map(texto).join('\n\n'))});
+ if(o.todo){$('mir').addEventListener('click',ev=>{clic(ev);const b=ev.target.closest('[data-t]');if(b)o.open(b.dataset.t)});mira()}
+ // ☆ en las listas y en la ficha: la deja en Mis candidatas, en Para analizar
+ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-es]');if(!b)return;const d=D.find(x=>x.t===b.dataset.es),s=!pend(d);P.pendiente(KD(d),s);document.querySelectorAll('[data-es]').forEach(x=>{if(x.dataset.es===d.t){x.textContent=s?'★':'☆';x.setAttribute('aria-pressed',s)}});cand()})}
 $('st').addEventListener('click',clic,true);
-if($('can'))new IntersectionObserver(e=>e[0].isIntersecting&&cand()).observe($('can')); // al volver de cargar una compra, se pone al día
-return{paso,tres,cand};
+if($('can'))new IntersectionObserver(e=>{if(e[0].isIntersecting){cand();mira()}}).observe($('can')); // al volver de cargar una compra, se pone al día
+return{paso,tres,cand,mira,star};
 }

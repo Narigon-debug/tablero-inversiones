@@ -1,0 +1,35 @@
+name: Noticias de cada empresa
+
+# Antes de cada resumen de Telegram (9, 13 y 16 h de la Argentina). Baja las de todas las empresas, así no se sabe cuáles sigue el usuario.
+on:
+  schedule:
+    - cron: "40 10,14,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: noticias
+  cancel-in-progress: false
+
+jobs:
+  noticias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Bajar, filtrar y traducir
+        run: python scripts/noticias.py
+      - name: Guardar
+        run: |
+          git config user.name "tablero-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add noticias.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Noticias $(date -u +%d/%m\ %H:%M)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 4; done
+          exit 1

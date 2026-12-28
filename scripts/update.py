@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import avisos
+import noticias as noticias_emp
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
@@ -827,7 +829,7 @@ def agenda(prev, errors):
     now = datetime.now(timezone.utc)
 
     if _viejo(a, "eventos_t", 4, now):
-        ev = safe(lambda: get_json("https://nfs.faireconomy.media/ff_calendar_thisweek.json"), errors, "calendario económico")
+        ev = safe(lambda: filas(get_json("https://nfs.faireconomy.media/ff_calendar_thisweek.json")), errors, "calendario económico")
         if ev is not None:
             out = []
             for x in ev:
@@ -1349,7 +1351,7 @@ def recordar_enviada(state, i):
     state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
-def armar_resumen(p, a, noticias, ahora_ar, turno):
+def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=()):
     """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 5 noticias."""
     ar = timezone(timedelta(hours=-3))
     pr = []
@@ -1392,10 +1394,123 @@ def armar_resumen(p, a, noticias, ahora_ar, turno):
                 L += [f"<b>{titulo}</b>", ""] + [linea_noticia(i) + "\n" for i in de]
         if len(noticias) > len(elegidas):
             L.append(f"+{len(noticias) - len(elegidas)} en la app")
-    elif not ev:
+    elif not ev and not pedidas:
         L.append("Sin noticias importantes.")
+    if pedidas:
+        L += ["", "<b>De las que elegiste</b>", ""] + [linea_pedida(n, x) + "\n" for n, x in pedidas]
     L.append("👉 https://narigon-debug.github.io/tablero-inversiones/")
     return "\n".join(L)
+
+
+# ---------------------------------------------------------------- Noticias de las empresas que el usuario pidió por Telegram
+# noticias.json trae las de todas las empresas. Cuáles pidió es privado: va cifrado en state.json (un texto de largo fijo) y nunca se imprime.
+MAX_NOTS = 15
+
+
+def leer_nots(state):
+    x = avisos.descifrar(state.get("nots"), TG_TOKEN)
+    if not isinstance(x, dict) or not isinstance(x.get("k"), list) or not isinstance(x.get("v"), list):
+        return {"k": [], "v": []}
+    return {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:]}
+
+
+def guardar_nots(state, n):
+    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:]}, TG_TOKEN, 4096)
+
+
+def empresas_lista():
+    """Las de Análisis → Acciones, leídas de la misma página."""
+    return json.loads(re.search(r"^const D=(.*);\r?$", (ROOT / "empresas.html").read_text(encoding="utf-8"), re.M).group(1))
+
+
+def empresa_en(texto, E):
+    """La empresa que nombra el mensaje: por clave (cedear:KO), por nombre o por sigla."""
+    llano = lambda s: "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+    m = re.search(r"\bcedear:([A-Za-z0-9.]{1,15})", texto, re.I)
+    if m:
+        return next((d for d in E if m.group(1).upper() in (d["b"], d["t"])), None)
+    todo, N = llano(texto), sorted(((llano(n), d) for d in E for n in noticias_emp.nombres(d)), key=lambda x: -len(x[0]))
+    for n, d in N:
+        if re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", todo):
+            return d
+    for x in re.findall(r"\b[A-Z0-9.]{1,6}\b", texto):  # una sigla en mayúsculas
+        for d in E:
+            if x in (d["t"], d["b"]):
+                return d
+    t = " ".join(re.sub(r"\b(quiero|recibir|mas|las|los|de|no|sin|noticias?|borrar?|sacar?)\b", " ", todo).split())
+    if len(t) > 3:  # la primera parte del nombre ("gilead") o con otro espacio ("mercado libre")
+        junto = t.replace(" ", "")
+        for n, d in N:
+            if n.startswith(t + " ") or n.replace(" ", "") == junto:
+                return d
+    return next((d for d in E if t.upper() in (d["t"], d["b"])), None)
+
+
+def noticias_de(t):
+    L = (load(ROOT / "noticias.json", {}).get("n") or {}).get(t)
+    return [x for x in L if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs") and x["l"].startswith("https://")] if isinstance(L, list) else []
+
+
+huella = lambda x: hashlib.sha1(x["l"].encode()).hexdigest()[:10]
+
+
+def linea_pedida(nombre, x):
+    e = html.escape
+    return f"🔔 <b>{e(nombre)}</b> · {e(x['c'])}\n<a href=\"{e(link_castellano(x['l']))}\">{e(x['t'])}</a>\n<i>{e(x['s'])} · {hace(x['f'])}</i>"
+
+
+def contestar_noticias(si, txt, nots):
+    """Alta, baja o lista. Devuelve (respuesta, con formato)."""
+    E = empresas_lista()
+    nom = {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in E}
+    if si is None:
+        L = [nom.get(t, t) for t in nots["k"]]
+        return ("🔔 Te mando noticias de:\n" + "\n".join("• " + x for x in L) if L else "Todavía no pediste noticias de ninguna empresa. Escribime, por ejemplo: noticias KO"), False
+    d = empresa_en(txt, E)
+    if not d:
+        return "No encontré esa empresa. Tengo noticias de las que están en Análisis → Acciones. Probá con la sigla, por ejemplo: noticias KO", False
+    n, t = nom[d["t"]], d["t"]
+    if not si:
+        estaba = t in nots["k"]
+        nots["k"] = [x for x in nots["k"] if x != t]
+        return (f"🗑 Listo, no te mando más noticias de {n}." if estaba else f"No te estaba mandando noticias de {n}."), False
+    if t not in nots["k"]:
+        if len(nots["k"]) >= MAX_NOTS:
+            return f"Ya recibís noticias de {MAX_NOTS} empresas. Sacá alguna: no más noticias KO", False
+        nots["k"].append(t)
+    L = noticias_de(t)
+    nots["v"] += [huella(x) for x in L]  # las que ya salieron no se mandan de nuevo
+    r = f"✅ Listo. Las noticias importantes de {html.escape(n)} te llegan con los resúmenes. Si no hay nada importante, no llega nada."
+    return r + ("\n\nLa última que tengo:\n" + linea_pedida(n, L[0]) if L else ""), True
+
+
+def noticias_pedidas(nots):
+    """Lo nuevo de las que pidió: hasta 2 por empresa y 5 en total, de los últimos 4 días."""
+    E = {d["t"]: re.sub(r"\s*\(.*", "", d["n"]) for d in empresas_lista()} if nots["k"] else {}
+    lim = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
+    L = [(E.get(t, t), x) for t in nots["k"] for x in [x for x in noticias_de(t) if huella(x) not in nots["v"] and x["f"] >= lim][:2]]
+    return sorted(L, key=lambda z: z[1]["f"], reverse=True)[:5]
+
+
+# ---------------------------------------------------------------- Lunes: empresas nuevas que pasan todos los filtros (scripts/pasan.js)
+def aviso_pasan(state, ahora_ar, errors):
+    """Avisa una sola vez cuando entra una nueva. Si sale y vuelve a entrar, avisa de nuevo recién si pasó 60 días afuera."""
+    j = load(ROOT / "scripts" / "pasan.json", {})
+    P = [x for x in (j.get("pasan") or []) if isinstance(x, dict) and x.get("t") and x.get("n")]
+    hoy = ahora_ar.date()
+    if not P or not 9 <= ahora_ar.hour < 21 or (hoy - datetime.fromisoformat(j["f"]).date()).days > 8:
+        return 0
+    v = state.get("pasan_av") or {}
+    nuevas = [x for x in P if x["t"] not in v or (hoy - datetime.fromisoformat(v[x["t"]]).date()).days > 60]
+    if nuevas:
+        e = html.escape
+        tit = "Empresas que hoy pasan todos los filtros" if not v else "Nueva para mirar" if len(nuevas) == 1 else "Nuevas para mirar"
+        msg = f"👀 <b>{tit}</b>\n" + "\n".join(f"• {e(x['n'])} <i>({e(str(x.get('i') or '').lower())})</i>" for x in nuevas[:10])
+        msg += "\n\nNo les falta ningún dato y no tienen nada flojo en los números. No quiere decir \"comprala\": quiere decir que vale la pena conocerla.\n👉 https://narigon-debug.github.io/tablero-inversiones/#empresas"
+        if not telegram(msg, errors, True):
+            return 0
+    state["pasan_av"] = {**v, **{x["t"]: hoy.isoformat() for x in P}}
+    return int(bool(nuevas))
 
 
 # ---------------------------------------------------------------- Avisos de precio que se piden por Telegram ("BTC 52000")
@@ -1462,6 +1577,7 @@ def avisos_de_precio(p, lista, cot, state, errors):
     nombre = lambda k: avisos.TITULO.get(k) or k.split(":")[-1]
     ahora = int(datetime.now(timezone.utc).timestamp())
     lista_av = avisos.descifrar(state.get("avisos"), TG_TOKEN)
+    nots = leer_nots(state)
     if lista_av is None:
         telegram("⚠️ No pude leer tus avisos de precio guardados (puede ser porque cambió la clave del bot). Volvé a pedírmelos.", errors)
         lista_av = []
@@ -1497,6 +1613,10 @@ def avisos_de_precio(p, lista, cot, state, errors):
             antes = len(lista_av)
             lista_av = [a for a in lista_av if o[1] and a["k"] not in (o[1], o[1].replace("cedear:", "ced:"))]
             r = f"🗑 Borré {antes - len(lista_av)} aviso(s)." if antes > len(lista_av) else "No tenías avisos de eso."
+        elif o[0] == "noticias":
+            r, fmt = safe(lambda: contestar_noticias(o[1], txt[:200], nots), [], "") or ("No pude anotarlo en este momento. Probá de nuevo en un rato.", False)
+            enviados += telegram(r, errors, fmt)
+            continue
         elif o[0] == "lista":
             r = "🔔 Tus avisos de precio:\n" + "\n".join(f"• {nombre(a['k'])} {'sube' if a['s'] == '+' else 'baja'} a {txt_precio(a['k'], a['v'])}" for a in lista_av) if lista_av else "No tenés avisos de precio. " + avisos.AYUDA
         else:
@@ -1524,6 +1644,7 @@ def avisos_de_precio(p, lista, cot, state, errors):
                 continue
         quedan.append({**a, "t": ahora} if hoy is not None else a)
     state["avisos"] = avisos.cifrar(quedan, TG_TOKEN) if quedan else ""
+    guardar_nots(state, nots)
     return enviados
 
 
@@ -1612,12 +1733,20 @@ def main():
     turno = max([t for t in turnos if minutos(t) <= ahora_min], key=minutos, default=None)
     clave = f"{ahora_ar.date().isoformat()} {turno}"
     if tg_on and turno is not None and ahora_min < minutos(turno) + 120 and state.get("ult_resumen") != clave:
-        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno), errors, True):
+        nots = leer_nots(state)
+        pedidas = safe(lambda: noticias_pedidas(nots), [], "") or []  # sin anotar el error: data.json es público
+        if telegram(armar_resumen(p, ag, state["news_pend"], ahora_ar, turno, pedidas), errors, True):
+            if pedidas:
+                nots["v"] += [huella(x) for _, x in pedidas]
+                guardar_nots(state, nots)
             for i in state["news_pend"]:
                 recordar_enviada(state, i)
             state["ult_resumen"] = clave
             state["news_pend"] = []
             sent += 1
+
+    if tg_on:
+        sent += safe(lambda: aviso_pasan(state, ahora_ar, errors), errors, "empresas para mirar") or 0
 
     # Aviso antes de cada dato importante (tasas, inflación, empleo, INDEC): hasta 2 horas antes, una sola vez.
     # Como el sistema corre cada ~30 min, el aviso llega entre 2 h y 30 min antes.

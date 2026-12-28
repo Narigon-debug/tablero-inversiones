@@ -55,7 +55,7 @@ jobs:
       - name: Preparar la página
         run: |
           mkdir -p _site
-          cp index.html manual.html como-esta-hecha.html empresas.html obligaciones.html analisis.js manifest.json icon.svg data.json history.json _site/
+          cp index.html manual.html como-esta-hecha.html empresas.html obligaciones.html analisis.js manifest.json icon.svg data.json history.json noticias.json _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
