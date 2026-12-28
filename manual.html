@@ -31,7 +31,7 @@ b{font-weight:650}
 <p class="mu">Cómo se usa el tablero, qué significa cada parte y qué hace solo. Cada sección responde una pregunta.</p>
 <p class="mu">¿Querés saber cómo está hecha por dentro, de dónde sale cada dato y cómo se eligen las noticias? Mirá <a href="como-esta-hecha.html">Cómo está hecha la app</a>.</p>
 <nav>
-<a href="#que">Qué es</a><a href="#criterios">Cómo está pensada</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a> <a href="#investigar">Investigar una empresa</a><a href="#notas">Tus notas</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
+<a href="#que">Qué es</a><a href="#criterios">Cómo está pensada</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#aparatos">En todos tus aparatos</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a> <a href="#investigar">Investigar una empresa</a><a href="#notas">Tus notas</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
 </nav>
 
 <section id="que">
@@ -58,10 +58,10 @@ b{font-weight:650}
 <h2>Cómo entrar</h2>
 <ol>
 <li>La dirección es <a href="https://narigon-debug.github.io/tablero-inversiones/">narigon-debug.github.io/tablero-inversiones</a>.</li>
-<li><b>La primera vez en cada dispositivo</b> abrí tu <b>link personal</b> (el largo, que termina en <code>#d=…</code>). Carga tus inversiones en ese dispositivo. Después ya no lo necesitás.</li>
+<li><b>La primera vez en cada aparato</b> conectalo escaneando un código: está en <a href="#aparatos">En todos tus aparatos</a>. Si todavía no conectaste ninguno, abrí tu <b>link personal</b> (el largo, que tiene <code>#d=</code>).</li>
 <li><b>En el celu</b>, dejala como app: en Android, menú ⋮ → "Agregar a la pantalla principal"; en iPhone (Safari), botón compartir ⬆ → "Agregar a inicio".</li>
 </ol>
-<p class="mu">Si ves "US$ 0", ese dispositivo todavía no tiene tus datos: abrí el link personal.</p>
+<p class="mu">Si ves "US$ 0", ese aparato todavía no tiene tus datos: conectalo o abrí el link personal.</p>
 </section>
 
 <section id="cargar">
@@ -70,11 +70,44 @@ b{font-weight:650}
 <li>Andá a <b>"Mis inversiones y efectivo"</b>, abajo de todo.</li>
 <li><b>Para una compra o venta:</b> en "Registrar una compra o venta", escribí qué compraste (por ejemplo NVDA o BTC), la cantidad, el precio que pagaste y la fecha. Tocá Guardar.</li>
 <li><b>Para el efectivo:</b> en la tabla de efectivo cambiá el número o agregá una fila (pesos o dólares).</li>
-<li>Para pasar tus cambios a otro dispositivo, tocá <b>"Copiar link para usar en otro dispositivo"</b> y abrí ese link en el otro. Si ahí ya había algo distinto, te pregunta antes de reemplazarlo.</li>
 <li><b>Los números</b> se pueden escribir con coma o con punto: 0,001 y 0.001 son lo mismo; 43.000 es cuarenta y tres mil. Al guardar te muestra el total: si no es lo que pagaste, corregilo.</li>
 </ol>
-<p class="mu">Conviene cargar siempre en el mismo dispositivo (por ejemplo el celu), así no tenés dos versiones distintas.</p>
+<p class="mu">Con tus aparatos conectados, cargá en cualquiera: aparece en los otros.</p>
 <p class="mu">El precio y la fecha importan: con eso se calcula tu ganancia real en dólares. Si no los cargás, la inversión cuenta en el total pero no en la ganancia.</p>
+</section>
+
+<section id="aparatos">
+<h2>En todos tus aparatos: celu, compu y tablet</h2>
+<p>Lo que cargás en uno aparece solo en los otros: compras, efectivo, objetivos, estrellas, notas e historial de Análisis. Se configura una vez.</p>
+<h3>1. El primero: creá la clave</h3>
+<p>Hacelo en el aparato que tiene <b>todo al día</b>. Conviene la compu, si está al día.</p>
+<ol>
+<li>En el tablero: <b>Mis inversiones → ☁ Lo mismo en todos tus aparatos → creá tu clave</b>. Se abre GitHub con casi todo completo.</li>
+<li>En <b>Repository access</b> marcá <b>Only select repositories</b> y elegí <b>tablero-datos</b>. Es lo único que tenés que elegir.</li>
+<li>Fijate que en <b>Permissions</b> diga <b>Contents: Read and write</b>. Tocá <b>Generate token</b> y copiá la clave (empieza con <code>github_pat_</code>).</li>
+<li>Volvé al tablero, pegala y tocá <b>Conectar</b>.</li>
+</ol>
+<h3>2. Los demás: escaneá el código</h3>
+<ol>
+<li>En el primero tocá <b>Conectar otro aparato</b>. Aparece un código.</li>
+<li>Apuntale con la cámara del otro aparato, abrí el link y aceptá.</li>
+<li>Si el otro ya tenía datos distintos, te pregunta cuáles valen antes de cambiar nada.</li>
+<li>Si el otro no tiene cámara, tocá <b>Copiar el código</b> y pegalo en el mismo lugar del otro aparato.</li>
+</ol>
+<p class="mu">En iPhone y iPad, la app del ícono de inicio y Safari guardan por separado. Si usás el ícono, abrilo y pegá el código ahí adentro.</p>
+<h3>Cómo te das cuenta de que anda</h3>
+<ul>
+<li><b class="v">● Al día</b>: está guardado. Los otros lo ven al abrirlos, o en menos de un minuto si ya estaban abiertos.</li>
+<li><b>Sin internet</b> podés seguir usando todo. Se guarda en ese aparato y sube cuando vuelve la conexión.</li>
+<li><b>Si cambiaste cosas en dos aparatos a la vez</b>, se juntan. Si tocaste lo mismo en los dos, queda lo último. Entre borrar y corregir, gana corregir.</li>
+<li>Si algo falla de verdad, aparece un aviso arriba de todo que dice qué hacer.</li>
+</ul>
+<details><summary>Si algo sale mal</summary><ul>
+<li><b>Perdiste un aparato:</b> en GitHub, Settings → Developer settings → Fine-grained tokens, borrá la clave <b>Tablero</b>. Creá otra, pegala en un aparato conectado y escaneá el código de nuevo en los demás. El aparato perdido ya no recibe ni cambia nada, pero lo que tenía guardado sigue ahí.</li>
+<li><b>Un aparato perdió los datos del navegador:</b> conectalo de nuevo con el código. No vacía a los otros.</li>
+<li><b>Perdiste todos:</b> la copia de GitHub no se puede abrir sin el código. Para eso está el <b>link de respaldo</b>: tocá <b>Copiar link de respaldo</b> cada tanto y guardalo en tu mail. Lo abrís, borrás el archivo <code>datos.json</code> de tablero-datos y conectás desde cero.</li>
+<li><b>No querés usarlo más en un aparato:</b> tocá <b>Desconectar este</b>. Lo que tiene queda ahí.</li>
+</ul></details>
 </section>
 
 <section id="leer">
@@ -265,7 +298,7 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <li><b>Libros para empezar:</b> Pensar rápido, pensar despacio (Kahneman) y El inversor inteligente (Graham).</li>
 </ul></details>
 <p><b>En el Resumen</b>, un renglón con 🧭 te recuerda qué te quedó por decidir, comprar o resolver. Tocalo y vas directo a Mis candidatas.</p>
-<p>Tus respuestas, notas e historial se guardan <b>solo en el dispositivo donde los escribís</b>, y viajan en tu link personal. Lo que escribís en el celu no aparece solo en la compu: elegí uno para analizar y pasalo con el link. El link <b>reemplaza</b> lo del otro, no lo mezcla. Si escribiste mucho queda largo: mandátelo por mail.</p>
+<p>Tus respuestas, notas e historial se guardan en tu aparato. Si <a href="#aparatos">los conectaste</a>, empezás en el celu y seguís en la compu. Si tenés una ficha abierta, lo que llega de otro aparato aparece al cerrarla.</p>
 <h3>Qué quieren decir los colores</h3>
 <ul>
 <li>🟢 <b>Bien:</b> cumple la regla. No quiere decir "comprar".</li>
@@ -355,12 +388,13 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <section id="priv">
 <h2>Privacidad: ¿quién ve lo que tengo?</h2>
 <ul>
-<li><b>Nadie más que vos.</b> Tus inversiones y tu efectivo se guardan solo en tu celu o tu compu, no en internet.</li>
+<li><b>Nadie más que vos.</b> Tus inversiones, tu efectivo y tus notas se guardan en tus aparatos.</li>
+<li><b>Si los conectaste</b>, además hay una copia en un lugar privado de tu GitHub. Sale cifrada de tu aparato: ni GitHub puede leerla. Sí puede ver cuándo se guardó algo.</li>
+<li><b>El código para conectar abre todo lo tuyo.</b> No le saques foto ni lo mandes por chat. Tampoco compartas la clave.</li>
 <li>La página es pública, pero sin tus datos muestra cero.</li>
-<li><b>Lo que escribís en las fichas</b> tampoco sale de tu dispositivo.</li>
 <li><b>De qué empresas pedís noticias por Telegram</b> lo guarda el robot, cifrado. Baja las noticias de todas las empresas de la lista, así nadie puede saber cuáles te interesan.</li>
 <li><b>Tu link personal sí lleva tus datos:</b> no se lo pases a nadie.</li>
-<li>Si borrás los datos del navegador, se borran también los del tablero: volvé a abrir tu link personal.</li>
+<li>Si borrás los datos del navegador, se borran también los del tablero: conectá ese aparato de nuevo, o abrí tu link de respaldo.</li>
 </ul>
 </section>
 

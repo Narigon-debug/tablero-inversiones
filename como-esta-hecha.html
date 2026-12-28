@@ -22,7 +22,7 @@ li{margin:4px 0}
 nav a{display:inline-block;margin:3px 10px 3px 0;font-size:14px}
 b{font-weight:650}
 code{background:#0b0f14;border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:13px}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;display:block;overflow-x:auto}
 th,td{border-bottom:1px solid var(--bd);padding:6px 6px;text-align:left;vertical-align:top}
 th{color:var(--mu);font-weight:600}
 .box{border-left:3px solid var(--ac);padding:6px 12px;margin:10px 0;background:#121821;border-radius:0 8px 8px 0}
@@ -71,7 +71,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Minimalista.</b> Pocas cosas a la vista. Lo secundario va en secciones que se abren y cierran. Hay un menú fijo abajo que marca en qué parte estás mientras bajás.</li>
 <li><b>Separar dato, expectativa y opinión.</b> Cada noticia dice si es un <b>📰 Dato</b> (ya pasó), una <b>⏭ Expectativa</b> (todavía no pasó) o el <b>💭 Análisis del tablero</b>, que es una interpretación de la app y no de la noticia.</li>
 <li><b>Mostrar lo que no se sabe.</b> Si una fecha es estimada, dice "estimada". Si falta el precio de una compra, dice "sin contar X". Si un precio está viejo porque falló la fuente, se marca.</li>
-<li><b>Privacidad primero.</b> Lo que tenés no se guarda en ningún servidor (punto 4).</li>
+<li><b>Privacidad primero.</b> Lo que tenés no se publica. Si conectás tus aparatos, viaja y se guarda cifrado (punto 4).</li>
 <li><b>No romperse.</b> Si una fuente falla, se usa el último dato bueno y se sigue con el resto. Ninguna falla sola detiene la app.</li>
 <li><b>Costo cero.</b> Usa servicios gratuitos: GitHub para alojar y ejecutar, y fuentes públicas de precios y noticias.</li>
 </ul>
@@ -109,16 +109,17 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 
 <section id="privacidad">
 <h2>4. Privacidad: dónde están tus datos</h2>
-<p>El repositorio es <b>público</b>: es la condición para usar GitHub Pages gratis. Por eso se decidió que <b>las tenencias nunca pasen por el servidor</b>:</p>
+<p>El repositorio es <b>público</b>: es la condición para usar GitHub Pages gratis. Por eso <b>las tenencias nunca pasan por ahí</b>:</p>
 <ul>
-<li>Lo que cargás (compras, ventas, efectivo y el objetivo de reparto) se guarda solo en el <b>almacenamiento local del navegador</b> (<code>localStorage</code>) de cada dispositivo.</li>
-<li>Para pasar los datos a otro dispositivo, la app arma un <b>link personal</b> que lleva los datos codificados después de <code>#d=</code>. Lo que va después de <code>#</code> <b>no se envía al servidor</b>: solo lo lee el navegador. Ese link no hay que compartirlo.</li>
+<li>Lo que cargás (compras, ventas, efectivo y el objetivo de reparto) se guarda en el <b>almacenamiento local del navegador</b> (<code>localStorage</code>) de cada dispositivo.</li>
+<li><b>Copia privada, opcional</b> (<code>nube.js</code>, desde el 28/12/2026): si el usuario conecta sus aparatos, cada cambio se cifra en el dispositivo (AES-GCM de 256 bits) y se guarda en otro repositorio, <b>privado</b>. La llave se crea en el primer aparato y pasa a los otros por un código QR: GitHub no la recibe. La clave de acceso la crea el usuario y abre solo ese repositorio.</li>
+<li>Como respaldo, la app arma un <b>link personal</b> que lleva los datos codificados después de <code>#d=</code>. Lo que va después de <code>#</code> <b>no se envía al servidor</b>: solo lo lee el navegador. Ese link no hay que compartirlo.</li>
 <li>Todos los cálculos (total, ganancias, reparto, simulador) se hacen <b>en tu dispositivo</b>.</li>
 <li>El robot solo conoce qué activos seguir (Google, Nvidia, rNVDA y Bitcoin), no cuánto tenés.</li>
 <li>El botón 👁 oculta los montos en pantalla, como en las apps de los bancos.</li>
 <li>Los secretos (Telegram y, si se activa, la clave de IA) están cifrados en GitHub. Los carga el usuario y nunca aparecen en el código.</li>
 </ul>
-<div class="box warn"><b>Para revisar:</b> si se borra el navegador sin haber guardado el link, se pierden los datos cargados. El link es la copia de seguridad.</div>
+<div class="box warn"><b>Para revisar:</b> sin aparatos conectados y sin el link guardado, borrar el navegador pierde los datos. Con la copia privada, se pierden solo si faltan todos los aparatos a la vez: la llave no está en ningún otro lado. Para ese caso queda el link. Quien tenga un aparato desbloqueado puede ver todo.</div>
 </section>
 
 <section id="datos">
@@ -438,6 +439,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Botón "Solo invertido":</b> saca el efectivo de toda la app sin borrarlo. Recalcula el total, los porcentajes del reparto, los avisos, el gráfico y los cuatro simuladores. En "¿Y si compro o vendo?" la compra es plata nueva. En "¿Y si reparto distinto?" es reacomodar lo invertido (lo que se vende paga lo que se compra), y los niveles y el objetivo guardado se reescalan sin la parte de efectivo. Las fotos mensuales siempre guardan todo, con y sin efectivo.</li>
 <li><b>Historial a largo plazo:</b> la app guarda sola, en el navegador y dentro del link personal, una foto mensual (total, invertido, lo pagado, efectivo, cada tipo y el MEP) y cada cambio de efectivo con fecha. Al abrir un link se junta con el historial que ya había. "Descargar mi historial" baja un CSV para Google Sheets o Excel. Las fotos empiezan en diciembre de 2026: no se pueden reconstruir hacia atrás.</li>
 <li><b>Limpieza visual:</b> las explicaciones pasaron detrás de un botón ⓘ, los avisos de concentración se juntaron en una línea, las secciones de consulta ("Cómo me fue", "Cómo cambió", "¿Pesos o dólares?") quedan cerradas hasta tocarlas y las noticias muestran 8 con "Ver más".</li>
+<li><b>Cómo se juntan los aparatos</b> (<code>nube.js</code>): cada uno recuerda cómo estaban los datos la última vez que coincidió con la copia. Compara eso con lo suyo y con lo que bajó, y junta cambio por cambio: las compras por su número, las fichas pregunta por pregunta, el historial y las estrellas uno por uno. Si los dos cambiaron lo mismo, queda lo del aparato que cambió algo último. Baja al abrir, al volver a la página y cada 45 segundos; sube a los 2,5 segundos de un cambio. Si otro guardó justo antes, GitHub rechaza la subida y se baja y junta de nuevo. No pisa la copia si no la puede abrir o si la escribió una versión más nueva. Un aparato que perdió sus datos nunca vacía a los demás. El QR se genera en la página, sin servicios de afuera. Cada subida queda en el historial del repositorio privado, también cifrada.</li>
 <li><b>Resumen corregido:</b> "Hoy", "Últimos 30 días" y "Ganancia total" cuentan solo inversiones, desde la fecha de compra, con explicación en cada uno.</li>
 </ol>
 <p class="mu">El código está en el repositorio <code>Narigon-debug/tablero-inversiones</code>. Lo principal: <code>index.html</code> (la página) y <code>scripts/update.py</code> (el robot, con comentarios en castellano en cada parte).</p>

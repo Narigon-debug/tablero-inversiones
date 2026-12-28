@@ -296,6 +296,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="pxpanel" id="pxPanel" hidden></div>
 </section>
 
+<div id="nubeTop"></div>
 <div id="setup"></div>
 
 <!-- 2. DÓNDE ESTÁ MI PLATA -->
@@ -468,7 +469,10 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="sm mu">Las que dicen "sin fecha" las cargué con lo que ya tenías. Si les ponés la fecha real, la ganancia en dólares queda exacta.</div>
   <div class="scroll"><table id="opsT"></table></div>
 
-  <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
+  <h3 id="aparatos">☁ Lo mismo en todos tus aparatos</h3>
+  <div id="nube"></div>
+
+  <div class="row" style="margin-top:16px"><button class="btn ghost" id="linkB" onclick="copiarLink()">Copiar link para usar en otro dispositivo</button></div>
   <div class="sm mu" id="linkEst" style="margin-top:6px">El link lleva tus datos adentro. Abrilo en el celu y quedan cargados. No lo compartas.</div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="descargarHistorial()">⬇ Descargar mi historial (planilla)</button></div>
   <div class="sm mu" id="histEst" style="margin-top:6px"></div>
@@ -533,6 +537,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 </nav>
 <div id="tabEmp" hidden><div class="seg" role="group" aria-label="Qué analizar"><button data-h="#empresas">Acciones</button><button data-h="#obligaciones">Obligaciones</button></div></div>
 
+<script src="nube.js?v=1"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -629,12 +634,17 @@ function validar(s){
  o.objI={};if(o.obj)for(const [c,v] of Object.entries(s.objI||{}))if(RIESGO.includes(c)&&v&&typeof v==='object'){const r={};for(const [k,n] of Object.entries(v))if(/^[a-zA-Z0-9.|:]{1,50}$/.test(k)&&fin(+n)&&+n>=0)r[k]=Math.min(100,+n);o.objI[c]=r}
  return o;
 }
+let CODIGO='',PISADO=false,PERDIDO=!Array.isArray((LS('cartera5')||{}).ops); // CODIGO: lo que trae el QR de otro aparato (#c=). Se saca de la dirección enseguida
+const algo=s=>s.ops.length>0||s.cash.some(c=>c.q>0)||Object.keys(s.tests).length+s.pend.length+Object.keys(s.borr).length>0;
+const loMio=s=>JSON.stringify([s.ops.map(({id,...x})=>x),s.cash.map(c=>[c.n,c.cur,c.q]),s.tests,s.plan.map(({id,...x})=>x),s.metas,s.sigo,s.pend,s.borr,s.nots]);
+const cuantas=s=>`${s.ops.length} ${s.ops.length===1?'compra o venta':'compras y ventas'} y ${Object.keys(s.tests).length} de Análisis`;
 (function cargarST(){
+ const cq=location.hash.match(/[#&]c=([^&]+)/);if(cq){CODIGO=cq[1];history.replaceState(null,'',location.pathname+location.search)}
  const m=location.hash.match(/[#&]d=([^&]+)/);
- if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5'),hay=s=>s.ops.length>0||s.cash.some(c=>c.q>0)||Object.keys(s.tests).length+s.pend.length+Object.keys(s.borr).length>0,lo=s=>JSON.stringify([s.ops.map(({id,...x})=>x),s.cash.map(c=>[c.n,c.cur,c.q]),s.tests,s.plan.map(({id,...x})=>x),s.metas,s.sigo,s.pend,s.borr,s.nots]);
+ if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5'),hay=algo,lo=loMio;
    // un link vacío no pisa nada; si acá ya hay algo distinto, pregunta y guarda una copia de lo que había
    if(!hay(nu))throw 0;const va=prev&&prev.v?validar(prev):null;
-   if(va&&hay(va)&&lo(va)!==lo(nu)){const c=s=>`${s.ops.length} ${s.ops.length===1?'compra o venta':'compras y ventas'} y ${Object.keys(s.tests).length} de Análisis`;if(!confirm(`Este link trae ${c(nu)}.\nEn este dispositivo ya hay ${c(va)}.\n\n¿Reemplazo lo de este dispositivo por lo del link?`))throw 0;SV('cartera5ant',prev)}
+   if(va&&hay(va)&&lo(va)!==lo(nu)){if(!confirm(`Este link trae ${cuantas(nu)}.\nEn este dispositivo ya hay ${cuantas(va)}.\n\n¿Reemplazo lo de este dispositivo por lo del link?${LS('nube5')?' También cambia en tus otros aparatos conectados.':''}`))throw 0;SV('cartera5ant',prev);PISADO=true}
    if(prev&&prev.v){const vh=validar(prev).hist; // no perder historial: junta el del link con el que ya había en este dispositivo
     const F={};[...vh.fotos,...nu.hist.fotos].forEach(x=>{if(!F[x.m]||x.f>=F[x.m].f)F[x.m]=x});nu.hist.fotos=Object.values(F).sort((a,b)=>a.m.localeCompare(b.m));
     const vis=new Set(),M=[];[...vh.mov,...nu.hist.mov].forEach(x=>{const k=JSON.stringify(x);if(!vis.has(k)){vis.add(k);M.push(x)}});nu.hist.mov=M.sort((a,b)=>a.f.localeCompare(b.f))}
@@ -647,7 +657,10 @@ function validar(s){
  ST=validar(ST);
 })();
 window.addEventListener('hashchange',()=>{if(/[#&]d=/.test(location.hash))location.reload()});
-const guardarST=()=>SV('cartera5',ST);
+// Si otra pestaña guardó algo desde la última vez, primero se junta: así ninguna pisa a la otra
+let CRUDO=localStorage.getItem('cartera5');
+function otraPestana(){const x=localStorage.getItem('cartera5');if(!x||x===CRUDO||typeof Juntar==='undefined')return false;try{ST=validar(Juntar.juntar(CRUDO?JSON.parse(CRUDO):{},ST,validar(JSON.parse(x)),true))}catch(e){console.error('No se pudo juntar con la otra pestaña:',e);return false}CRUDO=x;return true}
+function guardarST(auto){otraPestana();SV('cartera5',ST);CRUDO=localStorage.getItem('cartera5');if(typeof Nube!=='undefined')Nube.cambio(auto===true)}
 const catDe=k=>ST.cats[k]||meta(k).defCat;
 
 /* ================= Precios ================= */
@@ -1321,6 +1334,36 @@ function pintarTabla(P){
  $('opsT').querySelectorAll('[data-op]').forEach(e=>e.onchange=()=>{const v=precioTxt(e.value,refP(O(e.dataset.op).k));if(fin(v)&&v>0){O(e.dataset.op).precio=v;guardarST();pintarTodo()}});
  $('opsT').querySelectorAll('[data-ox]').forEach(e=>e.onclick=()=>{const o=O(e.dataset.ox);if(!confirm(`¿Borrar esta ${o.tipo} de ${meta(o.k).n}?`))return;ST.ops=ST.ops.filter(x=>x.id!==o.id);guardarST();armarSerie();pintarTodo()});
 }
+/* ---------- Copia privada: lo mismo en todos los aparatos (nube.js) ---------- */
+const NUBET={red:'Sin conexión: se guarda solo cuando vuelva.',espera:'GitHub pide esperar un rato. Se reintenta solo.',clave:'La clave ya no sirve. Creá otra y pegala acá.',acceso:'Esa clave no abre tablero-datos. En Repository access tiene que estar marcado.',permiso:'A la clave le falta permiso: en Permissions, Contents tiene que decir Read and write.',llave:'Ese código no abre esta copia. No cambié nada.',version:'Esta página quedó vieja. Cerrala y volvé a abrirla.',publico:'Ese lugar no es privado: no guardo nada ahí.',abretodo:'Esa clave abre toda tu cuenta. Creá una que abra solo tablero-datos, con el link de arriba.',codigo:'Eso no parece la clave ni el código. Copialo entero.',faltacodigo:'Ya hay una copia guardada. Para abrirla, usá el código de un aparato ya conectado: ahí tocá Conectar otro aparato.',vacio:'Este aparato no tiene nada cargado. Empezá por el que tiene todo al día.'};
+const NUEVACLAVE='https://github.com/settings/personal-access-tokens/new?name=Tablero&description=Copia+privada+del+tablero&target_name=Narigon-debug&expires_in=none&contents=write';
+let QRVE=0,NAVISO='';
+function pintarNube(){const el=$('nube');if(!el||typeof Nube==='undefined')return;const e=Nube.estado(),hace1=e.h?Math.round((Date.now()-e.h)/6e4):0,mal=e.on&&NUBET[e.t]&&!['red','espera'].includes(e.t),pie=`<div class="sm" id="nubeEst" style="margin-top:6px"></div>`;
+ $('linkB').textContent=e.on?'Copiar link de respaldo':'Copiar link para usar en otro dispositivo';
+ $('nubeTop').innerHTML=(mal?`<section class="card" style="border-color:var(--wa)"><b>☁ La copia privada no se está guardando.</b> <a href="#aparatos" onclick="event.preventDefault();irNube()" style="color:var(--ac)">Ver por qué</a></section>`:'')+(NAVISO?`<section class="card" style="border-color:var(--up)">${NAVISO} <button class="btn ghost sm" onclick="NAVISO='';pintarNube()">Listo</button></section>`:'');
+ if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // está pegando la clave
+ const form=`<div class="row" style="margin-top:8px"><input class="in" id="nubeIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegá la clave o el código" aria-label="Clave de GitHub o código de otro aparato" style="flex:1;min-width:170px"><button class="btn" onclick="conectarNube($('nubeIn').value)">Conectar</button></div>`;
+ if(!e.on){el.innerHTML=`<div class="sm mu">Lo que cargás en uno aparece en los otros. Se guarda cifrado en un lugar privado de tu GitHub.</div><ul class="sm" style="padding-left:18px;margin:8px 0"><li><b>El primero</b> (el que tiene todo al día): <a href="${NUEVACLAVE}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">creá tu clave ↗</a> y pegala acá. <a href="manual.html#aparatos" style="color:var(--ac)">Paso a paso</a></li><li><b>Los demás:</b> en el primero tocá <b>Conectar otro aparato</b> y escaneá el código con la cámara.</li></ul>${form}${pie}`;return}
+ el.innerHTML=`<div>${e.t==='ok'?`<span class="up">● Al día</span> <span class="sm mu">${hace1<1?'recién':hace1<60?`hace ${hace1} min`:`hace ${Math.round(hace1/60)} h`} · se guarda solo</span>`:NUBET[e.t]?`<span class="wa">● ${NUBET[e.t]}</span>`:'<span class="mu">● Guardando…</span>'}</div>${mal&&e.t!=='version'?`<div class="sm" style="margin-top:6px"><a href="${NUEVACLAVE}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">Crear una clave nueva ↗</a></div>${form}`:''}<div class="row" style="margin-top:8px"><button class="btn ghost" onclick="verQR()">${QRVE?'Ocultar el código':'Conectar otro aparato'}</button><button class="btn ghost sm" onclick="cortarNube()">Desconectar este</button></div>${QRVE?`<div style="margin-top:10px">${QR.svg(location.origin+location.pathname+'#c='+Nube.codigo())}<div class="sm" style="margin:8px 0"><b>Escanealo con la cámara del otro aparato.</b> No le saques foto ni lo mandes por chat: abre todo lo tuyo. Se oculta solo en 2 minutos.</div><button class="btn ghost sm" onclick="copiarCodigo(this)">Copiar el código</button></div>`:''}${pie}`}
+function irNube(){location.hash='';setTimeout(()=>{$('detTen').open=true;$('aparatos').scrollIntoView({block:'start'})},60)}
+let qrT=0;function verQR(){QRVE=QRVE?0:1;clearTimeout(qrT);if(QRVE)qrT=setTimeout(()=>{QRVE=0;pintarNube()},120000);pintarNube()}
+async function copiarCodigo(b){try{await navigator.clipboard.writeText(Nube.codigo());b.textContent='✓ Copiado: pegalo en la app del otro aparato'}catch(e){b.textContent='No pude copiarlo: usá la cámara'}}
+function cortarNube(){if(!confirm('Este aparato deja de compartir. Lo que ya tiene queda acá, y la copia privada no se borra.\n\n¿Lo desconecto?'))return;QRVE=0;Nube.cortar()}
+async function conectarNube(x,qr){const di=(t,c)=>{const e=$('nubeEst');if(e)e.innerHTML=`<span class="${c||'wa'}">${t}</span>`};if(document.activeElement)document.activeElement.blur();di('Conectando…','mu');
+ try{const r=await Nube.conectar(x,{usar:(l,n)=>confirm(`La copia privada tiene ${cuantas(n)}.\nEste aparato tiene ${cuantas(l)}.\n\nLas compras y el efectivo quedan como en la copia. Lo de Análisis se junta.\n\n¿Sigo?`),reves:()=>confirm('¿Lo más nuevo está en este aparato?\n\nSi aceptás, sus compras y su efectivo reemplazan a los de la copia y a los de tus otros aparatos.\n\nSi cancelás, no cambio nada.'),sumar:l=>confirm(`Este aparato tiene ${l.length===1?'una compra o venta que no está':l.length+' compras o ventas que no están'} en la copia:\n${l.slice(0,8).map(o=>`• ${o.tipo} de ${nfx(o.q)} ${nomK(o.k)}${o.fecha?' del '+o.fecha.split('-').reverse().join('/'):''}`).join('\n')}${l.length>8?`\ny ${l.length-8} más`:''}\n\n¿Las sumo?`)});
+  if(!r){pintarNube();return}
+  const ap=/iPad|iPhone/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+  NAVISO=r.creada?'☁ <b>Listo.</b> Ya hay una copia privada. Ahora conectá los otros aparatos.':`☁ <b>Conectado.</b> Este aparato ya tiene lo mismo que los otros.${qr&&ap&&!navigator.standalone?' Si usás la app desde el ícono de inicio, abrila y pegá el código ahí: en iPhone y iPad guardan por separado. <button class="btn ghost sm" onclick="copiarCodigo(this)">Copiar el código</button>':''}`;QRVE=0;if(r.creada)verQR();else pintarNube()}
+ catch(e){if(!e.nube)console.error('Conectar:',e);pintarNube();const t=NUBET[e.nube]||'No se pudo conectar. Probá de nuevo.';di(e.nube==='red'?'No pude hablar con GitHub. Revisá tu conexión y probá de nuevo.':t);if(qr){NAVISO='☁ '+(e.nube==='red'?'No pude hablar con GitHub. Escaneá el código de nuevo.':t);pintarNube();di(t)}}}
+// Lo que llegó de otro aparato: se guarda acá y se vuelve a dibujar
+function repintar(){armarSerie();pintarTodo();bajarNoti();cargarHistNecesarios();document.querySelectorAll('#tabEmp iframe').forEach(f=>{try{f.contentWindow.alDia&&f.contentWindow.alDia()}catch(e){}})}
+// Con una ficha abierta o escribiendo en las tablas no se cambia nada debajo de los dedos: se aplica al terminar
+const ocupado=()=>{const a=document.activeElement;return!!(a&&a.tagName==='INPUT'&&a.closest('#cajaT,#opsT'))||[...document.querySelectorAll('#tabEmp iframe')].some(f=>{try{return!!f.contentDocument.querySelector('dialog[open]')&&f.checkVisibility()}catch(e){return false}})};
+function empezarNube(){if(typeof Nube==='undefined')return;
+ Nube.empezar({LS,SV,validar,hay:algo,igual:(a,b)=>loMio(a)===loMio(b),pisado:PISADO,perdido:PERDIDO,nuevo:validar(nuevoST()),ocupado,refrescar:()=>{if(otraPestana())repintar()},leer:()=>validar(JSON.parse(JSON.stringify(ST))),poner:s=>{ST=JSON.parse(JSON.stringify(s));SV('cartera5',ST);CRUDO=localStorage.getItem('cartera5');repintar()},estado:pintarNube});
+ addEventListener('storage',e=>{if(e.key==='cartera5'&&!ocupado()&&otraPestana())repintar();if(e.key==='nube5')pintarNube()});
+ pintarNube();
+ if(CODIGO){const c=CODIGO;CODIGO='';if(c.endsWith(Nube.codigo())&&Nube.codigo())return;if(confirm('¿Conecto este aparato a tu copia privada?\n\nVas a ver lo mismo que en los otros.'))conectarNube(c,true)}}
 function pintarHist(){const F=ST.hist.fotos;if(!$('histEst'))return;$('histEst').textContent=`Se guarda solo: una foto de tu plata por mes${F.length?` (${F.length} ${F.length===1?'foto':'fotos'}, desde ${F[0].m.split('-').reverse().join('/')})`:''}, tus compras y ventas, y cada cambio de efectivo. Baja un archivo para Google Sheets o Excel: guardalo en tu Drive como copia.`}
 function agregarCaja(){ST.cash.push({id:uid(),n:'Efectivo',cur:'USD',q:0});guardarST();pintarTodo();const a=document.querySelectorAll('[data-cq]');if(a.length)a[a.length-1].focus()}
 const refP=k=>{const p=k&&precioDe(k);return p?p.precio:0};
@@ -1359,7 +1402,7 @@ function fotoMensual(P,it){
  Object.values(P).forEach(p=>{real+=p.realUsd;if(p.q>0){costo+=p.costoUsd;inv+=p.valUsd||0}});
  const foto={m,f,tot:r(total(it)),inv:r(inv),costo:r(costo),real:r(real),caja:r(g.liquidez),mep:r(mep()),cats:Object.fromEntries(CATS.map(c=>[c.id,r(g[c.id])]))};
  if(ult&&ult.m===m)F[F.length-1]=foto;else F.push(foto);
- guardarST();
+ guardarST(true);
 }
 function descargarHistorial(){
  const n=(v,d=2)=>fin(v)?(+v).toFixed(d).replace('.',','):'',q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',L=[];
@@ -1385,7 +1428,7 @@ function copiarLink(){
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(url).then(ok,()=>prompt('Copiá este link',url));else prompt('Copiá este link',url);
 }
 function pintarSetup(){
- $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Registrá tus compras y tu efectivo. Se guarda solo en este dispositivo. Si tenés tu link personal, abrilo y se carga solo.</div><button class="btn" onclick="$('detTen').open=true;setTimeout(()=>$('detTen').scrollIntoView({behavior:'smooth'}),50)">Cargar mis inversiones</button></section>`;
+ $('setup').innerHTML=tieneDatos()?'':`<section class="card" style="border-color:var(--ac)"><h2>Primero, cargá lo que tenés</h2><div class="exp" style="margin-bottom:12px">Registrá tus compras y tu efectivo. Se guarda solo en este dispositivo. Si ya lo tenés en otro aparato, ahí tocá <b>Conectar otro aparato</b> y escaneá el código. También sirve tu link personal.</div><button class="btn" onclick="$('detTen').open=true;setTimeout(()=>$('detTen').scrollIntoView({behavior:'smooth'}),50)">Cargar mis inversiones</button></section>`;
 }
 
 /* ================= Dólares, noticias, Telegram ================= */
@@ -1732,7 +1775,7 @@ function pintarTodo(){
  const P=posiciones(),it=items(P);itemsCache=it;
  // cada parte por separado: si una falla, el resto de la página sigue andando
  const S=f=>{try{f()}catch(e){console.error('Falló una parte de la página:',e)}};
- S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(()=>pintarResumen(P,it));S(pintarCandi);S(pintarDet);S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
+ S(()=>fotoMensual(P,items(P,true)));S(pintarHist);S(pintarNube);S(()=>pintarResumen(P,it));S(pintarCandi);S(pintarDet);S(()=>pintarReparto(it));S(()=>pintarRend(P));S(pintarEvo);S(()=>armar1(it));S(sim1);
  S(()=>{if(TAB===2)sim2();if(TAB===3)sim3();if(TAB===4)sim4()});
  S(()=>pintarTabla(P));S(pintarEstado);S(pintarMercados);S(pintarFNG);if(D){S(pintarDolares);S(pintarPD);S(pintarTg);S(pintarNoticias);S(pintarEventos)} // estas necesitan data.json
  $('pie').innerHTML=`Precios: CEDEARs, acciones y bonos de BYMA vía data912 · cripto de Bitget · dólar de dolarapi.com · historial de data912, Bitget y argentinadatos.com<br>En la página los precios se actualizan cada minuto. Las noticias y los avisos de Telegram, cada 5 a 30 minutos aunque tu compu esté apagada. Esto no es una recomendación de inversión.<br><a href="manual.html" style="color:var(--ac)">📖 Manual: cómo se usa y qué significa cada cosa</a> · <a href="como-esta-hecha.html" style="color:var(--ac)">🛠 Cómo está hecha</a>`;
@@ -1755,7 +1798,7 @@ document.querySelectorAll('#vistas button').forEach(b=>b.onclick=()=>{VISTA=b.da
 ['opSimAct','opSimMonto','opSimTipo','opSimPago'].forEach(i=>{$(i).addEventListener('input',sim2);$(i).addEventListener('change',sim2)});
 $('fAct').addEventListener('change',ayudaForm);$('fAct').addEventListener('input',ayudaForm);
 $('fFecha').max=hoyISO();
-armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();cargarFichas();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
+armarAyudas();tab(TAB);pintarTodo();cargar();cargarFNG();cargarEUR();cargarFichas();empezarNube();setInterval(()=>{if(!document.hidden)cargarEUR()},3600000);setInterval(()=>{if(!document.hidden)cargarFNG()},3600000);
 setInterval(async()=>{if(document.hidden)return;await preciosVivos();pintarTodo()},60000);
 document.querySelectorAll('.nav a').forEach(l=>l.addEventListener('click',()=>{const s=document.getElementById(l.dataset.s);if(s&&s.classList.contains('cerrada'))plegar(s,false)}));
 (function(){const links=[...document.querySelectorAll('.nav a')];

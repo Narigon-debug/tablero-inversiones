@@ -234,5 +234,6 @@ if(P&&P.guardarTest){$('st').insertAdjacentHTML('beforebegin',(o.todo?'<details 
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-es]');if(!b)return;const d=D.find(x=>x.t===b.dataset.es),s=!pend(d);P.pendiente(KD(d),s);document.querySelectorAll('[data-es]').forEach(x=>{if(x.dataset.es===d.t){x.textContent=s?'★':'☆';x.setAttribute('aria-pressed',s)}});cand()})}
 $('st').addEventListener('click',clic,true);
 if($('can'))new IntersectionObserver(e=>{if(e[0].isIntersecting){cand();mira()}}).observe($('can')); // al volver de cargar una compra, se pone al día
+window.alDia=()=>{if($('dl').open)$('dl').close();cand();mira();refrescar()}; // llegó algo de otro aparato
 return{paso,tres,cand,mira,star};
 }
