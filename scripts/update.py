@@ -1179,7 +1179,7 @@ def resultados_todas(a, now, errors):
 
 
 def ganaron(a, now, errors):
-    """Cuánto ganó por acción cada empresa que presentó ayer u hoy: res_emp["s"] = {sigla: [fecha, esperado, lo que dio]}. También son todas, sin decir cuáles sigue cada uno."""
+    """Cuánto ganó por acción cada empresa que presentó ayer u hoy: res_emp["s"] = {sigla: [fecha, esperado, lo que dio, cuándo se supo]}. También son todas, sin decir cuáles sigue cada uno."""
     r = dict(a.get("res_emp") or {})
     if not FINNHUB_KEY or not _viejo(r, "st", 0.4, now):
         return
@@ -1187,14 +1187,18 @@ def ganaron(a, now, errors):
     j = safe(lambda: finnhub(f"calendar/earnings?from={ayer}&to={now.date()}"), errors, "Finnhub resultados")
     if not j or j.get("earningsCalendar") is None:
         return
-    s = {t: x for t, x in (r.get("s") or {}).items() if x[0] >= ayer.isoformat()}
+    antes = r.get("s") or {}
+    s = {t: x for t, x in antes.items() if x[0] >= (ayer - timedelta(days=2)).isoformat()}
+    ts = lambda t, f: antes[t][3] if t in antes and antes[t][0] == f else now.isoformat(timespec="seconds")
     for x in j["earningsCalendar"]:
         t = de.get(x.get("symbol") or "")
         if t and isinstance(x.get("epsActual"), (int, float)) and re.fullmatch(r"\d{4}-\d\d-\d\d", x.get("date") or ""):
-            s[t] = [x["date"], x["epsEstimate"] if isinstance(x.get("epsEstimate"), (int, float)) else None, x["epsActual"]]
+            s[t] = [x["date"], x["epsEstimate"] if isinstance(x.get("epsEstimate"), (int, float)) else None, x["epsActual"], ts(t, x["date"])]
     for x in a.get("resultados") or []:  # Google y Nvidia tienen su propio pedido
         if x.get("real") is not None and (x.get("fecha") or "") >= ayer.isoformat():
-            s.setdefault(FINNHUB_SYM[x["empresa"]], [x["fecha"], x.get("esp"), x["real"]])
+            t = FINNHUB_SYM[x["empresa"]]
+            s.setdefault(t, [x["fecha"], x.get("esp"), x["real"], ts(t, x["fecha"])])
+    r["d"] = {t: x for t, x in (r.get("d") or {}).items() if not (t in s and s[t][0] >= x[0])}  # ya presentó: sale de lo que viene
     a["res_emp"] = {**r, "s": dict(sorted(s.items())), "st": now.isoformat(timespec="seconds")}
 
 
@@ -1305,6 +1309,9 @@ def resultados_reales(a, now, errors):
     a["reales"] = rs
 
 
+DE_PESO = re.compile(r"^(CPI m/m|Non-Farm Employment Change|Federal Funds Rate|FOMC)$")
+
+
 def fraccion(t):
     """'4-1/4' → 4.25. Así escribe la Fed la tasa."""
     m = re.fullmatch(r"(?:(\d+)\D)?(\d)/(\d)|(\d+)", t.strip())
@@ -1342,19 +1349,21 @@ def numero(t):
 
 def poner_dio(a, now):
     """A cada dato que ya salió le anota cuánto dio (y lo esperado, si se sabía). Lo usan los avisos, el resumen y la pantallita del bot."""
-    s, dijo = a.get("seg") or {}, a.get("fed_dijo") or {}
+    s, dijo, T = a.get("seg") or {}, a.get("fed_dijo") or {}, a.get("dio_t") or {}
+    a["dio_t"] = T = {k: v for k, v in T.items() if v > (now - timedelta(days=10)).isoformat()}  # cuándo se supo: así va en un solo resumen
     for e in (a.get("eventos") or []) + (a.get("indec") or []) + (a.get("fed") or []) + (a.get("fijos") or []):
         o, dia = e.get("original") or "", e["fecha"][:10]
         k = next((k for k, rx in FF_TITULO.items() if re.search(rx, o)), None)
         v = (s.get(k) or {}).get(next((m for f, m in (s.get("fechas") or {}).get(k) or [] if f == dia), None)) if k else None
         real = f"{v}{'%' if k == 'cpi' else 'K'}" if v is not None else e.get("real") or (a.get("reales") or {}).get(f"{e['fecha']}|{o}")
-        e.pop("dio", None), e.pop("paso", None)
+        e.pop("dio", None), e.pop("paso", None), e.pop("dio_t", None)
         if o in ("Federal Funds Rate", "FOMC"):
             real = f"{dijo['hasta']:.2f}%" if dijo.get("fecha") == dia else None
             if real:
                 e["paso"] = "La Fed " + ("dejó igual la tasa" if dijo["v"] == "dejó igual" else dijo["v"] + " la tasa")
         if real and datetime.fromisoformat(e["fecha"]) <= now:
             e["dio"] = cifra(real)
+            e["dio_t"] = T.setdefault(f"{e['fecha']} {e['nombre']}", now.isoformat(timespec="seconds"))
         if k and not e.get("esperado"):
             e["esperado"] = (s.get("esperados") or {}).get(f"{k}:{dia}") or ""
 
@@ -1710,14 +1719,23 @@ def recordar_enviada(state, i):
     state["news_env"] = ((state.get("news_env") or []) + [{"titulo": i["titulo"], "por_que": i.get("por_que")}])[-60:]
 
 
-def del_dia(a, dia, desde=None, corto=False, quita=lambda h: False, resultados=True, ya=None):
-    """Lo de ese día (hora argentina), por hora: ['10:30 Inflación de EE.UU. · se espera 0,2%', '15:00 habla Trump', 'Resultados de Netflix']. Es HTML: cada cosa lleva su link.
-    De lo que ya pasó, desde `ya` va lo que tenga su número: '10:30 Inflación de EE.UU.: dio 0,3% · se esperaba 0,2%'."""
+def ya_salio(a, desde):
+    """Lo que dio cada dato y lo que ganó cada empresa, si se supo después de `desde`, que es cuando salió el resumen anterior: cada cosa va en uno solo."""
+    L = [dice_dato(e) + (" " + sorpresa(e)[0] if sorpresa(e)[:1] in ("🔻", "🟢") else "") for e in todos_eventos(a) if e.get("dio") and e.get("dio_t", "") > desde]
+    for nom, (_, esp, real, t) in (a.get("gano") or [])[:12]:
+        if t > desde:
+            r, x = round(real, 2), None if esp is None else round(esp, 2)
+            L.append(html.escape(f"{nom}: {'perdió' if r < 0 else 'ganó'} US$ {num(abs(r))} por acción" + ("" if x is None else f" · se esperaba {'una pérdida de ' if x < 0 else ''}US$ {num(abs(x))}" + (" 🟢" if r > x else " 🔻" if r < x else "")), quote=False))
+    return L
+
+
+def del_dia(a, dia, desde=None, corto=False, quita=lambda h: False, resultados=True):
+    """Lo de ese día (hora argentina), por hora: ['10:30 Inflación de EE.UU. · se espera 0,2%', '15:00 habla Trump', 'Resultados de Netflix']. Es HTML: cada cosa lleva su link."""
     ar, L = timezone(timedelta(hours=-3)), []
     for e in todos_eventos(a):
         f = datetime.fromisoformat(e["fecha"]).astimezone(ar)
-        if f.date() == dia and (not desde or f >= desde or (ya and e.get("dio") and f >= ya)):
-            L.append((f"{f:%H:%M}", dice_dato(e) if e.get("dio") else con_enlace(e["nombre"], e.get("l")) + (html.escape(f" · se espera {cifra(e['esperado'])}") if e.get("esperado") and not corto else "")))
+        if f.date() == dia and (not desde or f >= desde) and not e.get("dio"):  # lo que ya salió va aparte, con su número
+            L.append((f"{f:%H:%M}", con_enlace(e["nombre"], e.get("l")) + (html.escape(f" · se espera {cifra(e['esperado'])}") if e.get("esperado") and not corto else "")))
     for h in a.get("habla") or []:
         f = datetime.fromisoformat(h["fecha"]).astimezone(ar)
         if f.date() == dia and (not desde or f >= desde) and not quita(h):
@@ -1779,13 +1797,12 @@ def turno_de(per, ahora_ar):
     if not L:
         return None
     d, m = max(L)
-    antes = max((x for x in horas(d) if x < m), default=0)  # desde el resumen anterior de ese día
-    return {"clave": f"{d.isoformat()} {dicho(m)}", "hora": dicho(m), "antes": datetime(d.year, d.month, d.day, antes // 60, antes % 60, tzinfo=ahora_ar.tzinfo), "primero": m == horas(d)[0], "ultimo": m == horas(d)[-1], "semana": m == horas(d)[0] and d.weekday() == w["d"][0],
+    return {"clave": f"{d.isoformat()} {dicho(m)}", "hora": dicho(m), "primero": m == horas(d)[0], "ultimo": m == horas(d)[-1], "semana": m == horas(d)[0] and d.weekday() == w["d"][0],
             "falta": next(n for n in range(1, 8) if horas(d + timedelta(days=n)))}  # falta: en cuántos días es el próximo
 
 
-def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro=None):
-    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 6 noticias. `turno`: lo que da turno_de(). `otro`: los precios que eligió, si es para otra persona.
+def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro=None, desde="9"):
+    """Se lee de un vistazo: precios en una línea, datos de hoy, y hasta 6 noticias. `turno`: lo que da turno_de(). `otro`: los precios que eligió, si es para otra persona. `desde`: cuándo salió su resumen anterior.
     El último resumen del día adelanta lo de mañana y lo importante de pasado mañana: así cada cosa se avisa desde 48 h antes, una vez por día. Si después hay días sin resumen, llega hasta el próximo."""
     ar = timezone(timedelta(hours=-3))
     noticias = [i if otro is None else para_otro(i) for i in noticias if i.get("grupo") not in temas_no]
@@ -1803,8 +1820,11 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
     cuando = lambda n: ("Hoy", "Mañana")[n] if n < 2 else f"En {n} días ({DIAS[(hoy_ar + timedelta(days=n)).weekday()].lower()} {(hoy_ar + timedelta(days=n)).day})"
 
     ev = []
+    S = ya_salio(a, desde)
+    if S:
+        ev += [f"📊 <b>Ya salió</b> · {S[0]}"] if len(S) == 1 else ["📊 <b>Ya salió</b>"] + [f"• {x}" for x in S]
     for n in range(lejos + 1):  # de mañana en adelante, solo en el último del día; lo de más lejos, solo si pesa
-        X = del_dia(a, hoy_ar + timedelta(days=n), None if n else ahora_ar - timedelta(minutes=30), quita=lambda h: n > 1 and not h.get("alto") and not h.get("reu"), resultados=n > 0 or turno["primero"], ya=turno["antes"])
+        X = del_dia(a, hoy_ar + timedelta(days=n), None if n else ahora_ar - timedelta(minutes=30), quita=lambda h: n > 1 and not h.get("alto") and not h.get("reu"), resultados=n > 0 or turno["primero"])
         if not n and turno["primero"]:
             X += [f"{r['empresa']} presenta resultados por estos días (estimado)" for r in a.get("resultados") or [] if not r.get("fecha") and r["desde"] <= hoy_ar.isoformat() <= r["hasta"] and r.get("real") is None]
         if X:
@@ -2047,6 +2067,7 @@ def agenda_para(per, ag):
     nom = nombres_nots()
     d["resultados"] = [r for r in ag.get("resultados") or [] if per is YO and FINNHUB_SYM[r["empresa"]] in s]  # Google y Nvidia, con más detalle; para los demás son como cualquier otra
     d["mias"] = [(x[0], nom[t], x[2] if len(x) > 2 else None) for t, x in ((ag.get("res_emp") or {}).get("d") or {}).items() if t in s and t in nom and not (per is YO and t in ("GOOGL", "NVDA"))]
+    d["gano"] = [(nom[t], x) for t, x in ((ag.get("res_emp") or {}).get("s") or {}).items() if t in s and t in nom]
     d["semana"] = opcion(per, "semana")
     return d
 
@@ -2655,35 +2676,19 @@ def para_otro(i):
     return {**i, "por_que": sin_lo_mio(i.get("por_que") or "")}
 
 
-def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot):
+def resumen_otro(g, p, ag, noticias, ahora_ar, turno, lista, cot, desde):
     """El resumen de otra persona: las mismas noticias (menos los temas que sacó), sus precios y las empresas que pidió."""
     noticias = [i for i in noticias if quiere(g, i)]
     claves = [k for k in dict.fromkeys(a["k"] for a in g["p"] + g["a"])][:8]
     V = [(k, precio_aviso(k, p, lista, cot)) for k in claves or ["BTC"]]
     pedidas = safe(lambda: noticias_pedidas(g, noticias), [], "") or []
-    t = armar_resumen(p, agenda_para(g, ag), noticias, ahora_ar, turno, pedidas, g["t"], [f"{nombre_aviso(k)} {txt_precio(k, v)}" for k, v in V if v])
+    t = armar_resumen(p, agenda_para(g, ag), noticias, ahora_ar, turno, pedidas, g["t"], [f"{nombre_aviso(k)} {txt_precio(k, v)}" for k, v in V if v], desde)
     if not claves:
         t = t.replace("\n\n", "\nTodavía no elegiste precios: tocá el botón de abajo.\n\n", 1)
     if a_invitado(g, t, True):
         g["v"] += [huella(x) for _, x in pedidas]
         return True
     return False
-
-
-def avisar_ganaron(per, ag, manda):
-    """Lo que ganó cada empresa de su agenda, apenas se sabe. Qué se avisó queda cifrado con lo demás de esa persona."""
-    s, nom, L = sigue(per), nombres_nots(), []
-    plata = lambda v: ("una pérdida de " if v < 0 else "") + f"US$ {num(abs(v))}"
-    for t, (f, esp, real) in ((ag.get("res_emp") or {}).get("s") or {}).items():
-        k = hashlib.sha256(f"res {t} {f}".encode()).hexdigest()[:10]
-        if t in s and t in nom and k not in per["v"]:
-            r, x = round(real, 2), None if esp is None else round(esp, 2)
-            L.append((k, html.escape(f"📊 {nom[t]}: {'perdió' if r < 0 else 'ganó'} US$ {num(abs(r))} por acción" + ("" if x is None else f" · se esperaba {plata(x)}\n" + ("Igual a lo esperado" if r == x else "🟢 Más de lo esperado" if r > x else "🔻 Menos de lo esperado")), quote=False)))
-    L = L[:10]
-    if L and manda("\n\n".join(m for _, m in L), True):
-        per["v"] += [k for k, _ in L]
-        return 1
-    return 0
 
 
 def resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot):
@@ -2695,7 +2700,7 @@ def resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot):
             continue
         desde = g.get("ts") or (datetime.fromisoformat(corrida) - timedelta(hours=12)).isoformat()
         nuevas = [i for i in rec if i["ts"] > desde and claves_noticia(i)[-1] not in (g.get("nv") or [])]
-        if safe(lambda: resumen_otro(g, p, ag, nuevas, ahora_ar, turno, lista, cot), [], ""):
+        if safe(lambda: resumen_otro(g, p, ag, nuevas, ahora_ar, turno, lista, cot, desde), [], ""):
             g["ur"], g["ts"], g["nv"] = turno["clave"], corrida, []
 
 
@@ -2761,10 +2766,6 @@ def main():
                 bases[key] = val
                 sent += tg_on
     if YO:
-        if 8 <= datetime.now(timezone(timedelta(hours=-3))).hour:
-            sent += safe(lambda: avisar_ganaron(YO, ag, lambda t, f: telegram(t, errors, f)), [], "") or 0
-            for g in G["g"]:
-                safe(lambda: avisar_ganaron(g, ag, lambda t, f: a_invitado(g, t, f)), [], "")
         guardar_nots(state, YO)
 
     # Noticias importantes nuevas: no se mandan sueltas, se juntan para el próximo resumen.
@@ -2838,12 +2839,12 @@ def main():
     turno = turno_de(nots, ahora_ar) if tg_on else None
     if turno and ult != turno["clave"]:
         pedidas = safe(lambda: noticias_pedidas(nots, state["news_pend"]), [], "") or []  # sin anotar el error: data.json es público
-        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, [i for i in state["news_pend"] if quiere(nots, i)], ahora_ar, turno, pedidas, nots["t"]), errors, True):
+        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, [i for i in state["news_pend"] if quiere(nots, i)], ahora_ar, turno, pedidas, nots["t"], None, state.get("ult_ts") or (datetime.fromisoformat(corrida) - timedelta(hours=12)).isoformat()), errors, True):
             nots["v"] += [huella(x) for _, x in pedidas]
             guardar_nots(state, nots)
             for i in state["news_pend"]:
                 recordar_enviada(state, i)
-            state["ult_resumen"] = turno["clave"]
+            state["ult_resumen"], state["ult_ts"] = turno["clave"], corrida
             state["news_pend"] = []
             sent += 1
 
@@ -2887,11 +2888,11 @@ def main():
                 if a_todos(msg_r, "resultados", r["empresa"]):
                     avisados.add(clave_r)
                     sent += 1
-        # Ya salió el dato: cuánto dio, contra lo que se esperaba. Los de un mismo botoncito que salen juntos van en un solo mensaje.
+        # Ya salió el dato: cuánto dio, contra lo que se esperaba. Al instante, solo los de más peso (la Fed, inflación, empleo y la inflación argentina); los demás van en el resumen siguiente.
         salieron = {}
         for e in todos_eventos(ag):
             clave_d = f"dio {e['fecha']} {e['nombre']}"
-            if e.get("dio") and clave_d not in avisados and ahora_ar.hour >= 8 and timedelta(0) <= ahora_utc - datetime.fromisoformat(e["fecha"]) < timedelta(hours=36):
+            if e.get("dio") and (e.get("pais") == "AR" or DE_PESO.search(e.get("original") or "")) and clave_d not in avisados and ahora_ar.hour >= 8 and timedelta(0) <= ahora_utc - datetime.fromisoformat(e["fecha"]) < timedelta(hours=36):
                 salieron.setdefault(e.get("c") or botoncito(e), []).append((clave_d, "📊 " + dice_dato(e) + "\n" * bool(sorpresa(e)) + sorpresa(e)))
         for c, L in salieron.items():
             if a_todos("\n\n".join(m for _, m in L), c):
