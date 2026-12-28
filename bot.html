@@ -33,7 +33,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .sub{margin:14px 0 8px;font-weight:600;font-size:15px}
 .edita{background:var(--card2);border:1px solid var(--ac);border-radius:14px;padding:12px;margin-top:12px}
 .edita input,.edita select{background:var(--card)}
-.par{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center}.par select{flex:1 0 100%}.par input{flex:1}.edita .fila{min-height:0}.par b{font-weight:400;color:var(--mu)}
+.modo{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin:4px 0 8px}.modo button{flex:1;min-height:40px;border-radius:9px;color:var(--mu);padding:0 6px;font-size:15px}.modo button[aria-checked=true]{background:#26303c;color:var(--tx);font-weight:600}
+.dice{margin:8px 0 0;font-size:14px;color:var(--mu)}.dice:empty,.wa:empty{display:none}
+.par{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.par select{flex:1 0 100%}.par input{flex:1}.edita .fila{min-height:0}.par b{font-weight:400;color:var(--mu)}
 .bot{background:var(--ac);color:#06121f;font-weight:650;border-radius:12px;min-height:46px;padding:0 16px;width:100%;margin-top:10px}
 .pie{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,15,20,.94);border-top:1px solid var(--bd)}
 .pie .bot{display:block;max-width:532px;margin:0 auto;min-height:50px}.pie .bot:disabled{background:#26303c;color:var(--mu);cursor:default}
@@ -104,7 +106,8 @@ function cambios(){const R=[];
 function toque(){const b=$('guardar'),no=mismo()&&!$('edita').firstChild;b.disabled=no||!enTg;b.textContent=no?'Sin cambios':'Guardar';if(!no)nota('');
  try{if(W&&W.isVersionAtLeast&&W.isVersionAtLeast('6.2'))no?W.disableClosingConfirmation():W.enableClosingConfirmation()}catch(e){}}
 $('guardar').onclick=()=>{const e=$('edita').firstChild; // quedó algo armado sin tocar Agregar: se agrega; si falta un dato, no se guarda todavía
- if(e){e.querySelector('.bot').click();if($('edita').firstChild){e.scrollIntoView({block:'center'});return}if(mismo())return}
+ if(e&&!e.querySelector('input').value.trim()&&!mismo())$('edita').replaceChildren();
+ else if(e){e.querySelector('.bot').click();if($('edita').firstChild){e.scrollIntoView({block:'center'});return}if(mismo())return}
  const o=cambios(),d=JSON.stringify({v:1,o});
  if(new TextEncoder().encode(d).length>4000||o.length>120){nota('Son muchos cambios juntos. Guardá de a menos.');scrollTo(0,0);return}
  try{localStorage.setItem('bot:'+S.i,JSON.stringify(S))}catch(e){}
@@ -138,21 +141,27 @@ function chips(){const qa=$('buscaA').value,qn=$('buscaN').value,nada=()=>[crea(
  const suma=k=>{if(S.k.length>=MAXN){nota('Podés seguir hasta '+MAXN+'. Sacá alguna primero.');scrollTo(0,0);return}S.k.push(k);$('buscaN').value='';pinta()};
  $('chipsN').replaceChildren(...(N?(N.length?N.map(o=>chip(eti(o),()=>suma(o.k))):nada()):POPN.filter(k=>!S.k.includes(k)).map(k=>chip('+ '+nomN(k),()=>suma(k)))))}
 function elige(k){if(k.startsWith('cedear:')&&Object.keys(USA).length&&!precio(k)&&precio('ced:'+k.slice(7)))k='ced:'+k.slice(7); // sin precio en Wall Street: vale el CEDEAR en dólares
- const c=crea('div','edita'),t=crea('div','fila'),nt=crea('span'),cx=crea('button','x','✕'),hoy=crea('small'),par=crea('div','par'),sel=crea('select'),inp=crea('input'),un=crea('b','','%'),av=crea('p','wa'),ok=crea('button','bot','Agregar');let vivo=null,seguro=false;
- const px=()=>vivo||precio(k),pinto=()=>{const h=px();hoy.textContent=h?' hoy '+plata(k,h>=1000?Math.round(h):h):''};
- nt.append(crea('b','',nomA(k)),hoy);cx.type='button';cx.setAttribute('aria-label','Cerrar');cx.onclick=()=>{$('edita').replaceChildren();$('buscaA').value='';chips();toque()};t.append(nt,cx);sel.setAttribute('aria-label','Cuándo avisar');for(const [v,n] of [['','Cada vez que se mueva'],['+','Si sube'],['-','Si baja'],['=','Cuando llegue a']])sel.append(new Option(n,v));
- inp.inputMode='decimal';inp.value='5';inp.autocomplete='off';inp.setAttribute('aria-label','Cuánto');
- sel.onchange=()=>{const p=sel.value==='=';un.textContent=p?(uni(k).trim()||(k==='cot:TNX'?'%':'puntos')):'%';inp.value=p?'':'5';p?par.insertBefore(un,inp):par.append(un);av.textContent='';seguro=false;if(p)inp.focus()};
- inp.oninput=()=>{av.textContent='';seguro=false};inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};
- ok.type='button';ok.onclick=()=>{const v=numero(inp.value),s=sel.value;if(!v){av.textContent='Poné un número.';return}
-  if(s==='='){const h=px();if(S.a.length>=MAXA){av.textContent='Ya tenés '+MAXA+' avisos. Sacá alguno.';return}
-   if(h&&(v<h/5||v>h*5)&&!seguro){seguro=true;av.textContent='Está muy lejos del precio de hoy ('+plata(k,h)+'). Si es así, tocá Agregar otra vez.';return}
+ const c=crea('div','edita'),t=crea('div','fila'),nt=crea('span'),cx=crea('button','x','✕'),hoy=crea('small'),modo=crea('div','modo'),par=crea('div','par'),sel=crea('select'),inp=crea('input'),un=crea('b'),dice=crea('p','dice'),av=crea('p','wa'),ok=crea('button','bot','Agregar');let vivo=null,seguro=false,m='=';
+ const px=()=>vivo||precio(k),u=uni(k).trim()||(k==='cot:TNX'?'%':'puntos'),corto=v=>plata(k,v>=1000?Math.round(v):v),pc=v=>nf(v,Math.abs(v)<10?1:0)+'%';
+ const frase=()=>{const v=numero(inp.value),h=px(),s=sel.value;if(!v)return '';
+  if(m==='='){const d=h&&(v/h-1)*100;return 'Te aviso una vez, cuando '+(!h?'llegue a ':v<h?'baje a ':'suba a ')+plata(k,v)+(h&&Math.abs(d)<400?' ('+pc(Math.abs(d))+(v<h?' menos':' más')+' que hoy)':'')+'.'}
+  return v>500?'':'Te aviso cada vez que '+({'+':'suba ','-':'baje '}[s]||'suba o baje ')+nf(v,2)+'%'+(h?' (hoy serían '+corto(h*v/100)+')':'')+'.'};
+ const pinto=()=>{const h=px();hoy.textContent=h?' hoy '+corto(h):'';inp.placeholder=m==='='?(h?'Ej.: '+nf(h>=1000?Math.round(h):h,h>=1?2:8):'Precio'):'5';dice.textContent=frase()};
+ const pone=(x,v)=>{m=x;seguro=false;av.textContent='';[...modo.children].forEach(b=>b.setAttribute('aria-checked',b.dataset.m===m));sel.hidden=m==='=';un.textContent=m==='='?u:'%';m==='='&&u!=='%'&&u!=='puntos'?par.insertBefore(un,inp):par.append(un);inp.setAttribute('aria-label',m==='='?'Precio':'Porcentaje');inp.value=v;pinto()};
+ nt.append(crea('b','',nomA(k)),hoy);cx.type='button';cx.setAttribute('aria-label','Cerrar');cx.onclick=()=>{$('edita').replaceChildren();$('buscaA').value='';chips();toque()};t.append(nt,cx);
+ modo.setAttribute('role','radiogroup');modo.setAttribute('aria-label','Cuándo avisar');for(const [x,n] of [['=','Llega a un precio'],['%','Se mueve un %']]){const b=crea('button','',n);b.type='button';b.dataset.m=x;b.setAttribute('role','radio');b.onclick=()=>{if(m!==x)pone(x,x==='%'?'5':'')};modo.append(b)}
+ sel.setAttribute('aria-label','Para qué lado');for(const [v,n] of [['','Suba o baje'],['+','Solo si sube'],['-','Solo si baja']])sel.append(new Option(n,v));sel.onchange=pinto;
+ inp.inputMode='decimal';inp.autocomplete='off';inp.oninput=()=>{av.textContent='';seguro=false;pinto()};inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};
+ ok.type='button';ok.onclick=()=>{const v=numero(inp.value),s=sel.value,h=px();if(!v){av.textContent=m==='='?'Poné a qué precio.':'Poné qué porcentaje.';inp.focus();return}
+  if(m==='%'&&v>500){pone('=',inp.value);av.textContent='Eso parece un precio, no un porcentaje. Si está bien, tocá Agregar.';return}
+  if(m==='='){if(S.a.length>=MAXA){av.textContent='Ya tenés '+MAXA+' avisos. Sacá alguno.';return}
+   if(h&&(v<h/5||v>h*5)&&!seguro){seguro=true;av.textContent='Está muy lejos del precio de hoy.'+(v<=100?' Si querías '+nf(v,2)+'%, tocá "Se mueve un %".':'')+' Si es así, tocá Agregar otra vez.';return}
    S.a=S.a.filter(x=>x[0]!==k||x[1]!==v);S.a.push([k,v,h&&v<h?'-':'+']);ops.push(['a+',k,v])}
-  else{if(v<1||v>500||(s==='-'&&v>=100)){av.textContent=s==='-'?'Poné un número entre 1 y 99.':'Poné un número entre 1 y 500.';return}
+  else{if(v<1||(s==='-'&&v>=100)){av.textContent=s==='-'?'Poné un porcentaje entre 1 y 99.':'Poné 1% o más.';return}
    if(S.p.length>=MAXA){av.textContent='Ya tenés '+MAXA+' avisos. Sacá alguno.';return}
    S.p=S.p.filter(x=>x[0]!==k||(s&&x[2]&&x[2]!==s));S.p.push([k,v,s]);S.f=S.f.filter(x=>x!==k);ops.push(['p+',k,v,s])}
   $('edita').replaceChildren();$('buscaA').value='';pinta()};
- par.append(sel,inp,un);c.append(t,par,av,ok);$('edita').replaceChildren(c);pinto();toque();c.pinto=pinto;c.scrollIntoView({block:'nearest'});
+ par.append(sel,inp);c.append(t,modo,par,dice,av,ok);$('edita').replaceChildren(c);pone('=','');toque();c.pinto=pinto;c.scrollIntoView({block:'nearest'});
  const y=k==='BTC'?'BTC':k==='SPY'?'RSPY':k.startsWith('cripto:')?k.slice(7):'';
  if(y)fetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol='+encodeURIComponent(y)+'USDT').then(r=>r.json()).then(j=>{const v=+j.data[0].lastPr;if(v>0){vivo=v;pinto()}}).catch(()=>{})}
 function pinta(){pintaA();pintaT();chips();toque()}
