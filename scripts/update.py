@@ -1736,6 +1736,10 @@ def hace(iso):
     return "recién" if m < 5 else f"hace {m} min" if m < 60 else f"hace {round(m / 60)} h" if m < 1440 else "ayer" if m < 2880 else f"hace {m // 1440} días"
 
 
+# Explicaciones que no explican nada: en Telegram no van. La cantidad de medios ya sale al lado de la hora.
+SIN_DECIR = re.compile(r"^(Habla de\b|Habla del Bitcoin|Afecta el clima de los mercados|" + re.escape(elegir.TODOS_HABLAN) + ")")
+
+
 def linea_noticia(i, otro=False):
     """Título con link, y abajo quién lo dice, cuándo, si te ayuda o no, y por qué importa. `otro`: para quien no tiene las inversiones del dueño."""
     e = html.escape
@@ -1743,10 +1747,10 @@ def linea_noticia(i, otro=False):
     if fuente == "Google News" and " - " in tit:  # Google News pega el diario al final del título
         tit, fuente = tit.rsplit(" - ", 1)
     datos = [fuente, hace(i.get("fecha")), ({"+": "🟢 Suele ser bueno", "-": "🔻 Suele ser malo"} if otro else {"+": "🟢 Suele ayudarte", "-": "🔻 Suele pegarte"}).get(i.get("impacto"), ""),
-             "⏭ Todavía no pasó" if i.get("anticipa") else ""]
+             "⏭ Todavía no pasó" if i.get("anticipa") else "", f"lo cuentan {i['cob']} medios" if (i.get("cob") or 0) >= 3 else ""]
     L = [f'{NIVEL_EMOJI.get(i.get("nivel") or 1, "🟡")} <b><a href="{e(link_castellano(i["link"]))}">{e(tit.strip())}</a></b>',
          f"<i>{e(' · '.join(x for x in datos if x))}</i>"]
-    if i.get("por_que"):
+    if i.get("por_que") and not SIN_DECIR.search(i["por_que"]):
         L.append(e(i["por_que"]))
     return "\n".join(L)
 
@@ -1877,7 +1881,7 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
 
     if noticias:
         # Todavía sin traducir: queda para leer en la app, salvo las 🔴.
-        elegidas = elegir.elegir([i for i in noticias if not es_ingles(i["titulo"]) or i.get("titulo_en") or i.get("nivel") == 3], misma_noticia)
+        elegidas = elegir.elegir([i for i in noticias if not es_ingles(i["titulo"]) or i.get("titulo_en") or i.get("nivel") == 3], misma_noticia, ahora_ar, None if desde == "9" else desde)
         for grupo, titulo in TEMAS + ((None, "🗞 Otras"),):
             de = [i for i in elegidas if i.get("grupo") == grupo or (grupo is None and i.get("grupo") not in dict(TEMAS))]
             if de:
@@ -2244,9 +2248,9 @@ def contestar_noticias(si, txt, nots):
 
 
 def noticias_pedidas(nots, otras=()):
-    """Lo nuevo de las que pidió: hasta 2 por empresa o cripto y 5 en total, de los últimos 4 días. `otras`: las del resumen, para no contar lo mismo dos veces."""
+    """Lo nuevo de las que pidió: hasta 2 por empresa o cripto y 3 en total, de los últimos 2 días. `otras`: las del resumen, para no contar lo mismo dos veces."""
     E = nombres_nots() if nots["k"] else {}
-    lim = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
+    lim = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
     otras = [i for i in otras if quiere(nots, i)]
     ya = lambda x: any(i.get("link") == x["l"] or misma_noticia({"titulo": x.get("o") or x["t"]}, {"titulo": i.get("titulo_en") or i["titulo"]}) for i in otras)
     L, dichas = [], set()
@@ -2255,7 +2259,7 @@ def noticias_pedidas(nots, otras=()):
         for x in [x for x in noticias_de(t) if huella(x) not in nots["v"] and x["f"] >= lim and x["l"] not in dichas][:2]:
             dichas.add(x["l"])
             L.append((E.get(t, t), x))
-    return sorted(L, key=lambda z: z[1]["f"], reverse=True)[:5]
+    return sorted(L, key=lambda z: z[1]["f"], reverse=True)[:3]
 
 
 # ---------------------------------------------------------------- Lunes: empresas nuevas que pasan todos los filtros (scripts/pasan.js)
@@ -2781,7 +2785,7 @@ def resumenes_otros(G, p, ag, rec, ahora_ar, corrida, ult, lista, cot):
         turno = safe(lambda: turno_de(g, ahora_ar), [], "")
         if not turno or g["ur"] == turno["clave"]:
             continue
-        desde = g.get("ts") or (datetime.fromisoformat(corrida) - timedelta(hours=12)).isoformat()
+        desde = g.get("ts") or (datetime.fromisoformat(corrida) - timedelta(hours=18)).isoformat()  # sin resumen anterior: desde la tarde de ayer
         nuevas = [i for i in rec if i["ts"] > desde and claves_noticia(i)[-1] not in (g.get("nv") or [])]
         if safe(lambda: resumen_otro(g, p, ag, nuevas, ahora_ar, turno, lista, cot, desde), [], ""):
             g["ur"], g["ts"], g["nv"] = turno["clave"], corrida, []
@@ -2856,9 +2860,10 @@ def main():
     first_run = not vistas
     corrida = datetime.now(timezone.utc).isoformat(timespec="seconds")
     vence, dos_dias = ((datetime.now(timezone.utc) - timedelta(days=d)).isoformat() for d in (8, 2))
-    pend = [i for i in state.get("news_pend") or [] if i.get("ts", corrida) > vence]
+    pasa_hoy = lambda i: not any(descartada(i[k]) for k in ("titulo", "titulo_en") if i.get(k))  # lo que quedó en la cola también cumple las reglas de hoy
+    pend = [i for i in state.get("news_pend") or [] if i.get("ts", corrida) > vence and pasa_hoy(i)]
     # Las mismas noticias, pero sin vaciar al mandar el resumen del dueño: cada persona tiene su horario y toma las que salieron desde su último resumen.
-    rec = [i for i in state.get("news_rec") or [] if i["ts"] > vence]
+    rec = [i for i in state.get("news_rec") or [] if i["ts"] > vence and pasa_hoy(i)]
     por_link = {i["link"]: i for i in n}
     for q in pend + rec:  # si se tradujo después de anotarla, usar el título en castellano
         x = por_link.get(q["link"])
@@ -2898,7 +2903,7 @@ def main():
     noche = datetime.now(timezone(timedelta(hours=-3))).hour in (23, 0, 1, 2, 3, 4, 5, 6)  # de noche llegan sin sonido
     for i in sorted(pend, key=lambda i: -elegir.puntos(i)):
         sin_traducir = es_ingles(i["titulo"]) and not i.get("titulo_en")  # espera a la traducción o al resumen
-        if tg_on and i.get("nivel") == 3 and not sin_traducir:
+        if tg_on and i.get("nivel") == 3 and not sin_traducir and elegir.fresca(i, datetime.now(timezone.utc)):  # lo que ya tiene horas espera al resumen
             ya_otros = any(misma_noticia(i, x) for x in G["env"])
             cl = claves_noticia(i)[-1]
             yo, otros = quiere(mis, i), [g for g in G["g"] if quiere(g, i) and not ya_otros and cl not in (g.get("nv") or []) and i.get("ts", corrida) > (g.get("ts") or "")]
@@ -2935,7 +2940,7 @@ def main():
     turno = turno_de(nots, ahora_ar) if tg_on else None
     if turno and ult != turno["clave"]:
         pedidas = safe(lambda: noticias_pedidas(nots, state["news_pend"]), [], "") or []  # sin anotar el error: data.json es público
-        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, [i for i in state["news_pend"] if quiere(nots, i)], ahora_ar, turno, pedidas, nots["t"], None, state.get("ult_ts") or (datetime.fromisoformat(corrida) - timedelta(hours=12)).isoformat()), errors, True):
+        if telegram(armar_resumen(p, safe(lambda: agenda_para(YO, ag), [], "") or ag, [i for i in state["news_pend"] if quiere(nots, i)], ahora_ar, turno, pedidas, nots["t"], None, state.get("ult_ts") or (datetime.fromisoformat(corrida) - timedelta(hours=18)).isoformat()), errors, True):
             nots["v"] += [huella(x) for _, x in pedidas]
             guardar_nots(state, nots)
             for i in state["news_pend"]:

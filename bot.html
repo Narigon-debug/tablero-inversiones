@@ -76,6 +76,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 <li><b>El resumen</b>Precios, noticias y agenda. A la hora que elegiste o hasta 1 hora después.</li>
 <li><b>Lo importante de la agenda</b>Una vez por día desde 2 días antes, y otra un rato antes.</li>
 <li><b>Los avisos de precio</b>Cuando pasa. El bot revisa cada 30 a 60 minutos.</li></ul></details></div></details>
+<div class="card" id="aApp" style="padding:6px 16px" hidden><button class="fila tema" style="border-top:0" type="button" id="aAppB"><span>📲 Llevar esto a la app<small>Empresas, temas y agenda que ya elegiste acá</small></span></button><p class="mu" id="aAppE" role="status" hidden></p></div>
 <p class="mu">Los cambios empiezan a andar en hasta 1 hora. Es información, no un consejo de inversión.</p>
 <div class="pie"><button class="bot" id="guardar" disabled>Sin cambios</button></div>
 <script>
@@ -103,18 +104,25 @@ const FIJO={TSLA:'Tesla',AAPL:'Apple',AMZN:'Amazon',MELI:'MercadoLibre',GOOGL:'G
 const MAXA=30,MAXN=15,USDE={BRKB:'BRK.B',DISN:'DIS','BA.C':'BAC'};
 
 // ---- lo que ya tenía elegido
-let S={t:[],k:[],a:[],p:[],f:[],o:['fed','trump','opep','europa','indec','ipc','eeuu','semana'],e:[],n:[],w:horario()},S0,ops=[],leido=false,quedo=false;
+let DUENIO=false,S={t:[],k:[],a:[],p:[],f:[],o:['fed','trump','opep','europa','indec','ipc','eeuu','semana'],e:[],n:[],w:horario()},S0,ops=[],leido=false,quedo=false;
 const okL=(L,n)=>Array.isArray(L)?L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&(n==='p'||Number.isFinite(x[1]))).map(x=>[x[0],x[1],x[2]||'']):[],okS=L=>Array.isArray(L)?L.filter(x=>typeof x==='string'):[];
 // Sin x.w es un botón de antes del 29/12/2026: el adelanto de la semana no venía prendido, y Google y Nvidia eran un tema del dueño (x.d)
 const limpia=x=>({h:x.h,i:x.i,u:+x.u||3,t:okS(x.t).filter(t=>t!=='empresas'),k:[...new Set([...(!x.w&&okS(x.d).length&&!okS(x.t).includes('empresas')?['GOOGL','NVDA']:[]),...okS(x.k)])],f:okS(x.f),w:horario(x.w),o:[...new Set([...(Array.isArray(x.o)?okS(x.o):BASICO),...(x.w?[]:['semana'])])],e:okS(x.e),n:okS(x.n),a:okL(x.a),p:okL(x.p)});
 try{const b=location.hash.slice(1).split(/[?&]/)[0];
- if(b&&!b.includes('=')){S=limpia(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));leido=true;
+ if(b&&!b.includes('=')){const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));DUENIO=x.u!=null;S=limpia(x);leido=true;
   const l=JSON.parse(localStorage.getItem('bot:'+S.i)||'null');if(l&&l.h===S.h){S=limpia(l);quedo=true}}}catch(e){}
 S0=JSON.parse(JSON.stringify(S));
 const enTg=!!W&&(/tgWebApp/.test(location.hash)||(W.platform&&W.platform!=='unknown'));
 $('fuera').hidden=enTg;
 const nota=t=>{$('nota').textContent=t;$('nota').hidden=!t};
 if(enTg&&!leido)nota('No pude leer lo que ya tenías. Lo que agregues acá se suma.');else if(quedo)nota('✓ Guardado. El bot lo toma en su próxima pasada.');
+
+// ---- pasar a la app lo que ya está guardado en el bot. Va en la parte de la dirección que no viaja a ningún servidor (#) y además queda copiado, por si se abre en otro navegador
+const paraApp=()=>new URL('./',location.href.split('#')[0]).href+'#tg='+btoa(JSON.stringify({v:1,k:S0.k,e:S0.e,o:S0.o.filter(x=>x!=='semana'),t:S0.t})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('aApp').hidden=!(enTg&&leido&&DUENIO); // solo para quien usa la app: las demás personas usan el bot solo
+$('aAppB').onclick=()=>{const u=paraApp();try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}
+ try{W.openLink(u)}catch(e){window.open(u,'_blank')}
+ $('aAppE').textContent=(mismo()?'':'Ojo: va lo que ya tenías guardado, sin los cambios de recién. ')+'Se abre la app y te pregunta. Si ahí no están tus datos, abrí la de siempre: Noticias → ⚙️ Elegir → Traer lo de Telegram, y tocá Pegar.';$('aAppE').hidden=false};
 
 // ---- nombres y precios
 let EMP=[],DAT=null,USA={};

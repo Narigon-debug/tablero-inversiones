@@ -257,7 +257,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 .nord{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;color:var(--mu)}
 /* ⚙️ Elegir: qué noticias y qué agenda ver */
 .elige{background:rgba(8,11,15,.5);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:8px 0 12px}.elige .nfil{flex-wrap:wrap;overflow:visible;margin:0}.elige .nfil button{padding:8px 12px;min-height:38px}.elige .nfil .mas{color:var(--ac);background:none}
-.elige h4{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--mu)}.elige h4:first-child{margin-top:0}.elige .in{width:100%;margin-top:8px}.elige ol{padding-left:20px;margin:8px 0}.elige li{margin:0 0 8px}
+.elige h4{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--mu)}.elige h4:first-child{margin-top:0}.elige .in{width:100%;margin-top:8px}.elige ol{padding-left:20px;margin:8px 0}.elige li{margin:0 0 8px;padding:0;border:0;display:list-item;list-style:decimal}
 </style>
 </head>
 <body>
@@ -271,6 +271,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 </div>
 
 <!-- 1. RESUMEN -->
+<section class="card" id="trae" hidden aria-live="polite"></section>
 <section class="card" id="secResumen">
   <div id="proximo"></div>
   <div id="candi"></div>
@@ -359,7 +360,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="xs fa" id="iaGasto" style="margin-top:4px"></div>
   <div class="nfil" id="nTemas"></div>
   <div class="nord"><div class="seg"><button id="oImp" onclick="setOrd('imp')">Importancia</button><button id="oFec" onclick="setOrd('fecha')">Más nuevas</button></div><span class="sp"></span><button class="btn ghost sm" id="nwBtn" onclick="abrirElige('nw')" aria-expanded="false">⚙️ Elegir</button></div>
-  <div class="elige" id="nwSel" hidden><h4>Temas</h4><div class="nfil" id="nwT"></div><h4>De una empresa en particular</h4><div class="nfil" id="nwE"></div><input class="in" id="nwIn" placeholder="Sumar una empresa" autocomplete="off" aria-label="Buscar una empresa para las noticias" oninput="buscarNw()"><div class="sigoR" id="nwR" style="margin-bottom:0"></div><div class="sm mu" id="nwEst" role="status"></div><details class="aprende sm" id="nwTg" ontoggle="pintarTgSolo()"><summary>Que pasen solas a Telegram</summary><div id="nwTgT"></div></details></div>
+  <div class="elige" id="nwSel" hidden><h4>Temas</h4><div class="nfil" id="nwT"></div><h4>De una empresa en particular</h4><div class="nfil" id="nwE"></div><input class="in" id="nwIn" placeholder="Sumar una empresa" autocomplete="off" aria-label="Buscar una empresa para las noticias" oninput="buscarNw()"><div class="sigoR" id="nwR" style="margin-bottom:0"></div><div class="sm mu" id="nwEst" role="status"></div><details class="aprende sm" id="nwTr"><summary>Traer lo de Telegram</summary><ol><li>En el chat del bot, tocá <b>⚙️ Elegir avisos y noticias</b>.</li><li>Abajo de todo, tocá <b>📲 Llevar esto a la app</b>.</li><li>Se abre la app y te pregunta. Si se abrió en otro lado, volvé acá: <button class="btn sm" onclick="pegarTg()">📋 Pegar</button></li></ol><input class="in" id="nwTrIn" hidden placeholder="Pegalo acá" autocomplete="off" aria-label="Pegar lo de Telegram" oninput="entraTg(this.value)"><div class="sm mu" id="nwTrE" role="status"></div></details><details class="aprende sm" id="nwTg" ontoggle="pintarTgSolo()"><summary>Que pasen solas a Telegram</summary><div id="nwTgT"></div></details></div>
   <ul id="news" style="padding:0;margin:0"></ul>
   <div id="newsMas" style="text-align:center;margin-top:8px"></div>
 </section>
@@ -638,10 +639,12 @@ function validar(s){
  return o;
 }
 let CODIGO='',PISADO=false,PERDIDO=!Array.isArray((LS('cartera5')||{}).ops); // CODIGO: lo que trae el QR de otro aparato (#c=). Se saca de la dirección enseguida
+let TRAE=null; // lo que trae el botón de la pantallita del bot (#tg=), hasta que se suma o se cierra
 const algo=s=>s.ops.length>0||s.cash.some(c=>c.q>0)||Object.keys(s.tests).length+s.pend.length+Object.keys(s.borr).length+Object.keys(s.fic).length>0;
 const loMio=s=>JSON.stringify([s.ops.map(({id,...x})=>x),s.cash.map(c=>[c.n,c.cur,c.q]),s.tests,s.plan.map(({id,...x})=>x),s.metas,s.sigo,s.pend,s.borr,s.nots,s.fic]);
 const cuantas=s=>`${s.ops.length} ${s.ops.length===1?'compra o venta':'compras y ventas'} y ${Object.keys(s.tests).length} de Análisis`;
 (function cargarST(){
+ if(/[#&]tg=/.test(location.hash)){TRAE=leerTg(location.hash);history.replaceState(null,'',location.pathname+location.search)}
  const cq=location.hash.match(/[#&]c=([^&]+)/);if(cq){CODIGO=cq[1];history.replaceState(null,'',location.pathname+location.search)}
  const m=location.hash.match(/[#&]d=([^&]+)/);
  if(m){try{const raw=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),nu=validar(raw),prev=LS('cartera5'),hay=algo,lo=loMio;
@@ -659,7 +662,9 @@ const cuantas=s=>`${s.ops.length} ${s.ops.length===1?'compra o venta':'compras y
  {const b=LS('borr5');if(b&&ST){ST.borr={...Object.fromEntries(Object.entries(b).map(([k,r])=>[k,{r,q:[]}])),...ST.borr};ST=validar(ST);SV('cartera5',ST);localStorage.removeItem('borr5')}} // hasta el 28/12/2026 iban aparte
  ST=validar(ST);
 })();
-window.addEventListener('hashchange',()=>{if(/[#&]d=/.test(location.hash))location.reload()});
+window.addEventListener('hashchange',()=>{if(/[#&](d|tg)=/.test(location.hash))location.reload()});
+// Lo que manda el botón de la pantallita del bot (#tg=): empresas (k y e), agenda prendida (o) y temas apagados (t). Se lee como texto y solo pasan siglas y temas conocidos
+function leerTg(s){try{const x=JSON.parse(atob(String(s).match(/tg=([A-Za-z0-9_-]{8,4000})/)[1].replace(/-/g,'+').replace(/_/g,'/'))),l=(v,r)=>Array.isArray(v)?[...new Set(v.filter(y=>typeof y==='string'&&r.test(y)))].slice(0,60):[];return x&&x.v===1?{k:l([...(x.k||[]),...(x.e||[])],/^(cripto:)?[A-Z0-9.]{1,12}$/),o:l(x.o,/^[a-z0-9]{2,12}$/),t:l(x.t,/^[a-z]{3,12}$/)}:null}catch(e){return null}}
 // Si otra pestaña guardó algo desde la última vez, primero se junta: así ninguna pisa a la otra
 let CRUDO=localStorage.getItem('cartera5');
 function otraPestana(){const x=localStorage.getItem('cartera5');if(!x||x===CRUDO||typeof Juntar==='undefined')return false;try{ST=validar(Juntar.juntar(CRUDO?JSON.parse(CRUDO):{},ST,validar(JSON.parse(x)),true))}catch(e){console.error('No se pudo juntar con la otra pestaña:',e);return false}CRUDO=x;return true}
@@ -1150,7 +1155,7 @@ async function cargarFichas(){try{const lee=async f=>{const r=await fetch(f);if(
  js(e,'D').forEach(d=>R.ced[d.b]={t:d.t,n:d.n,s:d.s});
  js(o,'D').forEach(d=>(d.on?[d.t]:d.o).forEach(c=>{const x=d.on?(d.v||'').split('/').reverse().map(n=>n.padStart(2,'0')).join('-'):F[c]||'';
   R.on[c]={t:d.t,n:d.n.replace(/ \d\d\/\d{4}$/,'')+' '+c,s:d.s,f:x.slice(0,10),q:x[10]||''}}));
- FICH=R;pintarTodo();bajarNoti()}catch(e){}}
+ FICH=R;pintarTodo();bajarNoti();pintarTrae()}catch(e){}}
 // La misma obligación tiene un código por moneda (YM42O en pesos, YM42D en dólares): la ficha usa el que termina en D
 const fichaK=k=>{if(!FICH||!k)return null;const [t,y]=k.split(':');return t==='cedear'?FICH.ced[y]:t==='on'?FICH.on[y]||(y.length===5?FICH.on[y.slice(0,4)+'D']:null):null};
 const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n;
@@ -1518,7 +1523,7 @@ const chipV=(k,n,si)=>`<button class="${si?'on':''}" data-v="${k}" aria-pressed=
 function pintarElige(){
  if(ELG.ag){const V=CALA.filter(x=>AGT||BASA.includes(x[0])||verA(x[0]));poneH($('agSel'),`<div class="nfil">${V.map(([c,n])=>chipV('a:'+c,n,verA(c))).join('')}${V.length<CALA.length?'<button class="mas" onclick="AGT=true;pintarElige()">Ver más</button>':''}</div><div class="xs mu" style="margin-top:10px">Lo que apagues queda abajo, en "Ver otros". Esto es para la app: lo que te llega a Telegram se elige allá.</div>`)}
  if(ELG.nw){poneH($('nwT'),TEMAN.map(([t,n])=>chipV('n:'+t,n,verN(t))).join(''));
-  poneH($('nwE'),ST.nots.map(k=>`<button class="on" onclick="sacarNw('${k}')" aria-label="Sacar ${esc(nomNw(k))}">${esc(nomNw(k))} ✕</button>`).join('')||'<span class="sm mu">Todavía ninguna.</span>');$('nwTg').hidden=!(D&&D.telegram_activo);pintarTgSolo()}}
+  poneH($('nwE'),ST.nots.map(k=>`<button class="on" onclick="sacarNw('${k}')" aria-label="Sacar ${esc(nomNw(k))}">${esc(nomNw(k))} ✕</button>`).join('')||'<span class="sm mu">Todavía ninguna.</span>');$('nwTg').hidden=$('nwTr').hidden=!(D&&D.telegram_activo);pintarTgSolo()}}
 const nomNw=k=>(fichaK(k)||meta(k)).n;
 function sacarNw(k){const n=nomNw(k);pedirNoti(k,n);avisoNoti($('nwEst'),k,n);pintarPx();pintarElige()}
 function sumarNw(k){const n=nomNw(k),r=pedirNoti(k,n);$('nwIn').value='';buscarNw();if(r==='tope')$('nwEst').textContent=`Ya elegiste ${MAXN}. Sacá alguna.`;else avisoNoti($('nwEst'),k,n);pintarPx();pintarElige()}
@@ -1531,6 +1536,22 @@ function pintarTgSolo(){const e=$('nwTg');if(!ELG.nw||!e.open)return;const on=ty
   :ST.ver.tg===1?`<p>${est==='ok'?'<span class="up">● Andando.</span> La empresa que sumes o saques acá pasa sola al bot, en hasta 1 hora. Lo que cambies en Telegram queda como lo dejes allá.':'<span class="wa">● Falta un paso.</span> Pegá el código en GitHub. Si ya lo hiciste, el bot tarda hasta 1 hora en verlo.'}</p>${est==='ok'?'':pasos}<button class="btn ghost sm" onclick="ST.ver.tg=0;guardarST();pintarElige()">Que no pasen más</button>`
   :`<p>Se hace una sola vez. Después, cada empresa que sumes o saques acá pasa al bot sin tocar nada.</p>${pasos}`)}
 async function copiarBot(b){try{await navigator.clipboard.writeText(CODB||await Nube.codigoBot());b.textContent='✓ Copiado. Ahora pegalo en GitHub';if(ST.ver.tg!==1){ST.ver.tg=1;guardarST()}}catch(e){b.textContent='No pude copiarlo. Probá de nuevo'}}
+// Traer lo de Telegram: solo suma, nunca saca ni apaga nada de la app. Primero muestra qué trae y pregunta
+const TGT=[['Cripto','cripto'],['Argentina','argentina'],['Mundo','mundo']];
+function queTrae(){const E=Object.entries(FICH.ced),K=TRAE.k.filter(t=>!t.includes(':')).map(t=>(E.find(([b,x])=>x.t===t)||[])[0]).filter(Boolean).map(b=>'cedear:'+b);
+ return{K,nu:K.filter(k=>!quiereNoti(k)),A:CALA.filter(([c])=>TRAE.o.includes(c)&&!verA(c)),T:TGT.filter(([n,t])=>!TRAE.t.includes(t)&&!verN(n)),cr:TRAE.k.some(t=>t.startsWith('cripto:'))}}
+function pintarTrae(){const e=$('trae');if(!TRAE){e.hidden=true;return}if(!FICH)return;e.hidden=false;
+ if(!algo(ST)){e.innerHTML=`<h2>📲 Lo de Telegram</h2><p class="sm">En este navegador no están tus datos. Copialo y pegalo en la app que usás siempre: <b>Noticias → ⚙️ Elegir → Traer lo de Telegram</b>.</p><button class="btn" onclick="copiarTg(this)">Copiar</button>`;return}
+ const {K,nu,A,T}=queTrae(),li=[nu.length&&`<b>Noticias de:</b> ${nu.map(k=>esc(nomNw(k))).join(', ')}`,A.length&&`<b>Agenda:</b> ${A.map(x=>x[1]).join(', ')}`,T.length&&`<b>Temas:</b> ${T.map(x=>x[0]).join(', ')}`].filter(Boolean);
+ e.innerHTML=li.length?`<h2>📲 ¿Sumo esto a la app?</h2>${li.map(x=>`<p class="sm" style="margin:6px 0">${x}</p>`).join('')}<p class="xs mu">Lo elegiste en Telegram. No se saca nada de lo que ya tenés acá.</p><button class="btn" onclick="sumarTg()">Sumar todo</button> <button class="btn ghost" onclick="TRAE=null;pintarTrae()">Ahora no</button>`
+  :`<h2>📲 Lo de Telegram</h2><p class="sm">${K.length?'✓ La app ya tiene todo lo que elegiste en Telegram.':'No encontré empresas elegidas en Telegram.'}</p><button class="btn ghost" onclick="TRAE=null;pintarTrae()">Cerrar</button>`;
+ e.scrollIntoView({block:'center'})}
+function sumarTg(){const {nu,A,T,cr}=queTrae(),van=nu.slice(0,Math.max(0,MAXN-ST.nots.length)),no=nu.slice(van.length),pon=(k,de)=>{if(de)delete ST.ver[k];else ST.ver[k]=1};
+ ST.nots.push(...van);A.forEach(([c])=>pon('a:'+c,BASA.includes(c)));T.forEach(([n])=>pon('n:'+n,true));TRAE=null;guardarST();bajarNoti();pintarNoticias();pintarEventos();pintarPx();pintarElige();
+ $('trae').innerHTML=`<h2>✓ Listo</h2><p class="sm">${van.length?`Sumé ${van.length} ${van.length===1?'empresa':'empresas'}. Están en Noticias, en 🔔 Las que elegí.`:'Quedó igual que en Telegram.'}${cr?' Las cripto entran todas juntas, en el tema Cripto.':''}${no.length?` No entraron, porque el tope es ${MAXN}: ${no.map(k=>esc(nomNw(k))).join(', ')}.`:''}</p><button class="btn ghost" onclick="pintarTrae()">Cerrar</button>`}
+async function copiarTg(b){try{await navigator.clipboard.writeText('tg='+btoa(JSON.stringify({v:1,k:TRAE.k,o:TRAE.o,t:TRAE.t})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));b.textContent='✓ Copiado'}catch(e){b.textContent='No pude copiarlo'}}
+function entraTg(s){const x=leerTg(s);if(!x){$('nwTrE').textContent=s?'Eso no es lo que copia el bot. Probá de nuevo desde el paso 1.':'';return}TRAE=x;$('nwTrE').textContent='';$('nwTrIn').value='';$('nwTrIn').hidden=true;pintarTrae()}
+async function pegarTg(){let s;try{s=await navigator.clipboard.readText()}catch(e){$('nwTrIn').hidden=false;$('nwTrIn').focus();return}entraTg(s||' ')}
 let SOLO=LS('solo')!==false;
 function setNews(v){SOLO=v;SV('solo',v);pintarNoticias()}
 function hace(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);if(!fin(m))return'';return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:m<2880?'ayer':new Date(iso).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}

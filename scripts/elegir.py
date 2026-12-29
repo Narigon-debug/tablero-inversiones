@@ -2,14 +2,15 @@
 1. Es un hecho que mueve el mercado (las REGLAS de update.py: 2 puntos por nivel).
 2. Quién lo dice: un medio de mercados pesa más que un sitio de opinión o de "qué comprar".
 3. Cuántos medios distintos cuentan lo mismo en las últimas 24 h. Es la señal que más pesa: hasta 6 puntos.
-Al resumen de Telegram van solo las que llegan a MINIMO. Si hay dos buenas, van dos: no se rellena."""
+Al resumen de Telegram van solo las que llegan a MINIMO y son de después del resumen anterior. Si hay dos buenas, van dos: no se rellena.
+Al instante va solo lo que salió hace menos de AL_FILO horas: un aviso de algo de ayer no sirve."""
 import re
 import unicodedata
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
-MINIMO, MAXIMO = 6, 6  # puntos para entrar al resumen, y cuántas entran como mucho
+MINIMO, MAXIMO, AL_FILO = 6, 6, 4  # puntos para entrar al resumen, cuántas entran como mucho y horas que tiene como mucho un aviso al instante
 PESO = {"Bloomberg": 1.9, "CoinDesk": 2, "CNBC": 2, "CNBC Economía": 2, "MarketWatch": 2, "Investing (EE.UU.)": 2}  # Bloomberg, apenas menos: a igual noticia, va el link que se lee gratis
 MISMO = {"CNBC Economía": "CNBC", "Investing (EE.UU.)": "Investing"}  # para contar medios distintos
 # Sitios de opinión, de "qué comprar" o de titulares que exageran. Eran casi la mitad de lo que llegaba por Yahoo.
@@ -17,6 +18,9 @@ FLOJOS = re.compile(r"fool\.com|247wallst|tikr\.com|trefis|stocktwits|moby\.co|z
 SERIOS = re.compile(r" - (Infobae|La Naci[oó]n|Bloomberg.*|[AÁ]mbito|Clar[ií]n.*|El Cronista|CNN.*|EL PA[IÍ]S|Euronews.*|DW.*|Reuters.*|Forbes.*|CoinDesk|France 24|BBC.*|Perfil|TN|iProfesional)$", re.I)  # de Google News, que mezcla de todo
 MERCADO = re.compile(r"wall st|stocks?\b|acciones|bolsas?\b|futur(os|es)|nasdaq|s&p|\bdow\b|bitcoin|petr[oó]leo|\boil\b|crude|d[oó]lar|dollar|yields?|treasur|bonos|markets?\b|mercados?\b", re.I)
 CONFLICTO = re.compile(r"\bwar\b|guerra|strikes?\b|ataques?\b|attacks?\b|missiles?|misil|\bmines?\b|invasi|ceasefire|alto el fuego|tanker|petrolero", re.I)  # sin efecto en los mercados y contado por uno solo, no entra
+# No cuentan qué pasó: suponen qué va a pasar con un precio o explican algo que ya se contó. Pierden 2 puntos.
+SUPONE = re.compile(r"\b(could|might|may)\b.{0,40}\b(bottom|hit|reach|fall|drop|rise|double|crash|soar|rally|surge|top|test|retest|rebound|slide)|\b(poised|playbook|predicts?|forecasts?|prediction|myth|bull run|roadmap|technical|support|resistance|retest\w*)\b|testing lows"
+                    r"|podr[ií]an? (caer|subir|tocar|llegar|volver|rebotar|bajar|desplomarse|dispararse)|probar m[ií]nimos|pron[oó]stic|^\W*(why|how|what|analysis|here'?s|por qu[eé]|c[oó]mo|qu[eé]|an[aá]lisis)\b|here'?s (why|how|what)|what to (watch|expect|know)|latest .* news and analysis|[uú]ltimas noticias y an[aá]lisis|what (it|this) means|qu[eé] significa", re.I)
 TODOS_HABLAN = "Varios medios lo cuentan a la vez: es el tema del momento."
 
 # La misma idea en inglés y en castellano, para reconocer que dos títulos hablan de lo mismo.
@@ -99,6 +103,23 @@ def flojo(i):
     return bool(FLOJOS.search(i.get("link") or "")) or i.get("fuente") == "Google News" and not SERIOS.search(original(i))
 
 
+def horas(i, ahora=None):
+    """Cuántas horas tiene la noticia. Si no trae fecha, se cuenta desde que se la vio por primera vez."""
+    try:
+        return ((ahora or datetime.now(timezone.utc)) - datetime.fromisoformat(i.get("fecha") or i["ts"])).total_seconds() / 3600
+    except (KeyError, TypeError, ValueError):
+        return 0
+
+
+def fresca(i, ahora=None):
+    return horas(i, ahora) <= AL_FILO
+
+
+def con_respaldo(i):
+    """La cuenta más de un medio, o la da uno de mercados, o es de la Argentina (Ámbito e Infobae), o es de las más graves."""
+    return (i.get("cob") or 2) >= 2 or PESO.get(i.get("fuente"), 1) > 1 or i.get("grupo") == "Argentina" or i.get("n0") == 3
+
+
 def puntuar(i):
     """Le pone a una noticia ya clasificada sus puntos (pt), cuántos medios la cuentan (cob), el tema (ev) y el nivel que ve la gente."""
     n = i.setdefault("n0", i.get("nivel") or 0)  # el nivel de las reglas; el que se muestra puede cambiar si más medios la levantan
@@ -106,13 +127,13 @@ def puntuar(i):
         c, ev = cobertura(i)
         i["cob"], i["ev"] = max(c, i.get("cob") or 1), ev if c > 1 else i.get("ev") or ""
     c, malo, peso, plata = i.get("cob") or 1, flojo(i), PESO.get(i.get("fuente"), 1), bool(MERCADO.search(original(i)))
-    i["pt"] = round(n * 2 + (-3 if malo else peso) + min(c - 1, 4) * 1.5 + (0 if not plata else .5 if i.get("grupo") == "Argentina" else 1) - (1.5 if c < 2 and not plata and CONFLICTO.search(original(i)) else 0), 1)
+    i["pt"] = round(n * 2 + (-3 if malo else peso) + min(c - 1, 4) * 1.5 + (0 if not plata else .5 if i.get("grupo") == "Argentina" else 1) - (1.5 if c < 2 and not plata and CONFLICTO.search(original(i)) else 0) - (2 if SUPONE.search(original(i)) else 0), 1)
     if malo:
         i["nivel"] = min(n, 2 if c >= 3 else 1)
     elif n == 3:
         i["nivel"] = 3 if c >= 2 or peso > 1 else 2
     elif n:
-        i["nivel"] = 3 if n == 2 and c >= 5 and (plata or "+" not in i.get("ev", "")) else 2 if n == 2 or c >= 4 else 1
+        i["nivel"] = 3 if n == 2 and c >= 4 and not SUPONE.search(original(i)) and (plata or "+" not in i.get("ev", "")) else 2 if n == 2 or c >= 4 else 1
     else:
         i["nivel"] = 2 if c >= 5 else 1 if c >= 3 else 0
     if i["nivel"] and not i.get("grupo"):
@@ -125,10 +146,10 @@ def del_tema(ev, i):
     return bool(ev) and set(ev.split("+")) <= claves(original(i))
 
 
-def una_roja_por_tema(L, ya=()):
-    """Si diez títulos hablan del mismo ataque, 🔴 es solo el mejor; los demás quedan 🟠. `ya`: temas de los que ya se avisó hace poco."""
+def una_roja_por_tema(L, ya=(), ahora=None):
+    """Si diez títulos hablan del mismo ataque, 🔴 es solo el mejor de los recién salidos; los demás quedan 🟠. `ya`: temas de los que ya se avisó hace poco."""
     ya = list(ya)
-    for i in sorted(L, key=lambda i: -puntos(i)):
+    for i in sorted(L, key=lambda i: (not fresca(i, ahora), -puntos(i))):
         if i.get("nivel") == 3:
             if any(del_tema(ev, i) for ev in ya):
                 i["nivel"] = 2
@@ -140,9 +161,14 @@ def puntos(i):
     return i["pt"] if isinstance(i.get("pt"), (int, float)) else (i.get("nivel") or 1) * 2 + 2  # las anotadas antes de este cambio no traen puntos
 
 
-def elegir(noticias, misma):
-    """Las del resumen. Primera vuelta: una por tema y una de Argentina. Segunda, si queda lugar: hasta dos de cada una. Nunca una que no llegue al mínimo."""
-    buenas = sorted((i for i in noticias if puntos(i) >= MINIMO), key=lambda i: (puntos(i), i.get("fecha") or ""), reverse=True)
+def elegir(noticias, misma, ahora=None, desde=None):
+    """Las del resumen. Primera vuelta: una por tema y una de Argentina. Segunda, si queda lugar: hasta dos de cada una. Nunca una que no llegue al mínimo.
+    `desde`: cuándo salió el resumen anterior. Lo de antes ya es viejo (con 3 horas de margen, por si la fuente tardó). A igual importancia va lo más nuevo: cada 4 horas pierde un punto en el orden."""
+    try:
+        tope_h = horas({"fecha": desde}, ahora) + 3 if desde else 48
+    except TypeError:
+        tope_h = 48
+    buenas = sorted((i for i in noticias if puntos(i) >= MINIMO and con_respaldo(i) and horas(i, ahora) <= tope_h), key=lambda i: puntos(i) - max(0, horas(i, ahora)) / 4, reverse=True)
     solo_ar, el = all(i.get("grupo") == "Argentina" for i in buenas), []
     for tope in (1, 2):
         for i in buenas:

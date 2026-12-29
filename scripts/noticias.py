@@ -52,7 +52,7 @@ FUERA = re.compile(
     r"retirees?|millionaire|cramer|buffett|zacks|trending|etfs?|portfolio|investors?|investing|to watch|watchlist|stocks|reasons?|dividend stock|passive income|yield|"
     r"transcript|call highlights|preview|ahead of|to report|set to|expected|expects|insiders?|transactions?|director sold|law firm|shareholder alert|class action|deadline|lost money|encourages|reminds?|"
     r"rosen|pomerantz|levi & korsinsky|hagens berman|market report|market size|cagr|by 20[2-9]\d|\$10,?000|\$1,?000|russell|joins|options|short interest|technical|rsi|52-week|all-time high|outpaces|gains? (?:from|as)|"
-    r"s&p 500|former|supplier|investigator|resubmits|strategic alliance|predicts?|chances?|odds|overweight|underweight|initiat\w+|upgrad\w+|(?:wells fargo|jpmorgan|morgan stanley|goldman|barclays|citi|bofa|ubs|mizuho|needham|jefferies|oppenheimer|keybanc|piper) (?:says|sees|cuts|raises|lifts|lowers|keeps|maintains|downgrades)|story|narrative|setup|case for|catalysts?|play|bet|forecast to grow)\b", re.I)
+    r"s&p 500|former|supplier|investigator|resubmits|strategic alliance|predicts?|chances?|odds|overweight|underweight|initiat\w+|upgrad\w+|(?:wells fargo|jpmorgan|morgan stanley|goldman|barclays|citi|bofa|ubs|mizuho|needham|jefferies|oppenheimer|keybanc|piper) (?:says|sees|cuts|raises|lifts|lowers|keeps|maintains|downgrades)|story|narrative|setup|case for|catalysts?|play|bet|forecast to grow|to buy and|(?:to|stocks? to) avoid|fires back|stock movers|equals about|derivative|redemption of)\b", re.I)
 MALAS = ("fool.com", "trefis.com", "247wallst.com", "tikr.com", "marketbeat.com", "barchart.com", "stocktwits.com", "advfn.com", "gurufocus.com", "insidermonkey.com", "benzinga.com/insights", "simplywall.st")
 
 # Criptos que se pueden pedir por Telegram ("noticias SOL"). La clave lleva "cripto:" para no confundirla con la sigla de una acción.
@@ -180,7 +180,7 @@ def juntar(antes, nuevas, E, ahora):
     n = {}
     for d in E:
         va = antes.get(d["t"])
-        va = [x for x in va if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs")] if isinstance(va, list) else []
+        va = [x for x in va if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs") and (not x.get("o") or clase(x["o"], d))] if isinstance(va, list) else []
         ya = {x["l"] for x in va}
         L = [x for x in va + [x for x in nuevas.get(d["t"], []) if x["l"] not in ya] if lim <= x["f"] <= (ahora + timedelta(hours=1)).isoformat()]
         L = sin_repetir(L, d)[:POR_EMPRESA]
