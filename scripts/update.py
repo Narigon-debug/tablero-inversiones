@@ -327,7 +327,7 @@ REGLAS = [
 
     ("Mundo", 3, r"(\bfed\b|fomc|federal reserve|reserva federal).*((raises|cuts|lowers|holds|keeps|leaves) (interest )?rates|rate decision|decisi[oó]n de tasas|(sube|baja|recorta|mantiene) (la )?tasa)",
      "Las tasas de la Fed mueven todo: acciones, Bitcoin y dólar."),
-    ("Mundo", 3, r"^(?!.*" + CRIPTO + r")(?!.*\b(if|will|could|would|worr\w+|next|coming|20\d\d|history|since|hits? .* low)\b.*crash)(?!.*crash.*\b(if|will|could|would|is coming|20\d\d|history)\b).*(bank (run|failure|collapse)|banking crisis|crisis bancaria|default|market crash|crash|colapso)",
+    ("Mundo", 3, r"^(?!.*" + CRIPTO + r")(?!.*\b(if|will|could|would|worr\w+|next|coming|20\d\d|history|since|hits? .* low)\b.*crash)(?!.*crash.*\b(if|will|could|would|is coming|20\d\d|history)\b)(?!.*\b(tem(e|en|or|ores)|fears?|riesgos? de|risk of|podr[ií]a|evit\w+|avoid\w*|alej\w+|probabilidad\w*|odds)\b.*default)(?!.*default.*\b20\d\d).*(bank (run|failure|collapse)|banking crisis|crisis bancaria|default|market crash|crash|colapso)",
      "Una crisis financiera hace caer a casi todo de golpe."),
     ("Mundo", 2, r"(central bank|banco central europeo|\becb\b|\bbce\b|\bboj\b|\bboe\b|bank of (england|japan)).*(hik(e|es|ed|ing)|cut|raise|lowers|holding rates|leave rates|sube|baja|recorta)",
      "Cuando los bancos centrales suben las tasas, el mercado se aleja de las acciones y del cripto."),
@@ -377,13 +377,13 @@ DESCARTAR = re.compile(
     r"(\b(should you|is it time|worth buying|buy now|best (stocks?|crypto)|top \d+|\d+ (stocks|cryptos|reasons|things)|price prediction|prediction|could (soar|double|triple)|"
     r"millionaire|motley fool|my (top|favorite)|i'?m buying|analyst says)\b|"
     r"\b(conviene|qu[eé] (acciones|criptos?) comprar|\d+ (acciones|criptos|razones)|predicci[oó]n|millonari[oa]s?)\b|"
-    r"(cathie wood|buffett|burry|ackman|pelosi|dalio|druckenmiller|saylor).*(buy|sell|dump|stake|bought|sold|compr|vend)|"
+    r"(cathie wood|buffett|burry|ackman|pelosi|dalio|druckenmiller|saylor).*(buy|sell|dump|stake|bought|sold|\bbets?\b|compr|vend|apuest)|"
     r"d[oó]lar (blue )?hoy|minuto a minuto|a cu[aá]nto (cotiza|opera|cerr)|cotizaci[oó]n del d[oó]lar|precio del d[oó]lar|"
     r"\bcagr\b|(market|business|strategic) report|market (size|to hit)|earnings call (summary|transcript)|market chatter|top midday stories|sector update|resumen semanal|datos clave:|"
     r"\bop-ed\b|^\W*(opinion|opini[oó]n|predictions?|forget)\b|\bpredict(s|ions)\b|\bwarren buffett|\bhistory (says|weighs|shows)|here'?s (why|where|how|what)|\buh-oh|the bad,? and the ugly|just got (bad|good|great) news|^warnings? (for|to)\b|\bjim cramer|\bstrategists?\b|recomienda|[’'”\"]\s*says (?!(president |donald )*trump|fed|powell|bessent|warsh|lutnick|jensen|nvidia)|here are \d|\bmy watchlist|just bought|battle-tested|under-the-radar|unstoppable|playbook|"
     r"[,”\"’'%]\s*per [A-Z]?\w+|\b(says?|dice) (michael burry|jim cramer|tom lee|cathie wood|arthur hayes)|(burry|cramer|hayes|tom lee|cathie wood) (says?|finds?|sees|predicts?|warns?)|"
     r"\b(stocks?|cryptocurrency|crypto|shares?|picks?) (to|that could|set to) (buy|own|soar|avoid)|\b(time|chance|reasons?) to buy|to buy (for|before|now|and hold|hand|in) |buy ratings?|\d+ analysts?|(an|un) (analyst|analista)|price target|precio objetivo|"
-    r"where (will|i think)|\b(will|could|would|might|worth|podr[ií]a|valdr[aá]|valer)\b.{0,60}\b(in|en) \d+ (years|años)|underweight position|detracted|^buy \w+|c[oó]mo comprarl[ao]|cu[aá]nto cuesta|"
+    r"where (will|i think)|\b(will|could|would|might|worth|podr[ií]a|valdr[aá]|valer)\b.{0,60}\b(in|en) \d+ (years|años)|underweight position|detracted|^buy \w+|qu[eé] (pasar[aá]|va a pasar) con|c[oó]mo comprarl[ao]|cu[aá]nto cuesta|"
     r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura|\bvs\.?\s|comparing|compared|comparad)",
     re.I,
 )
