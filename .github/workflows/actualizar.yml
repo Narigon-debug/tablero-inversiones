@@ -6,7 +6,7 @@ on:
     - cron: "*/5 * * * *"
   push:
     branches: [main]
-    paths: ["index.html", "bot.html", "manual.html", "como-esta-hecha.html", "empresas.html", "obligaciones.html", "analisis.js", "nube.js", "manifest.json", "icon.svg", "scripts/**", ".github/workflows/**"]
+    paths: ["index.html", "bot.html", "manual.html", "como-esta-hecha.html", "empresas.html", "obligaciones.html", "analisis.js", "nube.js", "fichas.json", "manifest.json", "icon.svg", "scripts/**", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          APP_NOTICIAS: ${{ secrets.APP_NOTICIAS }}
           IA_TOPE_USD: ${{ vars.IA_TOPE_USD }}
           ALERT_PCT: ${{ vars.ALERT_PCT }}
         run: python scripts/update.py
@@ -55,7 +56,7 @@ jobs:
       - name: Preparar la página
         run: |
           mkdir -p _site
-          cp index.html bot.html manual.html como-esta-hecha.html empresas.html obligaciones.html analisis.js nube.js manifest.json icon.svg data.json history.json noticias.json _site/
+          cp index.html bot.html manual.html como-esta-hecha.html empresas.html obligaciones.html analisis.js nube.js fichas.json manifest.json icon.svg data.json history.json noticias.json _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

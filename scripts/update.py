@@ -33,6 +33,7 @@ ALERT_PCT = float(os.environ.get("ALERT_PCT") or 3)
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 FINNHUB_KEY = os.environ.get("FINNHUB_KEY", "").strip()
+APP_NOTICIAS = os.environ.get("APP_NOTICIAS", "").strip()  # opcional: para que las 🔔 de la app pasen solas al bot (ver de_la_app)
 
 FEEDS = [
     ("Ámbito", "https://www.ambito.com/rss/pages/finanzas.xml"),
@@ -299,15 +300,23 @@ def parse_date(s):
 # Sin IA: reglas. Cada regla = (grupo, nivel, expresión, por qué importa). 3 = 🔴 crítica, 2 = 🟠 alta, 1 = 🟡 moderada.
 # Todo pasa por clasificar(): si después se suma IA, se reemplaza solo esa función.
 EMP = r"(nvidia|nvda|google|alphabet|googl|youtube|gemini|waymo)"
+GRANDES = r"\b(apple|microsoft|amazon|meta|tesla|tsmc|broadcom|micron|amd|intel|oracle|netflix|asml|samsung|jpmorgan|walmart|nike|costco|mercado ?libre|berkshire|spacex|anthropic|openai|visa|mastercard|coca-cola|exxon\w*|chevron)\b"
 CRIPTO = r"(bitcoin|btc|cripto|crypto|ethereum|stablecoin)"
 HABLA_DE = r"(rates?\b|tasas?\b|inflation|inflaci|\bfed\b|d[oó]lar|dollar|impuest|tax(es)?\b|petr[oó]leo|oil\b|chips?\b|bitcoin|crypto|cripto|econom|aranc|tariff)"
+CHIPS = r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?|bill)|chip-export|(control\w*|restricci\w*).*(exportaci|chips)|\bchips?\b.*china|china.*\bchips?\b)"
 REGLAS = [
-    ("Tus inversiones", 3, EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|quarter|guidance|revenue|beats|misses|resultados|trimestr|balance)|(earnings|results|resultados) (de|of) " + EMP,
+    ("Tus inversiones", 3, EMP + r"\W+(?:[\w'’]+\W+){0,4}?(earnings|results|guidance|(?<!margin )beats|misses|resultados|trimestr|balance|(revenue|quarter)\b(?=.*(\d|billion|record|forecast|estimates|tops?)).*\b(reports?|posts?|tops?|forecast|estimates))|" + EMP + r".*\b(reports?|posts?)\b.*\b(quarter|revenue|sales)\b|(earnings|results|resultados) (de|of) " + EMP,
      "Los resultados de la empresa suelen mover fuerte su precio."),
-    ("Tus inversiones", 3, EMP + r".*(antitrust|lawsuit|ruling|judge|court|doj|ftc|fined?|regulat|probe|antimonopol|demanda|fallo|juez|multa|investigaci)|(antitrust|doj|ftc|eu|ue|juez|tribunal).*" + EMP,
+    ("Tus inversiones", 3, r"^(?!.*million.*\bfine)(?!.*\bfine.*million).*(" + EMP + r".*\b(antitrust|lawsuit|ruling|judge|court|doj|ftc|fined?|regulat\w*|probes?|antimonopolio|demandan?( (a|al|contra|judicial|colectiva|por))\b|fallo|juez|multa|investigaci)|\b(antitrust|doj|ftc|eu|ue|juez|tribunal)\b.*" + EMP + ")",
      "Un fallo, una multa o una regulación puede cambiar el negocio de la empresa."),
-    ("Tus inversiones", 3, r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?)|restricci[oó]n.*chips|chips.*china|china.*chips)",
+    ("Tus inversiones", 3, r"(?=.*" + CHIPS + r")(?=.*\b(clear(s|ed)|become|entrar en vigor|ban(s|ned)?|approv\w+|pass(es|ed)?|sign(s|ed)?|halt\w*|suspend\w*|block(s|ed)?|lift(s|ed)?|resum\w+|tighten\w*|impos\w+|revok\w+|law|aprueb\w+|aprob\w+|proh[ií]b\w+|firm(a|ó|ar[aá])|promulg\w+|levant(a|ó|an)|bloque(a|ó|an)|pone fin|fren(a|ó)|ley)\b)",
      "Las restricciones para vender chips pegan directo en las ventas de Nvidia."),
+    ("Tus inversiones", 3, r"(?=.*" + EMP + r").*(s&p|moody'?s|fitch).*(cut|downgrad|lower|rebaj|recort).*(rating|calificaci|nota)|(?=.*(s&p|moody'?s|fitch|credit|crediticia)).*" + EMP + r".*(rating|calificaci[oó]n).*(cut|downgrad|lowered|rebaj)",
+     "Una calificadora le bajó la nota: le puede costar más caro pedir plata."),
+    ("Tus inversiones", 2, CHIPS,
+     "Las restricciones para vender chips pegan directo en las ventas de Nvidia."),
+    ("Tus inversiones", 2, r"\b(fiscal|fiscal[ií]a|investigan?|imputad[oa]s?|acusad[oa]s?|charged|indict\w*|sues?)\b.*" + EMP + r"|" + EMP + r".*\b(fiscal|fiscal[ií]a|imputad[oa]s?|acusad[oa]s?|charged|indict\w*)\b",
+     "Un fallo, una multa o una regulación puede cambiar el negocio de la empresa."),
     ("Tus inversiones", 2, EMP + r".*(ceo|cfo|resigns?|steps down|appoint|renuncia|nuevo director|jensen huang|pichai)",
      "Un cambio en quién conduce la empresa puede cambiar su rumbo."),
     ("Tus inversiones", 2, EMP + r".*(plunge|soar|surge|tumble|sink|slump|jump|rall(y|ies)|record|sell-?off|desplom|se dispara|r[eé]cord|cae fuerte|sube fuerte)|(desplom|se dispara|se hunde|cae fuerte|sube fuerte).*" + EMP,
@@ -318,9 +327,9 @@ REGLAS = [
 
     ("Mundo", 3, r"(\bfed\b|fomc|federal reserve|reserva federal).*((raises|cuts|lowers|holds|keeps|leaves) (interest )?rates|rate decision|decisi[oó]n de tasas|(sube|baja|recorta|mantiene) (la )?tasa)",
      "Las tasas de la Fed mueven todo: acciones, Bitcoin y dólar."),
-    ("Mundo", 3, r"^(?!.*" + CRIPTO + r").*(bank (run|failure|collapse)|banking crisis|crisis bancaria|default|market crash|crash|colapso)",
+    ("Mundo", 3, r"^(?!.*" + CRIPTO + r")(?!.*\b(if|will|could|would|worr\w+|next|coming|20\d\d|history|since|hits? .* low)\b.*crash)(?!.*crash.*\b(if|will|could|would|is coming|20\d\d|history)\b).*(bank (run|failure|collapse)|banking crisis|crisis bancaria|default|market crash|crash|colapso)",
      "Una crisis financiera hace caer a casi todo de golpe."),
-    ("Mundo", 2, r"(central bank|banco central europeo|\becb\b|\bbce\b|bank of (england|japan)).*(hike|cut|raises|lowers|sube|baja|recorta)",
+    ("Mundo", 2, r"(central bank|banco central europeo|\becb\b|\bbce\b|\bboj\b|\bboe\b|bank of (england|japan)).*(hik(e|es|ed|ing)|cut|raise|lowers|holding rates|leave rates|sube|baja|recorta)",
      "Cuando los bancos centrales suben las tasas, el mercado se aleja de las acciones y del cripto."),
     ("Mundo", 2, r"^(?!.*(hack|cyber|ciberataque)).*(\bfed\b|fomc|federal reserve|powell|reserva federal)", "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas."),
     ("Mundo", 2, r"^(?!.*(brazil|india|japan|\buk\b|britain|euro|germany|china|mexico|canada|australia|turkey|brasil|m[eé]xico|jap[oó]n|alemania)).*(inflation|\bcpi\b|\bpce\b|jobs report|payrolls|unemployment|jobless|inflaci[oó]n (de|en) (ee\.? ?uu|estados unidos)|empleo (de|en) (ee\.? ?uu|estados unidos))",
@@ -329,8 +338,15 @@ REGLAS = [
     ("Mundo", 2, r"(?=.*\b" + HABLA_DE + r")\b(trump|bessent|lagarde|powell|warsh|goolsbee|hammack|waller)\b(\W*:|.{0,40}?\b(says?|said|calls?|threatens?|announces?|vows?|warns?|wants?|urges?|orders?|signals?|sees|dice|dijo|anunci|amenaz|advi[er]|pid|promet|quiere|orden|asegur|firm))",
      "Lo que dicen los que manejan la economía puede mover el mercado."),
     ("Mundo", 2, r"(recession|recesi[oó]n|\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack on|ataque)", "Los conflictos y la recesión asustan al mercado y lo hacen bajar."),
-    ("Mundo", 2, r"(s&p 500|s&p|nasdaq|dow|wall street|stocks|acciones|bolsas?).*(plunge|tumble|sell-?off|record|rout|slump|soar|desplom|r[eé]cord|cae fuerte|se hunde)",
+    ("Mundo", 2, r"(?=.*\b(cuba|iran|ir[aá]n|irak|iraq|israel|gaza|russia|rusia|ukraine|ucrania|kyiv|taiwan|taiw[aá]n|venezuela|china|saudi|yemen|houthis?|hormuz|ormuz|kuwait|syria|siria|lebanon|l[ií]bano|korea|corea)\b).*\b(strikes?|airstrikes?|bombs|bombing|bombarde\w+|blockade|bloqueo|ceasefire|alto el fuego|hit by mines?|hit mines?)\b",
+     "Los conflictos y la recesión asustan al mercado y lo hacen bajar."),
+    ("Mundo", 2, r"(s&p 500|s&p|nasdaq|dow|wall street|stocks|acciones|bolsas?).*(plunge|tumble|sell-?off|record|rout|slump|soar|desplom|r[eé]cord|cae fuerte|se hunde)|(s&p 500|nasdaq|wall street).*(\bjumps?\b|\bsinks?\b|shockwaves|\bsalt(a|ó)\b|con fuerza|(falls?|drops?|loses?|gains?|climbs?|up|down|cae|cay[oó]|pierde|sube|gana)\b.{0,14}\b([2-9]|1\d)([.,]\d+)?\s?%)",
      "Cuando se mueve todo Wall Street, se mueven tus CEDEARs."),
+    ("Mundo", 2, r"(?<!non-)\b(oil|crude|brent|petr[oó]leo)\b.*\b(jumps?|surges?|soars?|plunges?|tumbles?|spikes?|salta|se dispara|se desploma|se hunde)\b", "El petróleo mueve la inflación, y la inflación mueve las tasas."),
+    ("Mundo", 2, GRANDES + r".*\b(beats?|miss(es)?|tops?|blow\w* past|falls? short|record quarter|r[eé]cord|supera|decepcion\w+)\b.*(earnings|revenue|results|estimates|forecast|sales|quarter|resultados|ganancias|ventas|ingresos|previsiones)|" + GRANDES + r".*(earnings|results|resultados).*\b(beat|miss|slid\w*|sinks?|drop\w*|falls?|jumps?|soars?|cae|sube)",
+     "Los resultados de una empresa grande arrastran a todo su sector."),
+    ("Mundo", 2, r"\b(to (buy|acquire)|acquires?|buys|merger|takeover|adquiere|comprar[aá]|fusi[oó]n)\b.*(\$|us\$|u\$s|€)\s?\d{2,}([.,]\d+)?\s?(billion|bn\b|b\b|mil millones)|(\$|us\$|u\$s|€)\s?\d{2,}([.,]\d+)?[\s-]?(billion|bn\b|mil millones).*\b(acquisition|merger|takeover|buyout|adquisici[oó]n|fusi[oó]n)\b",
+     "Una compra tan grande mueve el precio de las dos empresas y a veces de todo su sector."),
     ("Mundo", 1, r"(china|bonos del tesoro|treasury yields?|bond yields?|liquidity|liquidez|petr[oó]leo|\boil\b|\bbce\b|\becb\b|bank of japan|bank of england|central banks?|bancos centrales|inflation|inflaci[oó]n)",
      "Afecta el clima de los mercados del mundo."),
 
@@ -345,7 +361,7 @@ REGLAS = [
     ("Argentina", 1, r"(d[oó]lar.*(salt|dispar|r[eé]cord|sube|cae|baja|presi[oó]n)|brecha cambiaria|\bmep\b|contado con liqui|\bccl\b)",
      "Mueve cuánto valen tus pesos en dólares."),
 
-    ("Cripto", 3, r"^(?!.*(vuelve a habilitar|reanuda|rehabilita|resumes|restores|reopens|reabre)).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase|kraken|okx|bybit|defi|tether).*(hack|exploit|insolv|bankrupt|quiebra|robo|stolen|drained|withdrawals? (halted|paused|frozen)|(suspende|congela|frena)\w* (los )?retiros|retiros (suspendidos|congelados))|(hack|exploit|insolv|bankrupt|quiebra).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase)",
+    ("Cripto", 3, r"^(?!.*(vuelve a habilitar|reanuda|rehabilita|resumes|restores|reopens|reabre|cu[aá]ntic|quantum|would|could)).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase|kraken|okx|bybit|defi|tether).*(hack|exploit|insolv|bankrupt|quiebra|robo|stolen|drained|withdrawals? (halted|paused|frozen)|(suspende|congela|frena)\w* (los )?retiros|retiros (suspendidos|congelados))|(hack|exploit|insolv|bankrupt|quiebra).*(" + CRIPTO[1:-1] + r"|exchange|bitget|binance|coinbase)",
      "Un problema en un exchange puede tirar el precio y poner en riesgo los fondos."),
     ("Cripto", 2, CRIPTO + r".*(\bsec\b|regulat|\blaw\b|\bbill\b|\bban\b|ley|prohib|regulaci)|(\bsec\b|regulat|congress|congreso).*" + CRIPTO,
      "Una ley o una regulación puede cambiar el precio de todo el mercado cripto."),
@@ -363,6 +379,11 @@ DESCARTAR = re.compile(
     r"\b(conviene|qu[eé] (acciones|criptos?) comprar|\d+ (acciones|criptos|razones)|predicci[oó]n|millonari[oa]s?)\b|"
     r"(cathie wood|buffett|burry|ackman|pelosi|dalio|druckenmiller|saylor).*(buy|sell|dump|stake|bought|sold|compr|vend)|"
     r"d[oó]lar (blue )?hoy|minuto a minuto|a cu[aá]nto (cotiza|opera|cerr)|cotizaci[oó]n del d[oó]lar|precio del d[oó]lar|"
+    r"\bcagr\b|(market|business|strategic) report|market (size|to hit)|earnings call (summary|transcript)|market chatter|top midday stories|sector update|resumen semanal|datos clave:|"
+    r"\bop-ed\b|^\W*(opinion|opini[oó]n|predictions?|forget)\b|\bpredict(s|ions)\b|\bwarren buffett|\bhistory (says|weighs|shows)|here'?s (why|where|how|what)|\buh-oh|the bad,? and the ugly|just got (bad|good|great) news|^warnings? (for|to)\b|\bjim cramer|\bstrategists?\b|recomienda|[’'”\"]\s*says (?!(president |donald )*trump|fed|powell|bessent|warsh|lutnick|jensen|nvidia)|here are \d|\bmy watchlist|just bought|battle-tested|under-the-radar|unstoppable|playbook|"
+    r"[,”\"’'%]\s*per [A-Z]?\w+|\b(says?|dice) (michael burry|jim cramer|tom lee|cathie wood|arthur hayes)|(burry|cramer|hayes|tom lee|cathie wood) (says?|finds?|sees|predicts?|warns?)|"
+    r"\b(stocks?|cryptocurrency|crypto|shares?|picks?) (to|that could|set to) (buy|own|soar|avoid)|\b(time|chance|reasons?) to buy|to buy (for|before|now|and hold|hand|in) |buy ratings?|\d+ analysts?|(an|un) (analyst|analista)|price target|precio objetivo|"
+    r"where (will|i think)|\b(will|could|would|might|worth|podr[ií]a|valdr[aá]|valer)\b.{0,60}\b(in|en) \d+ (years|años)|underweight position|detracted|^buy \w+|c[oó]mo comprarl[ao]|cu[aá]nto cuesta|"
     r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura|\bvs\.?\s|comparing|compared|comparad)",
     re.I,
 )
@@ -388,7 +409,7 @@ def clasificar(i):
         return i
     g = mejor[0]
     # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
-    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|reserva federal|trump|bessent|lagarde|powell|warsh|wall street|china|europa|\bue\b|uni[oó]n europea|india|jap[oó]n|mundial|global|brasil", t, re.I):
+    if g == "Mundo" and i.get("fuente") in ("Ámbito", "Infobae") and not re.search(r"ee\.? ?uu|estados unidos|\bfed\b|reserva federal|trump|bessent|lagarde|powell|warsh|wall street|china|europa|\bue\b|uni[oó]n europea|india|jap[oó]n|mundial|global|brasil|venezuela|paraguay|uruguay|chile|bolivia|per[uú]\b|colombia|m[eé]xico|\bcuba\b|ir[aá]n", t, re.I):
         g = "Argentina"
     i.update(nivel=mejor[1], grupo=g, por_que=mejor[2], anticipa=bool(ANTICIPA.search(t)))
     i["impacto"], i["por_que"] = analizar(i)
@@ -426,7 +447,12 @@ ANALISIS = [
     # Chips y China
     (r"^(?!.*\b(halt|halts|halted|ban|bans|tighten|curb|curbs|frena|prohib)).*(?=.*" + CHIPS + r")(?=.*\b(eas(e|es|ed|ing)|lift(s|ed)?|loosen|resum(e|es|ed)|approv(e|es|ed)|levanta|flexibiliz|autoriz)).*", "+", "Si se flexibilizan las restricciones, Nvidia puede volver a vender más chips a China: suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA."),
     (r"(?=.*(chip|china)).*\b(disip|alivi|relief|eases? (fears?|concerns?)|despej|calms?)", "+", "Se despeja un temor sobre las ventas de chips de Nvidia a China: eso suele ser bueno para su precio y para tu CEDEAR NVDA y el token rNVDA."),
-    (r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?)|halts? shipments|restricci[oó]n|chips.*china|china.*chips)", "-", "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA."),
+    (r"(export (ban|curbs?|controls?|restrictions?)|chip (ban|curbs?|restrictions?|bill)|chip-export|control\w*.*exportaci|halts? shipments|restricci[oó]n|chips.*china|china.*chips)", "-", "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA."),
+    # Calificadoras, compras grandes entre empresas y petróleo
+    (r"(s&p|moody'?s|fitch|credit|crediticia).*(rating|calificaci[oó]n|nota).*(cut|downgrad|lower|rebaj|recort)|(s&p|moody'?s|fitch).*(cut|downgrad|lower|rebaj|recort).*(rating|calificaci|nota)", "-", "Una calificadora le bajó la nota: ve más riesgo. Le puede costar más caro pedir plata y suele pesar en el precio."),
+    (r"(?=.*(\$|€)\s?\d).*\b(to (buy|acquire)|acquires?|merger|takeover|buyout|adquiere|comprar[aá]|adquisici[oó]n|fusi[oó]n)\b", "?", "Una compra tan grande entre empresas mueve el precio de las dos, y a veces el de todo su sector."),
+    (r"\b(oil|crude|brent|petr[oó]leo)\b.*\b(jump|surge|soar|spike|salta|se dispara)", "-", "El petróleo caro empuja la inflación y aleja las bajas de tasas: suele pesar sobre las tecnológicas y ayudar a las petroleras."),
+    (r"\b(oil|crude|brent|petr[oó]leo)\b.*\b(plunge|tumble|se desploma|se hunde)", "+", "El petróleo más barato afloja la inflación y acerca bajas de tasas: suele ayudar a las tecnológicas y pesar sobre las petroleras."),
     # Resultados de las empresas
     (r"^(?!.*(nvidia|nvda|google|alphabet|googl)).*(earnings|results|quarter|resultados|trimestr)", "?", "Son resultados de otra empresa, no de las tuyas. A veces mueven a todo su sector: si es una tecnológica o de chips, puede arrastrar un poco a Google o Nvidia."),
     (r"(earnings|results|quarter|resultados|trimestr|revenue|ingresos).*\b(beat|beats|tops?|record|surpass|exceed|supera|r[eé]cord)|\b(beats?|tops?|supera)\b.*(estimates|expectativas)|(nvidia|google|alphabet)\b.*\bbeats?\b", "+", "Resultados mejores a lo esperado suelen hacer subir el precio de la acción y de tu CEDEAR. Ojo: si el mercado esperaba todavía más, igual puede bajar."),
@@ -442,7 +468,7 @@ ANALISIS = [
     # Comercio y miedo
     (r"(tariffs?|aranceles?).*\b(lower|cut|cuts|lift|lifts|remov|eliminat|reduc|bajar|baja|elimin|quita|levanta)|\b(lower|cut|lift|remov|bajar|elimin|reduc)\w*\b.*(tariffs?|aranceles?)", "?", "Menos aranceles suelen ayudar al comercio y a las tecnológicas. Si es un acuerdo entre otros países, a tus inversiones las afecta poco."),
     (r"(tariffs?|aranceles?|trade war|guerra comercial)", "-", "Más aranceles suelen hacer bajar a las tecnológicas como " + TECH + ": encarecen chips y equipos y complican las ventas afuera. Si se levantan, suele pasar lo contrario."),
-    (r"(\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack|ataque|crisis|bank (run|failure)|default)", "-", "En momentos de miedo, las acciones y el Bitcoin suelen bajar y la plata se refugia en dólares y bonos del Tesoro de EE.UU."),
+    (r"(\bwar\b|guerra|invasion|invasi[oó]n|missile|misil|attack|ataque|\b(air)?strikes?\b(?!.*\bdeal\b)|bombarde|blockade|hit mines?|crisis|bank (run|failure)|default)", "-", "En momentos de miedo, las acciones y el Bitcoin suelen bajar y la plata se refugia en dólares y bonos del Tesoro de EE.UU."),
     (r"(recession|recesi[oó]n)", "?", "El miedo a una recesión suele hacer bajar las acciones; a veces también empuja a la Fed a bajar tasas, lo que después ayuda."),
     (r"(s&p|nasdaq|\bdow\b|wall street|stocks|bolsas?).*" + BAJA, "-", "Cuando cae todo Wall Street, " + TECH + " suelen caer con él."),
     (r"(s&p|nasdaq|\bdow\b|wall street|stocks|bolsas?).*" + SUBE, "+", "Cuando sube todo Wall Street, " + TECH + " suelen subir con él."),
@@ -1843,7 +1869,13 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
             if any(misma_noticia(i, x) or (i.get("por_que") and i.get("por_que") == x.get("por_que")) for x in elegidas):
                 continue
             elegidas.append(i)
-        elegidas = elegidas[:6]
+        # Primero, lo más importante de cada tema (hasta 3 de lo tuyo y 2 de los demás); si sobra lugar, lo que sigue. Así un solo tema no tapa a los otros.
+        cu = {}
+        for i in elegidas:
+            g = i.get("grupo")
+            cu[g] = cu.get(g, 0) + 1
+            i["_v"] = cu[g] > (3 if g == "Tus inversiones" else 2)
+        elegidas = sorted(elegidas, key=lambda i: i.pop("_v"))[:6]
         for grupo, titulo in TEMAS + ((None, "🗞 Otras"),):
             de = [i for i in elegidas if i.get("grupo") == grupo or (grupo is None and i.get("grupo") not in dict(TEMAS))]
             if de:
@@ -1869,12 +1901,57 @@ def leer_nots(state):
         return {"k": [], "v": [], "t": [], "ya": [], "o": {}, "w": None}
     n = {"k": [t for t in x["k"] if isinstance(t, str)][:MAX_NOTS], "v": [h for h in x["v"] if isinstance(h, str)][-120:], "t": [t for t in x.get("t") or [] if t in dict(TEMAS)],
             "ya": [h for h in x.get("ya") or [] if isinstance(h, str)][-40:], "o": {k: bool(v) for k, v in (x.get("o") or {}).items() if k in OPCIONES or k.startswith(("e:", "g:"))}, "w": x.get("w")}
+    if isinstance(x.get("ap"), list):
+        n["ap"] = [t for t in x["ap"] if isinstance(t, str)][:MAX_NOTS]
     ordena_agenda(n)
     return n
 
 
 def guardar_nots(state, n):
-    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:], "t": n["t"], "ya": n["ya"][-40:], "o": n["o"], "w": n.get("w")}, TG_TOKEN, 4096)
+    state["nots"] = avisos.cifrar({"k": n["k"], "v": n["v"][-120:], "t": n["t"], "ya": n["ya"][-40:], "o": n["o"], "w": n.get("w"), **({"ap": n["ap"]} if "ap" in n else {})}, TG_TOKEN, 4096)
+
+
+APP = {}  # cómo salió la lectura de la lista de la app, para avisarle a la app si falta algo
+
+
+def de_la_app(per):
+    """Empresas a las que el dueño les puso o les sacó la 🔔 en la app. Solo si cargó el secreto APP_NOTICIAS.
+    La app deja esa lista, y nada más que esa lista, cifrada en el repositorio privado; este código abre ese archivo y no la copia de sus datos.
+    Se aplica lo que cambió desde la última vez ("ap"), no la lista entera: lo que se elige o se saca por Telegram queda como está."""
+    m = re.fullmatch(r"n1\.([A-Za-z0-9_]{20,})\.([A-Za-z0-9_-]{43})", APP_NOTICIAS)
+    if not APP_NOTICIAS:
+        return
+    APP["e"] = "falla"
+    if not m:
+        return
+    req = urllib.request.Request("https://api.github.com/repos/Narigon-debug/tablero-datos/contents/noticias.json",
+                                 headers={"Authorization": "Bearer github_pat_" + m.group(1), "Accept": "application/vnd.github.raw+json", "User-Agent": "tablero-inversiones"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            x = avisos.descifrar(r.read().decode(), m.group(2))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            APP["e"] = "vacio"  # la app todavía no la guardó
+        return
+    if not isinstance(x, dict) or not isinstance(x.get("k"), list):
+        return
+    APP["e"] = "ok"
+    de = {"cedear:" + d["b"]: d["t"] for d in empresas_lista()}
+    ahora, antes = list(dict.fromkeys(de[k] for k in x["k"] if isinstance(k, str) and k in de))[:MAX_NOTS], per.get("ap") or []
+    no = set()
+    for t in [t for t in antes if t not in ahora] + [t for t in ahora if t not in antes]:
+        si = t in ahora
+        if t in FIJAS:
+            pone_fija(per, t, si)
+        elif not si:
+            per["k"] = [q for q in per["k"] if q != t]
+        elif t not in per["k"]:
+            if len(per["k"]) < MAX_NOTS:
+                per["k"].append(t)
+            else:
+                no.add(t)  # no entró: se prueba de nuevo cuando haya lugar
+    per["ap"] = [t for t in ahora if t not in no]
+    ordena_agenda(per)
 
 
 def empresas_lista():
@@ -2602,6 +2679,7 @@ def avisos_de_precio(p, lista, cot, state, G, errors):
     YO.clear()
     YO.update(yo, m=state.get("panel"))
     yo = YO
+    safe(lambda: de_la_app(yo), [], "")  # antes de leer los mensajes: si se tocó en los dos lados, vale lo de Telegram
     if "panel" not in state and manda_yo("⚙️ Ahora elegís tus avisos y tus noticias desde un botón: \"" + avisos.BOTON + "\", abajo de todo. Se abre al instante."):
         state["panel"] = yo["m"] or ""
 
@@ -2913,6 +2991,7 @@ def main():
         "agenda": ag,
         "ia": {k: state.get("ia", {}).get(k) for k in ("mes", "usd", "tope", "estado")},
         "telegram_activo": tg_on,
+        **({"app_noticias": APP["e"]} if APP.get("e") else {}),
         "umbral_aviso": ALERT_PCT,
         "errores": errors,
     }

@@ -27,6 +27,7 @@ summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertic
 .den{padding:0 16px 16px}
 #fuera{padding:16px}
 .tema span small{display:block}
+.conx{display:flex;align-items:center;border-top:1px solid var(--bd)}.conx:first-child{border-top:0}.conx .tema{flex:1;min-width:0;border-top:0}
 .cuando{margin:0 0 6px;padding:0;list-style:none;color:var(--mu);font-size:14px;line-height:1.45}.cuando li{padding:7px 0}.cuando b{display:block;color:var(--tx);font-size:15px;font-weight:600}
 .viene{margin:0;padding:0;list-style:none;font-size:14.5px}.viene li{display:flex}.viene b{flex:0 0 78px;font-weight:600;white-space:nowrap}.viene li{padding:0}.viene a,.viene span{display:flex;gap:10px;flex:1;padding:8px 0;color:inherit;text-decoration:none;align-items:baseline}.viene a i{margin-left:auto;font-style:normal;color:var(--ac)}.viene small{display:block}.viene a:focus-visible{outline:2px solid var(--ac)}
 .dias{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.dias .chip{padding:8px 0;color:var(--mu)}.dias .si{background:#17304a;color:var(--tx)}
@@ -192,13 +193,16 @@ function pintaH(){const G=[[[0,1,2,3,4],'s'],[[5,6],'f']],cambia=f=>{f();S.w=hor
   if(H.length<MAXH){const m=chip('+ Hora',()=>cambia(()=>{const u=H[H.length-1];S.w[k]=[...H,[u+180,u+60,1200,1080,780,540,480,420].find(v=>v<1440&&!H.includes(v))]}));m.classList.add('mas');hs.append(m)}
   return [ds,hs]}))}
 // Una sola lista de empresas, con una llave en Agenda (resultados) y otra en Noticias. Sumarla en un lado la prende en los dos.
-// S.k: en Noticias (y en Agenda, salvo las de S.n); S.e: solo en Agenda. Las apagadas siguen a la vista hasta cerrar.
+// S.k: en Noticias (y en Agenda, salvo las de S.n); S.e: solo en Agenda. Las apagadas siguen a la vista hasta cerrar o hasta tocar la ✕.
 const VE=new Set(),HAY=30;
+// La ✕ la saca de los dos lados, esté prendida o apagada. Para volver a sumarla: buscarla
+const saca=(t,L)=>{const i=[...$(L).children].findIndex(f=>f.dataset.t===t);S.k=S.k.filter(x=>x!==t);S.e=S.e.filter(x=>x!==t);S.n=S.n.filter(x=>x!==t);VE.delete(t);pinta();const F=$(L).children,q=F[Math.min(i,F.length-1)];(q?q.querySelector('.x'):$(L==='bal'?'buscaG':'buscaN')).focus()};
+const conX=(b,t,L)=>{const f=crea('div','conx'),x=crea('button','x','✕');f.dataset.t=t;x.type='button';x.setAttribute('aria-label','Sacar '+nomN(t));x.onclick=()=>saca(t,L);f.append(b,x);return f};
 function pintaE(){const B=baseDe(S);S.n=S.n.filter(t=>B.has(t));S.e=S.e.filter(t=>!B.has(t));[...B,...S.e,...S.k].forEach(t=>VE.add(t));
- const T=[...VE].filter(t=>!t.includes(':'));$('bal').replaceChildren(...T.map(t=>llave(nomN(t),'',()=>sigo().has(t),()=>{if(baseDe(S).has(t))S.n=alterna(S.n,t);else S.e=alterna(S.e,t)})))}
+ const T=[...VE].filter(t=>!t.includes(':'));$('bal').replaceChildren(...T.map(t=>conX(llave(nomN(t),'',()=>sigo().has(t),()=>{if(baseDe(S).has(t))S.n=alterna(S.n,t);else S.e=alterna(S.e,t)}),t,'bal')))}
 // Apagar o prender noticias no toca los resultados
 function noti(cambia){const Q=sigo();cambia();const B=baseDe(S);S.n=[...B].filter(t=>VE.has(t)&&!Q.has(t));S.e=[...Q].filter(t=>!B.has(t));pintaE()}
-function pintaN(){$('notas').replaceChildren(...[...VE].map(t=>llave(nomN(t),'',()=>S.k.includes(t),()=>{if(!S.k.includes(t)&&S.k.length>=MAXN)return lleno();noti(()=>{S.k=alterna(S.k,t)})})))}
+function pintaN(){$('notas').replaceChildren(...[...VE].map(t=>conX(llave(nomN(t),'',()=>S.k.includes(t),()=>{if(!S.k.includes(t)&&S.k.length>=MAXN)return lleno();noti(()=>{S.k=alterna(S.k,t)})}),t,'notas')))}
 const lleno=()=>{nota('Podés seguir hasta '+MAXN+'. Apagá alguna primero.');scrollTo(0,0)};
 function suma(t){if(S.k.length>=MAXN||VE.size>=HAY+MAXN)return lleno();S.k.push(t);$('buscaN').value='';$('buscaG').value='';pinta()}
 let TODOS=false,MAS=false;

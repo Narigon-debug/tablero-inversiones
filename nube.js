@@ -20,10 +20,10 @@ const historia=(l,r)=>{const F={};for(const x of[...(l.fotos||[]),...(r.fotos||[
  return{fotos:Object.values(F).sort((a,b)=>a.m<b.m?-1:1),mov:porF([...(r.mov||[]),...(l.mov||[])].filter(x=>{const k=fir(x);return!v.has(k)&&v.add(k)}))}};
 const juntar=(b,l,r,g)=>{b=b||{};const m=k=>mapa(b[k],l[k],r[k],(x,y,z)=>tres(x,y,z,g)),t=k=>tres(b[k],l[k],r[k],g),O=tres({a:b.obj,b:b.objI},{a:l.obj,b:l.objI},{a:r.obj,b:r.objI},g);
  return{...r,...l,ops:lista(b.ops,l.ops,r.ops,g),cash:lista(b.cash,l.cash,r.cash,g),plan:lista(b.plan,l.plan,r.plan,g),cats:m('cats'),metas:m('metas'),sigoN:m('sigoN'),obj:O.a,objI:O.b,bot:t('bot'),hist:historia(l.hist||{},r.hist||{}),
-  sigo:conj(b.sigo,l.sigo,r.sigo),dest:conj(b.dest,l.dest,r.dest),pend:conj(b.pend,l.pend,r.pend),nots:conj(b.nots,l.nots,r.nots),tests:mapa(b.tests,l.tests,r.tests,(x,y,z)=>ficha(x,y,z,g)),borr:mapa(b.borr,l.borr,r.borr,(x,y,z)=>ficha(x,y,z,g))}};
+  sigo:conj(b.sigo,l.sigo,r.sigo),dest:conj(b.dest,l.dest,r.dest),pend:conj(b.pend,l.pend,r.pend),nots:conj(b.nots,l.nots,r.nots),orden:tres(b.orden||[],l.orden||[],r.orden||[],g),ver:m('ver'),tests:mapa(b.tests,l.tests,r.tests,(x,y,z)=>ficha(x,y,z,g)),borr:mapa(b.borr,l.borr,r.borr,(x,y,z)=>ficha(x,y,z,g))}};
 // Primera vez que se conecta un aparato que ya tenía algo: la plata sale de la copia; lo demás se suma
 const primera=(l,r)=>{const fe=t=>(t&&t.h&&t.h.length?t.h[t.h.length-1].f:'')||(t&&t.f)||'',o=juntar({ops:l.ops,cash:l.cash,plan:l.plan,cats:l.cats,obj:l.obj,objI:l.objI},l,r,false);
- o.bot=r.bot||l.bot;o.tests=mapa({},l.tests,r.tests,(x,y,z)=>ficha(x,y,z,!!y&&!!z&&fe(y)>fe(z)));return o};
+ o.bot=r.bot||l.bot;o.orden=(r.orden||[]).length?r.orden:l.orden||[];o.tests=mapa({},l.tests,r.tests,(x,y,z)=>ficha(x,y,z,!!y&&!!z&&fe(y)>fe(z)));return o};
 const clave=o=>[o.k,o.tipo,o.fecha,o.q,o.precio].join('|'),nuevas=(l,r)=>{const I=new Set(r.ops.flatMap(o=>[o.id,clave(o)]));return l.ops.filter(o=>!I.has(o.id)&&!I.has(clave(o)))};
 return{juntar,primera,nuevas,ig,fir}})();
 /* ---------- Código QR (ISO 18004, modo byte, corrección M, versiones 1 a 20) ---------- */
@@ -56,12 +56,19 @@ const svg=txt=>{const M=hacer(txt),n=M.length+8;return`<svg viewBox="0 0 ${n} ${
 return{hacer,svg}})();
 /* ---------- La copia: bajar, juntar, subir ---------- */
 const Nube=(()=>{
-const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=1; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir
+const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=2; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir. 2 (29/12/2026): orden de los precios y qué noticias y agenda ver
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},de64=s=>Uint8Array.from(atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const falla=t=>Object.assign(Error(t),{nube:t}),AD=new TextEncoder().encode('tablero');
 const llave=k=>crypto.subtle.importKey('raw',de64(k),'AES-GCM',false,['encrypt','decrypt']);
 const cifrar=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AD},await llave(k),new TextEncoder().encode(JSON.stringify(o)));return JSON.stringify({v:1,iv:b64(iv),d:b64(new Uint8Array(d))})};
 const descifrar=async(k,t)=>{let j;try{j=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(j.iv),additionalData:AD},await llave(k),de64(j.d))))}catch(e){throw falla('llave')}};
+/* Para el bot: solo la lista de empresas con 🔔, en un archivo aparte. Su llave sale de la principal en un solo sentido (HMAC): con el código del bot se abre esa lista, no tu copia.
+   Se escribe con el formato de scripts/avisos.py (cifrar), que es lo que el bot sabe leer. */
+const ANOT=REPO+'/contents/noticias.json',bytes=s=>new TextEncoder().encode(s),une=(...a)=>{const r=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){r.set(x,i);i+=x.length}return r};
+const hm=async(k,d)=>new Uint8Array(await crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']),d)),llaveBot=async k=>url64(await hm(de64(k),bytes('noticias')));
+const cifrarBot=async(k,x)=>{const K=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes('avisos|'+k))),n=crypto.getRandomValues(new Uint8Array(16)),t=bytes(JSON.stringify(x)),d=new Uint8Array(Math.ceil(t.length/512)*512).fill(32);d.set(t);
+ for(let i=0;i*32<d.length;i++){const f=await hm(K,une(n,new Uint8Array([0,0,i>>>8&255,i&255])));for(let j=0;j<32;j++)d[i*32+j]^=f[j]}
+ return b64(une(n,await hm(K,une(bytes('mac'),n,d)),d))};
 let o,est={t:'',h:0},viejo=0,tm=0,tmax=0,andando=null,otra=false,atras=false;
 const nb=()=>{try{return JSON.parse(localStorage.getItem('nube5'))}catch(e){return null}},guardaN=x=>o.SV('nube5',x),decir=t=>{est={t,h:t==='ok'?Date.now():est.h};o.estado()};
 const pedir=async(t,url,op={})=>{const c=new AbortController(),x=setTimeout(()=>c.abort(),15000);let r;try{r=await fetch(url,{cache:'no-store',...op,signal:c.signal,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...op.headers}});r.cuerpo=r.status===304||r.status===204?'':await r.text()}catch(e){throw falla('red')}finally{clearTimeout(x)}
@@ -75,6 +82,10 @@ const bajar=async(N,et)=>{const r=await pedir(N.t,ARCH+'?ref=main',et?{headers:{
  if(!N.k)return{sinllave:1,sha:j.sha};const x=await descifrar(N.k,c);if(!x||!x.st||typeof x.st!=='object')throw falla('llave');if(x.ver>VER)throw falla('version');return{st:o.validar(x.st),n:x.n||0,mod:x.mod||0,sha:j.sha,et:r.headers.get('etag')||''}};
 const subir=async(N,st,sha,n,mod)=>{const body=JSON.stringify({message:'Copia',branch:'main',content:b64(new TextEncoder().encode(await cifrar(N.k,{ver:VER,n,mod,st}))),...(sha?{sha}:{})}),r=await pedir(N.t,ARCH,{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:document.hidden&&body.length<6e4});
  if(r.status===409||r.status===422)return null;if(r.status===404){await lugar(N.t);throw falla('permiso')}if(r.status!==200&&r.status!==201)throw falla('red');const s=(js(r).content||{}).sha;if(!s)throw falla('red');return s};
+// Le deja al bot la lista de empresas con 🔔, si se eligió que pase sola (paraBot). Si falla, prueba de nuevo en la próxima vuelta y no molesta: la copia ya está guardada
+const avisarBot=async()=>{const L=o.paraBot&&o.paraBot(),N=nb();if(!L||!N)return;const s=[...L].sort().join();if(N.nt===s)return;const r=await pedir(N.t,ANOT+'?ref=main');if(r.status!==200&&r.status!==404)return;
+ const p=await pedir(N.t,ANOT,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Noticias',branch:'main',content:b64(bytes(await cifrarBot(await llaveBot(N.k),{k:L}))),...(r.status===200?{sha:js(r).sha}:{})})});
+ const x=nb();if((p.status===200||p.status===201)&&x&&x.k===N.k)guardaN({...x,nt:s})};
 // Una vuelta: base es como estaban las dos cuando fueron iguales por última vez. Va siempre de la mano con su sha y su número
 const vuelta=async()=>{for(let i=0;i<6;i++){o.refrescar();let N=nb();if(!N)return;let base=o.LS('nube5b'),rem;
  if(!i&&base&&N.sha&&!atras&&!Juntar.ig(o.leer(),base))rem={st:base,n:N.n,mod:0,sha:N.sha,et:''}; // cambió solo acá: prueba subir directo
@@ -90,8 +101,9 @@ const vuelta=async()=>{for(let i=0;i<6;i++){o.refrescar();let N=nb();if(!N)retur
  if(sha){cerrar(sha,n,'');return}
  await new Promise(r=>setTimeout(r,200+Math.random()*600*(i+1)))} // otro aparato guardó justo antes: baja, junta y prueba de nuevo
  throw falla('red')};
+const vuelta2=async()=>{await vuelta();try{await avisarBot()}catch(e){if(!e.nube)console.error('Lista para el bot:',e)}};
 const sinc=()=>{if(!nb())return Promise.resolve();if(andando){otra=true;return andando}clearTimeout(tm);tm=tmax=0;
- andando=(async()=>{try{do{otra=false;let t='ok';try{await(navigator.locks?navigator.locks.request('nube5',{signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined},vuelta):vuelta())}catch(e){if(!e.nube)console.error('Copia privada:',e);t=e.nube||'red'}if(nb())decir(t)}while(otra)}finally{andando=null}})();return andando};
+ andando=(async()=>{try{do{otra=false;let t='ok';try{await(navigator.locks?navigator.locks.request('nube5',{signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined},vuelta2):vuelta2())}catch(e){if(!e.nube)console.error('Copia privada:',e);t=e.nube||'red'}if(nb())decir(t)}while(otra)}finally{andando=null}})();return andando};
 const MALAS=['clave','acceso','permiso','llave','version','publico'];
 const cambio=auto=>{const N=nb();if(!N||!o)return;if(!auto)guardaN({...N,mod:Date.now()});tmax=tmax||Date.now()+15000;clearTimeout(tm);tm=setTimeout(sinc,Math.max(0,Math.min(2500,tmax-Date.now())))};
 // perdido: este aparato se quedó sin sus datos (no es lo mismo que haberlos borrado uno). Parte de cero y baja todo; nunca vacía a los demás
@@ -101,6 +113,7 @@ const empezar=x=>{o=x;let N=nb();if(N&&x.perdido){N={...N,sha:'',et:'',n:0,mod:0
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)v();else if(tm)sinc()});addEventListener('pagehide',()=>{if(tm)sinc()})};
 /* ---------- Conectar un aparato ---------- */
 const PRE='github_pat_',codigo=()=>{const N=nb();return N?`c1.${N.t.slice(PRE.length)}.${N.k}`:''};
+const codigoBot=async()=>{const N=nb();return N?`n1.${N.t.slice(PRE.length)}.${await llaveBot(N.k)}`:''}; // para el secreto APP_NOTICIAS
 const leerCod=x=>{x=String(x).trim();const m=x.match(/c1\.([A-Za-z0-9_]{20,})\.([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/);if(m)return{t:PRE+m[1],k:m[2]};if(/^github_pat_[A-Za-z0-9_]{20,}$/.test(x))return{t:x};if(/^(gh[a-z]_|[0-9a-f]{40}$)/.test(x))throw falla('abretodo');throw falla('codigo')};
 // Devuelve {trajo:true} si había copia, {creada:true} si es el primero, {pendiente:true} si falta que vuelva la conexión, o null si dijo que no. preg.deNuevo: reemplaza una copia que ya nadie puede abrir
 // De a uno: con dos toques seguidos, cada uno armaba su llave y la copia quedaba sin nadie que la abra
@@ -116,5 +129,5 @@ const unir=async(x,preg)=>{const c=leerCod(x);if(andando)await andando;const pre
  let m=rem.st,mod=rem.mod;if(o.hay(loc)){let N=Juntar.nuevas(loc,rem.st);if(!o.igual(loc,rem.st)&&!preg.usar(loc,rem.st)){if(!preg.reves(loc,rem.st))return null;m=o.validar(Juntar.primera(rem.st,loc));mod=Date.now();N=[]}else m=o.validar(Juntar.primera(loc,rem.st));if(N.length&&preg.sumar(N))m=o.validar({...m,ops:[...m.ops,...N]});o.SV('cartera5ant',loc)}
  o.poner(m);o.SV('nube5b',rem.st);guardaN({t:c.t,k,sha:rem.sha,n:rem.n,et:rem.et,mod});await sinc();return{trajo:true}};
 const cortar=()=>{for(const k of['nube5','nube5b'])localStorage.removeItem(k);atras=false;est={t:'',h:0};o.estado()};
-return{empezar,cambio,sinc,conectar,cortar,codigo,estado:()=>({...est,on:!!nb()}),_:{cifrar,descifrar}}})();
+return{empezar,cambio,sinc,conectar,cortar,codigo,codigoBot,estado:()=>({...est,on:!!nb()}),_:{cifrar,descifrar,cifrarBot,llaveBot}}})();
 if(typeof module!=='undefined')module.exports={Juntar,QR,Nube};

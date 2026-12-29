@@ -31,7 +31,7 @@ b{font-weight:650}
 <p class="mu">Cómo se usa el tablero, qué significa cada parte y qué hace solo. Cada sección responde una pregunta.</p>
 <p class="mu">¿Querés saber cómo está hecha por dentro, de dónde sale cada dato y cómo se eligen las noticias? Mirá <a href="como-esta-hecha.html">Cómo está hecha la app</a>.</p>
 <nav>
-<a href="#que">Qué es</a><a href="#criterios">Cómo está pensada</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#aparatos">En todos tus aparatos</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a> <a href="#investigar">Investigar una empresa</a><a href="#notas">Tus notas</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
+<a href="#que">Qué es</a><a href="#criterios">Cómo está pensada</a><a href="#entrar">Cómo entrar</a><a href="#cargar">Cargar operaciones</a><a href="#aparatos">En todos tus aparatos</a><a href="#leer">Cómo leer la pantalla</a><a href="#sim">Simulador</a><a href="#pd">Pesos o dólares</a><a href="#empresas">Análisis</a> <a href="#fichas">Fichas a 5 años</a><a href="#investigar">Investigar una empresa</a><a href="#notas">Tus notas</a><a href="#noticias">Noticias</a><a href="#tg">Telegram</a><a href="#priv">Privacidad</a><a href="#limites">Límites</a>
 </nav>
 
 <section id="que">
@@ -117,7 +117,7 @@ b{font-weight:650}
 <p><b>🎤 Discursos y reuniones:</b> más abajo, en la agenda, quién habla esta semana (Trump, la Fed, Lagarde) y qué organismos se reúnen (OPEP, FMI, G20). Los de menos peso están plegados.</p>
 <p><b>💼 Cuándo te devuelven la plata:</b> si cargaste obligaciones que están en el análisis, la agenda muestra la fecha de cada una, y te avisa arriba de todo 15 días antes.</p>
 <p>Abajo hay un menú fijo (Resumen, Mi plata, Agenda, Simulador, Mis inversiones y Análisis): tocás y te lleva a esa parte. Las cinco primeras están en una sola página seguida; <a href="#empresas">Análisis</a> se abre aparte. Mientras subís y bajás, se marca en cuál estás. Cada parte tiene su color suave en el borde izquierdo, igual al del menú: celeste el resumen, turquesa tu plata, violeta la agenda y las noticias, rosa el simulador, gris tus inversiones y ajustes, y naranja el análisis. El color solo indica la parte, no si algo va bien o mal.</p>
-<p><b>En seguimiento:</b> debajo de los precios podés seguir lo que quieras sin haberlo comprado. Tocá <b>+ Agregar</b>, escribí el nombre o la sigla (KO, ETH, oro…) y elegilo. Hay CEDEARs, obligaciones, cripto, acciones argentinas y cotizaciones como cobre, oro, petróleo, soja o el euro. Para sacarlo, tocá su precio y después <b>Dejar de seguir</b>. A todo le podés poner un objetivo: cuando el precio baja hasta ahí, lo ves arriba con 🎯. En algunos CEDEARs el objetivo es sobre el valor del CEDEAR en dólares, porque no hay precio de la acción en EE.UU.; la pantalla te lo aclara. No suma en tu plata. El objetivo se ve en la app; si querés que te llegue un mensaje, pedí un <a href="#tg">aviso de precio</a>.</p>
+<p id="precios"><b>Precios:</b> los de tus inversiones y los que quieras seguir sin haberlos comprado están en una sola cuadrícula. <b>Para ordenarla</b>, tocá <b>Acomodar</b> y arrastrá cada recuadro, o tocá uno y después el lugar donde lo querés. Terminás con <b>✓ Listo</b>. <b>Para sumar uno</b>, tocá <b>+ Agregar</b>, escribí el nombre o la sigla (KO, ETH, oro…) y elegilo. Hay CEDEARs, obligaciones, cripto, acciones argentinas y cotizaciones como cobre, oro, petróleo, soja o el euro. Para sacarlo, tocá su precio y después <b>Dejar de seguir</b>. A todo le podés poner un objetivo: 🎯 te dice cuánto falta. Se pone <b>ámbar</b> cuando falta 5% o menos, y <b>verde</b> cuando llegó. En algunos CEDEARs el objetivo es sobre el valor del CEDEAR en dólares, porque no hay precio de la acción en EE.UU.; la pantalla te lo aclara. No suma en tu plata. El objetivo se ve en la app; si querés que te llegue un mensaje, pedí un <a href="#tg">aviso de precio</a>.</p>
 <ul>
 <li><b>Invertido:</b> el botón de arriba elige si ves solo lo invertido o todo, con el efectivo incluido.</li>
 <li><b>👁 Ocultar montos:</b> el ojo de arriba esconde todas las cifras de plata (como en el home banking). Tocalo de nuevo para verlas.</li>
@@ -125,10 +125,11 @@ b{font-weight:650}
 <li><b>Hoy:</b> cuánto subió o bajó todo desde el cierre de ayer.</li>
 <li><b>Últimos 30 días:</b> cuánto valía hace 30 días lo que tenés hoy. Es una referencia: si compraste algo hace pocos días, no es plata que ganaste o perdiste.</li>
 <li><b>Desde que compré:</b> lo que valen hoy contra lo que pagaste. Esta sí es tu ganancia real.</li>
-<li><b>Dónde está mi plata:</b> cómo está repartida por tipo de inversión, por empresa y por cuenta. Te avisa si tenés demasiado en una sola cosa.</li>
+<li><b>Dónde está mi plata:</b> cómo está repartida por tipo de inversión, por empresa y por cuenta. Te avisa si tenés demasiado en una sola cosa. Si guardaste un reparto objetivo, abajo dice cuánto te falta mover para llegar.</li>
 <li><b>Cómo me fue en cada tipo de inversión:</b> la ganancia real de cada grupo, en dólares. Abajo, <b>¿Y si ponías esa plata en el S&amp;P 500?</b> compara tus compras con haber puesto lo mismo, el mismo día, en el CEDEAR del S&amp;P 500 o en una letra del Tesoro de EE.UU. Solo cuenta las compras con fecha y precio.</li>
 <li><b>Qué está pasando y qué viene:</b> si los mercados están abiertos, el miedo o la codicia en el cripto, y los datos de EE.UU. de la semana (inflación, empleo, tasas) con día y hora de Argentina.</li>
 <li><b>Datos y fechas:</b> inflación, empleo y tasas de EE.UU., la inflación argentina (fecha oficial del INDEC) y los resultados de Google y Nvidia (fecha estimada: la confirma la empresa unas semanas antes).</li>
+<li><b>⚙️ Elegir:</b> en la Agenda y en las Noticias, elegís qué temas ver, con los mismos botones que en Telegram: tocado con ✓, se ve. Es solo para la app. En la Agenda, lo que apagues queda abajo, en <b>Ver otros</b>.</li>
 <li><b>Dólares de hoy:</b> MEP, CCL, blue, oficial, cripto y tarjeta.</li>
 </ul>
 </section>
@@ -164,11 +165,11 @@ b{font-weight:650}
 <ol>
 <li>Todo arranca cerrado. El número de la derecha dice cuántas hay en cada escalón.</li>
 <li>Tocá un <b>escalón</b>: se abre la lista de empresas, ya ordenada. Tocá una para ver su ficha.</li>
-<li><b>Ordenar:</b> tocá el título de una columna (Deuda, Caja, Precio…). Si lo tocás otra vez, se da vuelta. Cada escalón muestra los datos que importan en ese escalón, y abajo dice qué significa el que elegiste.</li>
+<li><b>Ordenar:</b> tocá el título de una columna (Deuda, Caja, Precio…). Si lo tocás otra vez, se da vuelta. Cada escalón muestra los datos que importan en ese escalón. Los de los otros escalones van en chico, debajo del nombre, con su color: así ves la deuda, la caja y lo que rinde sin abrir la ficha. Abajo dice qué significa cada uno.</li>
 <li><b>Dejar solo:</b> tocá 🟢 Deuda, por ejemplo, y quedan solo las que están bien en deuda. Podés sumar varios. <b>Casi pasan</b> deja las que frenaron por poco.</li>
 <li>En la ficha, una frase dice por qué está ahí. Tocá cada dato para ver el número y qué significa.</li>
 <li><b>📈 Ver en TradingView</b> abre el gráfico en otra pestaña.</li>
-<li><b>＋ Seguir precio</b> la suma a <b>En seguimiento</b>, debajo de los precios del Resumen. Ahí le podés poner un objetivo o pedir un aviso por Telegram. Cuando ya la seguís, el botón dice <b>✓ Siguiendo · ver</b> y te lleva a su precio. En obligaciones elegís cuál: cada código tiene su ＋, y el precio es cada 100 nominales.</li>
+<li><b>＋ Seguir precio</b> la suma a los <a href="#precios">precios</a> del Resumen. Ahí le podés poner un objetivo o pedir un aviso por Telegram. Cuando ya la seguís, el botón dice <b>✓ Siguiendo · ver</b> y te lleva a su precio. En obligaciones elegís cuál: cada código tiene su ＋, y el precio es cada 100 nominales.</li>
 <li><b>¿Cuándo devuelve?</b> (solo obligaciones) muestra la fecha en que termina de devolverte la plata. Tocalo para ver todas las de esa empresa, ordenadas por fecha. <b>En cuotas</b> es que devuelve de a partes antes de esa fecha. <b>A confirmar</b> es que las fuentes no coinciden.</li>
 <li><b>🧪 Simular compra</b> abre el Simulador con esa inversión ya elegida: solo ponés cuántos dólares. Si te gusta, tocá <b>Sumar a mis compras planeadas</b>. Con <b>← Volver a la ficha</b> seguís donde estabas y podés sumar otra. No compra nada: es para probar.</li>
 <li><b>Anterior</b> y <b>Siguiente</b> pasan de una empresa a otra.</li>
@@ -200,7 +201,7 @@ b{font-weight:650}
 <li><b>🟡 Falta resolver algo:</b> hay un "No sé" o algo en contra. Para aceptar algo en contra tenés que escribir el motivo en una frase: si no aparece, es una señal.</li>
 <li><b>🟢 Lista para decidir:</b> no queda nada pendiente.</li>
 <li><b>🧪 La querés comprar:</b> te lleva al Simulador con la inversión elegida.</li>
-<li><b>🎯 Esperás mejor precio:</b> la suma sola a En seguimiento y te lleva a poner tu objetivo o pedir el aviso por Telegram.</li>
+<li><b>🎯 Esperás mejor precio:</b> la suma sola a tus precios y te lleva a poner tu objetivo o pedir el aviso por Telegram.</li>
 <li><b>💼 Ya la compraste:</b> pasa sola a este grupo cuando cargás la compra con su fecha.</li>
 <li><b>✕ Descartada:</b> queda en gris al final de las listas, con el motivo. Si cambiás de idea, la recuperás.</li>
 </ul>
@@ -215,6 +216,30 @@ b{font-weight:650}
 <li><b>Todas juntas:</b> al pie de Mis candidatas podés <b>copiar todo</b> o <b>bajar la planilla</b>. Se abre con Excel o Google Sheets: una fila por empresa.</li>
 </ul>
 <p class="mu">Al pegarlo en una IA, lo que escribiste sale de tu dispositivo. No incluye cuánto tenés, salvo que lo hayas escrito vos en una nota.</p>
+<h3 id="fichas">📋 Fichas a 5 años</h3>
+<p>Las mismas cinco preguntas para todas, para poder compararlas. Están en la ficha de cada empresa, en <b>2. Conocerla → Su ficha a 5 años</b>. Cada una se contesta con una frase y un color; tocándola ves la cuenta.</p>
+<ul>
+<li><b>¿Vende cada vez más?</b> Cuánto crecieron sus ventas por año, contra la inflación. Si el balance lo informa, también lo que ya tiene <b>firmado y por entregar</b> (RPO).</li>
+<li><b>¿Defiende sus precios?</b> De cada 100 que vende, cuánto le queda después de pagar lo que cuesta el producto (margen bruto), hoy y hace unos años.</li>
+<li><b>¿La ganancia es plata de verdad?</b> Por cada 100 que dijo ganar, cuánta plata entró a la caja.</li>
+<li><b>¿Qué hace la gerencia con la plata?</b> Cuánto va a equipos, a comprar empresas, a dividendos y a recomprar acciones. Y si hoy hay más o menos acciones.</li>
+<li><b>¿El precio de hoy cierra?</b> La misma frase del punto 8 del estudio.</li>
+</ul>
+<p><b>15 están completas:</b> suman qué hace, de dónde salen sus ventas, qué tiene que pasar para que sirva a 5 años, qué la puede arruinar y qué mirar en el próximo balance. Se comparan en <b>📋 Fichas a 5 años</b>, arriba de los escalones. Son las dos más operadas de cada sector que presentan balance anual en EE.UU., más Adobe de ejemplo: <b>no son las mejores ni una recomendación</b>. Otras 251 tienen los mismos números, sin lo escrito.</p>
+<p><b>Para completar otra:</b> al pie de su ficha tocá <b>Pedirle a una IA lo que falta</b>. Copia un pedido con los números oficiales y el mismo formato, y lo pegás en Claude u otra IA. Verificá lo que conteste antes de usarlo.</p>
+<p><b>No cambian el Puntaje ni los escalones.</b> Es información para entender la empresa. En bancos, seguros, electricidad e inmobiliarias estas cuentas engañan, y la ficha lo dice.</p>
+<details><summary><b>De dónde sale y qué límites usa</b></summary>
+<ul>
+<li><b>Los números:</b> balances anuales presentados en la SEC, el organismo oficial de EE.UU. Cada ficha tiene el link, la fecha de cierre y la de presentación. Las que informan en otra moneda se pasan a dólares al cambio promedio de cada año (Banco Mundial). La inflación es la oficial de EE.UU. (BLS).</li>
+<li><b>Lo escrito:</b> balances, resultados y páginas para inversores de cada empresa, con link y fecha.</li>
+<li><b>Vende:</b> 🟢 8% por año o más y el último año le ganó a la inflación. 🔴 menos que la inflación, o 30% abajo de su mejor año. <a href="https://www.nber.org/papers/w8282">Chan, Karceski y Lakonishok, 2003</a>: casi ninguna empresa mantiene muchos años un crecimiento alto. Por eso crecer mucho no alcanza para verla bien.</li>
+<li><b>Precios:</b> 🟢 le queda lo mismo o más que antes. Es criterio de Buffett: lo que más mira de un negocio es si puede subir los precios (<a href="https://fraser.stlouisfed.org/archival-collection/financial-crisis-inquiry-commission-4967/transcript-interview-warren-buffett-531019">entrevista de 2010</a>). Se compara cada empresa contra su propio pasado, porque el margen normal cambia mucho según el rubro. En petróleo y materiales no lleva color: el precio lo pone el mercado.</li>
+<li><b>Plata:</b> 🟢 100 o más. 🔴 menos de 80. 🟡 también si después de equipos le quedan menos de 70, o si mucho de eso son sueldos pagados con acciones. Ball y otros (2016), citado más abajo.</li>
+<li><b>Gerencia:</b> 🟢 no reparte la empresa en más acciones y no gasta más de lo que entra. Hsu y otros (2019), más abajo, y <a href="https://www.nber.org/papers/w9951">Titman, Wei y Xie, 2004</a>: a las que aumentaron mucho su inversión después les fue peor en la bolsa.</li>
+<li>Los números límite son nuestros. No están probados.</li>
+<li><b>ARR</b> (lo que cobra por año en suscripciones) no tiene una definición oficial: cada empresa lo calcula a su modo. Por eso no se compara, y aparece solo en lo escrito.</li>
+<li><b>La semana de más:</b> algunas empresas tienen años de 53 semanas, que inflan un poco las ventas. Si pasa, la ficha lo avisa.</li>
+</ul></details>
 <h3 id="investigar">🔎 Cómo elijo e investigo una empresa</h3>
 <p>La app hace el filtro. Lo que decide es entender la empresa, y eso lo hacés vos. El camino:</p>
 <ol>
@@ -343,7 +368,7 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <li><b>⚠ Hoy cuesta salir:</b> aparece en la ficha de una obligación solo si entre el precio de compra y el de venta se pierde más de 2%. Si no aparece, la diferencia es chica o el mercado está cerrado.</li>
 <li><b>Esperan un dato:</b> no están aprobadas ni descartadas. Ahí están, por ejemplo, los bancos: se miden con otras reglas que falta definir.</li>
 <li><b>Copiar pedido para rescatarla:</b> si creés que una merece otra mirada, copia un texto para pegarlo en el chat con Claude y contar qué viste.</li>
-<li><b>Qué se actualiza solo (acciones):</b> el precio, todos los lunes; los balances oficiales, la frase del precio y la foto del Puntaje, el primer lunes del mes. El precio es aproximado: supone que la ganancia sigue igual. <b>Qué no:</b> la deuda, la caja, la rentabilidad, la lectura del negocio y todas las obligaciones. La fecha está al pie, y si pasan más de 30 días aparece un aviso arriba.</li>
+<li><b>Qué se actualiza solo (acciones):</b> el precio, todos los lunes; los balances oficiales, la frase del precio, los números de las fichas a 5 años y la foto del Puntaje, el primer lunes del mes. El precio es aproximado: supone que la ganancia sigue igual. <b>Qué no:</b> la deuda, la caja, la rentabilidad, la lectura del negocio, lo escrito en las 15 fichas completas y todas las obligaciones. La fecha está al pie, y si pasan más de 30 días aparece un aviso arriba.</li>
 <li><b>Prueba del Puntaje:</b> al pie de Acciones va a decir cómo les va a las de puntaje alto, medio y bajo contra el S&amp;P 500.</li>
 <li>Es análisis general, no una recomendación de compra.</li>
 </ul>
@@ -366,18 +391,28 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <ol>
 <li>En la ficha de una acción, abrí <b>📰 Noticias importantes</b>: están las de los últimos 14 días, como mucho 4.</li>
 <li>Tocá <b>🔔 Recibir sus noticias</b>. También está en el panel de su precio. <b>Seguir el precio no manda noticias:</b> son dos botones distintos.</li>
-<li>En la app aparecen en Noticias, en <b>🔔 Las que elegí</b>. Para que lleguen a Telegram, tocá enviar en el chat que se abre.</li>
+<li>En la app aparecen en Noticias, en <b>🔔 Las que elegí</b>. Para que lleguen a Telegram, tocá enviar en el chat que se abre, o hacé que <a href="#solas">pasen solas</a>.</li>
 <li>En Telegram vienen dentro del resumen, en <b>De las que elegiste</b>: como mucho 5, y cada una una sola vez. También podés <a href="#temas">elegirlas desde el chat</a>.</li>
 </ol>
-<p><b>Cuáles entran:</b> solo hechos que pueden cambiar el negocio: resultados, compra o venta de empresas, juicios y multas, permisos y reglas, medicamentos, quién la maneja, deuda y riesgo, dividendos y cómo opera. Quedan afuera las opiniones, los precios objetivo y el "¿conviene comprar?". Lo elige una regla que lee el título: se le puede escapar alguna. Hasta 15 empresas, solo acciones. En las obligaciones hay un botón que busca en Google Noticias.</p>
-<p>Se descartan opiniones, "¿conviene comprar…?", listas de acciones, lo que compró un inversor famoso y las notas de todos los días ("dólar hoy").</p>
+<h3 id="solas">Que pasen solas a Telegram</h3>
+<p>Se configura una vez. Después, cada empresa que sumes o saques en la app pasa al bot sin tocar nada, en hasta 1 hora.</p>
+<ol>
+<li>Necesitás la <a href="#aparatos">copia privada</a> conectada (● Al día).</li>
+<li>En Noticias: <b>⚙️ Elegir → Que pasen solas a Telegram → Copiar el código</b>.</li>
+<li>Tocá <b>Abrí tu GitHub</b>. En <b>Name</b> poné <code>APP_NOTICIAS</code>, en <b>Secret</b> pegá el código y tocá <b>Add secret</b>.</li>
+</ol>
+<p class="mu">No mandes el código por chat: es una clave. Con él, el bot puede abrir solo la lista de empresas con 🔔, no tus inversiones. Pero quien lo tenga podría borrar la copia: guardalo solo ahí.</p>
+<p><b>Quién toma de quién:</b> solo las empresas con 🔔, y solo de la app a Telegram. Los temas se eligen por separado en cada lado, porque el bot también lo puede usar otra persona, que no tiene la app. Si cambiás algo en Telegram, queda como lo dejaste allá.</p>
+<h3>Qué se descarta</h3>
+<p><b>De las empresas con 🔔 entran</b> solo hechos que pueden cambiar el negocio: resultados, compra o venta de empresas, juicios y multas, permisos y reglas, medicamentos, quién la maneja, deuda y riesgo, dividendos y cómo opera. Quedan afuera las opiniones, los precios objetivo y el "¿conviene comprar?". Lo elige una regla que lee el título: se le puede escapar alguna. Hasta 15 empresas, solo acciones. En las obligaciones hay un botón que busca en Google Noticias.</p>
+<p><b>De las demás se descartan</b> opiniones, pronósticos, "¿conviene comprar…?", listas de acciones, lo que dijo o compró un inversor famoso, avisos de informes pagos, resúmenes de lo ya contado y las notas de todos los días ("dólar hoy").</p>
 <p class="mu">Ojo: el mercado reacciona contra lo que esperaba. Si ya daba algo por hecho, puede moverse poco o al revés. El 👉 dice lo que suele pasar, no lo que va a pasar.</p>
 </section>
 
 <section id="tg">
 <h2>Telegram: qué te llega y cuándo</h2>
 <ul>
-<li><b>Resumen:</b> de lunes a viernes a las 9, 13 y 16 h; sábados y domingos a las 8:30 h. <a href="#boton">Los días y las horas se cambian</a>. Trae precios, tu agenda de hoy y las noticias más importantes desde el resumen anterior.</li>
+<li><b>Resumen:</b> de lunes a viernes a las 9, 13 y 16 h; sábados y domingos a las 8:30 h. <a href="#boton">Los días y las horas se cambian</a>. Trae precios, tu agenda de hoy y hasta 6 noticias desde el resumen anterior: primero las más importantes de cada tema, para que uno solo no tape a los otros.</li>
 <li><b>📅 Lo importante, desde 2 días antes:</b> una vez por día, en el último resumen del día. Tocás el nombre y se abre la página oficial o donde lo pasan. Algunas están en inglés.</li>
 <li><b>Antes de cada dato importante:</b> entre 2 h y 30 min antes de una decisión de tasas de la Fed, la inflación o el empleo de EE.UU. o la inflación argentina, con qué es y por qué te importa. Y el día en que Google o Nvidia presentan resultados; los de otras empresas que elegiste van solo en el resumen. Todo esto se elige en <a href="#boton">Agenda</a>.</li>
 <li><b>📊 Ya salió:</b> en el resumen, cuánto <b>dio</b> cada dato de tu agenda y cuánto <b>se esperaba</b>. Por ejemplo: <b>Inflación de EE.UU.: dio 0,4% · se esperaba 0,2%</b>. También cuánto ganó cada empresa que seguís. 🟢 es mejor de lo esperado y 🔻 es peor. Cada cosa sale una sola vez.</li>
@@ -402,6 +437,7 @@ El 8% es un supuesto nuestro, no una promesa. Las cuentas están cerradas en <b>
 <li><b>Noticias:</b> prendés o apagás cada tema y cada empresa: Google y Nvidia van por separado. Y sumás las de otra empresa o una cripto.</li>
 <li><b>Avisos de precio:</b> buscás qué vigilar y ponés a qué precio querés que te avise. Si preferís porcentaje, tocá <b>Se mueve un %</b>. Abajo te dice en una frase qué va a pasar. Tocás <b>Agregar</b>. Con la ✕ lo sacás.</li>
 <li><b>Cuándo te llega:</b> tocás los días y elegís las horas del resumen, hasta 4 por día. Llega a esa hora o hasta 1 hora después. Sin ningún día prendido, no hay resumen; los avisos de precio llegan igual. <b>Adelanto de la semana</b> ya viene prendido: en el primer resumen de la semana, una lista con lo importante de cada día.</li>
+<li><b>La ✕ al lado de cada empresa</b> la saca de la lista en Agenda y en Noticias, esté prendida o apagada. Si te equivocaste, volvés a sumarla con el buscador.</li>
 <li>Al final tocá <b>Guardar</b>. Sin eso no cambia nada.</li>
 <li>El bot lo toma en su próxima pasada, hasta 1 hora después, y te lo confirma. Si abrís el botón antes, ya ves lo que guardaste.</li>
 <li><b>Queda guardado para siempre.</b> Lo guarda el bot, no tu celu: podés cerrar Telegram, apagar o cambiar el celu. Cuando quieras, abrís el botón y cambiás sobre lo que ya tenías. Lo único que se borra solo es un aviso por precio, después de avisarte.</li>
