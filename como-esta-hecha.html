@@ -28,6 +28,7 @@ th{color:var(--mu);font-weight:600}
 .box{border-left:3px solid var(--ac);padding:6px 12px;margin:10px 0;background:#121821;border-radius:0 8px 8px 0}
 .warn{border-left-color:#f7a531}
 pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;overflow:auto;font-size:13px;line-height:1.5;white-space:pre-wrap}
+@media(max-width:640px){.ap tr:first-child{display:none}.ap tbody,.ap tr,.ap td{display:block}.ap tr{border-bottom:1px solid var(--bd);padding:10px 0}.ap td{border:0;padding:2px 0}.ap td:first-child{font-weight:650}.ap td:nth-child(n+2)::before{color:var(--mu)}.ap td:nth-child(2)::before{content:var(--a)}.ap td:nth-child(3)::before{content:var(--b)}.ap td:nth-child(4)::before{content:var(--c)}}
 </style>
 </head>
 <body>
@@ -40,7 +41,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <a href="#objetivo">1. Objetivo</a><a href="#principios">2. Principios</a><a href="#arquitectura">3. Arquitectura</a><a href="#privacidad">4. Privacidad</a>
 <a href="#datos">5. Fuentes de datos</a><a href="#calculos">6. Cálculos del resumen</a><a href="#reparto">7. Reparto y categorías</a><a href="#simulador">8. Simulador</a>
 <a href="#pesosdolares">9. Pesos o dólares</a><a href="#noticias">10. Noticias</a><a href="#analisis">11. Análisis de cada noticia</a><a href="#agenda">12. Agenda</a>
-<a href="#telegram">13. Telegram</a><a href="#ia">14. IA (en pausa)</a><a href="#limites">15. Límites</a><a href="#revisar">16. Para revisar con un profesional</a><a href="#historia">17. Cómo se fue construyendo</a>
+<a href="#telegram">13. Telegram</a><a href="#ia">14. IA (en pausa)</a><a href="#limites">15. Límites</a><a href="#revisar">16. Para revisar con un profesional</a><a href="#historia">17. Cómo se fue construyendo</a><a href="#fichas5">18. Fichas a 5 años</a><a href="#decisiones">19. Decisiones del 29/12/2026</a>
 </nav>
 
 <section id="objetivo">
@@ -93,6 +94,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><code>history.json</code>: cierres diarios de unos 400 días de Google, Nvidia, Bitcoin, rNVDA y el dólar MEP, para los gráficos.</li>
 <li><code>state.json</code>: memoria del robot (qué noticias ya vio, qué avisos ya mandó, desde qué precio avisar). Los avisos y las noticias que pide el usuario van cifrados.</li>
 <li><code>noticias.json</code>: noticias importantes de cada empresa de Análisis, de los últimos 14 días. Lo arma <code>scripts/noticias.py</code>.</li>
+<li><code>fichas.json</code>: los números de las fichas a 5 años (266 empresas) y lo escrito de las completas. Lo arma <code>scripts/fichas.py</code>; lo escrito sale de <code>scripts/fichas_texto.json</code>. Detalle en el <a href="#fichas5">punto 18</a>.</li>
 <li><code>scripts/pasan.json</code>: qué empresas pasan todos los filtros esta semana. Lo arma <code>scripts/pasan.js</code>.</li>
 </ul>
 <h3>Flujo de cada ejecución</h3>
@@ -113,6 +115,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <ul>
 <li>Lo que cargás (compras, ventas, efectivo y el objetivo de reparto) se guarda en el <b>almacenamiento local del navegador</b> (<code>localStorage</code>) de cada dispositivo.</li>
 <li><b>Copia privada, opcional</b> (<code>nube.js</code>, desde el 28/12/2026): si el usuario conecta sus aparatos, cada cambio se cifra en el dispositivo (AES-GCM de 256 bits) y se guarda en otro repositorio, <b>privado</b>. La llave se crea en el primer aparato y pasa a los otros por un código QR: GitHub no la recibe. La clave de acceso la crea el usuario y abre solo ese repositorio.</li>
+<li><b>Lista de 🔔 para el bot, opcional</b> (desde el 29/12/2026): un segundo archivo en ese repositorio privado, con las empresas elegidas y nada más. Tiene otra llave: con el código que se le da al bot se abre esa lista, no las inversiones.</li>
 <li>Como respaldo, la app arma un <b>link personal</b> que lleva los datos codificados después de <code>#d=</code>. Lo que va después de <code>#</code> <b>no se envía al servidor</b>: solo lo lee el navegador. Ese link no hay que compartirlo.</li>
 <li>Todos los cálculos (total, ganancias, reparto, simulador) se hacen <b>en tu dispositivo</b>.</li>
 <li>El robot solo conoce qué activos seguir (Google, Nvidia, rNVDA y Bitcoin), no cuánto tenés.</li>
@@ -136,6 +139,9 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <tr><td>Calendario económico de EE.UU.</td><td>Forex Factory (archivo semanal público)</td><td>Solo eventos de alto impacto. Trae el valor esperado y el anterior.</td></tr>
 <tr><td>Reuniones de la Fed</td><td>federalreserve.gov (calendario oficial)</td><td>La decisión sale a las 14:00 de Nueva York: 16:00 en Argentina, o 15:00 cuando EE.UU. tiene horario de verano.</td></tr>
 <tr><td>Datos del INDEC</td><td>indec.gob.ar (calendario oficial)</td><td>Inflación y otros indicadores, con fecha y hora. El dato anterior de inflación sale de argentinadatos.com.</td></tr>
+<tr><td>Números de las fichas a 5 años y Calidad</td><td><b>SEC</b>, el organismo oficial de EE.UU. (<code>data.sec.gov</code>, companyfacts)</td><td>Balances anuales presentados: 10-K, 20-F y 40-F. Gratis y sin clave.</td></tr>
+<tr><td>Pasar a dólares los balances en otra moneda</td><td>Banco Mundial (<code>PA.NUS.FCRF</code>)</td><td>Cambio promedio de cada año. Se eligió porque FRED no deja que lo lea un programa.</td></tr>
+<tr><td>Inflación de EE.UU. a 5 años</td><td>BLS (<code>CUUR0000SA0</code>)</td><td>De diciembre a diciembre: 4,5% por año de 2020 a 2025. Se actualiza sola.</td></tr>
 <tr><td>Resultados de Google y Nvidia</td><td><b>Finnhub</b> (clave gratuita)</td><td>Fecha, ganancia por acción y ventas, esperadas y reales. Sin datos de Finnhub, se usa un período estimado según otros años.</td></tr>
 </table>
 <p class="mu">Regla general: si una fuente falla, se conserva el último dato conocido, marcado como viejo, y se registra el error. Si fallan todas las de precios, la ejecución se marca como fallida.</p>
@@ -459,7 +465,7 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Versión de la copia:</b> <code>VER</code> pasó a 2 para que una página vieja no borre el orden ni lo elegido. Si un aparato tiene la página de antes, no pisa nada y pide actualizar.</li>
 <li><b>Los datos de otros escalones, en chico:</b> <code>subt</code>, en analisis.js. Cada página dice en <code>sub</code> qué columnas van debajo del nombre. Queda afuera Se opera, porque ya se sabe que pasó.</li>
 <li><b>Fichas a 5 años:</b> <code>scripts/fichas.py</code> baja los balances anuales de la SEC (mismo servicio que balances.py) y escribe <code>fichas.json</code>: 266 empresas, alrededor de un minuto, el primer lunes de cada mes. <code>vende</code>, <code>precios</code>, <code>plata</code>, <code>gerencia</code> y <code>cuanto</code>, en empresas.html, hacen la cuenta, la frase y el color. No tocan el Puntaje, porque su prueba empezó el 27/12/2026 y cambiar la fórmula la arruina; además, el margen bruto y el RPO faltan en muchas y no se comparan entre rubros. Si la empresa vendió una parte o cambió cómo cuenta, el crecimiento de cada año se toma dentro del mismo balance.</li>
-<li><b>Hacer la próxima ficha completa:</b> 1) <code>python scripts/fichas.py pedido KO</code> muestra el pedido para la IA, con los números oficiales y el formato exacto. 2) Lo que conteste, verificado en la fuente oficial, va en <code>scripts/fichas_texto.json</code>. 3) <code>python scripts/fichas.py textos</code> revisa el formato (largo, fuentes, fechas, que los segmentos sumen 100) y lo publica en fichas.json. La regla para elegir es neutral y está escrita ahí mismo: las dos más operadas de cada sector que presentan 10-K, más Adobe. Nunca se eligen por lo que sigue alguien.</li>
+<li><b>Hacer la próxima ficha completa:</b> 1) <code>python scripts/fichas.py pedido KO</code> muestra el pedido para la IA, con los números oficiales y el formato exacto. 2) Lo que conteste, verificado en la fuente oficial, va en <code>scripts/fichas_texto.json</code>. 3) <code>python scripts/fichas.py textos</code> revisa el formato (largo, fuentes, fechas, que los segmentos sumen 100) y lo publica en fichas.json. La regla para elegir es neutral y está a la vista, al pie del cuadro: las dos más operadas de cada sector que presentan 10-K, más Adobe. Nunca se eligen por lo que sigue alguien. El paso a paso está en el <a href="#fichas5">punto 18</a>.</li>
 <li><b>Lo que no se pudo leer directo (29/12/2026):</b> los sitios de Caterpillar, Lilly y Chevron no dejan entrar a un programa. Se usó el mismo comunicado en la agencia oficial de prensa o en la presentación a la SEC. Los segmentos de Caterpillar son de julio a septiembre de 2026, no del año entero.</li>
 <li><b>Un color suave por parte:</b> toda la página va seguida, y cada parte se distingue por un color en el borde izquierdo, un tinte apenas visible y el mismo color en el menú de abajo. Se probó dividir la app en pantallas separadas y se volvió atrás, porque verla seguida resultó más cómodo.</li>
 <li><b>Menos volumen y bloques claros:</b> la página se divide en zonas con título e ícono, iguales al menú de abajo (Mi plata, Simulador, Noticias y agenda, Mis inversiones y ajustes). Cada noticia muestra solo el título, las etiquetas y la fuente: se sacó el "Dato · ya pasó", que se repetía en todas, y solo se marca "Todavía no pasó" cuando es una expectativa. La explicación, el "Para entender" y el título original quedan dentro de "En qué te afecta ▸". La agenda muestra fecha y nombre, con "Qué es ▸". Los precios de arriba (Bitcoin, Nvidia, Google, S&amp;P 500) abren el gráfico de velas en TradingView.</li>
@@ -470,6 +476,99 @@ pre{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px
 <li><b>Resumen corregido:</b> "Hoy", "Últimos 30 días" y "Ganancia total" cuentan solo inversiones, desde la fecha de compra, con explicación en cada uno.</li>
 </ol>
 <p class="mu">El código está en el repositorio <code>Narigon-debug/tablero-inversiones</code>. Lo principal: <code>index.html</code> (la página) y <code>scripts/update.py</code> (el robot, con comentarios en castellano en cada parte).</p>
+</section>
+<section id="fichas5">
+<h2>18. Fichas a 5 años: de dónde sale cada número</h2>
+<p>La idea es que todas contesten lo mismo, con la misma cuenta y la misma fuente. Hay dos partes: <b>los números</b>, que salen solos para 266 empresas, y <b>lo escrito</b>, que hoy tienen 15.</p>
+<h3>18.1 Las cinco preguntas</h3>
+<table class="ap" style="--a:'La cuenta: ';--b:'Color: ';--c:'Por qué: '">
+<tr><th>Pregunta</th><th>La cuenta</th><th>Color</th><th>Por qué así</th></tr>
+<tr><td>¿Vende cada vez más?<br><code>vende</code></td><td>Crecimiento por año de las ventas en 5 años, y el del último. Con 7 años de datos se comparan de a dos, para que un año raro no mande. Cada tramo usa las dos cifras del mismo balance.</td><td>🟢 8% o más, y el último año ≥ inflación. 🟡 una sola. 🔴 menos que la inflación, o 30% o más abajo de su mejor año.</td><td>Por debajo de la inflación se achica. Crecer mucho no suma más: <a href="https://www.nber.org/papers/w8282">Chan, Karceski y Lakonishok (2003)</a> vieron que casi no se mantiene.</td></tr>
+<tr><td>¿Defiende sus precios?<br><code>precios</code></td><td>Margen bruto ÷ ventas, hoy contra hace hasta 5 años. Si no lo informa, ventas menos costo; si tampoco, margen operativo (48 de 240 empresas, y la ficha lo aclara).</td><td>Bruto: 🟢 hasta 1 punto menos, 🟡 hasta 3, 🔴 más. Operativo: 2 y 5.</td><td>Contra su propio pasado, porque el margen normal depende del rubro. Energía y materiales, sin color: el precio lo pone el mercado.</td></tr>
+<tr><td>¿La ganancia es plata de verdad?<br><code>plata</code></td><td>Flujo operativo ÷ ganancia neta, sumando 3 años. Aparte: lo mismo después de equipos y edificios, y qué parte son sueldos en acciones.</td><td>🟢 100 o más. 🟡 80 a 100, o menos de 70 después de equipos, o 25% o más en acciones. 🔴 menos de 80, o pérdida.</td><td>Tres años, porque uno solo puede engañar por cobros o pagos que se corren de fecha.</td></tr>
+<tr><td>¿Qué hace la gerencia con la plata?<br><code>gerencia</code></td><td>De cada 100 de flujo operativo en 5 años: equipos, compra de empresas, dividendos y recompras. Más el cambio en la cantidad de acciones, corregido por divisiones.</td><td>🟢 acciones hasta +0,5% por año y gasto hasta 110. 🟡 si falla una, o si recompra y las acciones no bajan. 🔴 si fallan las dos, o pierde y no entra plata.</td><td>Hsu, Kalesnik y Kose (2019) y <a href="https://www.nber.org/papers/w9951">Titman, Wei y Xie (2004)</a>. Las recompras que solo tapan sueldos en acciones no le suman a nadie.</td></tr>
+<tr><td>¿El precio de hoy cierra?<br><code>cuanto</code></td><td>La misma de <code>cierra</code>, sin cambios.</td><td>El de siempre.</td><td>Una sola regla de precio en toda la app.</td></tr>
+</table>
+<p>También se muestran, sin color: el <b>RPO</b> (firmado y por entregar), solo si es 10% o más de las ventas (57 empresas), y la <b>investigación</b> como parte de las ventas. Los límites de los colores son criterio propio: no están probados.</p>
+<h3>18.2 Controles de los números</h3>
+<ul>
+<li>El RPO de muchas empresas es solo una parte de sus contratos. Por eso no lleva color ni se compara.</li>
+<li>Si la empresa separó o vendió un negocio (23 casos), la ficha avisa que los años viejos no son comparables.</li>
+<li>Si el año tuvo 53 semanas, avisa que cerca de 2% de las ventas sale de ahí.</li>
+<li>Bancos, seguros, electricidad e inmobiliarias no se miden: la ficha lo dice y ofrece el pedido para la IA.</li>
+<li>Si fallan más de 1 de cada 10 empresas al bajar, no se guarda nada y quedan los números anteriores.</li>
+<li>Se corre el primer lunes de cada mes (<code>analisis.yml</code>). Cada ficha muestra el cierre del balance, el día en que se presentó y el link a ese balance. Si ya tendría que haber uno más nuevo, avisa.</li>
+</ul>
+<h3>18.3 Las 15 con lo escrito</h3>
+<p>Regla: las dos más operadas de cada sector con presentación 10-K al 29/12/2026, más Adobe, que fue el ejemplo del usuario.</p>
+<table>
+<tr><th>Sector</th><th>Empresas</th></tr>
+<tr><td>Tecnología</td><td>Nvidia, Micron y Adobe</td></tr>
+<tr><td>Consumo</td><td>MercadoLibre y Coca-Cola</td></tr>
+<tr><td>Salud</td><td>Eli Lilly y Moderna</td></tr>
+<tr><td>Finanzas</td><td>Visa y Mastercard (los bancos no se miden con esto)</td></tr>
+<tr><td>Energía</td><td>Chevron y Occidental</td></tr>
+<tr><td>Industria</td><td>Caterpillar y Uber</td></tr>
+<tr><td>Telefonía</td><td>AT&amp;T y Verizon</td></tr>
+</table>
+<p><b>De dónde salen las ventas:</b> se tomó la división que publica cada empresa, y la ficha dice de qué año es. No son iguales entre sí: Moderna y MercadoLibre van por lugar; Chevron, por ganancia; Visa, antes de los descuentos a los bancos; Caterpillar, de julio a septiembre de 2026. Por eso esa parte sirve para entender cada empresa, no para compararlas.</p>
+<h3>18.4 Cómo se hace la siguiente</h3>
+<ol>
+<li><b>Elegir</b> con una regla pareja y escribirla. El repositorio es público: una ficha suelta diría qué le interesa al usuario.</li>
+<li><code>python scripts/fichas.py pedido KO</code>. Muestra el pedido para la IA: los números oficiales, las reglas y el formato. No gasta plata ni usa claves.</li>
+<li><b>Buscar solo en fuentes oficiales:</b> 10-K, comunicado de resultados, página de inversores u organismo público.</li>
+<li><b>Verificar cada número</b> abriendo el documento. Los porcentajes se calculan de las cifras, no se copian de una nota.</li>
+<li>Pegarlo en <code>scripts/fichas_texto.json</code>, con <code>cierre</code> (hasta qué fecha llegan los datos) y <code>visto</code> (qué día se leyó).</li>
+<li><code>python scripts/fichas.py textos</code>. Revisa: frases de hasta 190 letras, de 2 a 5 partes que sumen 100, links seguros, fechas, y que no haya promesas ni recomendaciones. Si algo está mal, lo dice y no guarda.</li>
+<li>Mirarla en el celular y publicar. Aparece sola en el cuadro. Si cambia la regla, corregir la frase al pie del cuadro (<code>pintaF</code>) y el manual.</li>
+</ol>
+<p><b>Para ponerla al día:</b> después de cada balance anual se repiten los pasos 2 a 6. Los números se actualizan solos; lo escrito, no. Si hay un balance más nuevo que lo escrito, la ficha avisa.</p>
+<h3>18.5 Adobe: control de lo que dijo la otra IA</h3>
+<table>
+<tr><th>Dato (año fiscal 2026)</th><th>Otra IA</th><th>Adobe, 9/12/2026</th></tr>
+<tr><td>Ventas, en millones</td><td>26.642 (+12%)</td><td>26.642 contra 23.769 (+12%) ✓</td></tr>
+<tr><td>Margen bruto</td><td>88,9%</td><td>88,9% ✓</td></tr>
+<tr><td>Ganancia neta</td><td>7.293</td><td>7.293 ✓</td></tr>
+<tr><td>Flujo operativo</td><td>10.450</td><td>10.450 ✓</td></tr>
+<tr><td>Recompras</td><td>8.840</td><td>8.840 ✓</td></tr>
+<tr><td>Caja</td><td>5.950</td><td>4.726 de caja + 1.221 de inversiones cortas = 5.947 ✓</td></tr>
+<tr><td>ARR 2027</td><td>3%</td><td>cerca de 3% ✓</td></tr>
+</table>
+<p class="mu">Fuente: <a href="https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/90216202/ay5t34tarergf.pdf">resultados</a> y <a href="https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/90216202/c3w546yjthg.pdf">detalle</a>. Sin auditar: el 10-K sale en enero de 2027. No se usó la SEC porque todavía no está ahí; los números de la ficha son los del 10-K anterior.</p>
+</section>
+
+<section id="decisiones">
+<h2>19. Decisiones del 29/12/2026, y cómo cambiarlas</h2>
+<p>El usuario pidió nueve cambios y las fichas como un solo cambio integrado, y dejó las decisiones de diseño a criterio de quien lo hacía. Cada una se puede volver atrás.</p>
+<table class="ap" style="--a:'Qué: ';--b:'Por qué: ';--c:'Se cambia en: '">
+<tr><th>Tema</th><th>Qué se decidió</th><th>Por qué</th><th>Dónde se cambia</th></tr>
+<tr><td>¿Estoy donde quiero?</td><td>Un renglón al pie de Dónde está mi plata.</td><td>Al principio tapaba lo del día. Al lado del reparto se entiende sin explicarla.</td><td><code>faltaObj</code> y <code>objNota</code>, index.html</td></tr>
+<tr><td>Precios</td><td>Una sola cuadrícula para los propios y los seguidos, con un modo Acomodar.</td><td>Dos grupos separados no dejaban mezclarlos. El modo aparte evita moverlos sin querer al bajar por la página.</td><td><code>acomodar</code>, <code>ordenG</code> y <code>ST.orden</code></td></tr>
+<tr><td>🎯 cerca</td><td>5%, en ámbar. Verde queda solo para "llegó".</td><td>Medido con dos años de cierres diarios de Yahoo, en Bitcoin y cinco acciones muy conocidas: 5% lleva de 5 a 10 ruedas en cinco de las seis, y 23 en la más tranquila. Un 3% en un solo día pasa entre 2% y 24% de los días.</td><td><code>CERCA</code></td></tr>
+<tr><td>Agenda y noticias de la app</td><td>Un botón ⚙️ Elegir en cada una, con los mismos botones que el bot.</td><td>Sin sección nueva: se elige donde se mira.</td><td><code>CALA</code>, <code>BASA</code>, <code>TEMAN</code> y <code>ST.ver</code></td></tr>
+<tr><td>App y Telegram</td><td>Temas por separado. Solo las empresas con 🔔, y solo de la app al bot.</td><td>El bot lo usa otra persona sin la app. Si fuera para los dos lados, habría que darle al bot permiso de escribir los datos.</td><td><code>de_la_app</code>, update.py; <code>cifrarBot</code>, nube.js</td></tr>
+<tr><td>Un link que sume la empresa con un toque</td><td>No se hizo.</td><td>No mejora lo que ya hay: sigue siendo un toque por empresa y tarda hasta 1 hora igual.</td><td>—</td></tr>
+<tr><td>✕ en la pantallita</td><td>Saca la empresa de Agenda y de Noticias a la vez.</td><td>Es una sola lista. Para apagarla en un solo lado ya está el botón verde.</td><td><code>saca</code>, bot.html</td></tr>
+<tr><td>Deuda, caja y rinde</td><td>En chico, debajo del nombre, en todos los escalones; y al revés, Puntaje, Precio y Calidad en los de abajo.</td><td>Más columnas no entran en un celular.</td><td><code>sub</code> y <code>subf</code>, empresas.html; <code>chico</code>, analisis.js</td></tr>
+<tr><td>Los cuatro filtros</td><td>En la ficha, no en el Puntaje.</td><td>La prueba del Puntaje empezó el 27/12/2026. Además faltan datos en muchas y los márgenes no se comparan entre rubros.</td><td><code>cinco</code>, empresas.html</td></tr>
+<tr><td>Compras y ventas de directivos</td><td>No se sumó.</td><td>Venden por muchos motivos. Es ruido para una mirada a 5 años.</td><td>—</td></tr>
+<tr><td>Gráficos</td><td>Solo barras de ventas por año, y barras de 0 a 100 iguales para todas.</td><td>En lo demás, el número se entiende mejor.</td><td><code>bar1</code> y <code>ren1</code></td></tr>
+<tr><td>Noticias</td><td>🔴 solo para hechos, menos opinión, y el resumen reparte los lugares.</td><td>Medido con 5.457 títulos. Ver el <a href="#noticias">punto 10</a>.</td><td><code>REGLAS</code>, <code>DESCARTAR</code> y <code>armar_resumen</code>, update.py</td></tr>
+</table>
+<h3>Cómo se probó</h3>
+<ul>
+<li><b>Bot:</b> 16 pruebas con Telegram y reloj simulados, con personas y mensajes inventados. Una nueva controla que un tema no tape a los otros y que el resumen no pase de 6. Tres controles de dos de esas pruebas (<code>e1</code> y <code>e4</code>) a veces dan mal según el precio de Bitcoin del momento: esperan "+3,0%" y el bot redondea a "+3,1%". Es la prueba, no el aviso.</li>
+<li><b>Copia privada:</b> tres pruebas con un GitHub simulado, incluida una página vieja contra una nueva. No se tocó la copia real.</li>
+<li><b>Fichas:</b> se abrieron las 335 empresas, una por una, sin errores. Comparadas con la versión anterior, el Puntaje, la Calidad, el precio y el escalón dieron exactamente lo mismo en todas.</li>
+<li><b>Vista:</b> a 375 y 390 de ancho, como en un celular, con inversiones inventadas.</li>
+</ul>
+<h3>Lo que falta ver</h3>
+<ul>
+<li>El paso de la app a Telegram con el código real: depende de que el usuario lo cargue.</li>
+<li>Las reglas de noticias con días que no se usaron para ajustarlas.</li>
+<li>Arrastrar los precios en un teléfono de verdad.</li>
+<li>En qué anda el juicio de EE.UU. contra Visa: no se encontró una novedad oficial de 2026.</li>
+</ul>
 </section>
 </body>
 </html>

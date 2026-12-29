@@ -917,7 +917,7 @@ function pintarResumen(P,it){pintarMetas();
 }
 
 /* ---------- La cuadrícula de precios: cada uno la ordena como quiere (ST.orden). Lo que no está en su orden va al final ---------- */
-const CERCA=5; // a qué % del objetivo de compra se destaca: lo que una acción o Bitcoin se mueven en pocos días
+const CERCA=5; // a qué % del objetivo de compra se destaca: lo que una acción conocida o Bitcoin se mueven en 5 a 10 ruedas
 const ordenG=()=>{const T=['fx:mep','fx:oficial',...ACTS.map(a=>a.s),'dxy',...ST.sigo],o=ST.orden.filter(k=>T.includes(k));return[...o,...T.filter(k=>!o.includes(k))]};
 let ACO=false,ELE=null,VA=null,GH={}; // acomodando · el que se tocó primero · el que se está arrastrando · lo último dibujado de cada uno
 const fichasG=()=>[...$('fxline').querySelectorAll(':scope>[data-g]')];
