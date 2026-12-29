@@ -1,6 +1,6 @@
 name: Actualizar el análisis de empresas
 
-# Todos los lunes: balances oficiales, números de las fichas y precios. Primer lunes del mes: también la foto del Puntaje.
+# Todos los lunes: balances oficiales, números de las fichas, solidez (deuda, caja y rinde) y precios. Primer lunes del mes: también la foto del Puntaje.
 on:
   schedule:
     - cron: "17 10 * * 1"
@@ -37,6 +37,9 @@ jobs:
       - name: Números de las fichas a 5 años
         continue-on-error: true
         run: python scripts/fichas.py
+      - name: Deuda, caja y rinde
+        continue-on-error: true
+        run: python scripts/solidez.py
       - name: Precios
         run: node scripts/precio.js
       - name: Qué empresas pasan todos los filtros

@@ -70,7 +70,7 @@ dialog::backdrop{background:#000a}
 <p>Son tres pasos: elegir, conocerla y decidir. Con ☆ la dejás para analizar después.</p>
 <div class="tools"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar una empresa"><select id="idx" aria-label="Filtrar por índice"><option value="">Índice: todos</option><option value="S">S&amp;P 500</option><option value="N">Nasdaq 100</option><option value="D">Dow Jones</option><option value="-">En ninguno de esos</option></select><select id="sec" aria-label="Filtrar por sector"><option value="">Sector: todos</option></select></div><div id="mio" hidden></div><p id="viejo" hidden></p></header>
 <main><div id="st"></div><p id="none">Ninguna empresa coincide. Si no aparece, no tiene CEDEAR en IOL, o es un fondo y no una empresa.</p></main>
-<footer><details><summary>Datos del 26/12/2026 · precios del <span id="pf">29/12/2026</span> · análisis general, no una recomendación de compra</summary><p>Listado de CEDEAR: IOL, 27/12/2026. Índices: Wikipedia, 27/12/2026. Números: Yahoo Finance y TradingView; pueden tener errores. La rentabilidad es el promedio de 4 años. Falta medir la diferencia entre compra y venta de todas. Es análisis general, no una recomendación de compra. El precio se pone al día solo todos los lunes: es aproximado, porque supone que la ganancia sigue igual.</p><p id="prueba">Prueba del Puntaje: empezó el 27/12/2026, todavía no hay resultados.</p></details></footer>
+<footer><details><summary>Datos del 26/12/2026 · precios del <span id="pf">29/12/2026</span> · análisis general, no una recomendación de compra</summary><p>Listado de CEDEAR: IOL, 27/12/2026. Índices: Wikipedia, 27/12/2026. Números: Yahoo Finance y TradingView; pueden tener errores. La rentabilidad es el promedio de 4 años. Falta medir la diferencia entre compra y venta de todas. Es análisis general, no una recomendación de compra. El precio, la deuda, la caja y lo que rinde se ponen al día solos todos los lunes. El precio es aproximado, porque supone que la ganancia sigue igual. Cuánto se opera es del 27/12/2026.</p><p id="prueba">Prueba del Puntaje: empezó el 27/12/2026, todavía no hay resultados.</p></details></footer>
 <dialog id="dl" aria-labelledby="dn"><div class="in" id="card"></div></dialog>
 <script src="analisis.js?v=12"></script>
 <script>{
@@ -303,7 +303,7 @@ try{const Q={};for(const o of (JSON.parse(localStorage.getItem('cartera5'))||{})
  if(mios.length){$('mio').hidden=false;$('mio').innerHTML='<span>💼 Lo mío</span>'+mios.map(d=>`<button data-m="${esc(d.t)}">${esc(d.n)}</button>`).join('');$('mio').onclick=e=>{const b=e.target.closest('[data-m]');if(b)open(b.dataset.m)}}}catch(e){}
 AN.mira(); // ya sabe qué tenés
 bajaF();
-// Los datos no se actualizan solos: si pasaron más de 30 días, se avisa
+// La fecha la mueve scripts/solidez.py todos los lunes. Si pasaron más de 30 días, algo dejó de andar: se avisa
 {const [,a,b,c]=document.querySelector('footer summary').textContent.match(/(\d+)\/(\d+)\/(\d+)/),n=Math.floor((Date.now()-new Date(c,b-1,a))/864e5);if(n>30){$('viejo').hidden=false;$('viejo').textContent=`⚠ Estos datos tienen ${n} días: pueden haber cambiado.`}}
 }</script>
 <script type="module">const h=self.claude?.hot,g=i=>document.getElementById(i);h?.snapshot(()=>({q:g('q').value,s:g('sec').value,x:g('idx').value}));h?.ready(d=>{if(d?.q||d?.s||d?.x){g('idx').value=d.x||'';g('q').value=d.q||'';g('sec').value=d.s||'';g('q').dispatchEvent(new Event('input'))}})</script>
