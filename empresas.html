@@ -172,14 +172,15 @@ $('card').addEventListener('click',async e=>{const b=e.target.closest('[data-fia
 const pintaF=()=>{const e=$('f5');if(e&&cur){const d=D.find(x=>x.t===cur);if(d)e.innerHTML=ficha(d)}
  if(!FJ)return;const l=D.filter(ft),k=$('fic'),ab=k&&k.open;if(k)k.remove();if(!l.length)return;
  $('st').insertAdjacentHTML('beforebegin',`<details class="step" id="fic" style="--k:0"${ab?' open':''}><summary class="top"><div><h2>📋 Fichas a 5 años</h2><span>${l.length} completas, para comparar</span></div><b>${l.length}</b></summary>${AN.paso('fic',l)}<p class="nt">Son las dos más operadas de cada sector que presentan balance en EE.UU., más Adobe de ejemplo. No es una selección de las mejores. Las demás tienen los mismos números adentro, en 2. Conocerla.</p></details>`);
- $('fic').addEventListener('click',AN.clic,true);$('fic').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t)})};
-let cur;
-const open=t=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;
+ $('fic').addEventListener('click',AN.clic,true);$('fic').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t,1)})};
+let cur,enF; // enF: se abrió desde Fichas a 5 años; muestra eso primero, también con Anterior y Siguiente
+const open=(t,f)=>{const d=D.find(x=>x.t===t);if(!d)return;cur=t;enF=f;
  const w=[];for(let i=1;i<=2;i++){let c='?',x='–';if(d.s>0){if(i<d.s){c='V';x='Pasó'}else if(i===d.s){c='R';x='Frenó'}}else if((d.g==='cic'||d.g==='dato')&&i===1){c='V';x='Pasó'}else if(((d.g==='cic'||d.g==='dato')&&i===2)||(d.g==='vol'&&i===1)){c='A';x='Espera'}w.push([['Liquidez','Solidez'][i-1],c,x])}
  const nums=`<p class="say" style="margin-top:4px">${say(d)}</p><div class="path" style="grid-template-columns:repeat(2,1fr)">${w.map(([n,c,x],i)=>`<i style="--c:${C[c]};height:${58+i*11}px">${n}<em>${x}</em></i>`).join('')}</div>${d.s===0&&d.g==='sector'?M('Cuánto se opera por día',d.l==null||d.l<1000?'?':opera(d)?'V':'R','',d.l==null||d.l<1000?'Falta un dato confiable.':'USD '+nf(d.l,0)+' por día.')+'<p>Deuda, caja y rentabilidad no se muestran: en este sector engañan. Los estudios que usamos para la calidad tampoco sirven acá: el principal deja afuera a bancos y seguros.</p>':cards(d)+calidad(d)}${d.s===1||d.s===2?`<button class="cp" id="cp" style="margin-bottom:14px">Copiar pedido para rescatarla</button>`:''}`;
  $('card').innerHTML=`<div class="hd" style="margin-bottom:14px"><div><h2 id="dn">${esc(d.n)}${AN.star(d)}</h2><p>${esc(d.i)} · ${esc(d.t)}${d.p?' · '+esc(d.p):''}${d.j?`<br><small>${[...d.j].map(x=>I[x]).join(' · ')}</small>`:''}</p></div><button class="x" id="cl">Cerrar</button></div>${AN.tres(d,nums)}<div class="ac">${A(TV+d.e+'/','📈 Gráfico ↗','tv')}${sg('cedear:'+d.b,d.n,'precio')}</div><details class="m" id="not"><summary><span>📰 Noticias importantes</span><u id="nn"></u></summary><div id="nl"></div></details>${mas(d)}<div class="nx"><button id="pv">Anterior</button><button id="nt">Siguiente</button></div>`;
+ if(f){const [a,b]=$('card').querySelectorAll('summary.ps');if(b&&b.parentNode.open===false){a.parentNode.open=false;b.parentNode.open=true}}
  $('cl').onclick=()=>$('dl').close();
- const go=k=>{const l=vis.length?vis:D,i=l.findIndex(x=>x.t===cur);open(l[(i<0?0:i+k+l.length)%l.length].t)};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);
+ const go=k=>{const l=vis.length?vis:D,i=l.findIndex(x=>x.t===cur);open(l[(i<0?0:i+k+l.length)%l.length].t,enF)};$('pv').onclick=()=>go(-1);$('nt').onclick=()=>go(1);
  if($('cp'))$('cp').onclick=async ev=>{const b=ev.currentTarget;const s=`Rescatá a ${d.n} (${d.t}) del escalón ${d.s}. Vi esto: `;try{await navigator.clipboard.writeText(s);b.textContent='Copiado: pegalo en el chat y completá qué viste'}catch{b.textContent=s}};
  verNoti(d);if(!$('dl').open)$('dl').showModal();$('dl').scrollTop=0};
 $('st').onclick=e=>{const b=e.target.closest('[data-t]');if(b)open(b.dataset.t)};
