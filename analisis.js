@@ -17,7 +17,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tb .fi>*{padding:0 6px;font-size:14.5px;white-space:nowrap}
 .tb .fi>:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .tb .fi b{font-weight:500;color:var(--c)}.tb .fi b.on{align-self:stretch;display:grid;align-items:center;background:rgba(240,176,74,.07);font-weight:700}
-.tb .fi .sb{grid-column:1/-1;display:block;font-size:12.5px;line-height:1.3;color:var(--soft);white-space:normal;text-align:left;margin-top:-5px;padding-bottom:8px}.tb.ce .fi .sb{padding-left:2px}.sb u{text-decoration:none;white-space:nowrap}.sb u+u{margin-left:12px}.sb s{text-decoration:none;font-weight:600;color:var(--c)}
+.tb .fi .sb{grid-column:1/-1;display:block;font-size:12.5px;line-height:1.3;color:var(--c);white-space:normal;text-align:left;margin-top:-5px;padding-bottom:8px}.tb.ce .fi .sb{padding-left:2px}
 .tb .fi.no{opacity:.45}.tb em{font-style:normal;font-weight:700;margin-left:6px}
 .nt{color:var(--soft);font-size:13.5px;margin:0;padding:8px 0 12px}
 .ver{width:100%;min-height:42px;border:0;border-top:1px solid var(--line);background:none;color:var(--ac);cursor:pointer}
@@ -57,8 +57,8 @@ const star=d=>{if(!P||!P.leerPend)return'';const t=test(d),v=t&&estado(d,t);if(t
  const s=pend(d);return`<button class="es" data-es="${esc(d.t)}" aria-pressed="${s}" aria-label="${esc(d.n)}: analizar después" title="Analizar después">${s?'★':'☆'}</button>`};
 const ojito=d=>{const t=test(d);return t&&t.e&&estado(d,t)!=='R'&&faltan(d,t)?'<em style="color:var(--a)" title="Queda algo sin resolver">⚠</em>':''};
 const orden=(a,c,rev)=>{const f=o.cols[c],k=d=>f.v(d);return[...a].sort((x,y)=>{const p=k(x),q=k(y);if(p==null||q==null)return(p==null)-(q==null);return(p<q?-1:p>q?1:0)*(f.up?-1:1)*(rev?-1:1)})};
-// Renglón chico de cada una: lo que no está en las columnas (deuda, caja y rinde, o puntaje, precio y calidad). Solo lo que tiene dato
-const chico=(d,cs)=>{const l=(cs.some(c=>(o.sub||[]).includes(c))?o.sub:o.subf||[]).filter(c=>!cs.includes(c)&&(o.cols[c].v(d)!=null||o.cols[c].s0&&d.dn));return l.length?`<small class="sb">${l.map(c=>`<u>${o.cols[c].t} <s style="--c:${o.cols[c].n?'var(--ink)':C[o.cols[c].c(d)]}">${o.cols[c].s(d).replace(' de ','/')}</s></u>`).join('')}</small>`:''};
+// Renglón chico de cada una: una sola frase con lo que no está en las columnas. Los números están adentro de la ficha
+const chico=(d,cs)=>{const x=o.frase&&o.frase(d,cs);return x?`<small class="sb" style="--c:${C[x[1]]}">${x[0]}</small>`:''};
 const tabla=(a,cs,e)=>`<div class="tb${P&&P.leerPend?' ce':''}" style="--n:${cs.length}"><div class="th"><span></span>${cs.map(c=>`<button data-or="${c}" class="${e.c===c?'on':''}" aria-pressed="${e.c===c}">${o.cols[c].t}${e.c===c?(e.rev?' ▲':' ▼'):''}</button>`).join('')}</div>${a.map(d=>`<div class="fr">${star(d)}<button class="fi${e.can||!baja(d)?'':' no'}" data-t="${esc(d.t)}"><span>${esc(d.n)}${ojito(d)}</span>${cs.map(c=>{const f=o.cols[c];return`<b class="${e.c===c?'on':''}" style="--c:${f.n?'var(--ink)':C[f.c(d)]}">${f.v(d)==null&&!f.s0?'—':f.s(d)}</b>`}).join('')}${chico(d,cs)}</button></div>`).join('')}</div>`;
 const listas={};
 // Contenido de un escalón: filtros, tabla ordenada y qué significa la columna elegida

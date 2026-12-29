@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import avisos
+import elegir
 import noticias as noticias_emp
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +48,9 @@ FEEDS = [
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
     ("Investing (EE.UU.)", "https://www.investing.com/rss/news_14.rss"),
     ("Decrypt", "https://decrypt.co/feed"),
+    ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss"),
+    ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_bulletins"),
 ]
 # Palabras que hacen "importante" una noticia (y que disparan aviso por Telegram).
 HOT = re.compile(
@@ -384,7 +388,7 @@ DESCARTAR = re.compile(
     r"[,”\"’'%]\s*per [A-Z]?\w+|\b(says?|dice) (michael burry|jim cramer|tom lee|cathie wood|arthur hayes)|(burry|cramer|hayes|tom lee|cathie wood) (says?|finds?|sees|predicts?|warns?)|"
     r"\b(stocks?|cryptocurrency|crypto|shares?|picks?) (to|that could|set to) (buy|own|soar|avoid)|\b(time|chance|reasons?) to buy|to buy (for|before|now|and hold|hand|in) |buy ratings?|\d+ analysts?|(an|un) (analyst|analista)|price target|precio objetivo|"
     r"where (will|i think)|\b(will|could|would|might|worth|podr[ií]a|valdr[aá]|valer)\b.{0,60}\b(in|en) \d+ (years|años)|underweight position|detracted|^buy \w+|qu[eé] (pasar[aá]|va a pasar) con|c[oó]mo comprarl[ao]|cu[aá]nto cuesta|"
-    r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|most traded|movimientos en preapertura|\bvs\.?\s|comparing|compared|comparad)",
+    r"stock market today|live updates?|en vivo|hor[oó]scopo|bitcoin hoy|precio del bitcoin hoy|cotizaci[oó]n (del|de) (btc|bitcoin)|\basueto\b|^\W*\d+ ([\w.-]+ ){0,3}(stocks|acciones|etfs?)\b|\b(under|over)weight\b|upgrad\w+ .*\bto (buy|outperform)|\$\s?\d+ target|\breport 20\d\d|how to trade|trade it from here|\btraders? who\b|did something|lucrativ|qu[eé] hacer con|c[oó]mo (operar|invertir)|this map shows|most traded|movimientos en preapertura|\bvs\.?\s|comparing|compared|comparad)",
     re.I,
 )
 ANTICIPA = re.compile(
@@ -392,6 +396,11 @@ ANTICIPA = re.compile(
     r"se espera|podr[ií]a|prev[eé]|anticipa|antes de|la semana que viene|esta semana|ma[ñn]ana|se reunir[aá]|decidir[aá]|presentar[aá])\b",
     re.I,
 )
+
+
+def descartada(t):
+    t = re.sub(r"\s+[-|–]\s+[^-|–?]{2,40}$", "", t.replace("’", "'"))  # Google Noticias agrega " - Medio" al final
+    return bool(DESCARTAR.search(t)) or t.rstrip().endswith("?") and not re.match(r"\s*(¿\s*)?(por qu[eé]|why)\b", t, re.I)
 
 
 def clasificar(i):
@@ -404,8 +413,7 @@ def clasificar(i):
             mejor = (g, n, q)
     if not mejor:
         return i
-    pregunta = t.rstrip().endswith("?") and not re.match(r"\s*(¿\s*)?(por qu[eé]|why)\b", t, re.I)
-    if DESCARTAR.search(t) or pregunta:
+    if descartada(t):
         return i
     g = mejor[0]
     # Medios argentinos hablando de recesión, PBI o crisis sin nombrar otro país: es la economía argentina.
@@ -682,20 +690,26 @@ def news(errors):
                 desc = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", it.findtext("description") or ""))).strip()
                 out.append({"fuente": name, "titulo": title, "link": link,
                             "fecha": parse_date(it.findtext("pubDate")), "resumen": desc[:400]})
-                if len(out) >= 15:
+                if len(out) >= 25:
                     break
             return out
-        return safe(read, errors, f"rss {name}") or []
+        return safe(read, [] if name == "CoinDesk" else errors, f"rss {name}") or []  # CoinDesk a veces pide esperar (429): esa vuelta va sin él
 
     # Todas las fuentes a la vez, para no esperar a la más lenta varias veces.
     with ThreadPoolExecutor(max_workers=len(FEEDS)) as ex:
         for got in ex.map(one, FEEDS):
             items.extend(got)
+    # Cuántos medios hablan de cada cosa se cuenta con todo lo que trajeron las fuentes, antes de sacar las repetidas (ver elegir.py).
+    elegir.ventana((load(DATA, {}).get("noticias") or []) + items)
     for i in items:
         clasificar(i)
+        if not descartada(i["titulo"]):
+            elegir.puntuar(i)
+    elegir.una_roja_por_tema(items)
+    for i in items:
         i["importante"] = i["nivel"] > 0
-    # La misma noticia en varias fuentes: queda una sola (la de mayor nivel, y si empatan la más nueva).
-    items.sort(key=lambda i: (-i["nivel"], -(datetime.fromisoformat(i["fecha"]).timestamp() if i["fecha"] else 0)))
+    # La misma noticia en varias fuentes: queda una sola (la de más puntos, y si empatan la más nueva).
+    items.sort(key=lambda i: (-i.get("pt", 0), -(datetime.fromisoformat(i["fecha"]).timestamp() if i["fecha"] else 0)))
     uniq = []
     for i in items:
         if any(misma_noticia(i, u) for u in uniq):
@@ -707,6 +721,7 @@ def news(errors):
     return sorted(imp + resto, key=lambda i: i["fecha"] or "", reverse=True)
 
 
+PUNTAJE = ("n0", "cob", "pt", "ev")  # lo que le pone elegir.py a cada noticia
 YO = {}  # lo que eligió el dueño, desde que se lee en esta corrida
 
 
@@ -1861,25 +1876,15 @@ def armar_resumen(p, a, noticias, ahora_ar, turno, pedidas=(), temas_no=(), otro
         L += ["<b>📅 Adelanto de la semana</b>"] + la_semana(a, hoy_ar) + [""]
 
     if noticias:
-        elegidas = []
-        orden = sorted(noticias, key=lambda i: i.get("fecha") or "", reverse=True)
-        for i in sorted(orden, key=lambda i: -(i.get("nivel") or 1)):
-            if es_ingles(i["titulo"]) and not i.get("titulo_en") and i.get("nivel") != 3:
-                continue  # todavía sin traducir: queda para leer en la app
-            if any(misma_noticia(i, x) or (i.get("por_que") and i.get("por_que") == x.get("por_que")) for x in elegidas):
-                continue
-            elegidas.append(i)
-        # Primero, lo más importante de cada tema (hasta 3 de lo tuyo y 2 de los demás); si sobra lugar, lo que sigue. Así un solo tema no tapa a los otros.
-        cu = {}
-        for i in elegidas:
-            g = i.get("grupo")
-            cu[g] = cu.get(g, 0) + 1
-            i["_v"] = cu[g] > (3 if g == "Tus inversiones" else 2)
-        elegidas = sorted(elegidas, key=lambda i: i.pop("_v"))[:6]
+        # Todavía sin traducir: queda para leer en la app, salvo las 🔴.
+        elegidas = elegir.elegir([i for i in noticias if not es_ingles(i["titulo"]) or i.get("titulo_en") or i.get("nivel") == 3], misma_noticia)
         for grupo, titulo in TEMAS + ((None, "🗞 Otras"),):
             de = [i for i in elegidas if i.get("grupo") == grupo or (grupo is None and i.get("grupo") not in dict(TEMAS))]
             if de:
                 L += [f"<b>{titulo if otro is None or grupo != 'Tus inversiones' else '💼 Google y Nvidia'}</b>", ""] + [linea_noticia(i, otro is not None) + "\n" for i in de]
+    else:
+        elegidas = []
+    if elegidas:
         if len(noticias) > len(elegidas):
             L.append(f"+{len(noticias) - len(elegidas)} en la app")
     elif not ev and not pedidas and len(temas_no) < len(TEMAS):
@@ -2862,16 +2867,26 @@ def main():
     for i in n:
         ks = claves_noticia(i)
         nueva = not any(k in vistas for k in ks)
+        if not i["nivel"] and nueva and not first_run:
+            continue  # todavía no importa: si más medios la levantan, entra después
         for k in ks:  # las que siguen saliendo vuelven al final de la fila
             vistas.pop(k, None)
             vistas[k] = None
         if not (nueva and i["nivel"]) or first_run:
             continue
         if not any(misma_noticia(i, x) for x in pend + (state.get("news_env") or [])):
-            pend.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia")}, "ts": corrida})
+            pend.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto", "aprende", "ia") + PUNTAJE}, "ts": corrida})
         if not any(misma_noticia(i, x) for x in rec if x["ts"] > dos_dias):  # sin mirar lo que ya recibió el dueño: cada uno eligió lo suyo
-            rec.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto")}, "ts": corrida})
-    state["news_rec"] = rec = rec[-60:]
+            rec.append({**{k: i.get(k) for k in ("titulo", "titulo_en", "fuente", "link", "fecha", "nivel", "grupo", "por_que", "anticipa", "impacto") + PUNTAJE}, "ts": corrida})
+    # Las que ya estaban en espera suman puntos si, desde entonces, más medios las cuentan. De un mismo tema se avisa una sola vez al instante cada 12 h.
+    medio_dia = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat()
+    state["ev_env"] = avisados_ev = {k: t for k, t in (state.get("ev_env") or {}).items() if t > medio_dia}
+    if elegir.V:
+        for i in pend + rec:
+            elegir.puntuar(i)
+        elegir.una_roja_por_tema(rec)
+    elegir.una_roja_por_tema(pend, avisados_ev)
+    state["news_rec"] = rec = elegir.guardar(rec, 80)
     safe(lambda: marcar_datos(pend + rec, ag), errors, "noticias que repiten un dato")
     state["news_seen"] = list(vistas)[-1500:]
 
@@ -2880,7 +2895,8 @@ def main():
     if state.get("criticas_dia") != hoy:
         state["criticas_dia"], state["criticas_n"] = hoy, 0
     queda, mis = [], leer_nots(state) if tg_on else None
-    for i in pend:
+    noche = datetime.now(timezone(timedelta(hours=-3))).hour in (23, 0, 1, 2, 3, 4, 5, 6)  # de noche llegan sin sonido
+    for i in sorted(pend, key=lambda i: -elegir.puntos(i)):
         sin_traducir = es_ingles(i["titulo"]) and not i.get("titulo_en")  # espera a la traducción o al resumen
         if tg_on and i.get("nivel") == 3 and not sin_traducir:
             ya_otros = any(misma_noticia(i, x) for x in G["env"])
@@ -2893,9 +2909,11 @@ def main():
             if (state["criticas_n"] if yo else de_otros) >= 4:
                 queda.append(i)
                 continue
-            if not yo or telegram(linea_noticia(i), errors, True):
+            if not yo or telegram(linea_noticia(i), errors, True, callado=noche):
+                if i.get("ev"):
+                    avisados_ev[i["ev"]] = corrida
                 for g in otros:
-                    if a_invitado(g, linea_noticia(para_otro(i), True), True):
+                    if a_invitado(g, linea_noticia(para_otro(i), True), True, noche):
                         g["nv"] = ((g.get("nv") or []) + [cl])[-30:]  # no se repite en su resumen
                 if yo:
                     recordar_enviada(state, i)
@@ -2906,7 +2924,7 @@ def main():
                 sent += yo
                 continue
         queda.append(i)
-    state["news_pend"] = queda[-30:]
+    state["news_pend"] = elegir.guardar(sorted(queda, key=lambda i: i.get("ts") or ""), 40)
 
     # Resúmenes: cada persona, en los días y horas que eligió. De entrada, 9, 13 y 16 h (hora Argentina) los días hábiles y 8:30 h los fines de semana.
     ahora_ar = datetime.now(timezone(timedelta(hours=-3)))

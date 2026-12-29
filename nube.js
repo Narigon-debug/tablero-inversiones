@@ -20,7 +20,7 @@ const historia=(l,r)=>{const F={};for(const x of[...(l.fotos||[]),...(r.fotos||[
  return{fotos:Object.values(F).sort((a,b)=>a.m<b.m?-1:1),mov:porF([...(r.mov||[]),...(l.mov||[])].filter(x=>{const k=fir(x);return!v.has(k)&&v.add(k)}))}};
 const juntar=(b,l,r,g)=>{b=b||{};const m=k=>mapa(b[k],l[k],r[k],(x,y,z)=>tres(x,y,z,g)),t=k=>tres(b[k],l[k],r[k],g),O=tres({a:b.obj,b:b.objI},{a:l.obj,b:l.objI},{a:r.obj,b:r.objI},g);
  return{...r,...l,ops:lista(b.ops,l.ops,r.ops,g),cash:lista(b.cash,l.cash,r.cash,g),plan:lista(b.plan,l.plan,r.plan,g),cats:m('cats'),metas:m('metas'),sigoN:m('sigoN'),obj:O.a,objI:O.b,bot:t('bot'),hist:historia(l.hist||{},r.hist||{}),
-  sigo:conj(b.sigo,l.sigo,r.sigo),dest:conj(b.dest,l.dest,r.dest),pend:conj(b.pend,l.pend,r.pend),nots:conj(b.nots,l.nots,r.nots),orden:tres(b.orden||[],l.orden||[],r.orden||[],g),ver:m('ver'),tests:mapa(b.tests,l.tests,r.tests,(x,y,z)=>ficha(x,y,z,g)),borr:mapa(b.borr,l.borr,r.borr,(x,y,z)=>ficha(x,y,z,g))}};
+  sigo:conj(b.sigo,l.sigo,r.sigo),dest:conj(b.dest,l.dest,r.dest),pend:conj(b.pend,l.pend,r.pend),nots:conj(b.nots,l.nots,r.nots),orden:tres(b.orden||[],l.orden||[],r.orden||[],g),ver:m('ver'),fic:m('fic'),tests:mapa(b.tests,l.tests,r.tests,(x,y,z)=>ficha(x,y,z,g)),borr:mapa(b.borr,l.borr,r.borr,(x,y,z)=>ficha(x,y,z,g))}};
 // Primera vez que se conecta un aparato que ya tenía algo: la plata sale de la copia; lo demás se suma
 const primera=(l,r)=>{const fe=t=>(t&&t.h&&t.h.length?t.h[t.h.length-1].f:'')||(t&&t.f)||'',o=juntar({ops:l.ops,cash:l.cash,plan:l.plan,cats:l.cats,obj:l.obj,objI:l.objI},l,r,false);
  o.bot=r.bot||l.bot;o.orden=(r.orden||[]).length?r.orden:l.orden||[];o.tests=mapa({},l.tests,r.tests,(x,y,z)=>ficha(x,y,z,!!y&&!!z&&fe(y)>fe(z)));return o};
@@ -56,7 +56,7 @@ const svg=txt=>{const M=hacer(txt),n=M.length+8;return`<svg viewBox="0 0 ${n} ${
 return{hacer,svg}})();
 /* ---------- La copia: bajar, juntar, subir ---------- */
 const Nube=(()=>{
-const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=2; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir. 2 (29/12/2026): orden de los precios y qué noticias y agenda ver
+const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=3; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir. 2 (29/12/2026): orden de los precios y qué noticias y agenda ver. 3 (29/12/2026): fichas completadas con Claude
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},de64=s=>Uint8Array.from(atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const falla=t=>Object.assign(Error(t),{nube:t}),AD=new TextEncoder().encode('tablero');
 const llave=k=>crypto.subtle.importKey('raw',de64(k),'AES-GCM',false,['encrypt','decrypt']);
