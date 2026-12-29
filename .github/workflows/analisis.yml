@@ -1,15 +1,15 @@
 name: Actualizar el análisis de empresas
 
-# Lunes: precios. Primer lunes del mes: también balances oficiales, números de las fichas y foto del Puntaje.
+# Todos los lunes: balances oficiales, números de las fichas y precios. Primer lunes del mes: también la foto del Puntaje.
 on:
   schedule:
     - cron: "17 10 * * 1"
   workflow_dispatch:
     inputs:
       completo:
-        description: "También balances y foto"
+        description: "También la foto del Puntaje"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -27,16 +27,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Ver si toca el completo
+      - name: Ver si toca la foto
         id: que
         run: |
           if [ "${{ inputs.completo }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%-d)" -le 7 ]; }; then echo "todo=si" >> "$GITHUB_OUTPUT"; fi
       - name: Balances oficiales
-        if: steps.que.outputs.todo == 'si'
         continue-on-error: true
         run: python scripts/balances.py
       - name: Números de las fichas a 5 años
-        if: steps.que.outputs.todo == 'si'
         continue-on-error: true
         run: python scripts/fichas.py
       - name: Precios

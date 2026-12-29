@@ -1,5 +1,5 @@
 """Calidad de la ganancia de cada empresa, con los balances anuales oficiales (SEC, EE.UU.).
-Se corre a mano desde la carpeta del proyecto:  python scripts/balances.py
+Lo corre GitHub todos los lunes (.github/workflows/analisis.yml). A mano, desde la carpeta del proyecto:  python scripts/balances.py
 Reescribe en empresas.html la lista CA (datos) y el límite CREC (crecimiento): el 20% que más creció entre las 158 de base (las que no tienen w). Tarda alrededor de un minuto.
 También reescribe PL, para la frase del precio: [cuánto creció por año la ganancia por acción %, años mirados, desde qué año, cambio de acciones por año %, qué parte de la ganancia reparte en dividendos %, de cada 100 que ganó en 3 años cuánta plata libre le quedó, cuánto creció por año la plata libre por acción %]
 Plata libre = lo que entró por la operación menos equipos y edificios. Crecimiento: el promedio de los primeros 3 años contra el de los últimos 3 (2 y 2 si hay menos de 7).
@@ -122,6 +122,11 @@ if __name__ == '__main__':
     print(len(ca), 'empresas; sin datos:', mal, '· con historia de plata libre:', len(pl))
     assert len(ca) > .9 * len(cik), 'Fallaron demasiadas: no se cambió nada'
     t = open('empresas.html', encoding='utf-8', newline='').read()
+    # Si esta vez no se pudo leer una, queda lo de la semana anterior: que la SEC no conteste no es que la empresa se quede sin balance
+    for nuevo, nom in ((ca, 'CA'), (pl, 'PL')):
+        antes = json.loads(re.search(r'const %s=(\{.*?\});' % nom, t)[1])
+        nuevo.update({k: antes[k] for k in mal if k in antes})
+    ca, pl = dict(sorted(ca.items())), dict(sorted(pl.items()))
     base = {d['t'] for d in json.loads(re.search(r'^const D=(.*);\r?$', t, re.M)[1]) if 'w' not in d}  # la vara fija: las 158 de base
     crec = sorted(v[3] for k, v in ca.items() if k in base and v[3] is not None); lim = crec[int(len(crec) * .8)]
     t, n = re.subn(r'const CA=\{.*?\};', lambda m: 'const CA=' + json.dumps(ca, separators=(',', ':')) + ';', t, count=1)
