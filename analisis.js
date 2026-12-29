@@ -1,4 +1,4 @@
-// Lo que comparten empresas.html y obligaciones.html: tabla por escalón, los tres pasos (los números, conocerla, decidir) y candidatas.
+// Lo que comparten empresas.html y obligaciones.html: tabla por escalón, los tres pasos (los números, conocerla, decidir) y Siguiendo.
 // Está una sola vez para que las dos partes se vean y se usen igual. Cada página pasa sus columnas y sus preguntas.
 function Analisis(o){
 const {D,$,esc,C,P}=o,VAR='?AVR';
@@ -23,7 +23,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ver{width:100%;min-height:42px;border:0;border-top:1px solid var(--line);background:none;color:var(--ac);cursor:pointer}
 #can,#mir{margin:0 0 8px}#card{overflow-wrap:anywhere}#can h3{font-size:14px;margin:10px 0 0;color:var(--c)}
 .ac .sg.te{border-color:rgba(240,176,74,.4);color:var(--ac)}
-.pr{height:5px;border-radius:3px;background:var(--in);margin:16px 0 20px;overflow:hidden}.pr s{display:block;height:100%;background:var(--ac)}
+.pi{display:flex;align-items:center;margin:14px 0 20px}.pi i{flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;font:700 9px/1 system-ui;color:var(--bg,#0b0f14)}.pi i.g{width:26px;height:26px;font-size:13px}
+.pi i.ya{border-color:var(--c);background:var(--c)}.pi i.on{border-color:var(--ac);box-shadow:0 0 0 3px rgba(240,176,74,.25)}.pi i.on.ya{animation:pop .35s;border-color:var(--c);box-shadow:none}.pi u{flex:1;min-width:2px;max-width:22px;height:2px;background:var(--line)}
+.pi s{text-decoration:none;font-size:15px;margin-left:2px;filter:grayscale(1);opacity:.45}.pi s.ya{filter:none;opacity:1}.pi em{font-style:normal;margin-left:auto;padding-left:8px;white-space:nowrap;font-size:15px}.pi em b{display:inline-block;font-weight:400}.pi em .no{filter:grayscale(1);opacity:.25}.pi em .sale{animation:sale .7s}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}}@keyframes sale{0%{filter:none;opacity:1;transform:none}35%{filter:none;opacity:1;transform:scale(1.7)}}@media(prefers-reduced-motion:reduce){.pi *{animation:none!important}}
+.rs small{font-size:15px;font-weight:400;margin-left:8px;letter-spacing:1px}.m.an{border:0;margin:-8px 0 8px;color:var(--soft)}.m.an[open]{margin-bottom:2px}.rs button:disabled{opacity:.6}
 .qq{font-size:21px;line-height:1.3;margin:0 0 12px;font-weight:650}
 .dt{background:var(--in);border-radius:12px;padding:11px 13px;margin:0 0 18px;color:var(--soft);font-size:14.5px}.dt b{color:var(--ink)}
 .rs{display:grid;gap:8px}.rs button{min-height:54px;border:1px solid var(--line);border-radius:12px;background:var(--in);cursor:pointer;font-size:16.5px;font-weight:600;color:var(--c)}
@@ -45,33 +49,35 @@ const est={}; // por escalón: columna que ordena, al revés, filtros 🟢 y si 
 const tests=()=>P&&P.leerTests?P.leerTests():{};
 const test=d=>tests()[o.h+':'+d.t];
 // Cómo termina cada una: V lista para decidir, A falta resolver algo, comprar y esperar son decisiones tuyas, R descartada
-const EST={V:['🟢 Lista para decidir','V'],A:['🟡 Falta resolver algo','A'],comprar:['🧪 La querés comprar','V'],esperar:['🎯 Esperás mejor precio','A'],tengo:['💼 Ya la compraste','V'],R:['✕ Descartada','R'],P:['★ Para analizar','A']};
+const EST={V:['🟢 Lista para decidir','V'],A:['🟡 Falta resolver algo','A'],comprar:['🧪 La querés comprar','V'],esperar:['🎯 Esperás mejor precio','A'],tengo:['💼 Ya la compraste','V'],R:['✕ Descartada','R'],P:['⚪ Sin estudiar','?']};
 const rojas=d=>o.auto(d).filter(x=>x[1]==='R').map(x=>x[0]);
 // Lo que queda sin resolver: cada "No sé", y lo que está en contra mientras no lo aceptes
 const faltan=(d,t)=>t.r.filter(x=>x===1).length+(t.ok?0:t.r.filter(x=>x===0).length+rojas(d).length);
 // Un No en una pregunta clave, o tres No, la descarta. Lo que decidiste vale aunque quede algo sin resolver: el ⚠ lo sigue mostrando
 const estado=(d,t)=>t.e==='no'||t.r.filter(x=>x===0).length>2||o.preg.some((p,i)=>p.k&&t.r[i]===0)?'R':t.e?t.e==='comprar'&&t.f&&P.compreDesde(k=>o.es(k,d),t.f)?'tengo':t.e:faltan(d,t)?'A':'V';
 const baja=d=>{const t=test(d);return!!t&&estado(d,t)==='R'};
-const KD=d=>o.h+':'+d.t,empezada=d=>!test(d)&&KD(d)in borr(),pend=d=>!test(d)&&!!P&&P.leerPend().includes(KD(d));
-// El lugar de adelante del nombre: ☆ para dejarla para después, o cómo quedó si ya la analizaste
-const star=d=>{if(!P||!P.leerPend)return'';const t=test(d),v=t&&estado(d,t);if(t||empezada(d))return`<button class="es" data-t="${esc(d.t)}" tabindex="-1" style="--c:${C[v?EST[v][1]:'A']}" title="${v?EST[v][0]:'● La empezaste'}">${v?({V:'✓',A:'●',comprar:'✓',tengo:'✓',esperar:'◷',R:'✕'})[v]:'●'}</button>`;
- const s=pend(d);return`<button class="es" data-es="${esc(d.t)}" aria-pressed="${s}" aria-label="${esc(d.n)}: analizar después" title="Analizar después">${s?'★':'☆'}</button>`};
+const KD=d=>o.h+':'+d.t,empezada=d=>!test(d)&&KD(d)in borr(),sigo=d=>!!P&&P.leerSigo().some(k=>o.es(k,d));
+// Una sola lista, Siguiendo: entra con ☆ o al contestar la primera pregunta, y sale al descartarla. La guarda index.html
+const seguir=d=>sigo(d)||P.seguirDesde(o.k(d),o.nom(d)),dejar=d=>P.leerSigo().filter(k=>o.es(k,d)).forEach(k=>P.quitarSigo(k,1));
+// El lugar de adelante del nombre: ☆ para seguirla, o cómo quedó si ya la estudiaste
+const star=d=>{if(!P||!P.leerSigo)return'';const t=test(d),v=t&&estado(d,t);if(t||empezada(d))return`<button class="es" data-t="${esc(d.t)}" tabindex="-1" style="--c:${C[v?EST[v][1]:'A']}" title="${v?EST[v][0]:'● La empezaste'}">${v?({V:'✓',A:'●',comprar:'✓',tengo:'✓',esperar:'◷',R:'✕'})[v]:'●'}</button>`;
+ const s=sigo(d);return`<button class="es" data-es="${esc(d.t)}" aria-pressed="${s}" aria-label="${esc(d.n)}: seguirla" title="Seguirla">${s?'★':'☆'}</button>`};
 const ojito=d=>{const t=test(d);return t&&t.e&&estado(d,t)!=='R'&&faltan(d,t)?'<em style="color:var(--a)" title="Queda algo sin resolver">⚠</em>':''};
 const orden=(a,c,rev)=>{const f=o.cols[c],k=d=>f.v(d);return[...a].sort((x,y)=>{const p=k(x),q=k(y);if(p==null||q==null)return(p==null)-(q==null);return(p<q?-1:p>q?1:0)*(f.up?-1:1)*(rev?-1:1)})};
 // Renglón chico de cada una: una sola frase con lo que no está en las columnas. Los números están adentro de la ficha
 const chico=(d,cs,e)=>{const t=e.can&&test(d),z=t&&!t.e&&estado(d,t)!=='R'&&conclu(d,t),x=z?[z.t,z.c]:o.frase&&o.frase(d,cs);return x?`<small class="sb" style="--c:${C[x[1]]}">${x[0]}</small>`:''};
-const tabla=(a,cs,e)=>`<div class="tb${P&&P.leerPend?' ce':''}" style="--n:${cs.length}"><div class="th"><span></span>${cs.map(c=>`<button data-or="${c}" class="${e.c===c?'on':''}" aria-pressed="${e.c===c}">${o.cols[c].t}${e.c===c?(e.rev?' ▲':' ▼'):''}</button>`).join('')}</div>${a.map(d=>`<div class="fr">${star(d)}<button class="fi${e.can||!baja(d)?'':' no'}" data-t="${esc(d.t)}"><span>${esc(d.n)}${ojito(d)}</span>${cs.map(c=>{const f=o.cols[c];return`<b class="${e.c===c?'on':''}" style="--c:${f.n?'var(--ink)':C[f.c(d)]}">${f.v(d)==null&&!f.s0?'—':f.s(d)}</b>`}).join('')}${chico(d,cs,e)}</button></div>`).join('')}</div>`;
+const tabla=(a,cs,e)=>`<div class="tb${P&&P.leerSigo?' ce':''}" style="--n:${cs.length}"><div class="th"><span></span>${cs.map(c=>`<button data-or="${c}" class="${e.c===c?'on':''}" aria-pressed="${e.c===c}">${o.cols[c].t}${e.c===c?(e.rev?' ▲':' ▼'):''}</button>`).join('')}</div>${a.map(d=>`<div class="fr">${star(d)}<button class="fi${e.can||!baja(d)?'':' no'}" data-t="${esc(d.t)}"><span>${esc(d.n)}${ojito(d)}</span>${cs.map(c=>{const f=o.cols[c];return`<b class="${e.c===c?'on':''}" style="--c:${f.n?'var(--ink)':C[f.c(d)]}">${f.v(d)==null&&!f.s0?'—':f.s(d)}</b>`}).join('')}${chico(d,cs,e)}</button></div>`).join('')}</div>`;
 const listas={};
 // Contenido de un escalón: filtros, tabla ordenada y qué significa la columna elegida
 const adentro=s=>{const {a,cs}=listas[s],e=est[s],fs=[...cs.filter(c=>!o.cols[c].n),...((o.extra||{})[s]||[])],b=orden(a.filter(d=>[...e.f].every(c=>o.cols[c].c(d)==='V')),e.c,e.rev).sort((x,y)=>baja(x)-baja(y)),n=e.todas||b.length<=10?b.length:8,f=o.cols[e.c];
  e.vis=b;
  return`${fs.length&&(a.length>3||e.f.size)?`<div class="sol"><span>Dejar solo</span>${fs.map(c=>`<button data-so="${c}" aria-pressed="${e.f.has(c)}">${o.cols[c].v?'🟢 ':''}${o.cols[c].t}</button>`).join('')}${e.f.size?`<span>Quedan <b>${b.length}</b></span>`:''}</div>`:''}${b.length?tabla(b.slice(0,n),cs,e):'<p class="nt">Ninguna cumple todo eso. Sacá un filtro.</p>'}${n<b.length?`<button class="ver" data-ve>Ver las ${b.length-n} que faltan</button>`:''}${b.length?`<p class="nt"><b>${f.t}:</b> ${f.d} ${e.rev?'':f.o||'Mejor primero.'}${o.subt?' '+o.subt[s]:''}</p>`:''}`};
 const paso=(s,a,q)=>{const cs=o.pasos[s];if(!cs||!a.length)return null;listas[s]={a,cs};est[s]=est[s]||{c:cs[0],rev:false,f:new Set(),todas:false};if(q)est[s].f.clear();return`<div data-ps="${s}">${adentro(s)}</div>`};
-// Candidatas: las que pasaste por el test, agrupadas por lo que falta hacer con cada una
-const cand=()=>{const el=$('can');if(!el)return;const T=tests(),a=D.filter(d=>T[KD(d)]),g={P:D.filter(d=>pend(d)||empezada(d)),V:[],A:[],comprar:[],esperar:[],tengo:[],R:[]};a.forEach(d=>g[estado(d,T[o.h+':'+d.t])].push(d));
+// Siguiendo: la misma lista del Resumen, agrupada por lo que falta hacer con cada una. Aparte, plegadas, las que estudiaste y ya no seguís
+const cand=()=>{const el=$('can');if(!el)return;const T=tests(),a=D.filter(d=>T[KD(d)]),g={P:[],V:[],A:[],comprar:[],esperar:[],tengo:[],R:[]};D.forEach(d=>{const t=T[KD(d)],s=sigo(d);if(s||t||empezada(d))g[!s?'R':t?estado(d,t):'P'].push(d)});
  est.can=est.can||{c:o.comp[0],rev:false,f:new Set(),can:1};const e=est.can,K=Object.keys(g);e.vis=K.flatMap(v=>g[v]=orden(g[v],e.c,e.rev));
- const ab=el.open,vb=el.querySelector('.ds')?.open,vd=el.querySelector('.ds2')?.open,h=v=>`<h3 style="--c:${C[EST[v][1]]}">${EST[v][0]}</h3>`,vivas=a.length-g.R.length+g.P.length;
- el.innerHTML=`<summary class="top"><div><h2>🧭 Mis candidatas</h2><span>${vivas?[g.P.length&&g.P.length+' para analizar',g.V.length&&g.V.length+' para decidir',g.A.length&&g.A.length+' con algo pendiente',g.comprar.length&&g.comprar.length+' para comprar',g.esperar.length&&g.esperar.length+' esperando precio',g.tengo.length&&g.tengo.length+' ya comprada'+(g.tengo.length>1?'s':'')].filter(Boolean).join(' · '):'Tocá ☆ en una empresa para analizarla después'}</span></div><b>${vivas||''}</b></summary><div data-ps="can">${a.length||vivas?K.filter(v=>v!=='R'&&g[v].length).map(v=>h(v)+tabla(g[v],o.comp,e)).join('')+(vivas?`<p class="nt"><b>${o.cols[e.c].t}:</b> ${o.cols[e.c].d}</p>`:'')+(g.R.length?`<details class="g ds" style="--c:${C.R}"><summary><span>Descartadas</span><b>${g.R.length}</b></summary>${tabla(g.R,o.comp,e)}</details>`:'')+diario(a)+(a.length?`<div class="ac" style="margin-top:12px"><button class="sg te" data-cx="todo">📋 Copiar todo para la IA</button><button class="sg te" data-cx="csv">⬇ Bajar planilla</button></div><p class="nt">Lleva tus respuestas, tus notas y el historial de cada una. No lleva cuánta plata tenés.</p>`:''):`<p class="nt">Son tres pasos: los números (los mira la app), conocerla (${o.preg.length} preguntas cortas) y decidir: comprar, esperar o descartarla.</p>`}</div>`;el.open=ab;if(vb&&el.querySelector('.ds'))el.querySelector('.ds').open=true;if(vd&&el.querySelector('.ds2'))el.querySelector('.ds2').open=true};
+ const ab=el.open,vb=el.querySelector('.ds')?.open,vd=el.querySelector('.ds2')?.open,h=v=>`<h3 style="--c:${C[EST[v][1]]}">${EST[v][0]}</h3>`,vivas=K.reduce((s,v)=>s+(v==='R'?0:g[v].length),0);
+ el.innerHTML=`<summary class="top"><div><h2>★ Siguiendo</h2><span>${vivas?[g.P.length&&g.P.length+' sin estudiar',g.V.length&&g.V.length+' para decidir',g.A.length&&g.A.length+' con algo pendiente',g.comprar.length&&g.comprar.length+' para comprar',g.esperar.length&&g.esperar.length+' esperando precio',g.tengo.length&&g.tengo.length+' ya comprada'+(g.tengo.length>1?'s':'')].filter(Boolean).join(' · '):'Tocá ☆ en una y queda acá'}</span></div><b>${vivas||''}</b></summary><div data-ps="can">${a.length||vivas||g.R.length?K.filter(v=>v!=='R'&&g[v].length).map(v=>h(v)+tabla(g[v],o.comp,e)).join('')+(vivas?`<p class="nt"><b>${o.cols[e.c].t}:</b> ${o.cols[e.c].d}</p>`:'')+(g.R.length?`<details class="g ds" style="--c:${C.R}"><summary><span>Descartadas, o que ya no seguís</span><b>${g.R.length}</b></summary>${tabla(g.R,o.comp,e)}</details>`:'')+diario(a)+(a.length?`<div class="ac" style="margin-top:12px"><button class="sg te" data-cx="todo">📋 Copiar todo para la IA</button><button class="sg te" data-cx="csv">⬇ Bajar planilla</button></div><p class="nt">Lleva tus respuestas, tus notas y el historial de cada una. No lleva cuánta plata tenés.</p>`:''):`<p class="nt">Son tres pasos: los números (los mira la app), conocerla (${o.preg.length} preguntas cortas) y decidir: comprar, esperar o descartarla.</p>`}</div>`;el.open=ab;if(vb&&el.querySelector('.ds'))el.querySelector('.ds').open=true;if(vd&&el.querySelector('.ds2'))el.querySelector('.ds2').open=true};
 // Para mirar: las que pasan todos los filtros con números y todavía no analizaste. La regla (todo) es la misma que usa el aviso de los lunes
 const mira=()=>{const el=$('mir');if(!el)return;est.mir=est.mir||{c:o.comp[0],rev:false,f:new Set(),can:1};const e=est.mir,L=D.filter(o.todo),n=e.vis=orden(L.filter(d=>!o.mio(d)&&!test(d)),e.c,e.rev),mi=L.filter(o.mio),ya=L.filter(d=>!o.mio(d)&&test(d)),ab=el.open,nb=l=>{const a=l.map(d=>esc(d.n));return a.length<4?junta(a):a.slice(0,2).join(', ')+` y ${a.length-2} más`},f=o.cols[e.c];
  el.innerHTML=`<summary class="top"><div><h2>👀 Para mirar</h2><span>${n.length?'Empezá por acá: '+nb(n):'Ninguna nueva: se revisa los lunes'}</span></div><b>${n.length||''}</b></summary><div data-ps="mir">${n.length?tabla(n,o.comp,e)+`<p class="nt"><b>${f.t}:</b> ${f.d}</p>`:''}<p class="nt">Pasan <b>todos</b> los filtros con números y no les falta ningún dato. No quiere decir "comprala": quiere decir que vale la pena conocerla.${mi.length?` También ${mi.length>1?'pasan':'pasa'} ${nb(mi)}, que ya tenés.`:''}${ya.length?` Ya analizaste ${nb(ya)}.`:''}</p></div>`;el.open=ab};
@@ -113,7 +119,7 @@ const diario=a=>{const l=a.map(d=>[d,diarioDe(d)]).filter(x=>x[1]).sort((x,y)=>(
 let td,tr,ti,tq,uno=0; // uno: abrió una sola pregunta para corregirla o anotar
 // Preguntas a medio contestar: se guardan aparte, solo en este dispositivo, para seguir donde quedaste
 const borr=()=>P&&P.leerBorr?P.leerBorr():{},medio=d=>{const b=borr()[KD(d)];return b&&b.r.length?b.r:null},VQ=()=>o.preg.map(()=>'');
-const anotar=(r,q)=>P.guardarBorr(K(),r&&(r.length||q.some(Boolean))?{r:[...r],q:[...q]}:null);
+const anotar=(r,q)=>{if(r&&r.length)seguir(td);return P.guardarBorr(K(),r&&(r.length||q.some(Boolean))?{r:[...r],q:[...q]}:null)};
 // Lo que escribís se guarda solo mientras escribís, en la ficha que corresponde
 let tt=0;
 const salvar=()=>{clearTimeout(tt);const e=$('pn');if(!e||!td)return;const x=e.value.trim().slice(0,300);if(tq[ti]===x)return;tq[ti]=x;const t=test(td);if(t)P.guardarTest(K(),{...t,q:[...tq]});else anotar(tr.slice(0,o.preg.length-1),tq)};
@@ -122,11 +128,21 @@ const hoyA=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
 const tv=d=>test(d)||{r:o.preg.map((p,i)=>(medio(d)||[])[i]??1),q:[...((borr()[KD(d)]||{}).q||VQ())],n:'',ok:0,w:'',e:'',f:hoyA()};
 const Q=p=>typeof p.q==='function'?p.q(td):p.q; // una pregunta puede cambiar si ya tenés la inversión
 const cab=x=>`<div class="hd"><div><h2 id="dn">${esc(td.n)}</h2><p>${x}</p></div><button class="x" data-te="ficha">Volver</button></div>`;
+// El camino: los números, cada pregunta y el precio, pintados a medida que avanzás. Los puntos grandes son los que más pesan en la regla.
+// Sin vidas, lo que quedó sin contestar va vacío.
+// Las vidas son la misma regla de estado(): tres No la descartan, y un No en una pregunta clave la descarta solo
+const vidas=r=>o.preg.some((p,i)=>p.k&&r[i]===0)?0:Math.max(0,3-r.filter(x=>x===0).length);
+const pista=(r,i=-1,fin='',sale=0)=>{const N=conclu(td,tv(td)).l[0][1],p=o.pre(td),u0=vidas(r)?99:r.lastIndexOf(0),n=(c,g,on,z)=>`<i class="${g?'g':''}${c?' ya':''}${on?' on':''}" style="--c:${C[c||'?']}">${c?z:''}</i>`,v=vidas(r),SI={V:'✓',A:'!',R:'✕','?':'–'},RC={2:['V','✓'],1:['A','?'],0:['R','✕']};
+ return`<div class="pi" role="img" aria-label="${r.filter(x=>x!=null).length} de ${o.preg.length} contestadas. Te ${v===1?'queda 1 vida':`quedan ${v} vidas`} de 3.">${[n(N,1,0,SI[N]),...o.preg.map((q,j)=>{const c=!(j>u0&&r[j]===1)&&RC[r[j]]||['',''];return n(c[0],q.k,j===i,c[1])}),...(p.no?[]:[n(fin&&p.c,1,0,SI[p.c])])].join('<u></u>')}<u></u><s class="${fin?'ya':''}">🏁</s><em>${[1,2,3].map(x=>`<b class="${x>v?'no':''}${x>v&&x<=v+sale?' sale':''}">❤️</b>`).join('')}</em></div>`};
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let espera=0;
+// Al contestar se ve qué pasó, y recién después sigue. Si mientras tanto cambiaste de ficha, no hace nada
+const jugada=(antes,r,sigue)=>{const e=$('card').querySelector('.pi'),a=td;if(!e)return sigue();e.outerHTML=pista(r,ti,'',vidas(antes)-vidas(r));espera=1;$('card').querySelectorAll('.rs button').forEach(b=>b.disabled=true);
+ setTimeout(()=>{espera=0;if(td===a&&$('dl').open&&$('card').querySelector('.rs'))sigue()},quieto()?150:vidas(antes)>vidas(r)?750:380)};
 const pregunta=()=>{const p=o.preg[ti],dt=p.h(td),B=(v,t,c)=>`<button data-te="r${v}" class="${tr[ti]===v?'el':''}" style="--c:${C[c]}">${t}</button>`;
- $('card').innerHTML=cab(uno?'Paso 2 de 3 · Conocerla':`Paso 2 de 3 · Pregunta ${ti+1} de ${o.preg.length}`)+`<div class="pr"><s style="width:${(ti+1)/o.preg.length*100}%"></s></div><h3 class="qq">${Q(p)}</h3>${dt?`<div class="dt">${dt}</div>`:''}<textarea id="pn" maxlength="300" aria-label="Tus palabras" placeholder="${esc(p.e||'Anotá lo que encontraste (si querés)')}">${esc(tq[ti]||'')}</textarea><div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,'No','R')}</div><p class="nt or">${p.o}</p>${uno?'<div class="nx"><button data-te="vq">← Volver</button></div>':ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;
+ $('card').innerHTML=cab(uno?'Paso 2 de 3 · Conocerla':`Paso 2 de 3 · Pregunta ${ti+1} de ${o.preg.length}`)+pista(uno?tr:tr.slice(0,ti),ti)+`<h3 class="qq">${Q(p)}</h3>${dt?`<div class="dt">${dt}</div>`:''}<details class="m an"${tq[ti]?' open':''}><summary><span>✏️ Anotar por qué</span></summary><textarea id="pn" maxlength="300" aria-label="Tus palabras" placeholder="${esc(p.e||'Lo que encontraste')}">${esc(tq[ti]||'')}</textarea></details><div class="rs">${B(2,'Sí','V')}${B(1,'No sé','A')}${B(0,`No <small aria-label="te saca ${p.k?3:1} de 3 vidas">−${'❤️'.repeat(p.k?3:1)}</small>`,'R')}</div><details class="m" style="margin-top:12px"><summary><span>De dónde sale esta pregunta</span></summary><p class="nt or" style="padding-top:0">${p.o}</p></details>${uno?'<div class="nx"><button data-te="vq">← Volver</button></div>':ti?'<div class="nx"><button data-te="atras">← Anterior</button></div>':''}`;
  $('pn').oninput=()=>{clearTimeout(tt);tt=setTimeout(salvar,600)};$('pn').onchange=salvar;$('dl').scrollTop=0};
 const K=()=>o.h+':'+td.t;
-const guardar=c=>{const t={...tv(td),...c};anotar();P.guardarTest(K(),{...t,v:estado(td,t),k:o.k(td),p:2}); // p: versión de las preguntas; v y k: para el aviso de la pantalla principal
+const guardar=c=>{const t={...tv(td),...c},v=estado(td,t);anotar();P.guardarTest(K(),{...t,v,k:o.k(td),p:2});v==='R'?dejar(td):seguir(td); // p: versión de las preguntas; v y k: para el aviso de la pantalla principal
  cand();mira();refrescar()};
 const junta=l=>l.length<2?l.join(''):l.length<4?l.slice(0,-1).join(', ')+' y '+l.at(-1):l.slice(0,2).join(', ')+` y ${l.length-2} cosas más`;
 const cortas=(t,v)=>o.preg.filter((p,i)=>t.r[i]===v).map(p=>p.b);
@@ -142,8 +158,8 @@ const paso2=()=>{const t=tv(td),v=estado(td,t),i=x=>o.preg.map((p,j)=>j).filter(
   if(dud.length)q+=`<p class="lt" style="--c:${C.A}">Te falta averiguar</p>${dud.map(j=>{const p=o.preg[j];return`<div class="pd"><b>${Q(p)}</b><small>${p.m}</small>${t.q&&t.q[j]?`<small style="color:var(--ink)">✏️ ${esc(t.q[j])}</small>`:''}<div class="ac">${bot('p2'+j,'Sí')}${bot('p0'+j,'No')}${bot('q'+j,'✏️ Anotar')}</div></div>`}).join('')}<div class="ac">${bot('copiar','📋 Copiar las dudas para preguntarle a Claude','te full')}</div>`;
   if(contra.length&&!t.ok)q+=`<p class="lt" style="--c:${C.R}">En contra</p>${lis(contra)}<div class="ac">${bot('acepto','Lo acepto igual')}${bot('no','La descarto')}</div>`;
   q+=`<div class="ac">${bot('p3',n?'Seguir igual: decidir →':'Seguir: decidir →','te go full')}</div>`}
- const T=v==='R'?['✕ Descartada','Queda al final de las listas, en gris, para no volver a perder tiempo.','R']:n?[`🟡 ${n===1?'Queda 1 cosa':'Quedan '+n+' cosas'} por resolver`,'Podés volver cuando quieras: queda guardada.','A']:['🟢 Contestaste todo','Que no falte nada acá no quiere decir que ya esté todo analizado.','V'];
- $('card').innerHTML=cab('Paso 2 de 3 · Conocerla')+`<div class="vr" style="--c:${C[T[2]]}"><b>${T[0]}</b>${T[1]}</div>${v==='R'?bloqueD():''}${q}
+ const T=v==='R'?['✕ Descartada','Salió de Siguiendo. Lo que anotaste queda guardado.','R']:n?[`🟡 ${n===1?'Queda 1 cosa':'Quedan '+n+' cosas'} por resolver`,'Podés volver cuando quieras: queda guardada.','A']:['🟢 Contestaste todo','Que no falte nada acá no quiere decir que ya esté todo analizado.','V'];
+ $('card').innerHTML=cab('Paso 2 de 3 · Conocerla')+pista(t.r)+`<div class="vr" style="--c:${C[T[2]]}"><b>${T[0]}</b>${T[1]}</div>${v==='R'?bloqueD():''}${q}
  ${t.ok&&contra.length?`<details class="m"><summary><span>Lo que aceptaste</span><u style="--c:${C.A}">${contra.length}</u></summary>${lis([...contra,...(t.w?['<b>Tu motivo:</b> '+esc(t.w)]:[])])}</details>`:''}${resp(t)}${bita()}${pie(v)}`;$('dl').scrollTop=0};
 // Tus respuestas: se abren de a una para corregirlas o seguir escribiendo
 const RS={2:['✓','V','Sí'],1:['?','A','No sé'],0:['✕','R','No']};
@@ -185,9 +201,9 @@ const paso3=()=>{const t=tv(td),v=estado(td,t);if(v==='R')return paso2();
  const x=conclu(td,t),pe=pesa(td),emp=!!o.est,det=[bot('ficha','Ver los números'),bot('p2',test(td)?'Ver tus respuestas':'Contestar las preguntas'),o.dec(td,t),
    `<p class="nt" style="padding-top:0">${pe?(pe.p>=.5?'Es lo que ocupa en lo que tenés invertido.':`Lo que más pesa en lo tuyo es <b>${esc(pe.n)}</b>: ${Math.round(pe.m)}% de lo invertido.`)+' El simulador te muestra cómo queda si comprás.':'Sin eso no se puede calcular.'}</p>`+bot('simular','🧪 Simular cuánto comprar','te')];
  const T={comprar:'Falta ver cuánto y cómo te queda repartida la plata.',tengo:'La seguís en Mis inversiones. Si algo de lo que contestaste cambia, repetí las preguntas.',esperar:'La app te muestra 🎯 cuando llegue al precio que pongas.'}[v],caja=(c,a,b)=>`<div class="vr" style="--c:${C[c]}"><b>${a}</b>${b}</div>`,
-  filas=x.l.map(([n,c,s],k)=>`<details class="m cq" style="--c:${C[c]}"><summary><i>${SG[c]}</i><span>${n}<small>${s}</small></span></summary><div>${/^<button/.test(det[k])?`<div class="ac" style="margin:0">${det[k]}</div>`:det[k]}</div></details>`).join(''),fin=`${caja(x.c,x.t,x.m)}${filas}<p class="nt">La regla es la misma para todas y está en el manual. Ordena lo que averiguaste: no es una recomendación.</p>`;
- $('card').innerHTML=cab('Paso 3 de 3 · Decidir')+(T?caja(EST[v][1],EST[v][0],T):'')+bloqueD()+
- (v==='comprar'?`<div class="ac">${bot('simular','🧪 Simular cuánto comprar','te go full')}</div><p class="nt">Ahí la sumás a tus compras planeadas. Cuando compres de verdad, tocá "Ya la compré".</p>`:v==='esperar'?`<div class="ac">${bot('precio','🎯 Poner a qué precio la querés','te go full')}</div><p class="nt">Ya está en tus seguimientos. Poné un objetivo, y si querés pedí el aviso por Telegram.</p>`:v==='tengo'?`<div class="ac">${bot('precio','📈 Ver su precio','te full')}</div>`:'')+
+  filas=x.l.map(([n,c,s],k)=>`<details class="m cq" style="--c:${C[c]}"><summary><i>${SG[c]}</i><span>${n}<small>${s}</small></span></summary><div>${/^<button/.test(det[k])?`<div class="ac" style="margin:0">${det[k]}</div>`:det[k]}</div></details>`).join(''),fin=`${caja(x.c,x.t,x.m)}${filas}<p class="nt">La regla es la misma para todas. No es una recomendación.</p>`;
+ $('card').innerHTML=cab('Paso 3 de 3 · Decidir')+pista(test(td)?t.r:medio(td)||[],-1,'ya')+(T?caja(EST[v][1],EST[v][0],T):'')+bloqueD()+
+ (v==='comprar'?`<div class="ac">${bot('simular','🧪 Simular cuánto comprar','te go full')}</div><p class="nt">Ahí la sumás a tus compras planeadas. Cuando compres de verdad, tocá "Ya la compré".</p>`:v==='esperar'?`<div class="ac">${bot('precio','🎯 Poner a qué precio la querés','te go full')}</div><p class="nt">Ya está en Siguiendo. Poné un objetivo, y si querés pedí el aviso por Telegram.</p>`:v==='tengo'?`<div class="ac">${bot('precio','📈 Ver su precio','te full')}</div>`:'')+
  (T?`<details class="m"${x.c==='V'?'':' open'}><summary><span>Tu conclusión</span><u style="--c:${C[x.c]}">${x.t.length>26?'Ver':x.t}</u></summary>${fin}</details>`:fin)+
  (x.s==='p2'?`<div class="ac">${test(td)?bot('p2','Resolver lo que falta →','te go full'):bot('p2','Contestar las preguntas →','te go full')}</div>`:'')+(x.s==='p2'&&!T?'<details class="m"><summary><span>Decidir igual, sin eso</span></summary>':'')+
  `<p class="lt" style="--c:var(--ink);margin-top:14px">¿Qué te haría venderla?</p><p class="nt" style="padding:0">Escribilo ahora, con la cabeza fría.</p><input id="no" maxlength="200" aria-label="Qué te haría venderla" placeholder="Ej: si pierde clientes o sube mucho su deuda" value="${esc(t.n||'')}">
@@ -195,7 +211,7 @@ const paso3=()=>{const t=tv(td),v=estado(td,t);if(v==='R')return paso2();
  <details class="m"><summary><span>🔎 Estudiarla más a fondo</span><u style="--c:var(--soft)">${emp?resu(t):'Opcional'}</u></summary><p class="nt" style="padding-top:0">Es opcional. Conviene si vas a poner una parte grande de tu plata.</p><div class="ac">${emp?bot('estudio','Abrir los 9 puntos','full'):bot('copiar3','📋 Copiar el pedido para Claude','full')}</div></details>${bita()}${test(td)?pie(v):''}`;
  $('no').onchange=e=>guardar({n:e.target.value.trim()});if(o.tras)o.tras(td);$('dl').scrollTop=0};
 // Paso 2, primera parte: leer su ficha. Al final, un solo botón que sigue con las preguntas
-const leer=()=>{const N=o.preg.length,m=medio(td);$('card').innerHTML=cab('Paso 2 de 3 · Conocerla')+`<div style="height:12px"></div>${o.ficha(td)}<div class="ac" style="margin-top:14px"><button class="sg te full go" data-te="abrir" data-d="${esc(td.t)}">${m?`Seguir las preguntas · ${m.length+1} de ${N}`:`Seguir: ${N} preguntas`} →</button></div>`;$('dl').scrollTop=0};
+const leer=()=>{const N=o.preg.length,m=medio(td);$('card').innerHTML=cab('Paso 2 de 3 · Conocerla')+`${pista(m||[])}${o.ficha(td)}<div class="ac" style="margin-top:14px"><button class="sg te full go" data-te="abrir" data-d="${esc(td.t)}">${m?`Seguir las preguntas · ${m.length+1} de ${N}`:`Seguir: ${N} preguntas`} →</button></div>`;$('dl').scrollTop=0};
 const B2=(x,n)=>`<button data-te="${x}">${n}</button>`;
 const sig=()=>{const l=o.vis(),i=l.indexOf(td);return i<0?null:[...l.slice(i+1),...l.slice(0,i)].find(d=>!test(d))};
 const pedido=todo=>{const t=tv(td),l=x=>o.preg.map((p,i)=>t.r[i]===x?'- '+Q(p)+(t.q&&t.q[i]?' Anoté: '+t.q[i]:''):'').filter(Boolean).join('\n'),dudas=!todo&&t.r.includes(1);
@@ -218,9 +234,10 @@ $('card').addEventListener('click',async ev=>{const b=ev.target.closest('[data-t
  else if(x==='vq'){salvar();ir()}
  else if(x==='nota'){const e=$('nh');if(!e.value.trim()){e.focus();return}P.anotarEn(K(),e.value);ir();$('hs').open=true;$('hs').scrollIntoView({block:'nearest'})}
  else if(x==='copiar4')copiado(b,PIDE+texto(td))
- else if(/^r\d$/.test(x)){clearTimeout(tt);tq[ti]=$('pn').value.trim().slice(0,300);
-  if(uno){const t=tv(td),r=[...t.r],v=+x[1];r[ti]=v;guardar({r,q:[...tq],...(v===0&&t.r[ti]!==0?{ok:0,w:''}:{})});ir()}
-  else{tr[ti]=+x[1];if(ti<o.preg.length-1){ti++;if(!test(td))anotar(tr.slice(0,Math.max(ti,Math.min(tr.length,o.preg.length-1))),tq);else P.guardarTest(K(),{...test(td),q:[...tq]});pregunta()}else{guardar({r:[...tr],q:[...tq],ok:0,w:'',e:'',f:hoyA()});ir()}}}
+ else if(/^r\d$/.test(x)){if(espera)return;clearTimeout(tt);const antes=uno?[...tr]:tr.slice(0,ti);tq[ti]=$('pn').value.trim().slice(0,300);
+  if(uno){const t=tv(td),r=[...t.r],v=+x[1];r[ti]=v;guardar({r,q:[...tq],...(v===0&&t.r[ti]!==0?{ok:0,w:''}:{})});jugada(antes,r,ir)}
+  else{tr[ti]=+x[1];const va=tr.slice(0,ti+1),fin=ti===o.preg.length-1||!vidas(va);if(!fin){if(!test(td))anotar(tr.slice(0,Math.max(ti+1,Math.min(tr.length,o.preg.length-1))),tq);else P.guardarTest(K(),{...test(td),q:[...tq]});jugada(antes,va,()=>{ti++;pregunta()})}
+   else{guardar({r:o.preg.map((p,j)=>tr[j]??1),q:[...tq],ok:0,w:'',e:'',f:hoyA()});jugada(antes,va,ir)}}}
  else if(/^p\d\d$/.test(x)){const r=[...test(td).r];r[+x[2]]=+x[1];guardar({r,...(x[1]==='0'?{ok:0,w:''}:{})});ir()}
  else if(x==='acepto'){b.closest('.ac').outerHTML=`<p class="lt" style="--c:var(--ink)">¿Por qué lo aceptás?</p><input id="mo" maxlength="160" style="width:100%;margin:6px 0 10px" aria-label="Por qué lo aceptás" placeholder="En una frase"><div class="ac"><button class="sg te full" data-te="motivo">Guardar</button></div>`;$('mo').focus()}
  else if(x==='motivo'){const w=$('mo').value.trim();if(!w){$('mo').placeholder='Si no encontrás un motivo, mejor descartala';$('mo').focus();return}guardar({ok:1,w});ir()}
@@ -249,10 +266,11 @@ const tres=(d,nums)=>{const e=o.eleg(d),pasa=e.c==='V',j=o.ojo(d),f=o.falta(d,P&
 if(P&&P.guardarTest){$('st').insertAdjacentHTML('beforebegin',(o.todo?'<details class="step" id="mir"></details>':'')+'<details class="step" id="can"></details>');cand();$('can').addEventListener('click',ev=>{clic(ev);const b=ev.target.closest('[data-t]'),x=ev.target.closest('[data-cx]');if(b)verTest(b.dataset.t);
   if(x&&x.dataset.cx==='csv'){planilla();x.textContent='✓ Bajada'}else if(x)copiado(x,PIDE+D.filter(d=>test(d)).map(texto).join('\n\n'))});
  if(o.todo){$('mir').addEventListener('click',ev=>{clic(ev);const b=ev.target.closest('[data-t]');if(b)o.open(b.dataset.t)});mira()}
- // ☆ en las listas y en la ficha: la deja en Mis candidatas, en Para analizar
- document.addEventListener('click',ev=>{const b=ev.target.closest('[data-es]');if(!b)return;const d=D.find(x=>x.t===b.dataset.es),s=!pend(d);P.pendiente(KD(d),s);document.querySelectorAll('[data-es]').forEach(x=>{if(x.dataset.es===d.t){x.textContent=s?'★':'☆';x.setAttribute('aria-pressed',s)}});cand()})}
+ // ☆ en las listas: la sigue o la deja de seguir
+ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-es]');if(!b)return;const d=D.find(x=>x.t===b.dataset.es);if(sigo(d))dejar(d);else if(!seguir(d)){b.textContent='40';b.title='Ya seguís 40: dejá de seguir alguna';return}estrellas();cand()})}
 $('st').addEventListener('click',clic,true);
-if($('can'))new IntersectionObserver(e=>{if(e[0].isIntersecting){cand();mira()}}).observe($('can')); // al volver de cargar una compra, se pone al día
+const estrellas=()=>document.querySelectorAll('[data-es]').forEach(x=>{const d=D.find(z=>z.t===x.dataset.es),s=!!d&&sigo(d);x.textContent=s?'★':'☆';x.setAttribute('aria-pressed',s)});
+if($('can'))new IntersectionObserver(e=>{if(e[0].isIntersecting){cand();mira();estrellas()}}).observe($('can')); // al volver de cargar una compra, se pone al día
 window.alDia=()=>{if($('dl').open)$('dl').close();cand();mira();refrescar()}; // llegó algo de otro aparato
-return{paso,tres,cand,mira,star,clic,precio:d=>o.est[7].h(d)};
+return{paso,tres,cand,mira,star,clic,sigue:()=>{cand();estrellas()},precio:d=>o.est[7].h(d)};
 }

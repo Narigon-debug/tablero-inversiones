@@ -290,7 +290,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="sigoT"><span>Precios</span><span class="sp"></span><button class="btn ghost sm" id="acoBtn" onclick="acomodar()" aria-pressed="false">Acomodar</button></div>
   <div class="sm mu" id="acoT" role="status" style="margin-top:8px" hidden></div>
   <div class="fxline" id="fxline"></div>
-  <div class="sigoT"><span>Siguiendo</span><span class="sp"></span><button class="btn ghost sm" id="sigoBtn" onclick="abrirSigo()" aria-expanded="false">+ Agregar</button></div>
+  <div class="sigoT"><span>★ Siguiendo</span><span class="sp"></span><button class="btn ghost sm" id="sigoBtn" onclick="abrirSigo()" aria-expanded="false">+ Agregar</button></div>
   <div class="sigoB" id="sigoB" hidden><input class="in" id="sigoIn" placeholder="Buscá: KO, Tesla, ETH, oro…" autocomplete="off" oninput="buscarSigo()" aria-label="Qué precio querés seguir"><div class="sigoR" id="sigoR"></div></div>
   <div class="fxline" id="fxSigo"></div>
   <div class="pxpanel" id="pxPanel" hidden></div>
@@ -919,16 +919,16 @@ function pintarResumen(P,it){pintarMetas();
   else if(cd&&cd.c>0){nom='CEDEAR '+n;precio=`<b>US$ ${nf(cd.c,2)}</b>${va(cd.pct_change)}`}
   else if(!a.x)continue;
   if(mt&&r){const falta=(1-mt/r.v)*100;c=falta<=0?' llego':falta<=CERCA?' cerca':'';tag=`<i class="meta">🎯 ${falta<=0?'llegó':'−'+nf(falta,falta<=CERCA?1:0)+'%'}</i>`}
-  T[a.s]=`<button class="pl${c}" data-g="${a.s}" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}${a.x?estTxt(a.s):''}</button>`}
+  T[a.s]=`<button class="pl${c}" data-g="${a.s}" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}${enS(a)?estTxt(a.x?a.s:'cedear:'+a.ced):''}</button>`}
  if(EURUSD)T.dxy=`<a data-g="dxy" href="https://www.tradingview.com/chart/?symbol=TVC%3ADXY" target="_blank" rel="noopener" title="El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView"><span class="pn"><span>Índice dólar</span><i class="tv">📈</i></span><b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}</a>`;
  pintarGrilla(T);
  pintarPx();
 }
 
-/* ---------- Precios (los fijos) y Siguiendo (los que cada uno agrega): dos cuadrículas, cada una en el orden que uno quiera (ST.orden). Lo que no está en su orden va al final ---------- */
+/* ---------- Precios (los fijos) y Siguiendo (los que cada uno sigue o estudia; si sigue uno de los fijos, pasa para acá): dos cuadrículas, cada una en el orden que uno quiera (ST.orden). Lo que no está en su orden va al final ---------- */
 const CERCA=5; // a qué % del objetivo de compra se destaca: lo que una acción conocida o Bitcoin se mueven en 5 a 10 ruedas
 const GRUPOS=['fxline','fxSigo'];
-const ordenG=id=>{const T=id==='fxSigo'?ST.sigo:['fx:mep','fx:oficial',...ACTS.map(a=>a.s),'dxy'],o=ST.orden.filter(k=>T.includes(k));return[...o,...T.filter(k=>!o.includes(k))]};
+const ordenG=id=>{const T=id==='fxSigo'?ST.sigo.map(k=>(fijoDe(k)||{s:k}).s):['fx:mep','fx:oficial',...ACTS.filter(a=>!enS(a)).map(a=>a.s),'dxy'],o=ST.orden.filter(k=>T.includes(k));return[...o,...T.filter(k=>!o.includes(k))]};
 let ACO=false,ELE=null,VA=null,GH={}; // acomodando · el que se tocó primero · el que se está arrastrando · lo último dibujado de cada uno
 const fichasG=g=>[...g.querySelectorAll(':scope>[data-g]')];
 function pintarGrilla(T){if(!VA)GRUPOS.forEach(id=>pintarGrupo(id,T))}
@@ -1159,7 +1159,7 @@ async function cargarFichas(){try{const lee=async f=>{const r=await fetch(f);if(
  js(e,'D').forEach(d=>R.ced[d.b]={t:d.t,n:d.n,s:d.s});
  js(o,'D').forEach(d=>(d.on?[d.t]:d.o).forEach(c=>{const x=d.on?(d.v||'').split('/').reverse().map(n=>n.padStart(2,'0')).join('-'):F[c]||'';
   R.on[c]={t:d.t,n:d.n.replace(/ \d\d\/\d{4}$/,'')+' '+c,s:d.s,f:x.slice(0,10),q:x[10]||''}}));
- FICH=R;pintarTodo();bajarNoti();pintarTrae()}catch(e){}}
+ FICH=R;juntarListas();pintarTodo();bajarNoti();pintarTrae()}catch(e){}}
 // La misma obligación tiene un código por moneda (YM42O en pesos, YM42D en dólares): la ficha usa el que termina en D
 const fichaK=k=>{if(!FICH||!k)return null;const [t,y]=k.split(':');return t==='cedear'?FICH.ced[y]:t==='on'?FICH.on[y]||(y.length===5?FICH.on[y.slice(0,4)+'D']:null):null};
 const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n;
@@ -1394,7 +1394,7 @@ async function conectarNube1(x,qr,deNuevo){const di=(t,c)=>{NMSG=`<span class="$
   NAVISO=r.creada?'☁ <b>Listo.</b> Ya hay una copia privada. Ahora conectá los otros aparatos.':`☁ <b>Conectado.</b> Este aparato ya tiene lo mismo que los otros.${qr&&ap&&!navigator.standalone?' Si usás la app desde el ícono de inicio, abrila y pegá el código ahí: en iPhone y iPad guardan por separado. <button class="btn ghost sm" onclick="copiarCodigo(this)">Copiar el código</button>':''}`;QRVE=0;if(r.creada)verQR();else pintarNube()}
  catch(e){if(!e.nube)console.error('Conectar:',e);if(e.nube==='faltacodigo')NCLAVE=x;pintarNube();if(e.nube==='red'&&!qr&&$('nubeIn'))$('nubeIn').value=x;const t=NUBET[e.nube]||'No se pudo conectar. Probá de nuevo.';di(e.nube==='red'?'No pude hablar con GitHub. Revisá tu conexión y probá de nuevo.':t);if(qr){NAVISO='☁ '+(e.nube==='red'?'No pude hablar con GitHub. Escaneá el código de nuevo.':t);pintarNube();di(t)}}}
 // Lo que llegó de otro aparato: se guarda acá y se vuelve a dibujar
-function repintar(){armarSerie();pintarTodo();bajarNoti();cargarHistNecesarios();document.querySelectorAll('#tabEmp iframe').forEach(f=>{try{f.contentWindow.alDia&&f.contentWindow.alDia()}catch(e){}})}
+function repintar(){juntarListas();armarSerie();pintarTodo();bajarNoti();cargarHistNecesarios();document.querySelectorAll('#tabEmp iframe').forEach(f=>{try{f.contentWindow.alDia&&f.contentWindow.alDia()}catch(e){}})}
 // Con una ficha abierta o escribiendo en las tablas no se cambia nada debajo de los dedos: se aplica al terminar
 const ocupado=()=>{const a=document.activeElement;return!!(a&&a.tagName==='INPUT'&&a.closest('#cajaT,#opsT'))||[...document.querySelectorAll('#tabEmp iframe')].some(f=>{try{return!!f.contentDocument.querySelector('dialog[open]')&&f.checkVisibility()}catch(e){return false}})};
 function empezarNube(){if(typeof Nube==='undefined')return;
@@ -1637,7 +1637,8 @@ const USY={BRKB:'BRK.B',DISN:'DIS','BA.C':'BAC'},usDe=y=>USY[y]||y; // CEDEARs c
 const FICHA={SCCO:{f:'23/12/2026',que:'Casi todo su negocio es cobre. Minas en Perú y México.',num:'Precio / ganancia: 19,3 · Dividendo: cerca de 3% por año, variable · Deuda neta: US$ 0,5 mil millones · Caja libre: US$ 5,6 mil millones en 12 meses',pro:'Muy rentable y casi sin deuda.',ojo:'La mina Tía María se atrasó al primer semestre de 2028. Grupo México tiene el 88,9%. El CEDEAR se opera poco: conviene orden con precio límite.',res:'2 de febrero de 2027 (a confirmar)'},
  RIO:{f:'23/12/2026',que:'Minera grande. De dónde sale su ganancia, aproximado: hierro 43%, cobre 36%, aluminio 20%, litio 1%.',num:'Precio / ganancia: 10,6 · Dividendo: cerca de 6% por año, variable · Deuda neta: unos US$ 14 mil millones · Caja libre: US$ 5,8 mil millones en 12 meses',pro:'Barata para lo que gana, y espera producir más cobre en 2027.',ojo:'Sobra hierro en el mundo, depende de China y la caja libre viene bajando.',res:'24 de febrero de 2027 (a confirmar)'},
  VIG:{que:'Fondo con empresas de EE.UU. que vienen subiendo su dividendo año tras año.'}};
-const sigoActs=()=>(ST.sigo||[]).map(k=>{const [t,y]=k.split(':');
+const fijoDe=k=>ACTS.find(a=>a.ced&&'cedear:'+a.ced===k),enS=a=>!!a.x||!!a.ced&&ST.sigo.includes('cedear:'+a.ced); // uno de los fijos, y si está en Siguiendo
+const sigoActs=()=>(ST.sigo||[]).filter(k=>!fijoDe(k)).map(k=>{const [t,y]=k.split(':');
  if(t==='cot')return COT[y]?{s:k,x:1,cot:y,n:COT[y].n,tv:COT[y].tv,keys:[]}:null;const m=meta(k);
  return{s:k,x:1,t,y,n:esc((ST.sigoN||{})[k]||m.n),tv:t==='cripto'?'BITGET:'+y+'USDT':t==='accion'||t==='on'?'BCBA:'+y:TVX[y]||y,keys:[k],...(t==='cedear'?{ced:y,cedD:parD(y)}:{})}}).filter(Boolean);
 const pxTxt=(a,v)=>{const c=a.cot&&COT[a.cot];return c?(c.u?c.u+' ':'')+nf(v,c.d)+(c.post||''):'US$ '+nf(v,v<1?Math.min(8,2-Math.floor(Math.log10(v))):a.t==='cripto'&&v>=1000?0:2)};
@@ -1648,14 +1649,14 @@ function pxSigo(a){const Q=D&&D.cotiz||{};if(a.cot){const q=Q[a.cot];return q?{v
  const p=precioDe(a.s),M=mep();return p&&p.precio>0?a.t==='cripto'||meta(a.s).cur==='USD'?{v:p.precio,var:p.var}:M?{v:p.precio/M,var:p.var}:null:null}
 function abrirSigo(){const b=$('sigoB');b.hidden=!b.hidden;$('sigoBtn').textContent=b.hidden?'+ Agregar':'Cerrar';$('sigoBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden){$('sigoIn').value='';buscarSigo();$('sigoIn').focus()}}
 const sinTil=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function buscarSigo(){const q=sinTil($('sigoIn').value.trim()),L=D&&D.lista||{},fijos=new Set(ACTS.flatMap(a=>a.keys)),R=[];
+function buscarSigo(){const q=sinTil($('sigoIn').value.trim()),L=D&&D.lista||{},fijos=new Set(ACTS.flatMap(a=>a.keys).filter(k=>!(fijoDe(k)&&fichaK(k)))),R=[];
  const add=(k,n,sub)=>{const y=sinTil(k.split(':')[1]),nn=sinTil(n),p=!q?(k.startsWith('cot:')?1:0):y===q?4:nn.startsWith(q)?3:y.startsWith(q)?2:nn.includes(q)?1:0;if(p)R.push({k,n,sub,p})};
  Object.keys(COT).forEach(c=>add('cot:'+c,COT[c].n,'Cotización'));
  for(const t of ['cedear','cripto','accion'])Object.keys(L[t]||{}).forEach(y=>{const n=meta(t+':'+y).n;add(t+':'+y,n===y?y:n+(n.includes(y)?'':' ('+y+')'),t==='cripto'?'Cripto':TIPOS[t])});
  if(q)Object.keys(L.on||{}).filter(y=>/D$/.test(y)).forEach(y=>add('on:'+y,y,'Obligación'));
  R.sort((a,b)=>b.p-a.p);const V=q?R.slice(0,8):R;
  $('sigoR').innerHTML=(V.length?V.map(r=>{const ya=ST.sigo.includes(r.k)||fijos.has(r.k);return `<button class="btn ghost sm" ${ya?'disabled':`onclick="agregarSigo('${r.k}')"`}>${ya?'✓':'+'} ${esc(r.n)} <span class="fa">· ${r.sub}</span></button>`}).join(''):'<span class="sm mu">No lo encontré. Probá con la sigla (por ejemplo KO para Coca-Cola).</span>')}
-function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40)ST.sigo.push(k);guardarST();abrirSigo();pintarTodo();preciosVivos().then(pintarTodo)}
+function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40){ST.sigo.push(k);revive(k)}guardarST();abrirSigo();pintarTodo();preciosVivos().then(pintarTodo)}
 // Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
@@ -1677,36 +1678,48 @@ function historia(a,t){const h=[...((a&&a.h)||[])],f=hoyISO(),jn=JSON.stringify,
  if(t.e&&(!a||a.e!==t.e))pon({c:'e',e:t.e,px:usdDe(t.k)});
  return h.slice(-80)}
 function anotarEn(k,x){const t=ST.tests[k];if(!t||!(x=String(x).trim()))return;t.h=[...(t.h||[]),{f:hoyISO(),c:'n',x:x.slice(0,600)}].slice(-80);guardarST()}
-function leerPend(){return ST.pend}
+function leerSigo(){return ST.sigo}
 // Lo que escribió Claude de una empresa y pegaste en su ficha
 function leerFic(){return ST.fic}
 function guardarFic(t,x){if(x){if(!ST.fic[t]&&Object.keys(ST.fic).length>=60)return'tope';ST.fic[t]=x}else delete ST.fic[t];guardarST()}
-function pendiente(k,si){ST.pend=ST.pend.filter(x=>x!==k);if(si&&!ST.tests[k])ST.pend=[...ST.pend,k].slice(-100);guardarST();pintarCandi()}
 function leerBorr(){return ST.borr}
-function guardarBorr(k,b){if(b)ST.borr[k]=b;else if(k in ST.borr)delete ST.borr[k];else return;guardarST();pintarCandi()}
+// Lo que cambia en Análisis se ve en Siguiendo, en el Resumen
+let pintaT=0;const luegoPinto=()=>{clearTimeout(pintaT);pintaT=setTimeout(pintarTodo,300)};
+function guardarBorr(k,b){if(b)ST.borr[k]=b;else if(k in ST.borr)delete ST.borr[k];else return;guardarST();luegoPinto()}
 function guardarTest(k,t){if(t){const a=ST.tests[k];t={...t,q:notas6(t.q),h:historia(a,t)};ST.pend=ST.pend.filter(x=>x!==k);delete ST.borr[k];if(!t.e)delete t.d;else if(!a||a.e!==t.e||!t.d){const px=usdDe(t.k);if(px)t.d={e:t.e,f:hoyISO(),px,sp:usdDe('cedear:SPY'),rv:[]};else delete t.d}}
- if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi()}
-// Lo que quedó por hacer en Mis candidatas (Análisis), a un toque desde el resumen
-function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['on:','#obligaciones','Obligaciones']].map(([p,h,n])=>{const c={V:0,A:0,comprar:0};
- for(const [k,t] of Object.entries(ST.tests))if(k.startsWith(p)&&t.v in c&&!(t.v==='comprar'&&t.f&&t.k&&compreDesde(x=>p==='on:'?x.slice(0,7)===t.k.slice(0,7):x===t.k,t.f)))c[t.v]++;
- const rv=Object.keys(ST.tests).filter(k=>k.startsWith(p)&&(decision(k)||{}).toca).length,x=[rv&&'🔔 '+rv+(rv>1?' decisiones':' decisión')+' para revisar',c.V&&c.V+' para decidir',c.comprar&&c.comprar+' para comprar',c.A&&c.A+(c.A>1?' pendientes':' pendiente')].filter(Boolean).join(' · ');
- const pe=new Set([...ST.pend,...Object.keys(ST.borr)].filter(k=>k.startsWith(p)&&!ST.tests[k])).size,y=[x,pe&&'★ '+pe+' para analizar'].filter(Boolean).join(' · ');
- return y?`<button class="candi" onclick="verCandi('${h}')"><b>🧭 ${n}</b><span>${y}</span>›</button>`:''}).join('')}
+ if(t)ST.tests[k]=t;else delete ST.tests[k];guardarST();pintarCandi();luegoPinto()}
+// Decisiones que ya tienen 6 o 12 meses, a un toque desde el resumen. Cómo va cada una se ve en Siguiendo
+function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['on:','#obligaciones','Obligaciones']].map(([p,h,n])=>{const x=Object.keys(ST.tests).filter(k=>k.startsWith(p)&&(decision(k)||{}).toca).length;
+ return x?`<button class="candi" onclick="verCandi('${h}')"><b>🔔 ${n}</b><span>${x} ${x>1?'decisiones':'decisión'} para revisar</span>›</button>`:''}).join('')}
 function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 // Cómo va el estudio de una que seguís: [cómo se ve en el recuadro, color, qué quiere decir, qué dice el botón]. Sale de lo guardado en Análisis; null si no tiene ficha
 const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Son 3 pasos y ahí sabés si vale la pena seguirla.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
- A:['Falta averiguar algo','wa','Te falta averiguar algo para decidir.','Seguir'],V:['Lista para decidir','up','Ya la estudiaste. Falta que decidas.','Decidir'],esperar:['Esperás tu precio','wa','La estudiaste y esperás mejor precio: seguila.','Ver'],
+ A:['Falta resolver algo','wa','Te falta resolver algo para decidir.','Seguir'],V:['Lista para decidir','up','Ya la estudiaste. Falta que decidas.','Decidir'],esperar:['Esperás mejor precio','wa','La estudiaste y esperás mejor precio: seguila.','Ver'],
  comprar:['La querés comprar','up','La estudiaste y la querés comprar.','Ver'],tengo:['Ya la compraste','up','La estudiaste y la compraste.','Ver'],R:['✕ Descartada','dn','La descartaste: ya no hace falta que la sigas.','Ver por qué'],toca:['Toca revisarla','wa','Pasó un tiempo desde que decidiste. ¿Decidirías lo mismo?','Revisar']};
-function estudioDe(k){const x=fichaK(k);if(!x)return null;const on=k.startsWith('on:'),q=(on?'on:':'emp:')+x.t,t=ST.tests[q];
+const testK=k=>{const x=fichaK(k);return x?(k.startsWith('on:')?'on:':'emp:')+x.t:null}; // con qué nombre se guarda su estudio
+function estudioDe(k){const q=testK(k);if(!q)return null;const on=k.startsWith('on:'),t=ST.tests[q];
  if(!t)return ESTU[q in ST.borr?'medio':'no'];if((decision(q)||{}).toca)return ESTU.toca;
- return ESTU[t.v==='comprar'&&t.f&&t.k&&compreDesde(y=>on?y.slice(0,7)===t.k.slice(0,7):y===t.k,t.f)?'tengo':t.v]||ESTU.A}
+ return ESTU[t.v==='comprar'&&t.f&&t.k&&compreDesde(y=>on?y.slice(0,7)===t.k.slice(0,7):y===t.k,t.f)?'tengo':t.v||vDe(t)]||ESTU.A}
 const estTxt=k=>{const e=estudioDe(k);return e?`<small class="tuest ${e[1]}">${e[0]}</small>`:''};
-function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}
-function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
+// v vacío quiere decir "la dejaste de seguir": así no vuelve sola a la lista. Si la seguís de nuevo, se vuelve a calcular con lo contestado
+const vDe=t=>t.e==='no'||t.r.filter(x=>x===0).length>2?'R':t.e||(t.r.includes(1)||!t.ok&&t.r.includes(0)?'A':'V');
+const revive=k=>{const t=ST.tests[testK(k)];if(t&&!t.v)t.v=vDe(t)};
+// Hasta el 29/12/2026 había dos listas: Siguiendo y Mis candidatas (las ★ de ST.pend y lo estudiado). Lo que haya quedado en la otra pasa a Siguiendo. Las descartadas, no
+function juntarListas(){if(!FICH)return;const ya=new Set(ST.sigo.map(testK)),n0=ST.sigo.length;let una=true;try{una=localStorage.getItem('unalista')!=='1'}catch(e){}
+ const cod=q=>{const t=q.slice(q.indexOf(':')+1);if(q.startsWith('emp:')){const e=Object.entries(FICH.ced).find(([,x])=>x.t===t);return e&&'cedear:'+e[0]}const c=Object.keys(FICH.on).filter(c=>FICH.on[c].t===t),d=c.find(x=>x.endsWith('D'))||c[0];return d&&'on:'+d};
+ for(const [q,t] of Object.entries(ST.tests))if(!t.v&&!t.k){t.v=vDe(t);t.k=cod(q)||''} // de antes de que se guardara cómo quedó
+ for(const q of [...ST.pend,...(una?Object.keys(ST.borr):[]),...Object.keys(ST.tests).filter(q=>['V','A','comprar','esperar'].includes(ST.tests[q].v))]){
+  const k=!ya.has(q)&&((ST.tests[q]||{}).k||cod(q));if(!k||ST.sigo.length>=40)continue;ST.sigo.push(k);ya.add(q);const x=fichaK(k);if(x&&!ST.sigoN[k])ST.sigoN[k]=x.n.slice(0,40)}
+ const p=ST.pend.length;ST.pend=ST.pend.filter(q=>!ya.has(q));try{localStorage.setItem('unalista','1')}catch(e){}
+ if(ST.sigo.length!==n0||ST.pend.length!==p){guardarST(true);preciosVivos().then(pintarTodo)}}
+function sigueA(k){return ST.sigo.includes(k)}
+function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);revive(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
 function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
-function quitarSigo(k){ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.sigoN[k];delete ST.metas[k];delete ST.metas[k+'.ced'];ST.orden=ST.orden.filter(x=>x!==k);if(PXSEL===k)PXSEL=null;guardarST();pintarTodo()}
+// queda: conserva el objetivo, por si la volvés a seguir (la ★ de las listas y las que descartás)
+function quitarSigo(k,queda){const f=fijoDe(k),q=testK(k);ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.sigoN[k];if(!f){if(!queda){delete ST.metas[k];delete ST.metas[k+'.ced']}ST.orden=ST.orden.filter(x=>x!==k)}if(PXSEL===(f?f.s:k))PXSEL=null;
+ const t=q&&ST.tests[q];if(t&&t.v!=='R'&&!ST.sigo.some(x=>testK(x)===q))t.v='';guardarST();pintarTodo()}
 function fichaDe(a){const c=a.cot&&COT[a.cot],f=a.ced&&FICHA[a.y];
- return (c?`<div class="ficha"><p>${c.q}</p></div>`:f?`<div class="ficha"><p>${f.que}</p>${f.num?`<p class="mu">${f.num}</p><p><b class="up">A favor:</b> ${f.pro}</p><p><b class="wa">Ojo con:</b> ${f.ojo}</p><p><b>Próximos resultados:</b> ${f.res}</p><p class="xs fa">Datos de la empresa al ${f.f}: no se actualizan solos. No es una recomendación.</p>`:''}</div>`:'')+`<div style="margin-top:10px"><button class="btn ghost sm" onclick="quitarSigo('${a.s}')">Dejar de seguir</button></div>`}
+ return (c?`<div class="ficha"><p>${c.q}</p></div>`:f?`<div class="ficha"><p>${f.que}</p>${f.num?`<p class="mu">${f.num}</p><p><b class="up">A favor:</b> ${f.pro}</p><p><b class="wa">Ojo con:</b> ${f.ojo}</p><p><b>Próximos resultados:</b> ${f.res}</p><p class="xs fa">Datos de la empresa al ${f.f}: no se actualizan solos. No es una recomendación.</p>`:''}</div>`:'')+`<div style="margin-top:10px"><button class="btn ghost sm" onclick="quitarSigo('${a.x?a.s:'cedear:'+a.ced}')">Dejar de seguir</button></div>`}
 // El objetivo sobre el valor del CEDEAR se guarda aparte del de la acción: así nunca se comparan precios distintos
 const metaK=(a,r)=>r&&r.ced?a.s+'.ced':a.s;
 function pxReal(a){if(a.x)return pxSigo(a);if(a.s==='BTC'){const b=precioDe('cripto:BTC');return b?{v:b.precio,var:b.var}:null}const x=USP[a.s];return x&&x.c>0?{v:x.c,var:x.pct_change}:a.s==='SPY'?SPYB:null}
@@ -1726,7 +1739,7 @@ function pintarPx(){const el=$('pxPanel');
  if(PXSEL&&el.dataset.s===PXSEL&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // está escribiendo: no le borro lo que puso
  const avV=el.dataset.s===PXSEL&&$('avIn')?[$('avIn').value,$('avEst').innerHTML]:null;el.dataset.s=PXSEL||'';
 document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on',b.dataset.px===PXSEL));
- const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;{const g=$(a.x?'fxSigo':'fxline'),L=fichasG(g),i=L.findIndex(e=>e.dataset.g===a.s),n=getComputedStyle(g).gridTemplateColumns.split(' ').length,q=L[Math.min(L.length-1,Math.floor(i/n)*n+n-1)];if(i<0){if(g.nextElementSibling!==el)g.after(el)}else if(q.nextElementSibling!==el)q.after(el)}
+ const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;{const g=$(enS(a)?'fxSigo':'fxline'),L=fichasG(g),i=L.findIndex(e=>e.dataset.g===a.s),n=getComputedStyle(g).gridTemplateColumns.split(' ').length,q=L[Math.min(L.length-1,Math.floor(i/n)*n+n-1)];if(i<0){if(g.nextElementSibling!==el)g.after(el)}else if(q.nextElementSibling!==el)q.after(el)}
  const r=pxReal(a),mt=ST.metas[metaK(a,r)],rat=a.ced?ratioCed(a):null,cd=cedUsd(a),viejo=r&&r.f&&Date.now()-new Date(r.f)>4*864e5;
  const ops=ST.ops.filter(o=>a.keys.includes(o.k)&&o.tipo==='compra'&&o.precio!=null).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||'')),u=ops[ops.length-1];
  const lineas=a.keys.map(k=>{const os=ops.filter(o=>o.k===k);if(!os.length)return'';const u=os[os.length-1],m=meta(k),fx=m.cur==='USD'?1:mepAt(u.fecha),dv=a.t==='on'?1:m.div,pu=u.precio/dv,usd=fx?pu/fx:null,cuando=u.fecha?`El ${fFecha(u.fecha)}`:'Sin fecha';
@@ -1739,7 +1752,7 @@ document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on
  ${E?`<span class="mu">Tu estudio</span><span>${E[2]} <button class="btn ghost sm" onclick="abrirFicha('${kE}')">${E[3]} →</button></span>`:''}
  ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
  <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
- <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">${-dist<=CERCA?'<b>Está cerca:</b> tiene':'Tiene'} que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${a.ced&&fichaK('cedear:'+a.ced)?`<span class="mu">Noticias</span><span><button class="btn ghost sm" onclick="notiPx('cedear:${a.ced}')">${quiereNoti('cedear:'+a.ced)?'✓ Las recibís · dejar de recibir':'🔔 Recibir sus noticias'}</button><div class="sm" id="ntEst" style="margin-top:4px"></div></span>`:''}${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${a.x?fichaDe(a):''}`;
+ <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">${-dist<=CERCA?'<b>Está cerca:</b> tiene':'Tiene'} que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${a.ced&&fichaK('cedear:'+a.ced)?`<span class="mu">Noticias</span><span><button class="btn ghost sm" onclick="notiPx('cedear:${a.ced}')">${quiereNoti('cedear:'+a.ced)?'✓ Las recibís · dejar de recibir':'🔔 Recibir sus noticias'}</button><div class="sm" id="ntEst" style="margin-top:4px"></div></span>`:''}${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${enS(a)?fichaDe(a):''}`;
  if(avV&&$('avIn')){$('avIn').value=avV[0];$('avEst').innerHTML=avV[1]}
 }
 // Índice dólar (DXY): el dólar contra 6 monedas. Lo calculo con la fórmula pública del índice y las tasas oficiales del Banco Central Europeo (una por día hábil), vía frankfurter.dev
