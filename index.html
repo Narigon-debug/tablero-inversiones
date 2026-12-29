@@ -539,7 +539,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 </nav>
 <div id="tabEmp" hidden><div class="seg" role="group" aria-label="Qué analizar"><button data-h="#empresas">Acciones</button><button data-h="#obligaciones">Obligaciones</button></div></div>
 
-<script src="nube.js?v=4"></script>
+<script src="nube.js?v=5"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -620,7 +620,8 @@ function validar(s){
  o.sigoN={};for(const k of o.sigo){const n=(s.sigoN||{})[k];if(typeof n==='string'&&n.trim())o.sigoN[k]=n.trim().slice(0,40)}
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
- o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2)){const t=o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:'',w:String(v.w||'').slice(0,160),p:2}; // test de Análisis
+ o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2)){const t=o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:'',w:String(v.w||'').slice(0,300),p:2}; // test de Análisis
+  const Z=v.z;if(k.startsWith('emp:')&&Z&&fe(Z.f)&&r6(Z.r,7))t.z={f:Z.f,px:+Z.px>0?+Z.px:null,r:[...Z.r],n:(Array.isArray(Z.n)?Z.n:[]).slice(0,12).filter(x=>Array.isArray(x)).map(x=>[/^[VAR]$/.test(x[0])?x[0]:'?',String(x[1]??'').replace(/[<>"]/g,'').slice(0,16)])}; // el camino: las siete respuestas y los números de ese día
   const I=v.i;if(I&&Array.isArray(I.r)&&Array.isArray(I.n)&&I.r.length===9&&I.n.length===9&&I.r.every(x=>x===null||x===0||x===1||x===2))t.i={r:[...I.r],n:I.n.map(x=>String(x||'').slice(0,240)),f:fe(I.f)}; // estudio a fondo
   const G=v.d;if(G&&['comprar','esperar','no'].includes(G.e)&&fe(G.f)&&+G.px>0)t.d={e:G.e,f:G.f,px:+G.px,sp:+G.sp>0?+G.sp:null,rv:(Array.isArray(G.rv)?G.rv:[]).filter(x=>x&&(x.m===6||x.m===12)).map(x=>({m:x.m,ok:x.ok?1:0,f:fe(x.f)})).slice(0,2)}; // diario de decisiones
   t.q=notas6(v.q);t.h=(Array.isArray(v.h)?v.h:[]).map(x=>{if(!x||!fe(x.f))return null;const b={f:x.f,c:x.c},s=n=>String(x.x||'').slice(0,n);
@@ -628,7 +629,7 @@ function validar(s){
   if(k.startsWith('emp:')&&v.p!==2){const r=t.r;t.r=[r[0],Math.min(r[1],r[2]),r[3],r[4],1,r[5]];if(t.v&&t.v!=='R')t.v='A'}} // preguntas de antes del 27/12/2026: futuro y ventaja ahora son una, y la de la moda queda en No sé
  const cl=(a,n)=>Array.isArray(a)?[...new Set(a.filter(k=>typeof k==='string'&&/^(emp|on):[^<>"]{1,60}$/.test(k)))].slice(0,n):[];
  o.pend=cl(s.pend,100).filter(k=>!o.tests[k]); // ★ para analizar después
- o.borr={};for(const k of cl(Object.keys(s.borr||{}),100)){const b=s.borr[k];if(!o.tests[k]&&b&&Array.isArray(b.r)&&b.r.length<6&&r6(b.r,b.r.length))o.borr[k]={r:[...b.r],q:notas6(b.q)}} // preguntas a medio contestar
+ o.borr={};for(const k of cl(Object.keys(s.borr||{}),100)){const b=s.borr[k];if(!o.tests[k]&&b&&Array.isArray(b.r)&&b.r.length<(k.startsWith('emp:')?7:6)&&r6(b.r,b.r.length))o.borr[k]={r:[...b.r],q:notas6(b.q)}} // preguntas a medio contestar
  o.nots=Array.isArray(s.nots)?[...new Set(s.nots.filter(k=>typeof k==='string'&&/^cedear:[A-Z0-9.]{1,15}$/.test(k)))].slice(0,MAXN):[]; // de cuáles quiere noticias
  o.orden=Array.isArray(s.orden)?[...new Set(s.orden.filter(k=>typeof k==='string'&&/^(dxy|fx:(mep|oficial)|[A-Z]{2,5}|(cedear|cripto|accion|cot|on):[A-Z0-9.]{1,15})$/.test(k)))].slice(0,60):[]; // orden de los precios. Vacío: el de siempre
  o.ver={};for(const [k,v] of Object.entries(s.ver||{}))if(/^(n:(Cripto|Argentina|Mundo|mio)|a:[a-z0-9]{2,12}|tg)$/.test(k)&&(v===0||v===1))o.ver[k]=v; // qué noticias y qué agenda quiere ver en la app
@@ -1660,6 +1661,7 @@ function agregarSigo(k){if(!ST.sigo.includes(k)&&ST.sigo.length<40){ST.sigo.push
 // Las usa la pestaña Análisis (empresas.html y obligaciones.html) para seguir un precio desde la ficha
 function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&es(o.k))}
 function leerTests(){return ST.tests}
+function precioUSD(k){return usdDe(k)}
 // Cuánto pesa una inversión en lo invertido, y cuál es la que más pesa (sin contar la plata sin invertir)
 function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];const pl=(ST.plan||[]).filter(x=>x.usd>0),mio=pl.filter(x=>es(x.k)).reduce((s,x)=>s+x.usd,0),p=e?m[empDe(e.id)]:0;
  return{p,n:M[0],m:M[1],f:mio?(p*t/100+mio)/(t+pl.reduce((s,x)=>s+x.usd,0))*100:0}} // f: cuánto pesaría con las compras planeadas
@@ -1693,7 +1695,7 @@ function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['o
  return x?`<button class="candi" onclick="verCandi('${h}')"><b>🔔 ${n}</b><span>${x} ${x>1?'decisiones':'decisión'} para revisar</span>›</button>`:''}).join('')}
 function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 // Cómo va el estudio de una que seguís: [cómo se ve en el recuadro, color, qué quiere decir, qué dice el botón]. Sale de lo guardado en Análisis; null si no tiene ficha
-const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Son 3 pasos y ahí sabés si vale la pena seguirla.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
+const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Es un camino corto, y al final sabés si vale la pena.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
  A:['Falta resolver algo','wa','Te falta resolver algo para decidir.','Seguir'],V:['Lista para decidir','up','Ya la estudiaste. Falta que decidas.','Decidir'],esperar:['Esperás mejor precio','wa','La estudiaste y esperás mejor precio: seguila.','Ver'],
  comprar:['La querés comprar','up','La estudiaste y la querés comprar.','Ver'],tengo:['Ya la compraste','up','La estudiaste y la compraste.','Ver'],R:['✕ Descartada','dn','La descartaste: ya no hace falta que la sigas.','Ver por qué'],toca:['Toca revisarla','wa','Pasó un tiempo desde que decidiste. ¿Decidirías lo mismo?','Revisar']};
 const testK=k=>{const x=fichaK(k);return x?(k.startsWith('on:')?'on:':'emp:')+x.t:null}; // con qué nombre se guarda su estudio

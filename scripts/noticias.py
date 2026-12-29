@@ -1,5 +1,5 @@
 """Noticias importantes de cada empresa de la lista de acciones, y de las criptos más conocidas -> noticias.json
-Las 5 más importantes del último año de cada empresa -> destacadas.json (las lee la ficha; el bot no la usa)
+Lo que se guarda para la ficha de cada empresa -> destacadas.json: "n", las 5 más importantes del último año; "m", hasta 12 de los últimos 3 meses. El bot no lo usa
 
 Se bajan las de TODAS las empresas, a propósito: el repositorio es público, y así no se sabe cuáles sigue el usuario.
 La app muestra solo las elegidas (lo guarda cada dispositivo) y el bot manda las que se le pidieron (lista cifrada en state.json).
@@ -17,13 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-from elegir import FLOJOS
+from elegir import FLOJOS, fiel
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "noticias.json")
 UA = {"User-Agent": "tablero-inversiones"}
 DIAS, POR_EMPRESA = 14, 4
 ANIO, A_MANO, DEL_ANIO = os.path.join(RAIZ, "destacadas.json"), os.path.join(RAIZ, "scripts", "noticias_texto.json"), 5
+MESES, EN_MESES = 90, 12
 # Cuánto pesa cada tipo para quedar entre las del año. Los resultados salen cada tres meses y pasan rápido: pesan menos y entran dos como mucho.
 PESA = {"Juicios y multas": 5, "Deuda y riesgo": 5, "Quién la maneja": 5, "Compra o venta de empresas": 4, "Medicamentos": 4, "Permisos y reglas": 4, "Cómo opera": 3, "Resultados": 2, "Dividendo y acciones": 2}
 
@@ -40,7 +41,7 @@ COMUN = {"TGT", "XYZ", "SNAP", "ROST", "SE", "ARM", "SNA", "V", "MA", "ZM", "DOW
 
 ACCION = r"(?:beats?|miss(?:es|ed)?|tops?|topped|ris(?:es|e|ing)|rose|falls?|fell|drops?|dropped|jumps?|jumped|slumps?|plunges?|surges?|climbs?|cuts?|rais(?:es|ed)|lowers?|lowered|lifts?|lifted|hikes?|reports?|reported|posts?|posted|swings?|warns?|warned|trims?|reaffirms?|withdraws?|slides?|grows?|grew|doubles?|narrows?|widens?|exceeds?|declines?)"
 TIPOS = [
-    ("Juicios y multas", r"\b(lawsuits?|su(?:es|ed|ing)|probes?|investigat\w+|fraud|fine[sd]?|antitrust|settle(?:s|d|ment)|recalls?|subpoena\w*|jury verdict|indict\w*|restat(?:es|ed|ement)|sanction\w*|bribery|on trial|court|judge|penalt(?:y|ies)|guilty|whistleblower|jury|violated)\b"),
+    ("Juicios y multas", r"\b(lawsuits?|su(?:es|ed|ing)|probes?|investigat\w+|fraud(?! (?:prevention|detection|protection))|fine[sd]?|antitrust|settle(?:s|d|ment)|recalls?|subpoena\w*|jury verdict|indict\w*|restat(?:es|ed|ement)|sanction\w*|bribery|on trial|court|judge|penalt(?:y|ies)|guilty|whistleblower|jury|violated)\b"),
     ("Deuda y riesgo", r"\b(bankruptcy|chapter 11|default(?:s|ed)?|moody'?s|fitch|junk|credit rating|going concern|debt (?:offering|restructuring)|restructur\w+|delist\w*|(?:senior|convertible) notes)\b"),
     ("Medicamentos", r"\b(?:trials?|study|drug|therapy)\b.*\b(?:fail(?:s|ed)?|miss(?:es|ed)?|meets?|met|succeeds?|halt(?:s|ed)?)\b|\b(?:fda|ema)\b"),
     ("Quién la maneja", r"\b(ceo|cfo|chief (?:executive|financial)|chair(?:man|woman)?)\b.*\b(steps? down|resign\w*|depart\w*|retir\w+|ous?t\w*|fired|replac\w+|succe\w+|leav(?:es|ing)|names?|named|appoint\w*|dies)\b|\b(names?|named|appoints?|ousts?|fires?)\b.*\b(ceo|cfo|chief (?:executive|financial)|chair(?:man|woman)?)\b"),
@@ -48,7 +49,7 @@ TIPOS = [
     ("Permisos y reglas", r"\b(regulators?|export (?:curbs?|controls?|licen[sc]es?)|tariffs?|banned|bans?)\b|\b(approv(?:es|ed|al)|rejects?|rejected|blocks?|blocked)\b"),
     ("Resultados", r"\b(q[1-4]|(?:first|second|third|fourth)[- ]quarter|quarter(?:ly)?|earnings|full[- ]year|fiscal|annual|guidance|outlook|forecasts?|profits?|revenues?|sales|net income)\b.*\b" + ACCION + r"\b|\b" + ACCION + r"\b.*\b(q[1-4]|quarter(?:ly)?|earnings|guidance|outlook|forecasts?|profits?|revenues?|net income|sales)\b"),
     ("Dividendo y acciones", r"\b(cuts?|suspends?|slash(?:es)?|raises?|hikes?|increases?|boosts?|eliminates?|resumes?|declares?)\b.{0,25}\bdividend\b|\bstock split\b|\b(announces?|authorizes?|launches?|approves?|completes?)\b.{0,40}\b(buyback|repurchase)\b|\b(share|stock|equity) (sale|offering)\b"),
-    ("Cómo opera", r"\b(layoffs?|lay(?:s|ing)? off|job cuts?|cuts? .{0,20}(?:jobs|workforce)|strikes?|cyber-?attack|hack(?:ed)?|data breach|outage|explosion|shut(?:s|ting)? down|halts?|halted|suspends? production|clos(?:es|ing) .{0,20}(?:plants?|stores|factor\w+))\b"),
+    ("Cómo opera", r"\b(layoffs?|lay(?:s|ing)? off|job cuts?|cuts? .{0,20}(?:jobs|workforce)|(?<!US )(?<!U\.S\. )(?<!air )(?<!military )(?<!drone )(?<!missile )strikes?(?! (?:(?:a|new|multi\S*) )?(?:deal|agreement|pact|partnership|on|against|back|gold|oil))|cyber-?attack|hack(?:ed)?|data breach|outage|explosion|shut(?:s|ting)? down|halts?|halted|suspends? production|clos(?:es|ing) .{0,20}(?:plants?|stores|factor\w+))\b"),
 ]
 TIPOS = [(n, re.compile(r, re.I)) for n, r in TIPOS]
 # Opiniones, recomendaciones, listas, resúmenes automáticos y avisos de estudios de abogados
@@ -176,7 +177,16 @@ def traducir(t):
     with urllib.request.urlopen(urllib.request.Request(f"https://api.mymemory.translated.net/get?q={q}&langpair=en%7Ces-AR", headers=UA), timeout=15) as r:
         j = json.loads(r.read().decode("utf-8"))
     es = html.unescape((j.get("responseData") or {}).get("translatedText") or "")
-    return es if j.get("responseStatus") == 200 and es and es.upper() != es and "MYMEMORY" not in es.upper() else None
+    return fiel(t, es) if j.get("responseStatus") == 200 and es and es.upper() != es and "MYMEMORY" not in es.upper() else None
+
+
+def sanas(n):
+    """Lo guardado antes: si la traducción cambió una cifra, se corrige o vuelve al original para traducirlo de nuevo."""
+    for x in (x for L in n.values() if isinstance(L, list) for x in L if isinstance(x, dict) and isinstance(x.get("o"), str) and isinstance(x.get("t"), str)):
+        x["t"] = fiel(x["o"], x["t"]) or x["o"]
+        if x["t"] == x["o"]:
+            del x["o"]
+    return n
 
 
 def juntar(antes, nuevas, E, ahora):
@@ -200,22 +210,35 @@ def vale(x):
     return PESA.get(x["c"], 0) + (1 if re.search(r"billion|\bbn\b|miles? de millones|mil millones", o, re.I) else 0) + (1 if re.search(r"\bCEO\b|chief executive", o) else 0) + (2 if x.get("m") else 0)
 
 
-def del_anio(antes, hoy, mano, E, ahora):
-    """Junta lo que ya estaba, lo de hoy y lo cargado a mano. Quedan las 5 de más puntos del último año, de la más nueva a la más vieja."""
-    lim, n = (ahora - timedelta(days=365)).isoformat(), {}
+def unir(*listas):
+    """Una vez cada nota, por su link. Si una copia ya está traducida, queda esa."""
+    u = {}
+    for x in (x for L in listas for x in L):
+        if isinstance(x, dict) and all(isinstance(x.get(k), str) for k in "tclfs") and (x["l"] not in u or x.get("o") and not u[x["l"]].get("o")):
+            u[x["l"]] = x
+    return list(u.values())
+
+
+def guardadas(antes, hoy, mano, E, ahora):
+    """(las 5 del año, las de 3 meses) de cada empresa, de la más nueva a la más vieja. Junta lo que ya estaba, lo de hoy y lo cargado a mano."""
+    hace = lambda dias: (ahora - timedelta(days=dias)).isoformat()
+    lim, lim3, nuevo, fin, anio, meses = hace(365), hace(MESES), hace(DIAS), (ahora + timedelta(hours=1)).isoformat(), {}, {}
     for d in E:
-        t, L = d["t"], []
-        for x in [{**x, "f": x["f"][:10] + "T12:00+00:00", "m": 1} for x in mano.get(t, [])] + [x for x in antes.get(t, []) if not x.get("m")] + hoy.get(t, []):
-            if x["f"] >= lim and x["c"] in PESA and (x.get("m") or not FLOJOS.search(x["l"]) and not re.search(r"\((?:Nasdaq\w*|NYSE\w*):", x.get("o") or x["t"])):
-                L.append(x)
-        el, res = [], 0
-        for x in sorted(sin_repetir(L, d), key=lambda x: (vale(x), x["f"]), reverse=True):
+        t = d["t"]
+        M = [{**x, "f": x["f"][:10] + "T12:00+00:00", "m": 1} for x in mano.get(t, [])]
+        va = [x for x in unir(*[(a.get(t) or []) for a in antes], hoy.get(t, [])) if not x.get("m") and clase(x.get("o") or x["t"], d)]
+        L = sin_repetir([x for x in unir(M, va) if lim <= x["f"] <= fin and x["c"] in PESA], d)
+        res, el = 0, []
+        for x in sorted((x for x in L if x.get("m") or not FLOJOS.search(x["l"]) and not re.search(r"\((?:Nasdaq\w*|NYSE\w*):", x.get("o") or x["t"])), key=lambda x: (vale(x), x["f"]), reverse=True):
             res += x["c"] == "Resultados"
             if len(el) < DEL_ANIO and (x["c"] != "Resultados" or res <= 2):
                 el.append(x)
-        if el:
-            n[t] = sorted(el, key=lambda x: x["f"], reverse=True)
-    return n
+        # las de las últimas dos semanas quedan siempre; de las demás, las que más pesan
+        ul = sorted((x for x in L if x["f"] >= lim3), key=lambda x: (x["f"] >= nuevo, vale(x), x["f"]), reverse=True)[:EN_MESES]
+        for donde, q in ((anio, el), (meses, ul)):
+            if q:
+                donde[t] = sorted(q, key=lambda x: x["f"], reverse=True)
+    return anio, meses
 
 
 def abrir(ruta, clave=None):
@@ -227,13 +250,13 @@ def abrir(ruta, clave=None):
         return {}
 
 
-def guardar(ruta, n, ahora):
-    open(ruta, "w", encoding="utf-8", newline="\n").write(json.dumps({"f": ahora.isoformat(timespec="minutes"), "n": n}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('"],"', '"],\n"').replace('}],"', '}],\n"') + "\n")
+def guardar(ruta, ahora, **n):
+    open(ruta, "w", encoding="utf-8", newline="\n").write(json.dumps({"f": ahora.isoformat(timespec="minutes"), **n}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('"],"', '"],\n"').replace('}],"', '}],\n"') + "\n")
 
 
 def main():
     E, ahora = empresas() + MONEDAS, datetime.now(timezone.utc)
-    antes = abrir(SALIDA, "n")
+    antes = sanas(abrir(SALIDA, "n"))
 
     def una(d):
         try:
@@ -247,8 +270,11 @@ def main():
         print(f"::warning::La fuente de noticias no respondió ({fallas} de {len(E)}): quedan las anteriores")
         return
     n = juntar(antes, {k: v for k, v in R.items() if v}, E, ahora)
-    pend = {}  # una noticia puede estar en dos empresas: se traduce una vez
-    for x in (x for L in n.values() for x in L if not x.get("o")):
+    E2, G = empresas(), abrir(ANIO)
+    antes2 = [sanas(x) for x in (G.get("n"), G.get("m")) if isinstance(x, dict)]
+    anio, meses = guardadas(antes2, {t: unir(n.get(t, []), R.get(t) or []) for t in R}, abrir(A_MANO), E2, ahora)
+    pend = {}  # una noticia puede estar en dos empresas o en dos listas: se traduce una vez. Primero lo que usa el bot
+    for x in (x for J in (n, anio, meses) for L in J.values() for x in L if not x.get("o") and not x.get("m")):
         pend.setdefault(x["t"], []).append(x)
 
     def tr(t):
@@ -263,10 +289,9 @@ def main():
                 listas += 1
                 for x in pend[t]:
                     x["o"], x["t"] = t, es
-    guardar(SALIDA, n, ahora)
-    anio = del_anio(abrir(ANIO, "n"), n, abrir(A_MANO), empresas(), ahora)
-    guardar(ANIO, anio, ahora)
-    print(f"destacadas.json: {sum(map(len, anio.values()))} de {len(anio)} empresas")
+    guardar(SALIDA, ahora, n=n)
+    guardar(ANIO, ahora, n=anio, m=meses)
+    print(f"destacadas.json: del año, {sum(map(len, anio.values()))} de {len(anio)} empresas · de 3 meses, {sum(map(len, meses.values()))} de {len(meses)}")
     print(f"noticias.json: {sum(map(len, n.values()))} de {len(n)} empresas · {listas} de {len(pend)} traducidas · {fallas} sin respuesta")
 
 

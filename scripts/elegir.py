@@ -161,6 +161,18 @@ def puntos(i):
     return i["pt"] if isinstance(i.get("pt"), (int, float)) else (i.get("nivel") or 1) * 2 + 2  # las anotadas antes de este cambio no traen puntos
 
 
+def fiel(o, es):
+    """El traductor a veces cambia cifras ("Third Quarter 2026" -> "tercer trimestre de 2023"). Corrige el año si es uno solo; si no puede, o si aparece un porcentaje que no estaba, devuelve None y queda el título original."""
+    anos = lambda s: re.findall(r"(?<![\d.,$])(?:19|20)\d\d(?![\d%]|[.,]\d|\s*(?:mil(?:es|lones)|dólares))", s)
+    pct = lambda s: {float(x.replace(",", ".")) for x in re.findall(r"(\d+(?:[.,]\d+)?)\s?%", s)}
+    a, b = anos(o), anos(es)
+    if len(a) == len(b) == 1:
+        es = es.replace(b[0], a[0])
+    elif set(b) - set(a):
+        return None
+    return es if pct(es) <= pct(o) else None
+
+
 def elegir(noticias, misma, ahora=None, desde=None):
     """Las del resumen. Primera vuelta: una por tema y una de Argentina. Segunda, si queda lugar: hasta dos de cada una. Nunca una que no llegue al mínimo.
     `desde`: cuándo salió el resumen anterior. Lo de antes ya es viejo (con 3 horas de margen, por si la fuente tardó). A igual importancia va lo más nuevo: cada 4 horas pierde un punto en el orden."""

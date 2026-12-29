@@ -1571,8 +1571,9 @@ def traducir(items, state, errors):
         if not es_ingles(t):
             continue
         k = hashlib.md5(t.encode()).hexdigest()[:12]
-        if k in cache:
-            i["titulo_en"], i["titulo"] = t, cache[k]
+        es = elegir.fiel(t, cache[k]) if k in cache else None
+        if es:
+            i["titulo_en"], i["titulo"] = t, es
         else:
             pend.append((i, t, k))
 
@@ -1583,7 +1584,8 @@ def traducir(items, state, errors):
         es = html.unescape((r.get("responseData") or {}).get("translatedText") or "")
         if r.get("responseStatus") != 200 or not es or es.upper() == es or "MYMEMORY" in es.upper():
             return None
-        return i, t, k, es
+        es = elegir.fiel(t, es)
+        return es and (i, t, k, es)
 
     fallas = 0
     with ThreadPoolExecutor(4) as ex:

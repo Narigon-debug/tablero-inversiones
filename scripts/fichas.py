@@ -144,16 +144,17 @@ def uno(p, fx, sector):
     except Exception as e: return p[0], repr(e)
 
 # ---------- Textos: los escribe una persona o una IA con el pedido de abajo; acá se revisa que tengan el mismo formato ----------
-CAMPOS = {'hace': 170, 'seg': 5, 'si': 2, 'no': 2, 'mirar': 2, 'fuentes': 3}
+CAMINO = {'v': 70, 'd': 190, 'e': 200, 'r': 75, 'j': 70, 'q': 200}  # lo corto de cada parada del camino: de qué vive, su riesgo, un ejemplo, qué la rompe, quién la maneja y el detalle. Además puede llevar 'a': algo abierto sobre la conducción, que la deja en amarillo
 PRECIO = re.compile(r'(?i)precio objetivo|va a valer|llegar[áa] a US\$|garantiza|segur[oa] que sube|compr[aá](la|r)? (ya|ahora)|recomend')
 def revisar(T, n):
     mal = []
     for t, x in T.items():
         ve = lambda ok, q: ok or mal.append(f'{t}: {q}')
-        ve(t in n, 'no está en la lista'); ve(set(x) == {'hace', 'seg', 'segde', 'si', 'no', 'mirar', 'fuentes', 'cierre', 'visto'}, f'campos {sorted(x)}')
+        ve(t in n, 'no está en la lista'); ve(set(x) == {'hace', 'seg', 'segde', 'si', 'no', 'mirar', 'c', 'fuentes', 'cierre', 'visto'}, f'campos {sorted(x)}')
         ve(20 < len(x['hace']) <= 170, 'hace: hasta 170 letras'); ve(2 <= len(x['seg']) <= 5 and all(len(a) <= 34 and 0 < b <= 100 for a, b in x['seg']) and 98 <= sum(b for _, b in x['seg']) <= 102, 'seg: de 2 a 5 partes que sumen 100')
         for c in ('si', 'no', 'mirar'): ve(1 <= len(x[c]) <= 2 and all(15 < len(z) <= 190 for z in x[c]), f'{c}: 1 o 2 frases de hasta 190 letras')
-        ve(all(len(a) <= 60 and re.match(r'https://[^\s"<>]+$', b) for a, b in x['fuentes']) and 1 <= len(x['fuentes']) <= 3, 'fuentes'); ve(re.fullmatch(r'\d{4}-\d\d-\d\d', x['cierre']) and re.fullmatch(r'\d{4}-\d\d-\d\d', x['visto']), 'fechas')
+        k = dict(x.get('c') or {}); ve(15 < len(k.pop('a', 'x' * 20)) <= 120, 'c.a: el aviso sobre la conducción, hasta 120 letras'); ve(set(k) == set(CAMINO) and all(8 < len(k[z]) <= m for z, m in CAMINO.items()), f'c: {[(z, len(v), CAMINO.get(z)) for z, v in k.items() if not 8 < len(v) <= CAMINO.get(z, 0)] or sorted(k)}')
+        ve(all(len(a) <= 60 and re.match(r'https://[^\s"<>]+$', b) for a, b in x['fuentes']) and 1 <= len(x['fuentes']) <= 5, 'fuentes'); ve(re.fullmatch(r'\d{4}-\d\d-\d\d', x['cierre']) and re.fullmatch(r'\d{4}-\d\d-\d\d', x['visto']), 'fechas')
         ve(not PRECIO.search(json.dumps(x, ensure_ascii=False)), 'promete un precio o recomienda')
     return mal
 
@@ -184,10 +185,11 @@ Devolvé solo esto, en este formato:
  "si": ["Qué tiene que pasar para que sea buena inversión en 5 años, con el número de hoy", "Otra"],
  "no": ["Qué la puede romper, algo concreto que ya se vea", "Otra"],
  "mirar": ["Qué número mirar en el próximo balance y qué valor sería mala señal"],
+ "c": {{"v": "¿De qué vive? Hasta 70 letras.", "d": "El riesgo de vivir de eso, hasta 190.", "e": "Un ejemplo de todos los días que lo explique, hasta 200.", "r": "Qué la puede romper, hasta 75.", "j": "Quién la maneja, en corto y sin suponer su género: hasta 70.", "q": "Nombre, desde cuándo la dirige y algo que importe, hasta 200."}},
  "fuentes": [["Qué es y su fecha", "https://…"]],
  "cierre": "AAAA-MM-DD del balance que usaste", "visto": "{h}"}}}}
 
-Reglas: de 2 a 5 partes que sumen 100. Hasta 2 frases por punto y 190 letras cada una. No digas si conviene comprarla ni a qué precio va a llegar. Separá lo que informa la empresa de lo que es opinión."""
+Reglas: de 2 a 5 partes que sumen 100. Hasta 2 frases por punto y 190 letras cada una; hasta 5 fuentes, y una que diga quién la dirige. En "mirar", la segunda mitad empieza con "Mala señal: ". No digas si conviene comprarla ni a qué precio va a llegar. Separá lo que informa la empresa de lo que es opinión."""
 
 if __name__ == '__main__':
     que = sys.argv[1] if len(sys.argv) > 1 else ''
