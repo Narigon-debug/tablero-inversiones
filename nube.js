@@ -56,7 +56,7 @@ const svg=txt=>{const M=hacer(txt),n=M.length+8;return`<svg viewBox="0 0 ${n} ${
 return{hacer,svg}})();
 /* ---------- La copia: bajar, juntar, subir ---------- */
 const Nube=(()=>{
-const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=4; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir. 2 (29/12/2026): orden de los precios y qué noticias y agenda ver. 3 (29/12/2026): fichas completadas con Claude. 4 (29/12/2026): el camino de siete preguntas (tests[k].z)
+const REPO='https://api.github.com/repos/Narigon-debug/tablero-datos',ARCH=REPO+'/contents/datos.json',VER=5; // VER: subirlo si cambia la forma de los datos; un aparato con la página vieja deja de escribir. 2 (29/12/2026): orden de los precios y qué noticias y agenda ver. 3 (29/12/2026): fichas completadas con Claude. 4 (29/12/2026): las siete respuestas de la hoja (tests[k].z). 5 (29/12/2026): simulaciones (plan[].s) y el balance que esperás (tests[k].z.b)
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},de64=s=>Uint8Array.from(atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),url64=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const falla=t=>Object.assign(Error(t),{nube:t}),AD=new TextEncoder().encode('tablero');
 const llave=k=>crypto.subtle.importKey('raw',de64(k),'AES-GCM',false,['encrypt','decrypt']);

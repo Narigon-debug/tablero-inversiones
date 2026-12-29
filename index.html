@@ -83,6 +83,7 @@ section[id],details[id]{scroll-margin-top:10px}
 @media(max-width:640px){.stats.mini{grid-template-columns:1fr 1fr 1fr}.stats.mini .stat .l span{font-size:11px}.stats.mini .info{display:none}}
 .alert.ok{border-color:rgba(53,201,138,.5);background:rgba(53,201,138,.1);color:var(--tx)}
 .plan{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;font-size:13.5px;margin-top:10px}
+.simT th,.simT td{vertical-align:top;white-space:normal}.simT .mu{white-space:nowrap}.simT .sel{color:var(--tx);background:rgba(240,176,74,.08)}
 .plan .x{background:none;border:0;color:var(--fa);cursor:pointer;font-size:14px}
 .mcorto{display:none}
 /* Zonas: separan bloques grandes, igual que el menú de abajo */
@@ -167,7 +168,7 @@ details.cals>summary{color:var(--ac);font-size:13.5px;margin-top:12px}details.ca
 input[type=range]{width:100%;accent-color:var(--ac);height:30px;margin:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .chips button{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.chips button:hover{border-color:var(--ac)}
+.chips button:hover,.chips button[aria-pressed=true]{border-color:var(--ac)}.chips button[aria-pressed=true]{color:var(--ac);font-weight:650}
 .result{background:var(--card2);border-radius:14px;padding:16px;margin-top:4px}
 .bars .b>*{overflow-wrap:anywhere;min-width:0}
 .bars .b{display:grid;grid-template-columns:130px 1fr 104px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
@@ -374,7 +375,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
   <div class="exp" style="margin-bottom:8px">Para probar ideas. No cambia tus datos.</div>
   <div class="tabs" role="tablist">
     <button id="t1" onclick="tab(1)">¿Y si cambian los precios?</button>
-    <button id="t2" onclick="tab(2)">¿Y si compro? · mi lista</button>
+    <button id="t2" onclick="tab(2)">¿Y si compro? · simulaciones</button>
     <button id="t3" onclick="tab(3)">¿Y si reparto distinto?</button>
     <button id="t4" onclick="tab(4)">¿Cuánto podría tener?</button>
   </div>
@@ -394,16 +395,18 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 
   <div id="p2" hidden>
     <button class="btn ghost sm" id="simVuelta" onclick="volverFicha()" style="margin-bottom:10px" hidden></button>
-    <div class="exp">Probá una compra o venta antes de hacerla. Si la vas a hacer más adelante, sumala a tu lista de compras planeadas: todo en dólares.</div>
+    <div class="chips" id="simN" role="group" aria-label="Simulaciones" style="margin-bottom:10px"></div>
+    <div class="exp">Armá distintas compras en cada simulación y comparalas abajo. No cambia lo que tenés. Todo en dólares.</div>
     <div class="form">
       <div class="full"><label>Qué</label><input class="in" id="opSimAct" list="catalogo" placeholder="Escribí: GOOGL, SPY, AL30, ETH…" autocomplete="off"></div>
       <div><label>Operación</label><select class="in" id="opSimTipo"><option value="compra">Comprar</option><option value="venta">Vender</option></select></div>
       <div><label>Monto en dólares</label><input class="in" id="opSimMonto" inputmode="decimal" placeholder="Ej: 500" autocomplete="off"></div>
       <div class="sinSolo"><label>Con qué plata</label><select class="in" id="opSimPago"><option value="liq">Con mi efectivo</option><option value="nueva">Plata nueva</option></select></div>
     </div>
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" onclick="sumarPlan()">＋ Sumar a mis compras planeadas</button><span class="sm mu" id="planEst"></span></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" onclick="sumarPlan()" id="simMas">＋ Sumar a la Simulación 1</button><span class="sm mu" id="planEst"></span></div>
     <div id="planL"></div>
     <div class="result" style="margin-top:12px" id="r2"></div>
+    <div id="simC"></div>
   </div>
 
   <div id="p3" hidden>
@@ -539,7 +542,7 @@ body.enEmp{overflow:hidden;background:var(--bg)}
 </nav>
 <div id="tabEmp" hidden><div class="seg" role="group" aria-label="Qué analizar"><button data-h="#empresas">Acciones</button><button data-h="#obligaciones">Obligaciones</button></div></div>
 
-<script src="nube.js?v=5"></script>
+<script src="nube.js?v=6"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -565,6 +568,7 @@ const CATS=[
  {id:'crecimiento',n:'Crecimiento',d:'Pueden crecer mucho, pero se mueven más',c:'#76b900'},
  {id:'cripto',n:'Criptoactivos',d:'Bitcoin y otras criptomonedas',c:'#f7a531'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const SIMS=6;let SIMN=(n=>Number.isInteger(n)&&n>0&&n<=SIMS?n:1)(LS('simN')); // cuántas simulaciones como mucho, y cuál está abierta en este dispositivo
 const RIESGO=['conservador','consolidadas','crecimiento','cripto'];
 const dotC=id=>`<span class="dot" style="background:${CAT[id]?CAT[id].c:'#888'}"></span>`;
 const NAMES={SCCO:'Southern Copper',RIO:'Rio Tinto',VIG:'Dividendos (VIG)',ANT:'Anthropic',SPY:'S&P 500 (SPY)',GOOGL:'Google',GOOG:'Google',NVDA:'Nvidia',AAPL:'Apple',MSFT:'Microsoft',AMZN:'Amazon',META:'Meta',TSLA:'Tesla',AMD:'AMD',NFLX:'Netflix',MELI:'Mercado Libre',KO:'Coca-Cola',
@@ -621,7 +625,7 @@ function validar(s){
  o.dest=Array.isArray(s.dest)?s.dest.filter(k=>typeof k==='string'&&k.length<200).slice(-30):[];
  o.bot=/^[A-Za-z0-9_]{4,32}$/.test(s.bot||'')?s.bot:'';
  o.tests={};for(const [k,v] of Object.entries(s.tests||{}).slice(0,500))if(/^(emp|on):[^<>"]{1,60}$/.test(k)&&v&&Array.isArray(v.r)&&(v.r.length===6||v.r.length===7)&&v.r.every(x=>x===0||x===1||x===2)){const t=o.tests[k]={r:v.r.length===6?[...v.r]:k.startsWith('emp:')?[v.r[0],1,v.r[2],v.r[1],1,v.r[5]]:[v.r[0],1,1,v.r[3],1,v.r[2]],n:String(v.n||'').slice(0,200),ok:v.ok?1:0,e:['comprar','esperar','no'].includes(v.e)?v.e:'',f:fe(v.f),v:['V','A','comprar','esperar','R'].includes(v.v)?v.v:'',k:/^(cedear|on):[A-Z0-9.]{1,15}$/.test(v.k||'')?v.k:'',w:String(v.w||'').slice(0,300),p:2}; // test de Análisis
-  const Z=v.z;if(k.startsWith('emp:')&&Z&&fe(Z.f)&&r6(Z.r,7))t.z={f:Z.f,px:+Z.px>0?+Z.px:null,r:[...Z.r],n:(Array.isArray(Z.n)?Z.n:[]).slice(0,12).filter(x=>Array.isArray(x)).map(x=>[/^[VAR]$/.test(x[0])?x[0]:'?',String(x[1]??'').replace(/[<>"]/g,'').slice(0,16)])}; // el camino: las siete respuestas y los números de ese día
+  const Z=v.z;if(k.startsWith('emp:')&&Z&&fe(Z.f)&&r6(Z.r,7))t.z={f:Z.f,px:+Z.px>0?+Z.px:null,r:[...Z.r],b:fe(Z.b)||'',n:(Array.isArray(Z.n)?Z.n:[]).slice(0,12).filter(x=>Array.isArray(x)).map(x=>[/^[VAR]$/.test(x[0])?x[0]:'?',String(x[1]??'').replace(/[<>"]/g,'').slice(0,16)])}; // la hoja: las siete respuestas, los números de ese día y cuándo salía el balance que esperabas (b)
   const I=v.i;if(I&&Array.isArray(I.r)&&Array.isArray(I.n)&&I.r.length===9&&I.n.length===9&&I.r.every(x=>x===null||x===0||x===1||x===2))t.i={r:[...I.r],n:I.n.map(x=>String(x||'').slice(0,240)),f:fe(I.f)}; // estudio a fondo
   const G=v.d;if(G&&['comprar','esperar','no'].includes(G.e)&&fe(G.f)&&+G.px>0)t.d={e:G.e,f:G.f,px:+G.px,sp:+G.sp>0?+G.sp:null,rv:(Array.isArray(G.rv)?G.rv:[]).filter(x=>x&&(x.m===6||x.m===12)).map(x=>({m:x.m,ok:x.ok?1:0,f:fe(x.f)})).slice(0,2)}; // diario de decisiones
   t.q=notas6(v.q);t.h=(Array.isArray(v.h)?v.h:[]).map(x=>{if(!x||!fe(x.f))return null;const b={f:x.f,c:x.c},s=n=>String(x.x||'').slice(0,n);
@@ -636,7 +640,7 @@ function validar(s){
  o.fic={};for(const [k,v] of Object.entries(s.fic||{}).slice(0,60))if(/^[A-Z0-9.]{1,12}$/.test(k)&&v&&typeof v.hace==='string'&&v.hace){const tx=(x,n)=>String(x||'').slice(0,n),li=a=>(Array.isArray(a)?a:[]).map(x=>tx(x,320)).filter(Boolean).slice(0,3); // fichas que completó Claude y pegaste vos
   o.fic[k]={hace:tx(v.hace,320),seg:(Array.isArray(v.seg)?v.seg:[]).filter(x=>Array.isArray(x)&&x[0]&&fin(+x[1])&&+x[1]>=0).map(x=>[tx(x[0],60),Math.min(100,+x[1])]).slice(0,8),segde:tx(v.segde,120),si:li(v.si),no:li(v.no),mirar:li(v.mirar),ven:tx(v.ven,420),man:tx(v.man,420),fuentes:(Array.isArray(v.fuentes)?v.fuentes:[]).filter(x=>Array.isArray(x)&&/^https:\/\/[^\s"'<>]+$/.test(x[1]||'')).map(x=>[tx(x[0],90)||'Fuente',x[1].slice(0,300)]).slice(0,6),cierre:fe(v.cierre),visto:fe(v.visto)||hoyISO(),ia:1}}
  o.metas={};for(const [k,v] of Object.entries(s.metas||{}))if(/^[a-zA-Z0-9.:]{1,30}$/.test(k)&&fin(+v)&&+v>0)o.metas[k]=+v;
- o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{})})).slice(0,50);
+ o.plan=(Array.isArray(s.plan)?s.plan:[]).filter(x=>x&&typeof x.k==='string'&&/^(cedear|accion|bono|letra|on|cripto):[A-Z0-9.]{1,15}$/.test(x.k)&&fin(+x.usd)&&+x.usd>0).map(x=>({id:String(x.id||uid()),k:x.k,usd:Math.round(+x.usd*100)/100,pago:x.pago==='nueva'?'nueva':'liq',...(typeof x.n==='string'&&x.n.trim()?{n:x.n.trim().slice(0,40)}:{}),...(Number.isInteger(x.s)&&x.s>1&&x.s<=SIMS?{s:x.s}:{})})).slice(0,120); // s: en qué simulación está; sin s, en la 1
  if(s.obj&&typeof s.obj==='object'){o.obj={};CATS.forEach(c=>o.obj[c.id]=+s.obj[c.id]>0?Math.min(100,+s.obj[c.id]):0);if(Math.abs(CATS.reduce((a,c)=>a+o.obj[c.id],0)-100)>0.01)o.obj=null}
  o.objI={};if(o.obj)for(const [c,v] of Object.entries(s.objI||{}))if(RIESGO.includes(c)&&v&&typeof v==='object'){const r={};for(const [k,n] of Object.entries(v))if(/^[a-zA-Z0-9.|:]{1,50}$/.test(k)&&fin(+n)&&+n>=0)r[k]=Math.min(100,+n);o.objI[c]=r}
  return o;
@@ -820,6 +824,7 @@ function gananciaMes(){
  return {g:fin_-base,base,filas};
 }
 function idxDesde(dias){if(!SER)return 0;const t=new Date();t.setUTCDate(t.getUTCDate()-dias);const iso=t.toISOString().slice(0,10);const i=SER.dates.findIndex(d=>d>=iso);return Math.max(0,i)}
+const fDM=iso=>`${+iso.slice(8)}/${+iso.slice(5,7)}`;
 const fFecha=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
 const fCorta=iso=>iso?new Date(iso+'T12:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'2-digit'}).replace('.',''):'sin fecha';
 const ejeF=xs=>{const span=(new Date(xs[xs.length-1])-new Date(xs[0]))/864e5;
@@ -868,7 +873,10 @@ function riesgoReal(it){if(!SER||!SER.porItem)return null;const pos=it.filter(x=
  let pk=v[0],dd=0;v.forEach(x=>{pk=Math.max(pk,x);dd=Math.min(dd,x/pk-1)});
  const inv=pos.reduce((s,x)=>s+x.usd,0),sh=new Set(SER.sinHist||[]);
  return{mes:r[Math.floor(r.length*0.05)],dd,inv,sinHist:pos.filter(x=>sh.has(x.pos.m.n)).map(x=>x.pos.m.n)}}
-function planGrupos(g0){const g={...g0};(ST.plan||[]).forEach(p=>{const c=catDe(p.k);g[c]+=p.usd;if(p.pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-p.usd)});return g}
+// Simulaciones: cada compra que probás guarda en cuál está. La que tenés abierta es la que cuenta en el resto de la app (Dónde está mi plata y cuánto te pesa cada empresa)
+function planDe(n){return(ST.plan||[]).filter(p=>(p.s||1)===n)}
+function planV(){return planDe(SIMN)}
+function planGrupos(g0,pl=planV()){const g={...g0};pl.forEach(p=>{const c=catDe(p.k);g[c]+=p.usd;if(p.pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-p.usd)});return g}
 function distObj(g){const o=objV();if(!o)return null;const t=CATS.reduce((s,c)=>s+g[c.id],0);if(!t)return null;let d=0;const dif=CATS.map(c=>{const a=g[c.id]/t*100;d+=Math.abs(a-o[c.id]);return{c,a,o:o[c.id],x:a-o[c.id]}});return{d:d/2,dif}}
 function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=[...ACTS,...sigoActs()].filter(a=>{const r=pxReal(a),m=ST.metas[metaK(a,r)];return m&&r&&r.v<=m});
  el.innerHTML=ok.map(a=>`<div class="alert ok" onclick="selPx('${a.s}')" style="cursor:pointer">🎯 <b>${a.n}</b> llegó a tu objetivo${a.cot?'':' de compra'}: ${pxTxt(a,pxReal(a).v)} (tu objetivo: ${pxTxt(a,ST.metas[metaK(a,pxReal(a))])})</div>`).join('');
@@ -877,8 +885,8 @@ function pintarMetas(){const el=$('metasAviso');if(!el)return;const ok=[...ACTS,
  SV('metasAvisadas',k)}
 function irSim(n){const s=$('simulador');if(s.classList.contains('cerrada'))plegar(s,false);tab(n);s.scrollIntoView({behavior:'smooth',block:'start'})}
 // Cuánto falta para el reparto que elegiste: el % de la plata que habría que mover (la mitad de la suma de las diferencias)
-function faltaObj(it){const g=porCat(it),a=distObj(g),b=a&&(ST.plan||[]).length?distObj(planGrupos(g)):null;if(!a)return'';
- return `<div style="color:var(--tx);margin-bottom:8px">${a.d<5?'<b class="up">Estás cerca de tu objetivo.</b>':`Para llegar a tu objetivo tendrías que mover el <b class="wa">${nf(a.d)}%</b> de tu plata.`}${b?` Con tus compras planeadas, ${b.d<5?'quedarías cerca':`te faltaría mover el ${nf(b.d)}%`}.`:''}<br><button class="irsim" onclick="irSim(3)">Ver de dónde mover →</button></div>`}
+function faltaObj(it){const g=porCat(it),a=distObj(g),b=a&&planV().length?distObj(planGrupos(g)):null;if(!a)return'';
+ return `<div style="color:var(--tx);margin-bottom:8px">${a.d<5?'<b class="up">Estás cerca de tu objetivo.</b>':`Para llegar a tu objetivo tendrías que mover el <b class="wa">${nf(a.d)}%</b> de tu plata.`}${b?` Con la Simulación ${SIMN}, ${b.d<5?'quedarías cerca':`te faltaría mover el ${nf(b.d)}%`}.`:''}<br><button class="irsim" onclick="irSim(3)">Ver de dónde mover →</button></div>`}
 // Detalle por inversión de Hoy / 30 días / Desde que compré. Usa las mismas cuentas que los números de arriba.
 let DETSEL=null;
 function verDet(k){DETSEL=DETSEL===k?null:k;pintarDet()}
@@ -1163,22 +1171,35 @@ async function cargarFichas(){try{const lee=async f=>{const r=await fetch(f);if(
  FICH=R;juntarListas();pintarTodo();bajarNoti();pintarTrae()}catch(e){}}
 // La misma obligación tiene un código por moneda (YM42O en pesos, YM42D en dólares): la ficha usa el que termina en D
 const fichaK=k=>{if(!FICH||!k)return null;const [t,y]=k.split(':');return t==='cedear'?FICH.ced[y]:t==='on'?FICH.on[y]||(y.length===5?FICH.on[y.slice(0,4)+'D']:null):null};
-const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n;
+const nomK=k=>k.startsWith('on:')&&fichaK(k)?fichaK(k).n:meta(k).n,nomS=p=>p.n||(p.k.startsWith('cedear:')&&fichaK(p.k)?fichaK(p.k).n:nomK(p.k)); // nomS: el nombre de una compra simulada
 function abrirFicha(k){const x=fichaK(k);if(!x)return;const h=k.startsWith('on:')?'#obligaciones':'#empresas',c=k.split(':')[1];location.hash=h;let n=0;
  const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verFicha)w.verFicha(x.t,c.slice(0,4)+'D');else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
-// Caída supuesta de una obligación en un mal momento, según el escalón al que llegó. Es una estimación nuestra, no un dato
+// Caída supuesta de una obligación en un mal momento, según el nivel al que llegó. Es una estimación nuestra, no un dato
 // Bonos del Estado: AL30, GD30, AL35, GD35 y AE38 cayeron de 42% a 54% en dólares entre fines de 2021 y julio de 2022. Letras: supuesto por una suba fuerte del dólar
 const RF=/^(on|bono|letra):/;
 function caidaON(k){if(k.startsWith('bono:'))return .5;if(k.startsWith('letra:'))return .3;const x=fichaK(k);return !x?.3:x.q==='!'?.5:x.s===4?.1:x.s===3?.2:.3}
 const extraON=(k,usd)=>RF.test(k||'')?usd*Math.max(0,caidaON(k)-(CAIDA[catDe(k)]||0)):0;
 function avisoON(k){if(k.startsWith('bono:'))return'Los bonos del Estado pueden caer fuerte: varios perdieron la mitad de su valor en dólares entre 2021 y 2022.';if(k.startsWith('letra:'))return'Si es en pesos y el dólar sube fuerte, en dólares podés perder.';const x=fichaK(k);if(!FICH)return'';
- return !x?'No está en nuestro análisis: no sabemos su riesgo.':x.q==='!'?'La empresa tuvo que cambiar las fechas de su deuda: riesgo alto.':x.s===4?'':x.s===0?'Le falta un dato en el análisis: todavía no sabemos su riesgo.':`Frenó en el escalón ${x.s} del análisis: tiene más riesgo que las que llegaron al 4.`}
+ return !x?'No está en nuestro análisis: no sabemos su riesgo.':x.q==='!'?'La empresa tuvo que cambiar las fechas de su deuda: riesgo alto.':x.s===4?'':x.s===0?'Le falta un dato en el análisis: todavía no sabemos su riesgo.':`Llegó hasta el nivel ${x.s} del análisis: tiene más riesgo que las de nivel 4.`}
 const CAIDA={conservador:.05,consolidadas:.3,crecimiento:.4,cripto:.5};
 function sumarPlan(){const k=claveDesdeTexto($('opSimAct').value),u=parseNum($('opSimMonto').value);
  if(!k||!fin(u)||u<=0){$('planEst').textContent='Elegí qué y poné el monto en dólares.';return}
- if($('opSimTipo').value==='venta'){$('planEst').textContent='La lista es para compras.';return}
- ST.plan.push({id:uid(),k,usd:Math.round(u*100)/100,pago:$('opSimPago').value==='nueva'?'nueva':'liq',...(SIMF&&SIMF.k===k?{n:SIMF.n}:{})});guardarST();$('opSimMonto').value='';$('opSimAct').value='';$('planEst').textContent='Agregada.';pintarTodo();sim2()}
-// Pasa una compra planeada al formulario de Mis inversiones. Cantidad y precio los pone el usuario: son los reales, no los estimados
+ if($('opSimTipo').value==='venta'){$('planEst').textContent='En una simulación se suman compras. Para ver una venta, mirá el resultado de abajo.';return}
+ ST.plan.push({id:uid(),...(SIMN>1?{s:SIMN}:{}),k,usd:Math.round(u*100)/100,pago:$('opSimPago').value==='nueva'?'nueva':'liq',...(SIMF&&SIMF.k===k?{n:SIMF.n}:{})});guardarST();$('opSimMonto').value='';$('opSimAct').value='';$('planEst').textContent='Agregada a la Simulación '+SIMN+'.';pintarTodo();sim2()}
+// Cambiar de simulación, copiar otra en esta o vaciarla (con dos toques)
+function verSim(n){SIMN=n;SV('simN',n);$('planEst').textContent='';pintarTodo();sim2()}
+function copiarSim(n){ST.plan.push(...planDe(n).map(({s,...p})=>({...p,id:uid(),...(SIMN>1?{s:SIMN}:{})})));guardarST();pintarTodo();sim2()}
+function vaciarSim(b){if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Vaciar? Tocá de nuevo';return}ST.plan=ST.plan.filter(p=>(p.s||1)!==SIMN);guardarST();pintarTodo();sim2()}
+const caidaG=g=>RIESGO.reduce((s,c)=>s+g[c]*CAIDA[c],0);
+// Las que tienen algo, lado a lado, con las mismas cuentas de arriba
+function comparaSim(it){const o=objV(),g0=porCat(it),e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),L=[];for(let n=1;n<=SIMS;n++){const p=planDe(n);if(!p.length)continue;const g=planGrupos(g0,p),t=CATS.reduce((s,c)=>s+g[c.id],0),m={},e={};
+  it.forEach(x=>{if(x.pos)m[empDe(x.id)]=(m[empDe(x.id)]||0)+x.usd});p.forEach(x=>{const y=empDe(x.k);m[y]=(m[y]||0)+x.usd;const z=nomS(x);e[z]=(e[z]||0)+x.usd});const M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+  L.push({n,u:p.reduce((s,x)=>s+x.usd,0),e:Object.entries(e).sort((a,b)=>b[1]-a[1]),liq:g.liquidez,c:caidaG(g)+e0+p.reduce((s,x)=>s+extraON(x.k,x.usd),0),t,M,d:distObj(g),fa:SOLOINV?0:Math.max(0,p.filter(x=>x.pago==='liq').reduce((s,x)=>s+x.usd,0)-g0.liquidez)})}
+ if(L.length<2)return'';const f=(t,v)=>`<tr><td>${t}</td>${L.map(x=>`<td class="${x.n===SIMN?'sel':''}">${v(x)}</td>`).join('')}</tr>`,min=v=>{const s=[...L].sort((a,b)=>v(a)-v(b));return v(s[1])-v(s[0])>=.5?s[0].n:0},cp=min(x=>x.c/x.t*100),ob=o?min(x=>x.d.d):0;
+ return`<div class="result" style="margin-top:12px"><div style="font-weight:650">Comparar tus simulaciones</div>${cp||ob?`<div class="sm" style="margin-top:4px">${cp&&cp===ob?`En porcentaje, la Simulación ${cp} es la que menos perdería en una caída fuerte, y la que más te acerca a tu objetivo.`:[cp&&`En porcentaje, la que menos perdería en una caída fuerte es la <b>${cp}</b>.`,ob&&`La que más te acerca a tu objetivo es la <b>${ob}</b>.`].filter(Boolean).join(' ')}</div>`:'<div class="sm mu" style="margin-top:4px">Quedan casi iguales.</div>'}
+ <div class="scroll" style="margin-top:8px"><table class="simT"><tr><th></th>${L.map(x=>`<th class="${x.n===SIMN?'sel':''}">Sim. ${x.n}</th>`).join('')}</tr>${f('Comprás',x=>`<b>${money(x.u)}</b>`)}${f('En qué',x=>x.e.slice(0,4).map(([n,u])=>`${esc(n)} <span class="mu">${money(u)}</span>`).join('<br>')+(x.e.length>4?`<br>y ${x.e.length-4} más`:''))}${SOLOINV?'':f('Efectivo que te queda',x=>x.fa?`<span class="wa">te faltan ${money(x.fa)}</span>`:money(x.liq))}${f('Lo que más pesa',x=>`${esc(x.M[0])} <span class="mu">${nf(x.M[1]/x.t*100,0)}%</span>`)}${f('Perderías en una caída fuerte',x=>`${money(x.c)} <span class="mu">${nf(x.c/x.t*100,0)}%</span>`)}${o?f('Lejos de tu objetivo',x=>nf(x.d.d,0)+'%'):''}</table></div>
+ <div class="xs fa" style="margin-top:6px">Los porcentajes son sobre toda tu plata. La caída es un supuesto nuestro, no un pronóstico. Ninguna es una recomendación.</div></div>`}
+// Pasa una compra de una simulación al formulario de Mis inversiones. Cantidad y precio los pone el usuario: son los reales, no los estimados
 let PLANC=null;
 function yaCompre(id){const p=ST.plan.find(x=>x.id===id);if(!p)return;PLANC={id,k:p.k};const m=meta(p.k),px=precioDe(p.k),M=mep(),q=px&&px.precio?(m.cur==='USD'?p.usd:M?p.usd*M:0)/(px.precio/m.div):0;
  $('fAct').value=`${p.n||nomK(p.k)} [${p.k}]`;$('fTipo').value='compra';$('fFecha').value=hoyISO();['fQ','fP','fCom'].forEach(i=>$(i).value='');ayudaForm();$('fQ').placeholder=q?'aprox. '+nf(q,q<10?2:0):'Ej: 10';
@@ -1206,9 +1227,10 @@ function costoOp(k,usd){const m=meta(k),t=comT(k),c=comV(t),q=m.tipo==='cedear'&
  <p class="mu">Tiene que subir más de ${nf(T,1)}% en dólares para que empieces a ganar. La comisión de arranque es de tarifarios publicados: cambiala por la que te cobra tu bróker.</p></details>`}
 function aplicarOp(g,k,mto,tipo,pago){const c=catDe(k);if(tipo==='compra'){g[c]+=mto;if(pago==='liq'&&!SOLOINV)g.liquidez=Math.max(0,g.liquidez-mto)}else{g[c]-=mto;if(!SOLOINV)g.liquidez+=mto}}
 function sim2(){
- const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML='';$('planL').innerHTML='';return}
- const g0=porCat(it),plan=ST.plan||[],totPlan=plan.reduce((s,p)=>s+p.usd,0),gp=planGrupos(g0);
- $('planL').innerHTML=plan.length?`<div class="sm" style="margin-top:12px"><b>Mis compras planeadas</b> · total <b>${money(totPlan)}</b></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(p.n||nomK(p.k))} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span><br><button class="btn ghost sm" style="margin-top:5px" onclick="yaCompre('${p.id}')">✓ Ya la compré</button></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:'';
+ const it=itemsCache,t=total(it);if(!it.length){$('r2').innerHTML=$('planL').innerHTML=$('simC').innerHTML='';return}
+ $('simN').innerHTML=Array.from({length:Math.min(SIMS,Math.max(3,SIMN,...(ST.plan||[]).map(p=>(p.s||1)+1)))},(_,j)=>{const n=j+1,c=planDe(n).length;return`<button onclick="verSim(${n})" aria-pressed="${n===SIMN}">Simulación ${n}${c?` · ${c}`:''}</button>`}).join('');$('simMas').textContent='＋ Sumar a la Simulación '+SIMN;$('simC').innerHTML=comparaSim(it);
+ const g0=porCat(it),plan=planV(),totPlan=plan.reduce((s,p)=>s+p.usd,0),gp=planGrupos(g0);
+ $('planL').innerHTML=plan.length?`<div class="row sm" style="margin-top:12px"><span><b>Simulación ${SIMN}</b> · total <b>${money(totPlan)}</b></span><span class="sp"></span><button class="btn ghost sm" onclick="vaciarSim(this)">Vaciar</button></div><div class="plan">${plan.map(p=>`<span>${dotC(catDe(p.k))} ${esc(nomS(p))} <span class="mu">· ${p.pago==='nueva'?'plata nueva':'con mi efectivo'}</span><br><button class="btn ghost sm" style="margin-top:5px" onclick="yaCompre('${p.id}')">✓ Ya la compré</button></span><b>${money(p.usd)}</b><button class="x" title="Quitar" onclick="quitarPlan('${p.id}')">✕</button>`).join('')}</div>`:(n=>n?`<div style="margin-top:12px"><button class="btn ghost sm" onclick="copiarSim(${n})">Empezar copiando la Simulación ${n}</button></div>`:'')([1,2,3,4,5,6].find(n=>n!==SIMN&&planDe(n).length));
  const k=claveDesdeTexto($('opSimAct').value),monto=parseNum($('opSimMonto').value),tipo=$('opSimTipo').value,pago=$('opSimPago').value;
  const hayOp=k&&fin(monto)&&monto>0;
  if(!hayOp&&!plan.length){$('r2').innerHTML=`<div class="mu sm">${$('opSimAct').value&&!k?'No encontré ese activo: elegilo de la lista.':'Elegí qué y poné un monto en dólares para ver cómo queda.'}</div>${barraCat('Hoy',g0,t)}`;return}
@@ -1222,19 +1244,19 @@ function sim2(){
   const i=SIMF&&SIMF.k===k&&tipo==='compra'&&SIMF.i;if(i&&/^\d/.test(i.f))desc+=`<div class="sm" style="margin-top:6px">📅 ${i.q==='#'?'Devuelve en cuotas, la última el':'Devuelve la plata el'} <b>${esc(i.f)}</b>${i.q==='!'?' <span class="wa">(a confirmar)</span>':''}.${i.g>0?` Si paga todo hasta ahí, ganarías unos <b class="up">${money(mto*i.g/1000)}</b> <span class="mu">(estimado con precios del 23 y 24/12)</span>.`:''}${i.e?' <span class="wa">Puede devolver antes, y ahí ganarías menos.</span>':''}</div>`}
  const usaLiq=plan.filter(p=>p.pago==='liq').reduce((s,p)=>s+p.usd,0)+(hayOp&&tipo==='compra'&&pago==='liq'?mto:0);
  if(!SOLOINV&&usaLiq>g0.liquidez+0.01)aviso+=(aviso?' ':'')+`Tu efectivo es ${money(g0.liquidez)}: para todo esto te faltarían ${money(usaLiq-g0.liquidez)}.`;
- const t1=CATS.reduce((s,c)=>s+g1[c.id],0),lbl=plan.length&&hayOp?'Con tu lista y esta operación':plan.length?'Con tus compras planeadas':'Después',o=objV();
+ const t1=CATS.reduce((s,c)=>s+g1[c.id],0),lbl=plan.length&&hayOp?`Con la Simulación ${SIMN} y esta operación`:plan.length?'Con la Simulación '+SIMN:'Después',o=objV();
  const filas=CATS.filter(c=>(g0[c.id]>0||g1[c.id]>0||(o&&o[c.id]>0))&&!(SOLOINV&&c.id==='liquidez')).map(c=>{const a=t?g0[c.id]/t*100:0,b=t1?g1[c.id]/t1*100:0;
   return `<tr><td>${dotC(c.id)} ${c.n}</td><td>${nf(a)}%</td><td><b class="${Math.abs(b-a)>=0.5?(b>a?'up':'dn'):''}">${nf(b)}%</b></td>${o?`<td class="mu">${nf(o[c.id])}%</td>`:''}</tr>`}).join('');
- const caida=gg=>RIESGO.reduce((s,c)=>s+gg[c]*CAIDA[c],0),D0=distObj(g0),D1=distObj(g1);
+ const caida=caidaG,D0=distObj(g0),D1=distObj(g1);
  const e0=it.reduce((s,x)=>s+extraON(x.id,x.usd),0),e1=Math.max(0,e0+plan.reduce((s,p)=>s+extraON(p.k,p.usd),0)+(hayOp?extraON(k,mto)*(tipo==='venta'?-1:1):0)),hayON=[...plan.map(p=>p.k),hayOp?k:'',...it.map(x=>x.id)].some(x=>RF.test(x));
  if(hayOp&&tipo==='compra'&&RF.test(k)&&avisoON(k))desc+=`<div class="sm wa" style="margin-top:6px">⚠ ${avisoON(k)}${catDe(k)==='conservador'?' Suma en "Conservador" solo por el tipo de inversión.':''}</div>`;
  const junto=avisoJunto(it,[...plan.map(p=>({k:p.k,usd:p.usd})),...(hayOp?[{k,usd:tipo==='venta'?-mto:mto}]:[])],t1);
  $('r2').innerHTML=(aviso?`<div class="alert">${aviso}</div>`:'')+junto+desc+
   barraCat('Hoy',g0,t)+barraCat(lbl,g1,t1)+
-  `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Con la lista':'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
+  `<div class="scroll" style="margin-top:10px"><table><tr><th>Tipo</th><th>Hoy</th><th>${plan.length?'Simulación '+SIMN:'Después'}</th>${o?'<th>Mi objetivo</th>':''}</tr>${filas}</table></div>
   ${D0&&D1?`<div class="sm" style="margin-top:10px">Distancia a tu objetivo: <b>${nf(D0.d)}%</b> hoy → <b class="${D1.d<D0.d?'up':'dn'}">${nf(D1.d)}%</b> ${D1.d<D0.d?'(te acercás)':'(te alejás)'}</div>`:''}
   ${SOLOINV?'<div class="sm mu" style="margin-top:6px">Viendo solo lo invertido: las compras suman plata nueva.</div>':`<div class="sm" style="margin-top:6px">Efectivo disponible después: <b>${money(g1.liquidez)}</b></div>`}
-  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0)+e0)}</b> hoy y <b style="color:var(--tx)">${money(caida(g1)+e1)}</b> ${plan.length?'con todo esto':'después de esta operación'}.${hayON?' <span class="wa">Caídas que supongo: obligaciones 10% a 50%, según su escalón; bonos del Estado 50%; letras 30%. Son estimaciones: si no pagan, podés perder más.</span>':''}</div>`;
+  <div class="sm mu" style="margin-top:4px">En una caída fuerte perderías <b style="color:var(--tx)">${money(caida(g0)+e0)}</b> hoy y <b style="color:var(--tx)">${money(caida(g1)+e1)}</b> ${plan.length?'con todo esto':'después de esta operación'}.${hayON?' <span class="wa">Caídas que supongo: obligaciones 10% a 50%, según su nivel; bonos del Estado 50%; letras 30%. Son estimaciones: si no pagan, podés perder más.</span>':''}</div>`;
 }
 
 /* ================= 5.3 Reparto / objetivo ================= */
@@ -1421,7 +1443,7 @@ function guardarOp(){
   if(sobra([...ST.ops,{k,tipo,fecha:fecha||'',q}],k))return err('En esa fecha todavía no tenías tanto para vender. Revisá la fecha.')}
  ST.ops.push({id:uid(),k,tipo,fecha:fecha||'',q,precio:pr,com:fin(com)&&com>0?com:0});guardarST();
  $('fEst').innerHTML=`<span class="up">Guardado: ${tipo} de ${nfx(q)} ${esc(nomK(k))}, por ${meta(k).cur==='USD'?'US$':'$'} ${nf(q*pr/meta(k).div,0)}.</span> Si usaste o recibiste efectivo, actualizalo arriba.`;
- if(PLANC&&PLANC.k===k&&tipo==='compra'&&ST.plan.some(p=>p.id===PLANC.id)){ST.plan=ST.plan.filter(p=>p.id!==PLANC.id);guardarST();$('fEst').innerHTML+=' La saqué de tus compras planeadas.'}PLANC=null;$('fQ').placeholder='Ej: 10';
+ if(PLANC&&PLANC.k===k&&tipo==='compra'&&ST.plan.some(p=>p.id===PLANC.id)){ST.plan=ST.plan.filter(p=>p.id!==PLANC.id);guardarST();$('fEst').innerHTML+=' La saqué de la simulación.'}PLANC=null;$('fQ').placeholder='Ej: 10';
  if(tipo==='compra'&&k.startsWith('on:')&&(fichaK(k)||{}).f)$('fEst').innerHTML+=` En la Agenda te muestro cuándo te devuelven la plata: ${fichaK(k).f.split('-').reverse().map(Number).join('/')}.`;
  ['fQ','fP','fCom'].forEach(i=>$(i).value='');cargarHistNecesarios();pintarTodo();
 }
@@ -1663,8 +1685,8 @@ function compreDesde(es,f){return ST.ops.some(o=>o.tipo!=='venta'&&o.fecha>=f&&e
 function leerTests(){return ST.tests}
 function precioUSD(k){return usdDe(k)}
 // Cuánto pesa una inversión en lo invertido, y cuál es la que más pesa (sin contar la plata sin invertir)
-function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];const pl=(ST.plan||[]).filter(x=>x.usd>0),mio=pl.filter(x=>es(x.k)).reduce((s,x)=>s+x.usd,0),p=e?m[empDe(e.id)]:0;
- return{p,n:M[0],m:M[1],f:mio?(p*t/100+mio)/(t+pl.reduce((s,x)=>s+x.usd,0))*100:0}} // f: cuánto pesaría con las compras planeadas
+function pesoDe(es){const it=itemsCache.filter(x=>x.cat!=='liquidez'&&x.usd>0),t=it.reduce((s,x)=>s+x.usd,0);if(!t)return null;const m={};it.forEach(x=>{const n=empDe(x.id);m[n]=(m[n]||0)+x.usd/t*100});const e=it.find(x=>es(x.id)),M=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];const pl=planV().filter(x=>x.usd>0),mio=pl.filter(x=>es(x.k)).reduce((s,x)=>s+x.usd,0),p=e?m[empDe(e.id)]:0;
+ return{p,n:M[0],m:M[1],f:mio?(p*t/100+mio)/(t+pl.reduce((s,x)=>s+x.usd,0))*100:0}} // f: cuánto pesaría con la simulación abierta
 // Diario de decisiones: al decidir se guarda la fecha, el precio en dólares y el del S&P 500 de ese día
 const usdDe=k=>{const p=k&&precioDe(k),M=mep();return p&&p.precio>0?(meta(k).cur==='USD'?p.precio:M?p.precio/M:null):null};
 function decision(k){const t=ST.tests[k],d=t&&t.d;if(!d)return null;const hoy=usdDe(t.k),sp=k.startsWith('emp:')&&d.sp?usdDe('cedear:SPY'):null,dias=Math.floor((new Date(hoyISO())-new Date(d.f))/864e5),v=hoy?(hoy/d.px-1)*100:null,ya=m=>d.rv.some(x=>x.m===m);
@@ -1695,12 +1717,13 @@ function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['o
  return x?`<button class="candi" onclick="verCandi('${h}')"><b>🔔 ${n}</b><span>${x} ${x>1?'decisiones':'decisión'} para revisar</span>›</button>`:''}).join('')}
 function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
 // Cómo va el estudio de una que seguís: [cómo se ve en el recuadro, color, qué quiere decir, qué dice el botón]. Sale de lo guardado en Análisis; null si no tiene ficha
-const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Es un camino corto, y al final sabés si vale la pena.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
+const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Es una sola hoja: la conclusión, por qué y qué esperar.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
  A:['Falta resolver algo','wa','Te falta resolver algo para decidir.','Seguir'],V:['Lista para decidir','up','Ya la estudiaste. Falta que decidas.','Decidir'],esperar:['Esperás mejor precio','wa','La estudiaste y esperás mejor precio: seguila.','Ver'],
  comprar:['La querés comprar','up','La estudiaste y la querés comprar.','Ver'],tengo:['Ya la compraste','up','La estudiaste y la compraste.','Ver'],R:['✕ Descartada','dn','La descartaste: ya no hace falta que la sigas.','Ver por qué'],toca:['Toca revisarla','wa','Pasó un tiempo desde que decidiste. ¿Decidirías lo mismo?','Revisar']};
 const testK=k=>{const x=fichaK(k);return x?(k.startsWith('on:')?'on:':'emp:')+x.t:null}; // con qué nombre se guarda su estudio
 function estudioDe(k){const q=testK(k);if(!q)return null;const on=k.startsWith('on:'),t=ST.tests[q];
  if(!t)return ESTU[q in ST.borr?'medio':'no'];if((decision(q)||{}).toca)return ESTU.toca;
+ if(t.v==='esperar'&&t.z&&t.z.b){const n=t.z.b<hoyISO();return n?['🔔 Salió el balance','up','Ya salió el balance que esperabas: volvé a mirarla.','Ver']:[`⏳ Balance · ${fDM(t.z.b)}`,'wa',`La estás esperando. Su balance sale cerca del ${fDM(t.z.b)}.`,'Ver']}
  return ESTU[t.v==='comprar'&&t.f&&t.k&&compreDesde(y=>on?y.slice(0,7)===t.k.slice(0,7):y===t.k,t.f)?'tengo':t.v||vDe(t)]||ESTU.A}
 const estTxt=k=>{const e=estudioDe(k);return e?`<small class="tuest ${e[1]}">${e[0]}</small>`:''};
 // v vacío quiere decir "la dejaste de seguir": así no vuelve sola a la lista. Si la seguís de nuevo, se vuelve a calcular con lo contestado
@@ -1716,7 +1739,8 @@ function juntarListas(){if(!FICH)return;const ya=new Set(ST.sigo.map(testK)),n0=
  if(ST.sigo.length!==n0||ST.pend.length!==p){guardarST(true);preciosVivos().then(pintarTodo)}}
 function sigueA(k){return ST.sigo.includes(k)}
 function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);revive(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
-function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
+// f: qué parte del precio de hoy sugiere la hoja de la acción. Queda escrita, pero no se guarda sola
+let PXSUG=null;function verPrecio(k,f){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSUG=f>0&&f<1?{s:a.s,f}:null;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
 // queda: conserva el objetivo, por si la volvés a seguir (la ★ de las listas y las que descartás)
 function quitarSigo(k,queda){const f=fijoDe(k),q=testK(k);ST.sigo=ST.sigo.filter(x=>x!==k);delete ST.sigoN[k];if(!f){if(!queda){delete ST.metas[k];delete ST.metas[k+'.ced']}ST.orden=ST.orden.filter(x=>x!==k)}if(PXSEL===(f?f.s:k))PXSEL=null;
  const t=q&&ST.tests[q];if(t&&t.v!=='R'&&!ST.sigo.some(x=>testK(x)===q))t.v='';guardarST();pintarTodo()}
@@ -1748,13 +1772,13 @@ document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on
   let l=k.startsWith('cedear:')&&usd?`${cuando}: $ ${nf(u.precio,2)} por CEDEAR (US$ ${nf(usd,2)})${rat?` ≈ <b>US$ ${nf(usd*rat,2)}</b> por acción`:''}`:`${cuando}: <b>US$ ${nf(pu,2)}</b> por ${k==='cripto:RNVDA'?'token rNVDA':a.t==='on'?'cada 100 nominales':'unidad'}`;
   if(os.length>1){const q=os.reduce((s,o)=>s+o.q,0),c=os.reduce((s,o)=>s+o.q*o.precio/dv,0);if(q>0&&m.cur==='USD')l+=` · promedio de tus ${os.length} compras: US$ ${nf(c/q,2)}`}
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
- const dist=mt&&r?(mt/r.v-1)*100:null,kE=a.ced?'cedear:'+a.ced:a.s,E=estudioDe(kE);
+ const dist=mt&&r?(mt/r.v-1)*100:null,sug0=r&&PXSUG&&PXSUG.s===a.s?r.v*PXSUG.f:0,sug=mt?0:sug0,kE=a.ced?'cedear:'+a.ced:a.s,E=estudioDe(kE);
  el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
  <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:a.t==='on'?' cada 100 nominales':''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
  ${E?`<span class="mu">Tu estudio</span><span>${E[2]} <button class="btn ghost sm" onclick="abrirFicha('${kE}')">${E[3]} →</button></span>`:''}
  ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
- <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
- <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">${-dist<=CERCA?'<b>Está cerca:</b> tiene':'Tiene'} que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${a.ced&&fichaK('cedear:'+a.ced)?`<span class="mu">Noticias</span><span><button class="btn ghost sm" onclick="notiPx('cedear:${a.ced}')">${quiereNoti('cedear:'+a.ced)?'✓ Las recibís · dejar de recibir':'🔔 Recibir sus noticias'}</button><div class="sm" id="ntEst" style="margin-top:4px"></div></span>`:''}${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${enS(a)?fichaDe(a):''}`;
+ <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):sug?nf(sug,sug<100?2:0):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
+ <div class="sm" style="margin-top:4px">${sug?'<span class="wa"><b>Es el precio de la hoja.</b> Cambialo si querés y tocá Guardar.</span> ':sug0?`<span class="fa">Ya tenés un objetivo. La hoja pone ${pxTxt(a,sug0)}.</span> `:''}${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">${-dist<=CERCA?'<b>Está cerca:</b> tiene':'Tiene'} que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${a.ced&&fichaK('cedear:'+a.ced)?`<span class="mu">Noticias</span><span><button class="btn ghost sm" onclick="notiPx('cedear:${a.ced}')">${quiereNoti('cedear:'+a.ced)?'✓ Las recibís · dejar de recibir':'🔔 Recibir sus noticias'}</button><div class="sm" id="ntEst" style="margin-top:4px"></div></span>`:''}${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${enS(a)?fichaDe(a):''}`;
  if(avV&&$('avIn')){$('avIn').value=avV[0];$('avEst').innerHTML=avV[1]}
 }
 // Índice dólar (DXY): el dólar contra 6 monedas. Lo calculo con la fórmula pública del índice y las tasas oficiales del Banco Central Europeo (una por día hábil), vía frankfurter.dev

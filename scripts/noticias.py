@@ -1,5 +1,5 @@
 """Noticias importantes de cada empresa de la lista de acciones, y de las criptos más conocidas -> noticias.json
-Lo que se guarda para la ficha de cada empresa -> destacadas.json: "n", las 5 más importantes del último año; "m", hasta 12 de los últimos 3 meses. El bot no lo usa
+Lo que se guarda para la ficha de cada empresa -> destacadas.json: "n", las 5 más importantes del último año; "m", hasta 12 de los últimos 3 meses; "b", cuándo presenta el próximo balance. El bot no lo usa
 
 Se bajan las de TODAS las empresas, a propósito: el repositorio es público, y así no se sabe cuáles sigue el usuario.
 La app muestra solo las elegidas (lo guarda cada dispositivo) y el bot manda las que se le pidieron (lista cifrada en state.json).
@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 from elegir import FLOJOS, fiel
+from solidez import PAIS, bolsa, pide
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "noticias.json")
@@ -241,6 +242,24 @@ def guardadas(antes, hoy, mano, E, ahora):
     return anio, meses
 
 
+def fechas(E, antes, hoy):
+    """Cuándo presenta el próximo balance cada una, según TradingView: {sigla: AAAA-MM-DD}. Es una fecha aproximada hasta que la empresa la confirma. Si no contesta, quedan las de antes."""
+    b, M = {t: f for t, f in antes.items() if isinstance(f, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", f)}, {}
+    for d in E:
+        e, s = bolsa(d)
+        M.setdefault(PAIS.get(e, ("america",))[0], {})[f"{e}:{s}"] = d["t"]
+    for m, T in M.items():
+        try:
+            for x in pide(f"https://scanner.tradingview.com/{m}/scan", {"symbols": {"tickers": list(T)}, "columns": ["earnings_release_next_date"], "range": [0, len(T)]}, 40)["data"]:
+                v = x["d"][0]
+                f = datetime.fromtimestamp(v, timezone.utc).date() if isinstance(v, (int, float)) and v > 1e9 else None
+                if f and x["s"] in T and hoy <= f <= hoy + timedelta(days=200):
+                    b[T[x["s"]]] = f.isoformat()
+        except Exception as e:
+            print(f"::warning::No se pudieron leer las fechas de los balances ({m}): {type(e).__name__}. Quedan las de antes")
+    return {t: b[t] for t in sorted(b) if t in {d["t"] for d in E} and b[t] >= (hoy - timedelta(days=10)).isoformat()}
+
+
 def abrir(ruta, clave=None):
     try:
         j = json.load(open(ruta, encoding="utf-8"))
@@ -290,8 +309,9 @@ def main():
                 for x in pend[t]:
                     x["o"], x["t"] = t, es
     guardar(SALIDA, ahora, n=n)
-    guardar(ANIO, ahora, n=anio, m=meses)
-    print(f"destacadas.json: del año, {sum(map(len, anio.values()))} de {len(anio)} empresas · de 3 meses, {sum(map(len, meses.values()))} de {len(meses)}")
+    b = fechas(E2, G.get("b") if isinstance(G.get("b"), dict) else {}, ahora.date())
+    guardar(ANIO, ahora, n=anio, m=meses, b=b)
+    print(f"destacadas.json: del año, {sum(map(len, anio.values()))} de {len(anio)} empresas · de 3 meses, {sum(map(len, meses.values()))} de {len(meses)} · fechas de balance, {len(b)} de {len(E2)}")
     print(f"noticias.json: {sum(map(len, n.values()))} de {len(n)} empresas · {listas} de {len(pend)} traducidas · {fallas} sin respuesta")
 
 
