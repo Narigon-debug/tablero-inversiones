@@ -1,0 +1,40 @@
+name: Directivos que compran o venden
+
+# El día 2 de cada mes. Baja los de todas las empresas, así no se sabe cuáles sigue el usuario. Si la fuente falla, quedan los del mes anterior.
+on:
+  schedule:
+    - cron: "23 11 2 * *"
+  workflow_dispatch:
+  push:
+    paths: [scripts/directivos.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: directivos
+  cancel-in-progress: false
+
+jobs:
+  directivos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Contar compras y ventas
+        env:
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+        run: python scripts/directivos.py
+      - name: Guardar
+        run: |
+          git config user.name "tablero-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test -f directivos.json || exit 0
+          git add directivos.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Directivos al $(date -u +%d/%m/%Y)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 4; done
+          exit 1

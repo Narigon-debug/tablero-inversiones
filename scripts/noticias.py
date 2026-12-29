@@ -1,4 +1,5 @@
 """Noticias importantes de cada empresa de la lista de acciones, y de las criptos más conocidas -> noticias.json
+Las 5 más importantes del último año de cada empresa -> destacadas.json (las lee la ficha; el bot no la usa)
 
 Se bajan las de TODAS las empresas, a propósito: el repositorio es público, y así no se sabe cuáles sigue el usuario.
 La app muestra solo las elegidas (lo guarda cada dispositivo) y el bot manda las que se le pidieron (lista cifrada en state.json).
@@ -9,7 +10,6 @@ import html
 import json
 import os
 import re
-import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -17,10 +17,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
+from elegir import FLOJOS
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "noticias.json")
 UA = {"User-Agent": "tablero-inversiones"}
 DIAS, POR_EMPRESA = 14, 4
+ANIO, A_MANO, DEL_ANIO = os.path.join(RAIZ, "destacadas.json"), os.path.join(RAIZ, "scripts", "noticias_texto.json"), 5
+# Cuánto pesa cada tipo para quedar entre las del año. Los resultados salen cada tres meses y pasan rápido: pesan menos y entran dos como mucho.
+PESA = {"Juicios y multas": 5, "Deuda y riesgo": 5, "Quién la maneja": 5, "Compra o venta de empresas": 4, "Medicamentos": 4, "Permisos y reglas": 4, "Cómo opera": 3, "Resultados": 2, "Dividendo y acciones": 2}
 
 # Otros nombres con los que aparece en los títulos. El resto se busca por el nombre de la lista.
 ALIAS = {"GOOGL": ["Alphabet"], "KO": ["Coke"], "BRK.B": ["Berkshire Hathaway"], "PEP": ["PepsiCo"], "TSM": ["Taiwan Semiconductor"], "XOM": ["ExxonMobil"],
@@ -189,13 +194,46 @@ def juntar(antes, nuevas, E, ahora):
     return n
 
 
+def vale(x):
+    """Puntos para quedar entre las del año: el tipo, si habla de miles de millones y si la cargamos a mano desde la página oficial."""
+    o = x.get("o") or x["t"]
+    return PESA.get(x["c"], 0) + (1 if re.search(r"billion|\bbn\b|miles? de millones|mil millones", o, re.I) else 0) + (1 if re.search(r"\bCEO\b|chief executive", o) else 0) + (2 if x.get("m") else 0)
+
+
+def del_anio(antes, hoy, mano, E, ahora):
+    """Junta lo que ya estaba, lo de hoy y lo cargado a mano. Quedan las 5 de más puntos del último año, de la más nueva a la más vieja."""
+    lim, n = (ahora - timedelta(days=365)).isoformat(), {}
+    for d in E:
+        t, L = d["t"], []
+        for x in [{**x, "f": x["f"][:10] + "T12:00+00:00", "m": 1} for x in mano.get(t, [])] + [x for x in antes.get(t, []) if not x.get("m")] + hoy.get(t, []):
+            if x["f"] >= lim and x["c"] in PESA and (x.get("m") or not FLOJOS.search(x["l"]) and not re.search(r"\((?:Nasdaq\w*|NYSE\w*):", x.get("o") or x["t"])):
+                L.append(x)
+        el, res = [], 0
+        for x in sorted(sin_repetir(L, d), key=lambda x: (vale(x), x["f"]), reverse=True):
+            res += x["c"] == "Resultados"
+            if len(el) < DEL_ANIO and (x["c"] != "Resultados" or res <= 2):
+                el.append(x)
+        if el:
+            n[t] = sorted(el, key=lambda x: x["f"], reverse=True)
+    return n
+
+
+def abrir(ruta, clave=None):
+    try:
+        j = json.load(open(ruta, encoding="utf-8"))
+        j = j[clave] if clave else j
+        return j if isinstance(j, dict) else {}
+    except Exception:
+        return {}
+
+
+def guardar(ruta, n, ahora):
+    open(ruta, "w", encoding="utf-8", newline="\n").write(json.dumps({"f": ahora.isoformat(timespec="minutes"), "n": n}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('"],"', '"],\n"').replace('}],"', '}],\n"') + "\n")
+
+
 def main():
     E, ahora = empresas() + MONEDAS, datetime.now(timezone.utc)
-    try:
-        antes = json.load(open(SALIDA, encoding="utf-8"))["n"]
-        antes = antes if isinstance(antes, dict) else {}
-    except Exception:
-        antes = {}
+    antes = abrir(SALIDA, "n")
 
     def una(d):
         try:
@@ -225,7 +263,10 @@ def main():
                 listas += 1
                 for x in pend[t]:
                     x["o"], x["t"] = t, es
-    open(SALIDA, "w", encoding="utf-8", newline="\n").write(json.dumps({"f": ahora.isoformat(timespec="minutes"), "n": n}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace('"],"', '"],\n"').replace('}],"', '}],\n"') + "\n")
+    guardar(SALIDA, n, ahora)
+    anio = del_anio(abrir(ANIO, "n"), n, abrir(A_MANO), empresas(), ahora)
+    guardar(ANIO, anio, ahora)
+    print(f"destacadas.json: {sum(map(len, anio.values()))} de {len(anio)} empresas")
     print(f"noticias.json: {sum(map(len, n.values()))} de {len(n)} empresas · {listas} de {len(pend)} traducidas · {fallas} sin respuesta")
 
 

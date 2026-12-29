@@ -57,6 +57,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html bot.html manual.html como-esta-hecha.html empresas.html obligaciones.html analisis.js nube.js fichas.json manifest.json icon.svg data.json history.json noticias.json _site/
+          cp destacadas.json directivos.json _site/ || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
