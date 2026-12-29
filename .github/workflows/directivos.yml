@@ -1,9 +1,9 @@
 name: Directivos que compran o venden
 
-# El día 2 de cada mes. Baja los de todas las empresas, así no se sabe cuáles sigue el usuario. Si la fuente falla, quedan los del mes anterior.
+# El día 2 de cada mes; el 3 y el 4, solo las que hayan quedado pendientes. Baja los de todas las empresas, así no se sabe cuáles sigue el usuario. Si la fuente falla, quedan los del mes anterior.
 on:
   schedule:
-    - cron: "23 11 2 * *"
+    - cron: "23 11 2-4 * *"
   workflow_dispatch:
   push:
     paths: [scripts/directivos.py]
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   directivos:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

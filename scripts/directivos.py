@@ -3,7 +3,8 @@
 Sale de los formularios que presentan (Form 4 en EE.UU.), leídos por Finnhub con la clave gratis FINNHUB_KEY. Cuenta también a quien tiene más de 10% de la empresa.
 Solo cuentan las compras (código P) y las ventas (código S) en el mercado: ni lo que reciben como sueldo ni lo que les retienen por impuestos.
 Se piden las de TODAS las empresas: el repositorio es público, y así no se sabe cuáles sigue el usuario.
-{"f": día, "n": {sigla: [cuántos compraron, cuántos vendieron, millones de dólares comprados, vendidos]}}
+{"f": día, "p": [las que quedaron para la próxima: sin tiempo o sin respuesta], "n": {sigla: [cuántos compraron, cuántos vendieron, millones de dólares comprados, vendidos]}}
+Si se acaba el tiempo guarda lo que juntó. La corrida siguiente pide solo las de "p"; si no hay ninguna y ya se hizo este mes, no pide nada.
 """
 import json
 import os
@@ -18,6 +19,7 @@ from noticias import RAIZ, UA, empresas
 
 SALIDA, CLAVE = os.path.join(RAIZ, "directivos.json"), os.environ.get("FINNHUB_KEY", "").strip()
 PAUSA, TOPE = 2.0, 100  # segundos entre pedidos (la misma clave la usa update.py) y cuántas trae como mucho cada pedido
+MINUTOS = 80  # menos que el límite de directivos.yml
 
 
 class SinPermiso(Exception):
@@ -70,11 +72,25 @@ def main():
     hoy = date.today()
     desde, n, fallas = hoy - timedelta(days=365), {}, 0
     try:
-        antes = json.load(open(SALIDA, encoding="utf-8"))["n"]
+        A = json.load(open(SALIDA, encoding="utf-8"))
+        antes, pend, del_mes = A["n"], set(A.get("p") or []), str(A["f"])[:7] == hoy.isoformat()[:7]
     except Exception:
-        antes = {}
+        antes, pend, del_mes = {}, set(), False
     E = [d["t"] for d in empresas() if d["e"].split("-")[0] in ("NYSE", "NASDAQ", "AMEX")]
+    if del_mes and "todas" not in sys.argv:
+        n = {t: v for t, v in antes.items() if t not in pend}
+        E = [t for t in E if t in pend]
+        if not E:
+            return print("Las de este mes ya están")
+    fin, quedan = time.monotonic() + MINUTOS * 60, []
     for i, t in enumerate(E):
+        if time.monotonic() > fin:
+            quedan += E[i:]
+            n.update({t: antes[t] for t in E[i:] if t in antes})
+            print(f"::warning::Se acabó el tiempo: quedan {len(E) - i} para la próxima")
+            break
+        if i % 25 == 0:
+            print(f"{i} de {len(E)}", flush=True)
         try:
             L = todas(t, desde, hoy)
             if L:
@@ -83,6 +99,7 @@ def main():
             return print(f"::warning::Finnhub no deja usar este dato con la clave gratis ({e}): quedan los anteriores")
         except Exception as e:
             fallas += 1
+            quedan.append(t)
             if t in antes:
                 n[t] = antes[t]
             print(t, type(e).__name__)
@@ -90,7 +107,7 @@ def main():
             return print("::warning::Finnhub no responde: quedan los datos anteriores")
     if len(n) < 100:
         return print(f"::warning::Vinieron solo {len(n)} empresas: algo cambió, quedan los datos anteriores")
-    open(SALIDA, "w", encoding="utf-8", newline="\n").write('{"f":"%s","n":{\n%s\n}}\n' % (hoy, ",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in n.items())))
+    open(SALIDA, "w", encoding="utf-8", newline="\n").write('{"f":"%s","p":%s,"n":{\n%s\n}}\n' % (hoy, json.dumps(quedan), ",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in n.items())))
     print(f"directivos.json: {len(n)} de {len(E)} empresas, {fallas} sin respuesta. En {sum(v[0] >= 3 and v[0] > v[1] for v in n.values())} compraron más de los que vendieron")
 
 
