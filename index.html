@@ -48,7 +48,7 @@ h3{font-size:14.5px;font-weight:650;margin:18px 0 4px}
 .fxline>.cerca{border-color:var(--wa);box-shadow:inset 0 0 0 1px var(--wa)}.fxline>.llego{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.fxline>.on{border-color:var(--ac);background:rgba(90,169,255,.12)}
 .fxline .pn{display:flex;justify-content:space-between;gap:6px;align-items:center}.fxline .pn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fxline .meta{font-style:normal;white-space:nowrap;font-size:13px}.fxline .tv{font-style:normal;font-size:11px;opacity:.8}
 .fxline .cerca .meta,.fxline .llego .meta{font-size:12px;border-radius:99px;padding:1px 6px;margin-right:-5px;font-weight:700;background:var(--wa);color:#1d1503}.fxline .llego .meta{background:var(--ok);color:#04150d}
-.fxline>.pxpanel{grid-column:1/-1;margin:0}
+.fxline>.pxpanel{grid-column:1/-1;margin:0}.fxline .tuest{display:block;font-size:12.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fxSigo:empty::before{content:"Todavía no seguís ninguna.";grid-column:1/-1;font-size:13.5px}
 /* Acomodar: se arrastra, o se toca uno y después el lugar */
 .fxline.aco>[data-g]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-style:dashed;border-color:#3a4656}
 .fxline.aco>.ele{border:1px solid var(--ac);background:rgba(90,169,255,.16)}.fxline.aco>.va{position:relative;z-index:5;pointer-events:none;border:1px solid var(--ac);background:#1b2532;box-shadow:0 10px 26px rgba(0,0,0,.55);cursor:grabbing}
@@ -287,10 +287,12 @@ body.enEmp{overflow:hidden;background:var(--bg)}
     <div class="stat" role="button" tabindex="0" data-det="gan" aria-expanded="false" onclick="verDet('gan')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();verDet('gan')}"><div class="l"><span>Desde que compré</span><i class="fle">▾</i></div><div class="v" id="stGan">—</div><div class="e" id="stGanE">En dólares: lo que valen hoy menos lo que pagaste</div></div>
   </div>
   <div class="pxpanel" id="detPanel" hidden></div>
-  <div class="sigoT"><span>Precios</span><span class="sp"></span><button class="btn ghost sm" id="acoBtn" onclick="acomodar()" aria-pressed="false">Acomodar</button><button class="btn ghost sm" id="sigoBtn" onclick="abrirSigo()" aria-expanded="false">+ Agregar</button></div>
-  <div class="sigoB" id="sigoB" hidden><input class="in" id="sigoIn" placeholder="Buscá: KO, Tesla, ETH, oro…" autocomplete="off" oninput="buscarSigo()" aria-label="Qué precio querés seguir"><div class="sigoR" id="sigoR"></div></div>
+  <div class="sigoT"><span>Precios</span><span class="sp"></span><button class="btn ghost sm" id="acoBtn" onclick="acomodar()" aria-pressed="false">Acomodar</button></div>
   <div class="sm mu" id="acoT" role="status" style="margin-top:8px" hidden></div>
   <div class="fxline" id="fxline"></div>
+  <div class="sigoT"><span>Siguiendo</span><span class="sp"></span><button class="btn ghost sm" id="sigoBtn" onclick="abrirSigo()" aria-expanded="false">+ Agregar</button></div>
+  <div class="sigoB" id="sigoB" hidden><input class="in" id="sigoIn" placeholder="Buscá: KO, Tesla, ETH, oro…" autocomplete="off" oninput="buscarSigo()" aria-label="Qué precio querés seguir"><div class="sigoR" id="sigoR"></div></div>
+  <div class="fxline" id="fxSigo"></div>
   <div class="pxpanel" id="pxPanel" hidden></div>
 </section>
 
@@ -917,42 +919,44 @@ function pintarResumen(P,it){pintarMetas();
   else if(cd&&cd.c>0){nom='CEDEAR '+n;precio=`<b>US$ ${nf(cd.c,2)}</b>${va(cd.pct_change)}`}
   else if(!a.x)continue;
   if(mt&&r){const falta=(1-mt/r.v)*100;c=falta<=0?' llego':falta<=CERCA?' cerca':'';tag=`<i class="meta">🎯 ${falta<=0?'llegó':'−'+nf(falta,falta<=CERCA?1:0)+'%'}</i>`}
-  T[a.s]=`<button class="pl${c}" data-g="${a.s}" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}</button>`}
+  T[a.s]=`<button class="pl${c}" data-g="${a.s}" data-px="${a.s}" onclick="selPx('${a.s}')" title="Tocá para ver tu última compra, tu objetivo y el gráfico"><span class="pn"><span>${nom}</span>${tag}</span>${precio}${a.x?estTxt(a.s):''}</button>`}
  if(EURUSD)T.dxy=`<a data-g="dxy" href="https://www.tradingview.com/chart/?symbol=TVC%3ADXY" target="_blank" rel="noopener" title="El dólar contra el euro, el yen, la libra y otras 3 monedas. Si sube, el dólar está fuerte: suele pesar sobre las acciones y el Bitcoin, sobre todo cuando hay miedo. En el último mes: ${pct(EURUSD.mes,1)}. Calculado con tasas oficiales del Banco Central Europeo del ${fFecha(EURUSD.f)}. Tocá para ver el gráfico en TradingView"><span class="pn"><span>Índice dólar</span><i class="tv">📈</i></span><b>${nf(EURUSD.v,1)}</b>${fin(EURUSD.var)?` <span class="${EURUSD.var>=0?'up':'dn'}">${pct(EURUSD.var,2)}</span>`:''}</a>`;
  pintarGrilla(T);
  pintarPx();
 }
 
-/* ---------- La cuadrícula de precios: cada uno la ordena como quiere (ST.orden). Lo que no está en su orden va al final ---------- */
+/* ---------- Precios (los fijos) y Siguiendo (los que cada uno agrega): dos cuadrículas, cada una en el orden que uno quiera (ST.orden). Lo que no está en su orden va al final ---------- */
 const CERCA=5; // a qué % del objetivo de compra se destaca: lo que una acción conocida o Bitcoin se mueven en 5 a 10 ruedas
-const ordenG=()=>{const T=['fx:mep','fx:oficial',...ACTS.map(a=>a.s),'dxy',...ST.sigo],o=ST.orden.filter(k=>T.includes(k));return[...o,...T.filter(k=>!o.includes(k))]};
+const GRUPOS=['fxline','fxSigo'];
+const ordenG=id=>{const T=id==='fxSigo'?ST.sigo:['fx:mep','fx:oficial',...ACTS.map(a=>a.s),'dxy'],o=ST.orden.filter(k=>T.includes(k));return[...o,...T.filter(k=>!o.includes(k))]};
 let ACO=false,ELE=null,VA=null,GH={}; // acomodando · el que se tocó primero · el que se está arrastrando · lo último dibujado de cada uno
-const fichasG=()=>[...$('fxline').querySelectorAll(':scope>[data-g]')];
-function pintarGrilla(T){if(VA)return;const g=$('fxline'),K=ordenG().filter(k=>T[k]),ya=fichasG(),p=$('pxPanel');
+const fichasG=g=>[...g.querySelectorAll(':scope>[data-g]')];
+function pintarGrilla(T){if(!VA)GRUPOS.forEach(id=>pintarGrupo(id,T))}
+function pintarGrupo(id,T){const g=$(id),K=ordenG(id).filter(k=>T[k]),ya=fichasG(g),p=$('pxPanel');
  // si cambió solo un precio se toca ese rectángulo y nada más: así no se cierra lo que está abierto ni se borra lo que estás escribiendo
  if(ya.map(e=>e.dataset.g).join()===K.join())ya.forEach(e=>{const k=e.dataset.g;if(GH[k]===T[k])return;const t=document.createElement('template');t.innerHTML=T[k];const n=t.content.firstChild;e.innerHTML=n.innerHTML;e.className=n.className;if(n.title)e.title=n.title;GH[k]=T[k]});
- else{if(p.parentNode===g){if(p.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;g.after(p)}g.innerHTML=K.map(k=>T[k]).join('');GH={...T}}
- g.classList.toggle('aco',ACO);fichasG().forEach(e=>{e.classList.toggle('ele',ACO&&e.dataset.g===ELE);if(ACO)e.tabIndex=0;else if(e.tagName==='SPAN')e.removeAttribute('tabindex')})}
+ else{if(p.parentNode===g){if(p.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;g.after(p)}g.innerHTML=K.map(k=>T[k]).join('');K.forEach(k=>GH[k]=T[k])}
+ g.classList.toggle('aco',ACO);fichasG(g).forEach(e=>{e.classList.toggle('ele',ACO&&e.dataset.g===ELE);if(ACO)e.tabIndex=0;else if(e.tagName==='SPAN')e.removeAttribute('tabindex')})}
 function acomodar(){ACO=!ACO;ELE=null;PXSEL=null;const b=$('acoBtn');b.textContent=ACO?'✓ Listo':'Acomodar';b.classList.toggle('ghost',!ACO);b.setAttribute('aria-pressed',ACO);if(ACO&&!$('sigoB').hidden)abrirSigo();$('sigoBtn').hidden=ACO;dicho();pintarTodo()}
-function dicho(t){const e=$('acoT');e.hidden=!ACO;if(ACO)e.innerHTML=(t||(ELE?'Ahora tocá el lugar donde lo querés.':'Arrastrá cada uno a donde quieras. O tocá uno y después el lugar.'))+(ST.orden.length?' <a href="#" style="color:var(--ac)" onclick="event.preventDefault();ST.orden=[];ELE=null;guardarST();dicho();pintarTodo()">Volver al orden de siempre</a>':'')}
+function dicho(t){const e=$('acoT');e.hidden=!ACO;if(ACO)e.innerHTML=(t||(ELE?'Ahora tocá el lugar donde lo querés.':'Arrastrá cada uno a donde quieras, dentro de su grupo. O tocá uno y después el lugar.'))+(ST.orden.length?' <a href="#" style="color:var(--ac)" onclick="event.preventDefault();ST.orden=[];ELE=null;guardarST();dicho();pintarTodo()">Volver al orden de siempre</a>':'')}
 // Lo que hoy no tiene precio no se ve, pero conserva su lugar: queda detrás del que tenía antes
-function guardarOrden(){const V=fichasG().map(e=>e.dataset.g),T=ordenG();T.forEach((k,i)=>{if(V.includes(k))return;const a=T.slice(0,i).reverse().find(x=>V.includes(x));V.splice(a?V.indexOf(a)+1:0,0,k)});ST.orden=V;guardarST()}
-function correr(e,i){const L=fichasG(),de=L.indexOf(e);if(i<0||i>=L.length||i===de)return false;const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,A=quieto?[]:L.filter(x=>x!==VA).map(x=>[x,x.getBoundingClientRect()]);
+function guardarOrden(){ST.orden=GRUPOS.flatMap(id=>{const V=fichasG($(id)).map(e=>e.dataset.g),T=ordenG(id);T.forEach((k,i)=>{if(V.includes(k))return;const a=T.slice(0,i).reverse().find(x=>V.includes(x));V.splice(a?V.indexOf(a)+1:0,0,k)});return V});guardarST()}
+function correr(e,i){const L=fichasG(e.parentNode),de=L.indexOf(e);if(i<0||i>=L.length||i===de)return false;const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,A=quieto?[]:L.filter(x=>x!==VA).map(x=>[x,x.getBoundingClientRect()]);
  i>de?L[i].after(e):L[i].before(e);for(const [x,a] of A){const b=x.getBoundingClientRect(),h=a.left-b.left,v=a.top-b.top;if(h||v)x.animate([{transform:`translate(${h}px,${v}px)`},{transform:'none'}],{duration:150})}return true}
-(()=>{const g=$('fxline');let x=0,y=0,gx=0,gy=0,x0=0,y0=0,cual=null,cuadro=0;
- const lugar=()=>{const r=g.getBoundingClientRect(),L=fichasG(),o=e=>({l:r.left+e.offsetLeft-g.offsetLeft,t:r.top+e.offsetTop-g.offsetTop,w:e.offsetWidth,h:e.offsetHeight}),i=L.findIndex(e=>{const c=o(e);return x>=c.l&&x<=c.l+c.w&&y>=c.t&&y<=c.t+c.h});
+GRUPOS.forEach(id=>{const g=$(id);let x=0,y=0,gx=0,gy=0,x0=0,y0=0,cual=null,cuadro=0;
+ const lugar=()=>{const r=g.getBoundingClientRect(),L=fichasG(g),o=e=>({l:r.left+e.offsetLeft-g.offsetLeft,t:r.top+e.offsetTop-g.offsetTop,w:e.offsetWidth,h:e.offsetHeight}),i=L.findIndex(e=>{const c=o(e);return x>=c.l&&x<=c.l+c.w&&y>=c.t&&y<=c.t+c.h});
   if(i>=0&&L[i]!==VA)correr(VA,i);const c=o(VA);VA.style.transform=`translate(${x-gx-c.l}px,${y-gy-c.t}px)`};
  const sigue=()=>{if(!VA)return;const d=y<80?-9:y>innerHeight-120?9:0;if(d)scrollBy(0,d);lugar();cuadro=requestAnimationFrame(sigue)}; // cerca del borde, la página acompaña
  const fin1=ok=>{if(!cual)return;const e=cual,arr=VA;cual=VA=null;cancelAnimationFrame(cuadro);if(arr){arr.style.transform='';arr.classList.remove('va');if(ok){guardarOrden();ELE=null;dicho()}pintarTodo();return}if(ok)tocar(e)};
- const tocar=e=>{const k=e.dataset.g;if(!ELE||ELE===k){ELE=ELE?null:k;dicho();pintarTodo();return}const L=fichasG(),de=L.find(q=>q.dataset.g===ELE);ELE=null;if(de&&correr(de,L.indexOf(e)))guardarOrden();dicho();pintarTodo()};
+ const tocar=e=>{const k=e.dataset.g;if(!ELE||ELE===k){ELE=ELE?null:k;dicho();pintarTodo();return}const L=fichasG(g),de=L.find(q=>q.dataset.g===ELE);ELE=de?null:k;if(de&&correr(de,L.indexOf(e)))guardarOrden();dicho();pintarTodo()};
  g.addEventListener('click',e=>{if(ACO&&e.target.closest('[data-g]')){e.preventDefault();e.stopPropagation()}},true);
  g.addEventListener('dragstart',e=>{if(ACO)e.preventDefault()});g.addEventListener('contextmenu',e=>{if(ACO)e.preventDefault()});
- g.addEventListener('pointerdown',e=>{const t=e.target.closest('#fxline>[data-g]');if(!ACO||!t||cual||e.button)return;cual=t;x=x0=e.clientX;y=y0=e.clientY;const r=t.getBoundingClientRect();gx=x-r.left;gy=y-r.top;try{g.setPointerCapture(e.pointerId)}catch(_){}});
+ g.addEventListener('pointerdown',e=>{const t=e.target.closest('.fxline>[data-g]');if(!ACO||!t||cual||e.button)return;cual=t;x=x0=e.clientX;y=y0=e.clientY;const r=t.getBoundingClientRect();gx=x-r.left;gy=y-r.top;try{g.setPointerCapture(e.pointerId)}catch(_){}});
  g.addEventListener('pointermove',e=>{if(!cual)return;x=e.clientX;y=e.clientY;if(!VA&&Math.hypot(x-x0,y-y0)>6){VA=cual;VA.classList.add('va');cuadro=requestAnimationFrame(sigue)}});
  g.addEventListener('pointerup',()=>fin1(true));g.addEventListener('pointercancel',()=>fin1(false));
- g.addEventListener('keydown',e=>{const t=e.target.closest('#fxline>[data-g]');if(!ACO||!t)return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
-  if(d){e.preventDefault();const L=fichasG(),i=L.indexOf(t)+d,k=t.dataset.g;if(correr(t,i)){guardarOrden();dicho(`Lugar ${i+1} de ${L.length}.`);pintarTodo();const n=fichasG().find(q=>q.dataset.g===k);if(n)n.focus()}}
-  else if(e.key==='Enter'||e.key===' '){e.preventDefault();const k=t.dataset.g;tocar(t);const n=fichasG().find(q=>q.dataset.g===k);if(n)n.focus()}})})();
+ g.addEventListener('keydown',e=>{const t=e.target.closest('.fxline>[data-g]');if(!ACO||!t)return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+  if(d){e.preventDefault();const L=fichasG(g),i=L.indexOf(t)+d,k=t.dataset.g;if(correr(t,i)){guardarOrden();dicho(`Lugar ${i+1} de ${L.length}.`);pintarTodo();const n=fichasG(g).find(q=>q.dataset.g===k);if(n)n.focus()}}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();const k=t.dataset.g;tocar(t);const n=fichasG(g).find(q=>q.dataset.g===k);if(n)n.focus()}})});
 
 /* ================= 2. Dónde está mi plata ================= */
 let VISTA=LS('vista5')||'cat';
@@ -1689,6 +1693,14 @@ function pintarCandi(){$('candi').innerHTML=[['emp:','#empresas','Acciones'],['o
  const pe=new Set([...ST.pend,...Object.keys(ST.borr)].filter(k=>k.startsWith(p)&&!ST.tests[k])).size,y=[x,pe&&'★ '+pe+' para analizar'].filter(Boolean).join(' · ');
  return y?`<button class="candi" onclick="verCandi('${h}')"><b>🧭 ${n}</b><span>${y}</span>›</button>`:''}).join('')}
 function verCandi(h){location.hash=h;let n=0;const ir=()=>{const f=document.querySelector(`#tabEmp iframe[data-h="${h}"]`),w=f&&f.contentWindow;if(w&&w.verCandidatas)w.verCandidatas();else if(n++<50)setTimeout(ir,100)};setTimeout(ir,60)}
+// Cómo va el estudio de una que seguís: [cómo se ve en el recuadro, color, qué quiere decir, qué dice el botón]. Sale de lo guardado en Análisis; null si no tiene ficha
+const ESTU={no:['Sin estudiar','fa','Todavía no la estudiaste. Son 3 pasos y ahí sabés si vale la pena seguirla.','Estudiarla'],medio:['A medio estudiar','wa','La dejaste por la mitad.','Seguir'],
+ A:['Falta averiguar algo','wa','Te falta averiguar algo para decidir.','Seguir'],V:['Lista para decidir','up','Ya la estudiaste. Falta que decidas.','Decidir'],esperar:['Esperás tu precio','wa','La estudiaste y esperás mejor precio: seguila.','Ver'],
+ comprar:['La querés comprar','up','La estudiaste y la querés comprar.','Ver'],tengo:['Ya la compraste','up','La estudiaste y la compraste.','Ver'],R:['✕ Descartada','dn','La descartaste: ya no hace falta que la sigas.','Ver por qué'],toca:['Toca revisarla','wa','Pasó un tiempo desde que decidiste. ¿Decidirías lo mismo?','Revisar']};
+function estudioDe(k){const x=fichaK(k);if(!x)return null;const on=k.startsWith('on:'),q=(on?'on:':'emp:')+x.t,t=ST.tests[q];
+ if(!t)return ESTU[q in ST.borr?'medio':'no'];if((decision(q)||{}).toca)return ESTU.toca;
+ return ESTU[t.v==='comprar'&&t.f&&t.k&&compreDesde(y=>on?y.slice(0,7)===t.k.slice(0,7):y===t.k,t.f)?'tengo':t.v]||ESTU.A}
+const estTxt=k=>{const e=estudioDe(k);return e?`<small class="tuest ${e[1]}">${e[0]}</small>`:''};
 function sigueA(k){return ST.sigo.includes(k)||ACTS.some(a=>a.keys.includes(k))}
 function seguirDesde(k,n){if(sigueA(k))return true;if(ST.sigo.length>=40||!/^(cedear|on):[A-Z0-9.]{1,15}$/.test(k))return false;ST.sigo.push(k);if(n)ST.sigoN[k]=String(n).slice(0,40);guardarST();pintarTodo();preciosVivos().then(pintarTodo);return true}
 function verPrecio(k){const a=[...ACTS,...sigoActs()].find(a=>a.keys.includes(k));if(!a)return;PXSEL=a.s;location.hash='#precio';pintarPx();setTimeout(()=>$('pxPanel').scrollIntoView({block:'center'}),150)}
@@ -1714,16 +1726,17 @@ function pintarPx(){const el=$('pxPanel');
  if(PXSEL&&el.dataset.s===PXSEL&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; // está escribiendo: no le borro lo que puso
  const avV=el.dataset.s===PXSEL&&$('avIn')?[$('avIn').value,$('avEst').innerHTML]:null;el.dataset.s=PXSEL||'';
 document.querySelectorAll('.fxline [data-px]').forEach(b=>b.classList.toggle('on',b.dataset.px===PXSEL));
- const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;{const g=$('fxline'),L=fichasG(),i=L.findIndex(e=>e.dataset.g===a.s),n=getComputedStyle(g).gridTemplateColumns.split(' ').length,q=L[Math.min(L.length-1,Math.floor(i/n)*n+n-1)];if(i<0){if(g.nextElementSibling!==el)g.after(el)}else if(q.nextElementSibling!==el)q.after(el)}
+ const a=[...ACTS,...sigoActs()].find(x=>x.s===PXSEL);if(!a){el.innerHTML='';el.hidden=true;return}el.hidden=false;{const g=$(a.x?'fxSigo':'fxline'),L=fichasG(g),i=L.findIndex(e=>e.dataset.g===a.s),n=getComputedStyle(g).gridTemplateColumns.split(' ').length,q=L[Math.min(L.length-1,Math.floor(i/n)*n+n-1)];if(i<0){if(g.nextElementSibling!==el)g.after(el)}else if(q.nextElementSibling!==el)q.after(el)}
  const r=pxReal(a),mt=ST.metas[metaK(a,r)],rat=a.ced?ratioCed(a):null,cd=cedUsd(a),viejo=r&&r.f&&Date.now()-new Date(r.f)>4*864e5;
  const ops=ST.ops.filter(o=>a.keys.includes(o.k)&&o.tipo==='compra'&&o.precio!=null).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||'')),u=ops[ops.length-1];
  const lineas=a.keys.map(k=>{const os=ops.filter(o=>o.k===k);if(!os.length)return'';const u=os[os.length-1],m=meta(k),fx=m.cur==='USD'?1:mepAt(u.fecha),dv=a.t==='on'?1:m.div,pu=u.precio/dv,usd=fx?pu/fx:null,cuando=u.fecha?`El ${fFecha(u.fecha)}`:'Sin fecha';
   let l=k.startsWith('cedear:')&&usd?`${cuando}: $ ${nf(u.precio,2)} por CEDEAR (US$ ${nf(usd,2)})${rat?` ≈ <b>US$ ${nf(usd*rat,2)}</b> por acción`:''}`:`${cuando}: <b>US$ ${nf(pu,2)}</b> por ${k==='cripto:RNVDA'?'token rNVDA':a.t==='on'?'cada 100 nominales':'unidad'}`;
   if(os.length>1){const q=os.reduce((s,o)=>s+o.q,0),c=os.reduce((s,o)=>s+o.q*o.precio/dv,0);if(q>0&&m.cur==='USD')l+=` · promedio de tus ${os.length} compras: US$ ${nf(c/q,2)}`}
   return l}).filter(Boolean),ult=lineas.length?lineas.join('<br>'):'Todavía no compraste.';
- const dist=mt&&r?(mt/r.v-1)*100:null;
- el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span>${fichaK(a.ced?'cedear:'+a.ced:a.s)?`<a class="sm" style="color:var(--ac)" href="#" onclick="event.preventDefault();abrirFicha('${a.ced?'cedear:'+a.ced:a.s}')">🪜 Ver ficha</a>`:''}<a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
+ const dist=mt&&r?(mt/r.v-1)*100:null,kE=a.ced?'cedear:'+a.ced:a.s,E=estudioDe(kE);
+ el.innerHTML=`<div class="row" style="align-items:baseline"><b style="font-size:15px">${a.n}</b><span class="sp"></span><a class="sm" style="color:var(--ac)" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(a.tv)}" target="_blank" rel="noopener">📈 Ver gráfico</a></div>
  <div class="pxg"><span class="mu">Precio hoy</span><span>${r?`<b>${a.s==='BTC'?'US$ '+nf(r.v):pxTxt(a,r.v)}</b>${a.cot?' '+COT[a.cot].por:a.t==='on'?' cada 100 nominales':''}${fin(r.var)?` <span class="${r.var>=0?'up':'dn'}">${pct(r.var)}</span>`:''}${a.ced?` <span class="fa">${r.ced?'un CEDEAR, en dólares':r.bg?'token de Bitget que sigue al SPY':'la acción en Wall Street'}</span>`:''}${viejo?` <span class="wa">dato del ${fFecha(r.f)}</span>`:''}`:cd?'':'—'}${cd&&cd.c>0&&!(r&&r.ced)?`${r?'<br>':''}<span class="fa">Un CEDEAR: US$ ${nf(cd.c,2)}${r?` (1 acción ≈ ${nf(ratioCed(a),0)} CEDEARs)`:''}</span>`:''}</span>
+ ${E?`<span class="mu">Tu estudio</span><span>${E[2]} <button class="btn ghost sm" onclick="abrirFicha('${kE}')">${E[3]} →</button></span>`:''}
  ${a.cot?'':`<span class="mu">Tu última compra</span><span>${ult}</span>`}${a.x&&!r?'</div>':`
  <span class="mu">${a.cot?'Mi objetivo':'Objetivo de compra'}</span><span><input class="in" id="metaIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*0.92).toPrecision(2)):nf(Math.round(r.v*0.92),0)):'260'}" value="${mt?(mt<1?nfx(mt):nf(mt,2)):''}" style="width:110px"> <button class="btn sm" onclick="guardarMeta('${metaK(a,r)}')">Guardar</button>${mt?` <button class="btn ghost sm" onclick="$('metaIn').value='';guardarMeta('${metaK(a,r)}')">Quitar</button>`:''}
  <div class="sm" style="margin-top:4px">${mt&&r?(r.v<=mt?`<span class="up">✅ Está en tu objetivo o por debajo (${pxTxt(a,r.v)} ≤ ${pxTxt(a,mt)})</span>`:`<span class="wa">${-dist<=CERCA?'<b>Está cerca:</b> tiene':'Tiene'} que bajar ${nf(-dist,1)}% (${pxTxt(a,r.v-mt)}) para llegar a tu objetivo</span>`):`<span class="fa">${a.cot?`Te muestro 🎯 cuando baje hasta ahí. ${COT[a.cot].u==='US$'?'En dólares':'En la misma unidad'}`:'En dólares'}, ${r&&r.ced?'valor de un CEDEAR':a.s==='BTC'?'precio de Bitcoin':a.x&&!a.ced?'el precio de arriba':'precio de la acción en Wall Street'}${a.x&&!a.ced||r&&r.ced?'':' (el mismo que ves en TradingView)'}.</span>`}</div></span>${a.ced&&fichaK('cedear:'+a.ced)?`<span class="mu">Noticias</span><span><button class="btn ghost sm" onclick="notiPx('cedear:${a.ced}')">${quiereNoti('cedear:'+a.ced)?'✓ Las recibís · dejar de recibir':'🔔 Recibir sus noticias'}</button><div class="sm" id="ntEst" style="margin-top:4px"></div></span>`:''}${D&&D.telegram_activo?`<span class="mu">Avisarme por Telegram</span><span><input class="in" id="avIn" inputmode="decimal" placeholder="Ej: ${r?(r.v<10?nfx(+(r.v*1.06).toPrecision(2)):nf(Math.round(r.v*1.06),0)):'300'}" style="width:110px"> <button class="btn sm" onclick="pedirAviso()">🔔 Pedir</button><div class="sm fa" id="avEst" style="margin-top:4px">Cuando suba o baje hasta ahí. Reviso cada 30 a 60 minutos.</div></span>`:''}</div>`}${a.x?fichaDe(a):''}`;
