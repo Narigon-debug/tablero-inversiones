@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T03:01:57+00:00",
+ "actualizado": "2026-12-30T03:51:24+00:00",
  "fx": {
   "oficial": {
    "compra": 1605,
@@ -62,19 +62,183 @@
    "fuente": "data912 (Nasdaq)"
   },
   "BTC": {
-   "precio": 48233.51,
+   "precio": 48050.61,
    "moneda": "USD",
-   "var_dia": -1.53,
+   "var_dia": -2.25,
    "fuente": "Bitget"
   },
   "rNVDA": {
-   "precio": 139.86,
+   "precio": 139.96,
    "moneda": "USD",
-   "var_dia": -1.62,
+   "var_dia": -1.78,
    "fuente": "Bitget"
   }
  },
  "noticias": [
+  {
+   "fuente": "CNBC",
+   "titulo": "Trump says patience with 'Cuban dictatorship is not unlimited' as UN condemns American strikes",
+   "link": "https://www.cnbc.com/2026/12/30/us-cuba-attack-trump-un.html",
+   "fecha": "2026-12-30T03:48:39+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 1,
+   "ev": "",
+   "pt": 0.5,
+   "importante": false
+  },
+  {
+   "fuente": "Bloomberg",
+   "titulo": "Chinese Chip Suppliers Pop More Than 100% in Hong Kong Debuts",
+   "link": "https://www.bloomberg.com/news/articles/2026-12-30/chinese-chip-suppliers-pop-more-than-100-in-hong-kong-debuts",
+   "fecha": "2026-12-30T03:41:36+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 2,
+   "ev": "kong",
+   "pt": 3.4,
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Bitcoin’s Coinbase Discount Just Hit Its Longest Streak On Record— Are US Buyers Finally Coming Back?",
+   "link": "https://stocktwits.com/news-articles/markets/cryptocurrency/bitcoin-s-coinbase-discount-just-hit-its-longest-streak-ever-are-us-buyers-finally-coming-back/cNdyNRORafF?.tsrc=rss",
+   "fecha": "2026-12-30T03:32:03+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Bloomberg",
+   "titulo": "Las acciones tecnológicas de Hong Kong caen a medida que vencen los períodos de restricción de venta de las OPI de hace un año",
+   "link": "https://www.bloomberg.com/news/articles/2026-12-30/hong-kong-tech-stocks-tumble-as-year-old-ipo-lockups-expire",
+   "fecha": "2026-12-30T03:31:19+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Cuando cae todo Wall Street, Google y Nvidia (tus CEDEARs y el token rNVDA) suelen caer con él.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "",
+   "n0": 2,
+   "cob": 2,
+   "ev": "kong",
+   "pt": 8.4,
+   "importante": true,
+   "titulo_en": "Hong Kong Tech Stocks Tumble as Year-Old IPO Lockups Expire"
+  },
+  {
+   "fuente": "CNBC",
+   "titulo": "Claude Desktop privacy backlash tests Anthropic’s safety pitch",
+   "link": "https://www.cnbc.com/2026/12/30/anthropic-claude-privacy-backlash.html",
+   "fecha": "2026-12-30T03:26:36+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 2,
+   "ev": "desktop",
+   "pt": 3.5,
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "NVDA Vs. AVGO — Strategist Picks Nvidia Over Broadcom Even As The Stocks ‘Work Well As A Pair’",
+   "link": "https://stocktwits.com/news-articles/markets/equity/nvda-vs-avgo-strategist-picks-nvidia-over-broadcom-stocks-work-well-as-a-pair/cNdyZuKRafn?.tsrc=rss",
+   "fecha": "2026-12-30T03:24:07+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "importante": false
+  },
+  {
+   "fuente": "Yahoo Finance",
+   "titulo": "Las acciones de Meta, Oracle y Alphabet ofrecen nuevas formas de invertir en IA más allá de Nvidia",
+   "link": "https://finance.yahoo.com/technology/ai/articles/meta-stock-oracle-alphabet-offer-030848764.html?.tsrc=rss",
+   "fecha": "2026-12-30T03:08:48+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de una empresa que tenés.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "n0": 1,
+   "cob": 1,
+   "ev": "",
+   "pt": 4.0,
+   "importante": true,
+   "titulo_en": "Meta Stock, Oracle, and Alphabet Offer New Ways to Play AI Beyond Nvidia"
+  },
+  {
+   "fuente": "Investing",
+   "titulo": "Oracle busca préstamo de 16.000 millones de dólares para chips de OpenAI",
+   "link": "https://es.investing.com/news/stock-market-news/oracle-busca-prestamo-de-16000-millones-de-dolares-para-chips-de-openai-3975768",
+   "fecha": "2026-12-30T03:06:12+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 1,
+   "ev": "",
+   "pt": 2.0,
+   "importante": false
+  },
+  {
+   "fuente": "Bloomberg",
+   "titulo": "Samsung Shares Poised for Worst Quarter in 26 Years on AI Doubts",
+   "link": "https://www.bloomberg.com/news/articles/2026-12-30/samsung-shares-poised-for-worst-quarter-in-26-years-on-ai-doubts",
+   "fecha": "2026-12-30T03:03:43+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 1,
+   "ev": "",
+   "pt": -0.1,
+   "importante": false
+  },
+  {
+   "fuente": "Ámbito",
+   "titulo": "Deuda en pesos: Luis Caputo enfrentará vencimientos equivalentes a u$s150.000 millones en 2027",
+   "link": "https://www.ambito.com/finanzas/deuda-pesos-luis-caputo-enfrentara-vencimientos-equivalentes-us150000-millones-2027-n6360600",
+   "fecha": "2026-12-30T03:00:00+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 1,
+   "ev": "",
+   "pt": 1.0,
+   "importante": false
+  },
   {
    "fuente": "Investing",
    "titulo": "Diseñadores de chips chinos CVA y XTX debutan con fuerza en Hong Kong",
@@ -87,9 +251,9 @@
    "impacto": "",
    "aprende": "",
    "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": 1.0,
+   "cob": 2,
+   "ev": "kong",
+   "pt": 2.5,
    "importante": false
   },
   {
@@ -127,6 +291,23 @@
    "importante": false
   },
   {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "For most Cubans, day-to-day survival remains the priority",
+   "link": "https://www.investing.com/news/economy-news/for-most-cubans-daytoday-survival-remains-the-priority-5106348",
+   "fecha": "2026-12-30T02:30:19+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 1,
+   "ev": "",
+   "pt": 2.0,
+   "importante": false
+  },
+  {
    "fuente": "Yahoo Finance",
    "titulo": "Amazon desplaza a Tesla como la mejor apuesta de Tom Lee entre las Mag 7 de cara a 2027 — Ron Baron prevé ingresos anuales de $ 100.000 por robotaxi",
    "link": "https://stocktwits.com/news-articles/markets/equity/amazon-ousts-tesla-tom-lee-top-mag-7-bet-2027-ron-baron-100k-annual-revenue-per-robotaxi/cNdyl9qRafS?.tsrc=rss",
@@ -145,6 +326,24 @@
    "titulo_en": "Amazon Ousts Tesla As Tom Lee’s Top Mag 7 Bet Ahead Of 2027 — Ron Baron Sees $100K Annual Revenue Per Robotaxi"
   },
   {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "El dólar se mantiene cerca de su máximo de 22 meses antes de la publicación de las actas de la Fed",
+   "link": "https://www.investing.com/news/economy-news/dollar-perched-near-22month-high-ahead-of-fed-minutes-5107008",
+   "fecha": "2026-12-30T02:12:15+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Lo que dice la Fed anticipa sus próximas decisiones sobre las tasas.",
+   "anticipa": true,
+   "impacto": "?",
+   "aprende": "La tasa de la Fed es el interés base del dólar en EE.UU.: lo que se gana teniendo dólares en algo casi sin riesgo (bonos del Tesoro). Cuando esa ganancia segura sube, a muchos inversores les conviene menos arriesgar en acciones o cripto, y venden. Cuando baja, pasa lo contrario.",
+   "n0": 2,
+   "cob": 1,
+   "ev": "",
+   "pt": 7.0,
+   "importante": true,
+   "titulo_en": "Dollar perched near 22-month high ahead of Fed minutes"
+  },
+  {
    "fuente": "Yahoo Finance",
    "titulo": "Las acciones de Rapid7 obtienen nuevas herramientas de prueba de IA gracias al acuerdo con NVIDIA",
    "link": "https://finance.yahoo.com/markets/stocks/articles/rapid7-stock-gets-ai-testing-021109924.html?.tsrc=rss",
@@ -161,6 +360,24 @@
    "pt": 6.0,
    "importante": true,
    "titulo_en": "Rapid7 Stock Gets New AI Testing Tools With NVIDIA Deal"
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Rubio habló con el nieto de Castro después del paro en Cuba, informa Bloomberg",
+   "link": "https://www.investing.com/news/economy-news/rubio-spoke-with-castros-grandson-after-cuba-strike-bloomberg-reports-5107010",
+   "fecha": "2026-12-30T02:09:46+00:00",
+   "nivel": 3,
+   "grupo": "Mundo",
+   "por_que": "En momentos de miedo, las acciones y el Bitcoin suelen bajar y la plata se refugia en dólares y bonos del Tesoro de EE.UU.",
+   "anticipa": false,
+   "impacto": "-",
+   "aprende": "",
+   "n0": 2,
+   "cob": 5,
+   "ev": "cuba",
+   "pt": 12.0,
+   "importante": true,
+   "titulo_en": "Rubio spoke with Castro’s grandson after Cuba strike, Bloomberg reports"
   },
   {
    "fuente": "Yahoo Finance",
@@ -208,6 +425,23 @@
    "cob": 1,
    "ev": "",
    "pt": 1.0,
+   "importante": false
+  },
+  {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "Trump signals progress in Cuba talks, says Rubio presenting U.S. terms",
+   "link": "https://www.investing.com/news/economy-news/trump-signals-progress-in-cuba-talks-says-rubio-presenting-us-terms-5107005",
+   "fecha": "2026-12-30T01:47:28+00:00",
+   "nivel": 0,
+   "grupo": "",
+   "por_que": "",
+   "anticipa": false,
+   "impacto": "",
+   "aprende": "",
+   "n0": 0,
+   "cob": 2,
+   "ev": "cuba",
+   "pt": 3.5,
    "importante": false
   },
   {
@@ -288,40 +522,6 @@
    "importante": false
   },
   {
-   "fuente": "Bloomberg",
-   "titulo": "Modi’s Political Comeback Faces a Crucial Electoral Test in 2027",
-   "link": "https://www.bloomberg.com/news/articles/2026-12-30/modi-s-political-comeback-faces-a-crucial-electoral-test-in-2027",
-   "fecha": "2026-12-30T01:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": 1.9,
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Argo Blockchain Cuts First-Half Loss but Flags Reliance on Controlling Shareholder Support",
-   "link": "https://www.cryptoprowl.com/releases/argo-blockchain-cuts-first-half-loss-but-flags-reliance-on-controlling-shareholder-support-8566?.tsrc=rss",
-   "fecha": "2026-12-30T00:57:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": -1.0,
-   "importante": false
-  },
-  {
    "fuente": "Yahoo Finance",
    "titulo": "Los futuros de las acciones estadounidenses se mantienen estables después de que Wall Street cerrara a la baja; se esperan las actas de la Fed",
    "link": "https://finance.yahoo.com/markets/stocks/articles/u-stock-futures-muted-wall-003500305.html?.tsrc=rss",
@@ -340,19 +540,6 @@
    "titulo_en": "U.S. stock futures muted after Wall St ends lower; Fed mins awaited"
   },
   {
-   "fuente": "Yahoo Finance",
-   "titulo": "One AI Stock to Buy in 2027 and Hold for Five Years",
-   "link": "https://www.fool.com/investing/2026/12/29/one-ai-stock-to-buy-in-2027-and-hold-for-five-years/?.tsrc=rss",
-   "fecha": "2026-12-30T00:20:02+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Investing",
    "titulo": "Los futuros de EE.UU. caen a la espera de las actas de la Fed",
    "link": "https://es.investing.com/news/stock-market-news/los-futuros-de-eeuu-caen-a-la-espera-de-las-actas-de-la-fed-3975728",
@@ -368,79 +555,6 @@
    "ev": "",
    "pt": 6.0,
    "importante": true
-  },
-  {
-   "fuente": "MarketWatch",
-   "titulo": "My brother kindly took in our father — but now he’s evicting my sisters from our family home. What can I do?",
-   "link": "https://www.marketwatch.com/story/my-brother-took-in-our-father-now-hes-evicting-my-sisters-from-our-family-home-what-can-i-do-6a3a19cf?mod=mw_rss_topstories",
-   "fecha": "2026-12-30T00:00:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "CNBC",
-   "titulo": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
-   "link": "https://www.cnbc.com/2026/12/30/china-stock-slump-ai-2027.html",
-   "fecha": "2026-12-29T23:59:49+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Bloomberg",
-   "titulo": "Dollar Caps Best Year Since 2024 as Investors Bet on More Gains",
-   "link": "https://www.bloomberg.com/news/articles/2026-12-29/dollar-caps-best-year-since-2024-as-investors-bet-on-more-gains",
-   "fecha": "2026-12-29T23:57:14+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": 2.9,
-   "importante": false
-  },
-  {
-   "fuente": "Infobae",
-   "titulo": "Aumentó el precio del “pasaporte dorado”: cuánto cuesta el plan que ofrece la ciudadanía argentina por inversión",
-   "link": "https://www.infobae.com/economia/2026/12/29/aumento-el-precio-del-pasaporte-dorado-cuanto-cuesta-el-plan-que-ofrece-la-ciudadania-argentina-por-inversion/",
-   "fecha": "2026-12-29T23:55:15+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Why Fortinet Stock Was Up Today",
-   "link": "https://www.fool.com/investing/2026/12/29/why-fortinet-stock-is-up-today/?.tsrc=rss",
-   "fecha": "2026-12-29T23:53:02+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": -4.0,
-   "importante": false
   },
   {
    "fuente": "Yahoo Finance",
@@ -461,19 +575,6 @@
    "titulo_en": "Scott Bessent: America’s “Investment Supercycle Is in Full Swing.” Dell and Nvidia Are Cashing the Checks"
   },
   {
-   "fuente": "MarketWatch",
-   "titulo": "Retirees fear their 401(k)s will run dry. So why do the rest of us treat our paychecks as infinite?",
-   "link": "https://www.marketwatch.com/story/we-fear-our-401-k-will-run-out-so-why-do-we-treat-our-paychecks-as-infinite-77c7751f?mod=mw_rss_topstories",
-   "fecha": "2026-12-29T23:45:00+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "importante": false
-  },
-  {
    "fuente": "Bloomberg",
    "titulo": "El oro se mantiene a la baja mientras los rendimientos de los bonos del Tesoro suben por el riesgo de inflación",
    "link": "https://www.bloomberg.com/news/articles/2026-12-29/gold-holds-decline-as-treasury-yields-climb-on-inflation-risk",
@@ -490,23 +591,6 @@
    "pt": 6.9,
    "importante": true,
    "titulo_en": "Gold Holds Decline as Treasury Yields Climb on Inflation Risk"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Why NGL Energy Partners Stock Soared 12% Higher Today",
-   "link": "https://www.fool.com/investing/2026/12/29/why-ngl-energy-partners-stock-soared-12-higher-today/?.tsrc=rss",
-   "fecha": "2026-12-29T23:31:17+00:00",
-   "nivel": 0,
-   "grupo": "",
-   "por_que": "",
-   "anticipa": false,
-   "impacto": "",
-   "aprende": "",
-   "n0": 0,
-   "cob": 1,
-   "ev": "",
-   "pt": -4.0,
-   "importante": false
   },
   {
    "fuente": "Bloomberg",
@@ -543,42 +627,6 @@
    "pt": 4.0,
    "importante": true,
    "titulo_en": "Metaplanet Starts a Waitlist for Its Bitcoin-Back Credit Card"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "Las acciones de IA por valor de 2600 millones de dólares vinculadas a Nvidia se recuperan tras una caída del 11 %",
-   "link": "https://www.thestreet.com/investing/stocks/ionic-digital-ai-stock-with-nvidia-ties-pares-11-plunge?.tsrc=rss",
-   "fecha": "2026-12-29T23:07:00+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "Nvidia ya se está moviendo para abajo (11% según la noticia): tu CEDEAR NVDA y el token rNVDA se mueven igual en dólares.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
-   "n0": 2,
-   "cob": 1,
-   "ev": "",
-   "pt": 2.0,
-   "importante": true,
-   "titulo_en": "$2.6 billion AI stock with Nvidia ties rebounds from 11% plunge"
-  },
-  {
-   "fuente": "Yahoo Finance",
-   "titulo": "El S&P 500 y el Nasdaq registran su mayor caída en una semana tras un ciberataque contra Gemini de Google —  NVDA, GOOG, SBUX, SPCX, COIN en el punto de mira",
-   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-most-in-a-week-after-cyberattack-targets-google-s-gemini-nvda-goog-sbux-spcx-coin-in-focus/cNdDIwbRafX?.tsrc=rss",
-   "fecha": "2026-12-29T22:53:25+00:00",
-   "nivel": 1,
-   "grupo": "Tus inversiones",
-   "por_que": "La acción ya se está moviendo para abajo: tu CEDEAR se mueve igual en dólares.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Cuando hay miedo (guerras, crisis), los inversores venden lo que tiene más riesgo (acciones, cripto) y compran lo que consideran seguro: dólares, bonos del Tesoro de EE.UU., oro. A eso se le dice 'buscar refugio'.",
-   "n0": 1,
-   "cob": 2,
-   "ev": "nasdaq+s&p",
-   "pt": 1.5,
-   "importante": true,
-   "titulo_en": "S&P 500, Nasdaq Drop Most In A Week After Cyberattack Targets Google’s Gemini —  NVDA, GOOG, SBUX, SPCX, COIN In Focus"
   },
   {
    "fuente": "Ámbito",
@@ -772,6 +820,24 @@
    "importante": true
   },
   {
+   "fuente": "Investing (EE.UU.)",
+   "titulo": "El rendimiento de los bonos canadienses a 10 años aumenta a medida que la ola de ventas de deuda global ejerce presión sobre los mercados",
+   "link": "https://www.investing.com/news/economy-news/canadian-10year-bond-yield-rises-as-global-debt-selloff-pressures-markets-5106422",
+   "fecha": "2026-12-29T19:50:10+00:00",
+   "nivel": 1,
+   "grupo": "Mundo",
+   "por_que": "Afecta el clima de los mercados del mundo.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "",
+   "n0": 1,
+   "cob": 1,
+   "ev": "",
+   "pt": 5.0,
+   "importante": true,
+   "titulo_en": "Canadian 10-year bond yield rises as global debt selloff pressures markets"
+  },
+  {
    "fuente": "Investing",
    "titulo": "Acciones canadienses: el petróleo sube mientras mineras de oro y cannabis caen",
    "link": "https://es.investing.com/news/stock-market-news/acciones-canadienses-el-petroleo-sube-mientras-mineras-de-oro-y-cannabis-caen-3975617",
@@ -908,24 +974,6 @@
    "ev": "",
    "pt": -1.0,
    "importante": true
-  },
-  {
-   "fuente": "Bloomberg",
-   "titulo": "Las acciones de bajo valor de empresas de materias primas vinculadas a Cuba se disparan tras el ataque de Estados Unidos",
-   "link": "https://www.bloomberg.com/news/articles/2026-12-29/cuba-linked-penny-stocks-of-commodity-firms-soar-after-us-strike",
-   "fecha": "2026-12-29T17:10:29+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "En momentos de miedo, las acciones y el Bitcoin suelen bajar y la plata se refugia en dólares y bonos del Tesoro de EE.UU.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "",
-   "n0": 2,
-   "cob": 5,
-   "ev": "cuba",
-   "pt": 12.9,
-   "importante": true,
-   "titulo_en": "Cuba-Linked Penny Stocks of Commodity Firms Soar After US Strike"
   },
   {
    "fuente": "Google News",
@@ -1101,6 +1149,24 @@
   },
   {
    "fuente": "CNBC",
+   "titulo": "American Airlines suspende los vuelos a Cuba hasta al menos el 2 de enero, tras la prohibición impuesta por la FAA después del ataque.",
+   "link": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
+   "fecha": "2026-12-29T11:19:30+00:00",
+   "nivel": 2,
+   "grupo": "Mundo",
+   "por_que": "Varios medios lo cuentan a la vez: es el tema del momento.",
+   "anticipa": false,
+   "impacto": "?",
+   "aprende": "",
+   "n0": 0,
+   "cob": 5,
+   "ev": "cuba",
+   "pt": 8.0,
+   "importante": true,
+   "titulo_en": "American Airlines pauses Cuba flights until at least Jan. 2, following post-attack ban by FAA"
+  },
+  {
+   "fuente": "CNBC",
    "titulo": "Los ataques de Estados Unidos a Cuba interrumpieron los vuelos. Qué puede cubrir el seguro de viaje",
    "link": "https://www.cnbc.com/2026/12/28/cuba-flight-disruptions-travel-insurance-refunds.html",
    "fecha": "2026-12-29T10:23:53+00:00",
@@ -1119,28 +1185,10 @@
   },
   {
    "fuente": "Bloomberg",
-   "titulo": "Las acciones europeas cierran cerca de niveles récord gracias a la suba de las acciones del sector energético",
-   "link": "https://www.bloomberg.com/news/articles/2026-12-29/european-stocks-close-in-on-record-high-as-ai-sentiment-improves",
-   "fecha": "2026-12-29T08:41:14+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "Cuando sube todo Wall Street, Google y Nvidia (tus CEDEARs y el token rNVDA) suelen subir con él.",
-   "anticipa": false,
-   "impacto": "+",
-   "aprende": "",
-   "n0": 2,
-   "cob": 1,
-   "ev": "",
-   "pt": 6.9,
-   "importante": true,
-   "titulo_en": "European Stocks Close Near Record Levels as Energy Shares Gain"
-  },
-  {
-   "fuente": "Bloomberg",
    "titulo": "Los bonos del Tesoro caen a medida que el ataque a Cuba despierta temores fiscales e inflacionarios",
    "link": "https://www.bloomberg.com/news/articles/2026-12-29/treasuries-fall-as-attack-on-cuba-fuels-fiscal-inflation-fears",
    "fecha": "2026-12-29T03:58:23+00:00",
-   "nivel": 3,
+   "nivel": 2,
    "grupo": "Mundo",
    "por_que": "Si la inflación de EE.UU. sale más alta de lo esperado, suelen bajar Google y Nvidia (tus CEDEARs y el token rNVDA) y el Bitcoin; si sale más baja, suelen subir.",
    "anticipa": false,
@@ -1203,24 +1251,6 @@
    "ev": "cuba",
    "pt": 12.0,
    "importante": true
-  },
-  {
-   "fuente": "Investing (EE.UU.)",
-   "titulo": "Wall Street cierra a la baja porque el ataque en Cuba frena el apetito por el riesgo",
-   "link": "https://www.investing.com/news/economy-news/us-stock-futures-fall-as-cuba-strikes-looming-chip-curbs-sap-risk-appetite-5104335",
-   "fecha": "2026-12-29T01:48:20+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "Varios medios lo cuentan a la vez: es el tema del momento.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "",
-   "n0": 0,
-   "cob": 5,
-   "ev": "cuba",
-   "pt": 9.0,
-   "importante": true,
-   "titulo_en": "Wall Street ends lower as Cuba attack dampens risk appetite"
   },
   {
    "fuente": "Bloomberg",
@@ -1350,24 +1380,6 @@
   },
   {
    "fuente": "CNBC",
-   "titulo": "Trump dice que dejará que el proyecto de ley de control de las exportaciones se convierta en ley sin su firma",
-   "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
-   "fecha": "2026-12-28T14:21:13+00:00",
-   "nivel": 3,
-   "grupo": "Tus inversiones",
-   "por_que": "Menos ventas de chips a China son menos ingresos para Nvidia: suele presionar su precio a la baja, y con él tu CEDEAR NVDA y el token rNVDA.",
-   "anticipa": false,
-   "impacto": "-",
-   "aprende": "Nvidia vende los chips que se usan para la inteligencia artificial, y China es uno de sus grandes mercados. EE.UU. limita esas ventas por seguridad: cada restricción es venta que Nvidia pierde.",
-   "n0": 3,
-   "cob": 1,
-   "ev": "",
-   "pt": 8.0,
-   "importante": true,
-   "titulo_en": "Trump says he will let export control bill become law without his signature"
-  },
-  {
-   "fuente": "CNBC",
    "titulo": "Trump podría aumentar los aranceles a los vehículos y las piezas de automóviles canadienses al 50 % el 1 de enero",
    "link": "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html",
    "fecha": "2026-12-28T13:00:41+00:00",
@@ -1383,6 +1395,23 @@
    "pt": 6.0,
    "importante": true,
    "titulo_en": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1"
+  },
+  {
+   "fuente": "Google News",
+   "titulo": "Un proveedor de Nvidia acaba de tomar una decisión que podría impulsar la acción de NVDA en 2027 - Yahoo",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPRmsxU0xVdmM0N0praU9Ra3pxU1dNVFp2VHVOTThqLVYyaUxoZW9WU2JEZVBwNWZqcm1aTzRDdGpJTnFGajVrc0g1T0Q3cUJWUGQ2b242a081U1hMeTh3U0RCZDJVcFBNRzRkZExmU2VHR1R6azR3V0pQSkJZa2FfVF9Eb3hIZldfMjJOSWNMaUUzMFBkd2wxMDlUNA?oc=5",
+   "fecha": "2026-12-27T23:30:00+00:00",
+   "nivel": 1,
+   "grupo": "Tus inversiones",
+   "por_que": "Habla de Nvidia que tenés.",
+   "anticipa": true,
+   "impacto": "?",
+   "aprende": "Un CEDEAR es un certificado que se compra en la bolsa argentina y representa una acción de EE.UU. Si la acción sube en dólares, tu CEDEAR sube igual en dólares.",
+   "n0": 1,
+   "cob": 1,
+   "ev": "",
+   "pt": -1.0,
+   "importante": true
   },
   {
    "fuente": "CNBC Economía",
@@ -1419,24 +1448,6 @@
    "pt": 5.0,
    "importante": true,
    "titulo_en": "China's record-low bond yields are stoking worries of a Japan-style stagnation"
-  },
-  {
-   "fuente": "CNBC Economía",
-   "titulo": "El Banco Central Europeo sigue a la Reserva Federal con una suba de tasas tras la inesperada pausa del Reino Unido",
-   "link": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html",
-   "fecha": "2026-12-17T15:09:51+00:00",
-   "nivel": 2,
-   "grupo": "Mundo",
-   "por_que": "El Banco Central Europeo mantiene su tasa. A tus inversiones casi no las afecta: importa más si anticipa subas o bajas, porque eso cambia cuánta plata hay para invertir en el mundo.",
-   "anticipa": false,
-   "impacto": "?",
-   "aprende": "Cada país tiene un banco central que fija la tasa de interés de su moneda, para controlar la inflación. Si los grandes (Europa, Inglaterra, Japón) suben tasas, en el mundo hay menos plata barata para invertir.",
-   "n0": 2,
-   "cob": 1,
-   "ev": "",
-   "pt": 6.0,
-   "importante": true,
-   "titulo_en": "European Central Bank follows Fed with rate hike after surprise UK hold"
   }
  ],
  "lista": {
@@ -6948,900 +6959,900 @@
   },
   "cripto": {
    "BTC": [
-    48233.58,
-    -1.53
+    48057.79,
+    -2.23
    ],
    "ETH": [
-    1545.27,
-    -2.03
+    1542.57,
+    -2.6
    ],
    "USDC": [
-    1.00084,
+    1.00083,
     -0.01
    ],
    "MAGMA": [
-    4.36488,
-    372.58
+    4.56946,
+    355.82
    ],
    "SOL": [
-    59.45,
-    -1.06
+    59.21,
+    -1.74
    ],
    "XAUT": [
-    3546.12,
-    -1.44
+    3543.24,
+    -1.64
    ],
    "SKYAI": [
-    0.01921,
-    -66.04
+    0.01935,
+    -64.63
    ],
    "USDGO": [
-    1.001,
-    0.01
-   ],
-   "ZEC": [
-    881.36,
-    7.36
+    1.0009,
+    -0.02
    ],
    "BTW": [
-    0.430612,
-    -32.17
+    0.431488,
+    -27.78
+   ],
+   "ZEC": [
+    874.07,
+    5.73
    ],
    "XRP": [
-    0.7508,
-    -2.35
+    0.7496,
+    -2.96
    ],
    "HYPE": [
-    65.26,
-    -5.61
+    65.282,
+    -5.36
    ],
    "ICNT": [
-    0.3771,
-    35.06
+    0.3652,
+    30.57
    ],
    "COLLECT": [
-    0.031762,
-    6.19
+    0.031997,
+    8.27
    ],
    "DGAI": [
-    0.717634,
-    0.06
+    0.717472,
+    -0.05
    ],
    "MTX": [
-    0.0485,
-    -33.92
+    0.0474,
+    -32.96
    ],
    "NEAR": [
-    2.302,
-    3.46
+    2.231,
+    -1.2
    ],
    "RIVER": [
-    1.613,
-    14.8
+    1.5998,
+    14.82
    ],
    "ENA": [
-    0.11725,
-    -6.72
+    0.1169,
+    -7.22
    ],
    "BGB": [
-    1.1967,
-    -1.34
+    1.1979,
+    -1.46
    ],
    "DOGE": [
-    0.04616,
-    -2.86
+    0.04596,
+    -3.73
    ],
    "HOME": [
-    0.016192,
-    21.36
+    0.016555,
+    21.7
    ],
    "TRUST": [
-    0.07099,
-    -25.71
+    0.07312,
+    -28.14
    ],
    "TRX": [
-    0.28617,
-    0.49
+    0.28618,
+    0.46
    ],
    "STRK": [
-    0.0626,
-    13.34
-   ],
-   "TAO": [
-    180.7,
-    2.15
-   ],
-   "POWER": [
-    0.130465,
-    -3.4
+    0.06307,
+    13.54
    ],
    "GEN": [
-    0.02803,
-    23.86
+    0.02946,
+    32.88
    ],
-   "PUMP": [
-    0.00343,
-    -3.54
+   "TAO": [
+    179.5,
+    0.73
    ],
-   "LTC": [
-    39.57,
-    -0.95
+   "POWER": [
+    0.1322,
+    -1.38
    ],
    "ARTX": [
-    0.13079,
-    11.78
+    0.13099,
+    10.99
+   ],
+   "LTC": [
+    39.28,
+    -1.95
    ],
    "MMT": [
-    0.1528,
-    9.53
+    0.1498,
+    7.23
    ],
-   "BNB": [
-    456.7,
-    -1.34
-   ],
-   "STRATO": [
-    1.28507,
-    -3.16
+   "PUMP": [
+    0.003396,
+    -2.8
    ],
    "KII": [
-    0.086397,
-    -0.16
+    0.086247,
+    -0.27
+   ],
+   "BNB": [
+    455.59,
+    -1.85
+   ],
+   "STRATO": [
+    1.28435,
+    -1.2
    ],
    "BANK": [
-    0.01861,
-    -1.22
+    0.01838,
+    -4.92
    ],
    "PEPE": [
-    3.78e-06,
-    0.19
+    3.772e-06,
+    -0.53
    ],
    "LIT": [
-    2.1845,
-    -14.12
-   ],
-   "SUI": [
-    0.55,
-    -1.31
-   ],
-   "UNI": [
-    4.538,
-    -3.34
+    2.1519,
+    -14.74
    ],
    "CC": [
-    0.09386,
-    4.91
-   ],
-   "ADA": [
-    0.1228,
-    -1.36
+    0.09323,
+    3.75
    ],
    "LIGHT": [
-    0.26529,
-    1.81
+    0.26631,
+    1.51
+   ],
+   "SUI": [
+    0.5473,
+    -2.98
+   ],
+   "UNI": [
+    4.518,
+    -6.44
+   ],
+   "ADA": [
+    0.1222,
+    -2.63
    ],
    "ALGO": [
-    0.113685,
-    2.34
+    0.113711,
+    1.63
    ],
    "APR": [
-    0.02345,
-    10.25
-   ],
-   "EGL1": [
-    0.00816,
-    -6.21
-   ],
-   "ONDO": [
-    0.1445,
-    -3.34
+    0.02304,
+    6.82
    ],
    "XLM": [
-    0.10944,
-    -1.97
+    0.10887,
+    -2.73
+   ],
+   "EGL1": [
+    0.00806,
+    -7.78
    ],
    "PAXG": [
-    3536.26,
-    -1.6
+    3534.01,
+    -1.73
    ],
-   "ARX": [
-    0.19166,
-    -6.38
+   "ONDO": [
+    0.1434,
+    -4.97
    ],
    "LINK": [
-    7.412,
-    -2.45
+    7.369,
+    -4.44
+   ],
+   "ARX": [
+    0.19141,
+    -5.89
    ],
    "BLESS": [
-    0.0107189,
-    -4.95
+    0.0106289,
+    -5.08
    ],
    "XPL": [
-    0.02364,
-    -1.05
+    0.02343,
+    -2.42
    ],
    "FF": [
-    0.0248,
-    -19.09
-   ],
-   "O": [
-    0.14823,
-    -9.85
-   ],
-   "PWT": [
-    0.001998,
-    -80.92
+    0.02455,
+    -18.52
    ],
    "GRAM": [
-    0.679,
-    -4.37
+    0.673,
+    -5.34
+   ],
+   "PWT": [
+    0.003039,
+    -71.06
+   ],
+   "O": [
+    0.14705,
+    -9.14
    ],
    "EVAA": [
-    0.417,
-    -5.44
-   ],
-   "WLD": [
-    0.2398,
-    -4.95
+    0.416,
+    -5.63
    ],
    "IDOL": [
-    0.02828,
-    5.96
+    0.02779,
+    6.11
+   ],
+   "WLD": [
+    0.238,
+    -6.63
    ],
    "JCT": [
-    0.000736,
-    2.36
+    0.000729,
+    1.25
    ],
    "FHE": [
-    0.02177,
-    17.87
-   ],
-   "AIO": [
-    0.026946,
-    23.91
+    0.02193,
+    17.97
    ],
    "GWEI": [
-    0.016391,
-    -2.81
+    0.016357,
+    -2.39
    ],
-   "ACN": [
-    0.001912,
-    -4.4
+   "AIO": [
+    0.027847,
+    26.71
    ],
    "ZRO": [
-    0.522,
-    -7.28
+    0.519,
+    -8.63
+   ],
+   "ACN": [
+    0.001909,
+    -6.56
    ],
    "LAB": [
-    0.02115,
-    1.0
+    0.02107,
+    0.72
    ],
    "PI": [
-    0.054614,
-    -0.19
-   ],
-   "FIL": [
-    0.4343,
-    0.86
+    0.054522,
+    -0.11
    ],
    "XDC": [
-    0.02354,
-    -1.01
+    0.02342,
+    -1.8
    ],
-   "TAG": [
-    0.00070311,
-    2.72
+   "FIL": [
+    0.4302,
+    -0.76
    ],
    "USDE": [
-    1.0005,
+    1.0006,
     -0.01
    ],
+   "CETUS": [
+    0.01643,
+    23.16
+   ],
+   "TAG": [
+    0.00070397,
+    2.86
+   ],
    "ICP": [
-    1.412,
-    -0.77
+    1.405,
+    -2.57
    ],
    "ARIA": [
-    0.13873,
-    -13.54
+    0.13926,
+    -13.73
    ],
    "PONS": [
-    0.1225,
-    4.34
+    0.1205,
+    2.38
    ],
    "PORTAL": [
-    0.014829,
-    1.76
+    0.014688,
+    0.46
    ],
    "AB": [
-    0.0005136,
-    0.14
-   ],
-   "CETUS": [
-    0.01579,
-    18.19
+    0.0005137,
+    0.43
    ],
    "SOON": [
-    0.1762,
-    -2.71
+    0.175,
+    -3.79
    ],
    "ZBCN": [
-    0.001308,
-    -4.25
+    0.001306,
+    -4.04
    ],
    "ARB": [
-    0.09482,
-    -3.84
-   ],
-   "INJ": [
-    4.965,
-    -0.68
+    0.0942,
+    -6.47
    ],
    "GRASS": [
-    0.336,
-    11.7
-   ],
-   "FARTCOIN": [
-    0.0671,
-    -1.18
+    0.3315,
+    8.94
    ],
    "GRVT": [
-    0.1221,
-    0.08
+    0.1213,
+    -1.38
    ],
-   "PRL": [
-    0.05607,
-    5.57
+   "FARTCOIN": [
+    0.0662,
+    -2.93
    ],
    "CT": [
-    0.15503,
-    1.42
+    0.15336,
+    -0.11
+   ],
+   "PRL": [
+    0.05597,
+    4.46
+   ],
+   "INJ": [
+    4.936,
+    -3.59
    ],
    "EDGE": [
-    0.2205,
-    3.62
+    0.2202,
+    2.9
    ],
    "MEME": [
-    0.0004042,
-    7.16
+    0.0004031,
+    4.7
    ],
    "MON": [
-    0.00893,
-    -3.46
+    0.00888,
+    -4.72
    ],
    "NAORIS": [
-    0.01664,
-    2.91
+    0.01648,
+    1.6
    ],
    "OPEN": [
-    0.07325,
-    -2.75
+    0.07278,
+    -4.95
    ],
    "HAEDAL": [
-    0.01537,
-    8.16
+    0.01521,
+    5.85
    ],
    "MHA": [
-    0.010343,
-    2.48
+    0.010335,
+    2.24
    ],
    "B2": [
-    0.45815,
-    -2.5
-   ],
-   "KAS": [
-    0.02123,
-    -5.6
-   ],
-   "PROS": [
-    0.5669,
-    -0.33
-   ],
-   "ROLL": [
-    0.0502,
-    6.6
-   ],
-   "STRN": [
-    0.044951,
-    -2.1
+    0.45648,
+    -2.7
    ],
    "UAI": [
-    0.02739,
-    1.59
+    0.02705,
+    0.45
+   ],
+   "ROLL": [
+    0.05021,
+    6.65
+   ],
+   "PROS": [
+    0.5626,
+    -1.83
+   ],
+   "KAS": [
+    0.02118,
+    -6.03
+   ],
+   "STRN": [
+    0.045004,
+    -2.48
    ],
    "ETHFI": [
-    0.3197,
-    -5.27
+    0.3165,
+    -7.1
    ],
    "EDEN": [
-    0.05479,
-    19.0
+    0.05396,
+    16.39
+   ],
+   "BIRB": [
+    0.08528,
+    -0.87
+   ],
+   "GOMINING": [
+    0.3089,
+    -0.55
    ],
    "SNEK": [
-    0.0003014,
-    -3.24
+    0.0003018,
+    -4.16
    ],
    "BR": [
     0.3154,
-    1.97
-   ],
-   "GOMINING": [
-    0.3091,
-    -0.48
+    0.32
    ],
    "UPC": [
-    0.06917,
-    -0.19
+    0.0692,
+    -0.16
    ],
-   "BIRB": [
-    0.08572,
-    -0.86
+   "VELO": [
+    0.00119,
+    -2.78
    ],
-   "DATA": [
-    0.05873,
-    2.64
+   "AVNT": [
+    0.05215,
+    3.41
    ],
-   "RAY": [
-    1.255,
-    -3.42
+   "TRADOOR": [
+    0.6715,
+    9.58
    ],
    "2U2": [
     0.001981,
     -15.41
    ],
-   "VELO": [
-    0.001183,
-    -3.9
+   "DATA": [
+    0.05786,
+    -0.14
+   ],
+   "RAY": [
+    1.2494,
+    -4.23
    ],
    "WLFI": [
-    0.00622,
-    -2.05
-   ],
-   "TRADOOR": [
-    0.6705,
-    8.88
+    0.00623,
+    -2.81
    ],
    "PENGU": [
-    0.003361,
-    5.1
-   ],
-   "NIGHT": [
-    0.0419,
-    0.84
-   ],
-   "CRV": [
-    0.13,
-    -2.18
-   ],
-   "PEAQ": [
-    0.01655,
-    -4.83
+    0.0034,
+    5.07
    ],
    "DOS": [
-    0.0539,
-    1.7
+    0.0533,
+    0.57
    ],
-   "AVAX": [
-    5.513,
-    -2.01
-   ],
-   "AVNT": [
-    0.04823,
-    -4.06
+   "PEAQ": [
+    0.01663,
+    -4.75
    ],
    "AAVE": [
-    90.81,
-    -6.51
+    89.91,
+    -9.04
    ],
-   "MOVR": [
-    0.1129,
-    17.6
+   "NIGHT": [
+    0.0421,
+    1.79
    ],
-   "FROGGIE": [
-    0.00642,
-    -1.76
-   ],
-   "SHIB": [
-    3.063e-06,
-    -0.78
+   "AVAX": [
+    5.496,
+    -3.14
    ],
    "CNPY": [
-    0.03621,
-    3.75
+    0.03557,
+    1.92
+   ],
+   "MOVR": [
+    0.1111,
+    15.13
+   ],
+   "ILY": [
+    0.168189,
+    0.27
    ],
    "PREOPAI": [
-    885.53,
-    -0.29
-   ],
-   "Q": [
-    0.0241549,
-    1.06
-   ],
-   "CTC": [
-    0.06533,
-    -22.29
-   ],
-   "POL": [
-    0.05422,
-    -3.16
+    885.32,
+    -0.31
    ],
    "BGSC": [
-    0.001556,
-    -6.21
+    0.0015501,
+    -5.42
+   ],
+   "SHIB": [
+    3.059e-06,
+    -1.77
+   ],
+   "Q": [
+    0.0241577,
+    1.45
+   ],
+   "APT": [
+    0.3253,
+    -3.04
    ],
    "DTEC": [
-    0.002014,
-    -1.95
+    0.002017,
+    -1.08
    ],
-   "TRUMP": [
-    0.761,
-    -0.78
-   ],
-   "AIA": [
-    0.035431,
-    2.02
-   ],
-   "UP": [
-    0.03895,
-    -2.62
+   "CTC": [
+    0.06894,
+    -16.09
    ],
    "TIA": [
-    0.2361,
-    -0.25
+    0.237,
+    -1.46
    ],
-   "AWE": [
-    0.04305,
-    2.87
+   "TRUMP": [
+    0.752,
+    -2.72
+   ],
+   "POL": [
+    0.05395,
+    -4.14
+   ],
+   "UP": [
+    0.03896,
+    -1.99
    ],
    "BCH": [
-    179.5,
-    -3.91
+    178.9,
+    -4.38
+   ],
+   "AIA": [
+    0.035407,
+    1.28
+   ],
+   "AWE": [
+    0.04289,
+    1.88
    ],
    "YB": [
-    0.06129,
-    23.82
+    0.06286,
+    25.57
+   ],
+   "FET": [
+    0.0723,
+    -5.49
    ],
    "WIF": [
     0.1166,
-    7.27
-   ],
-   "FET": [
-    0.0726,
-    -4.47
-   ],
-   "ILY": [
-    0.168027,
-    0.43
+    5.71
    ],
    "CYS": [
-    0.04248,
-    5.3
+    0.04235,
+    4.67
    ],
-   "SEI": [
-    0.02897,
-    -2.06
+   "CRV": [
+    0.129,
+    -5.01
    ],
    "XCX": [
-    0.000751,
-    -1.96
-   ],
-   "QNT": [
-    113.37,
-    -4.92
-   ],
-   "AERO": [
-    0.3841,
-    -1.59
+    0.00075,
+    -2.34
    ],
    "MORPHO": [
-    1.4694,
-    -3.7
+    1.46,
+    -5.24
    ],
-   "APT": [
-    0.3261,
-    -1.84
-   ],
-   "HBAR": [
-    0.04469,
-    -2.66
+   "SEI": [
+    0.02882,
+    -3.26
    ],
    "MGO": [
-    0.0099727,
-    -1.42
+    0.009992,
+    -1.17
+   ],
+   "CGN": [
+    0.001877,
+    0.11
+   ],
+   "QNT": [
+    112.85,
+    -5.49
+   ],
+   "AERO": [
+    0.3816,
+    -3.85
+   ],
+   "CATI": [
+    0.04287,
+    -7.27
    ],
    "RSPY": [
-    736.46,
-    -0.28
+    736.86,
+    -0.25
    ],
    "RMU": [
-    714.84,
-    -4.59
+    714.24,
+    -4.92
    ],
    "RQQQ": [
-    676.06,
-    -0.45
+    675.6,
+    -0.59
    ],
    "RNVDA": [
-    139.85,
-    -1.63
+    139.96,
+    -1.78
    ],
    "RANT": [
-    150.83,
-    -2.63
+    150.91,
+    -2.76
    ],
    "RSPCX": [
-    154.98,
-    0.03
+    154.81,
+    -0.47
    ],
    "RAAPL": [
-    342.9,
-    -0.21
+    343.17,
+    -0.14
    ],
    "RGOOGL": [
     284.73,
-    -1.82
+    -1.93
    ],
    "RMETA": [
-    720.57,
-    -1.03
+    720.37,
+    -1.1
    ],
    "RMSFT": [
-    462.31,
-    -0.45
+    462.27,
+    -0.46
    ],
    "RSNDK": [
-    86.73,
-    -1.72
+    86.8,
+    -1.99
    ],
    "RAVGO": [
-    400.2,
-    -1.08
+    400.13,
+    -1.4
    ],
    "RAMZN": [
-    274.33,
+    274.28,
     0.12
    ],
    "RTSLA": [
-    384.68,
-    -0.28
+    384.45,
+    -0.52
    ],
    "RAMD": [
-    478.4,
-    -1.27
+    478.51,
+    -1.76
    ],
    "RGOOG": [
-    280.98,
-    -1.74
+    280.9,
+    -1.8
    ],
    "RSOXL": [
-    37.39,
-    -5.87
+    37.4,
+    -6.66
    ],
    "RVOO": [
-    677.28,
-    -0.26
+    677.32,
+    -0.28
    ],
    "RIWM": [
-    266.66,
-    -0.16
+    266.81,
+    -0.11
    ],
    "RCSCO": [
-    135.5,
-    2.33
+    135.62,
+    2.59
    ],
    "RINTC": [
-    57.62,
-    -1.3
+    57.55,
+    -1.81
    ],
    "RIVV": [
-    739.47,
-    -0.21
+    739.02,
+    -0.36
    ],
    "RTSM": [
-    345.4,
-    -1.17
+    346.39,
+    -0.88
    ],
    "RORCL": [
-    115.15,
-    -2.34
+    115.16,
+    -2.5
    ],
    "RTQQQ": [
-    53.27,
-    -1.52
+    53.21,
+    -1.83
    ],
    "RPANW": [
-    511.68,
-    1.98
+    512.63,
+    2.12
    ],
    "RNFLX": [
     63.03,
-    -2.23
+    -2.2
    ],
    "RPLTR": [
-    208.34,
-    0.85
+    208.49,
+    0.84
    ],
    "RGLD": [
-    325.23,
-    -1.69
+    325.03,
+    -1.7
    ],
    "RSGOV": [
     100.41,
     0.02
    ],
    "RLLY": [
-    1350.42,
-    0.37
+    1352.29,
+    0.33
    ],
    "RMUB": [
     102.37,
     0.18
    ],
    "RSKHY": [
-    116.95,
-    -5.27
+    117.01,
+    -5.09
    ],
    "RSOXX": [
-    140.21,
-    -1.95
+    140.32,
+    -2.17
    ],
    "RMRNA": [
-    250.84,
-    7.47
+    251.25,
+    7.15
    ],
    "RV": [
     447.12,
     -0.06
    ],
    "RJPM": [
-    311.39,
-    -0.0
+    311.15,
+    -0.14
    ],
    "RMA": [
     683.7,
     0.32
    ],
    "RSMH": [
-    445.01,
-    -1.44
+    446.34,
+    -1.58
    ],
    "RLITE": [
-    625.0,
-    -1.92
+    624.99,
+    -2.74
    ],
    "RXLE": [
     63.04,
     0.96
    ],
    "RMRVL": [
-    159.35,
-    -1.69
+    159.61,
+    -2.21
    ],
    "RVTEB": [
     47.88,
     -0.43
    ],
+   "RSOXS": [
+    37.89,
+    6.79
+   ],
    "RXOM": [
     163.19,
     1.08
    ],
-   "RSOXS": [
-    37.91,
-    5.89
-   ],
    "RWMT": [
-    124.74,
-    0.42
+    124.71,
+    0.48
    ],
    "RGEV": [
     809.81,
     -0.86
    ],
    "RTLT": [
-    79.37,
-    -0.1
+    79.35,
+    -0.06
    ],
    "RLRCX": [
     181.7,
     -2.65
    ],
    "RCRWV": [
-    56.46,
-    -2.91
+    56.45,
+    -3.98
    ],
    "RAPP": [
-    494.0,
-    -1.11
+    494.16,
+    -1.12
    ],
    "RAMAT": [
-    298.95,
-    -2.07
+    299.25,
+    -2.33
    ],
    "RSTX": [
-    606.7,
-    -0.55
+    607.0,
+    -0.5
    ],
    "RLQD": [
     102.6,
     -0.34
    ],
    "RBRKB": [
-    590.88,
-    0.32
+    591.0,
+    0.36
    ],
    "RAES": [
     15.03,
     0.4
    ],
    "RKO": [
-    94.63,
-    -0.2
+    94.71,
+    -0.14
    ],
    "RBE": [
-    209.57,
-    -2.53
+    209.51,
+    -2.97
    ],
    "RIONQ": [
-    32.11,
-    2.65
+    32.08,
+    2.39
    ],
    "RGS": [
     814.13,
     -0.4
    ],
    "RCRWD": [
-    264.22,
-    1.69
+    264.51,
+    1.48
    ],
    "RAGG": [
     95.24,
     -0.1
    ],
    "RUBER": [
-    58.99,
-    -3.02
+    58.95,
+    -3.11
    ],
    "RCOST": [
-    1056.72,
-    0.33
+    1056.78,
+    0.44
    ],
    "RCVX": [
-    215.13,
-    0.88
+    214.91,
+    0.85
    ],
    "RJNJ": [
-    260.0,
-    0.36
+    260.17,
+    0.4
    ],
    "RUNH": [
-    353.95,
-    -0.23
+    354.0,
+    -0.27
    ],
    "RASML": [
-    1379.39,
-    -1.67
+    1381.49,
+    -1.73
    ],
    "RMSTR": [
-    62.98,
-    -1.65
+    62.72,
+    -2.76
    ],
    "RANET": [
-    233.62,
-    -0.95
+    233.56,
+    -0.88
    ],
    "RIWF": [
     112.77,
     -0.89
    ],
    "REWY": [
-    125.13,
-    -1.27
+    124.98,
+    -1.61
    ],
    "RGE": [
     354.01,
     -1.38
    ],
    "RVTI": [
-    363.07,
-    -0.31
+    363.19,
+    -0.29
    ],
    "RGDX": [
     75.5,
@@ -7856,23 +7867,23 @@
     -0.07
    ],
    "RWDC": [
-    352.29,
-    -2.22
+    353.01,
+    -2.26
    ],
    "RHYG": [
     76.25,
     -0.07
    ],
    "RSPYM": [
-    86.64,
+    86.68,
     -0.28
    ]
   }
  },
  "cotiz": {
   "HG": [
-   5.464,
-   0.52,
+   5.451,
+   0.29,
    "2026-12-30"
   ],
   "TIO": [
@@ -7881,18 +7892,18 @@
    "2026-12-29"
   ],
   "GC": [
-   3561.1,
-   -0.09,
+   3561.2,
+   -0.08,
    "2026-12-30"
   ],
   "SI": [
-   41.405,
-   -0.16,
+   41.28,
+   -0.46,
    "2026-12-30"
   ],
   "CL": [
-   78.49,
-   -0.56,
+   78.33,
+   -0.76,
    "2026-12-30"
   ],
   "ZS": [
@@ -7916,8 +7927,8 @@
    "2026-12-29"
   ],
   "EURUSD": [
-   1.0629,
-   -0.01,
+   1.0625,
+   -0.05,
    "2026-12-30"
   ],
   "BRL": [
@@ -8098,13 +8109,13 @@
     "2024-03": 228,
     "2024-02": 206
    },
-   "bls_t": "2026-12-29T21:32:14+00:00",
+   "bls_t": "2026-12-30T03:51:22+00:00",
    "tasa": {
     "desde": 4.0,
     "hasta": 4.25,
     "fecha": "2026-12-28"
    },
-   "fed_t": "2026-12-29T21:32:14+00:00",
+   "fed_t": "2026-12-30T03:51:22+00:00",
    "fechas": {
     "cpi": [
      [
@@ -8437,7 +8448,7 @@
     ]
    },
    "s": {},
-   "st": "2026-12-30T03:01:56+00:00"
+   "st": "2026-12-30T03:51:22+00:00"
   },
   "habla": [
    {
